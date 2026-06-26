@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { OnboardingScreen } from "./components/OnboardingScreen";
+import { GroupMembersModal } from "./components/GroupMembersModal";
+import { GroupTagList } from "./components/GroupTag";
+import { GroupsPanel } from "./components/GroupsPanel";
 import { OnlineUsers } from "./components/OnlineUsers";
 import { ProfileSettings } from "./components/ProfileSettings";
 import { UserAvatar } from "./components/UserAvatar";
@@ -9,6 +12,7 @@ import {
   ChatMessage,
   formatTime,
   getRoomFromHash,
+  GroupTag,
   JoinResponse,
   PresenceUser,
   ROOM_CONFIG,
@@ -34,9 +38,11 @@ function useRoomFromHash() {
 function MessageBubble({
   message,
   isOwn,
+  onTagClick,
 }: {
   message: ChatMessage;
   isOwn: boolean;
+  onTagClick?: (tag: GroupTag) => void;
 }) {
   if (message.type === "system") {
     return (
@@ -63,6 +69,9 @@ function MessageBubble({
             {message.isRegistered && <span className="verified-dot" title="Member" />}
           </span>
         )}
+        {message.groupTags && message.groupTags.length > 0 && (
+          <GroupTagList tags={message.groupTags} onTagClick={onTagClick} />
+        )}
         <p>{message.text}</p>
         <time>{formatTime(message.timestamp)}</time>
       </div>
@@ -84,6 +93,8 @@ export default function App() {
   const [chatError, setChatError] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showGroups, setShowGroups] = useState(false);
+  const [selectedTag, setSelectedTag] = useState<GroupTag | null>(null);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -211,6 +222,14 @@ export default function App() {
     await auth.loginAnonymous(displayName);
   };
 
+  const handleTagClick = (tag: GroupTag) => {
+    setSelectedTag(tag);
+  };
+
+  const handleGroupsChanged = async () => {
+    await auth.refresh();
+  };
+
   if (auth.loading) {
     return (
       <div className="join-screen">
@@ -269,6 +288,9 @@ export default function App() {
         </div>
 
         <div className="header-actions">
+          <button type="button" className="groups-btn" onClick={() => setShowGroups(true)}>
+            Groups
+          </button>
           <button
             type="button"
             className="profile-chip"
@@ -305,6 +327,7 @@ export default function App() {
                 key={message.id}
                 message={message}
                 isOwn={message.userId === auth.user?.id}
+                onTagClick={handleTagClick}
               />
             ))}
             <div ref={messagesEndRef} />
@@ -331,6 +354,7 @@ export default function App() {
           users={users}
           currentSocketId={currentSocketId}
           currentUserId={auth.user.id}
+          onTagClick={handleTagClick}
         />
       </div>
 
@@ -340,7 +364,20 @@ export default function App() {
           onSave={auth.updateProfile}
           onClose={() => setShowSettings(false)}
           onLogout={auth.logout}
+          onTagClick={handleTagClick}
         />
+      )}
+
+      {showGroups && auth.user && (
+        <GroupsPanel
+          user={auth.user}
+          onClose={() => setShowGroups(false)}
+          onGroupsChanged={handleGroupsChanged}
+        />
+      )}
+
+      {selectedTag && (
+        <GroupMembersModal tag={selectedTag} onClose={() => setSelectedTag(null)} />
       )}
     </div>
   );

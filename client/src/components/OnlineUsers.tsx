@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { PresenceUser } from "../types";
+import { GroupTag, PresenceUser } from "../types";
+import { GroupTagList } from "./GroupTag";
 import { UserAvatar } from "./UserAvatar";
 import { UserProfileCard } from "./UserProfileCard";
 
@@ -7,10 +8,12 @@ export function OnlineUsers({
   users,
   currentSocketId,
   currentUserId,
+  onTagClick,
 }: {
   users: PresenceUser[];
   currentSocketId: string;
   currentUserId: string;
+  onTagClick?: (tag: GroupTag) => void;
 }) {
   const [selected, setSelected] = useState<PresenceUser | null>(null);
   const registered = users.filter((u) => u.isRegistered);
@@ -33,6 +36,7 @@ export function OnlineUsers({
                   user={user}
                   isYou={user.socketId === currentSocketId}
                   onSelect={() => setSelected(user)}
+                  onTagClick={onTagClick}
                 />
               ))}
             </ul>
@@ -49,6 +53,7 @@ export function OnlineUsers({
                   user={user}
                   isYou={user.socketId === currentSocketId}
                   onSelect={() => setSelected(user)}
+                  onTagClick={onTagClick}
                 />
               ))}
             </ul>
@@ -65,6 +70,7 @@ export function OnlineUsers({
           user={selected}
           isYou={selected.userId === currentUserId}
           onClose={() => setSelected(null)}
+          onTagClick={onTagClick}
         />
       )}
     </>
@@ -75,10 +81,12 @@ function OnlineUserRow({
   user,
   isYou,
   onSelect,
+  onTagClick,
 }: {
   user: PresenceUser;
   isYou: boolean;
   onSelect: () => void;
+  onTagClick?: (tag: GroupTag) => void;
 }) {
   return (
     <li>
@@ -97,6 +105,9 @@ function OnlineUserRow({
             {user.displayName}
             {isYou && " (you)"}
           </span>
+          {user.groupTags?.length > 0 && (
+            <GroupTagList tags={user.groupTags} onTagClick={onTagClick} />
+          )}
           {user.bio && <span className="online-bio">{user.bio}</span>}
         </span>
         <span className={`status-dot ${user.isRegistered ? "member" : "guest"}`} />

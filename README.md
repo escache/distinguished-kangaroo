@@ -25,6 +25,13 @@ Connect with fellow event hosts and cafe customers in live chat, with full user 
 - **Online presence** — see who's online, split into Members and Guests
 - Click any online user to view their profile card with links
 
+### Groups
+- **Create groups** (registered users) — creator becomes admin
+- **Public or private** — public groups are discoverable; private groups are invite-only
+- **Group tags** — admins allow or remove tags on member profiles
+- **Click any tag** — see who's in the group (private groups hide members from non-members)
+- Tags appear on profiles, in chat, and in the online sidebar
+
 ## Quick start
 
 ```bash

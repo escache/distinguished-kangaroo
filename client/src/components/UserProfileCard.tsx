@@ -1,14 +1,17 @@
-import { PresenceUser, providerLabel } from "../types";
+import { GroupTag, PresenceUser, providerLabel } from "../types";
+import { GroupTagList } from "./GroupTag";
 import { UserAvatar } from "./UserAvatar";
 
 export function UserProfileCard({
   user,
   isYou,
   onClose,
+  onTagClick,
 }: {
   user: PresenceUser;
   isYou?: boolean;
   onClose: () => void;
+  onTagClick?: (tag: GroupTag) => void;
 }) {
   return (
     <div className="profile-card-overlay" onClick={onClose}>
@@ -38,6 +41,10 @@ export function UserProfileCard({
             </span>
           </div>
         </div>
+
+        {user.groupTags?.length > 0 && (
+          <GroupTagList tags={user.groupTags} onTagClick={onTagClick} />
+        )}
 
         {user.bio && <p className="profile-bio">{user.bio}</p>}
 

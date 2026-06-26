@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ProfileLink, UserProfile } from "../types";
+import { GroupTagList } from "./GroupTag";
 import { UserAvatar } from "./UserAvatar";
 
 const emptyLink = (): ProfileLink => ({ label: "", url: "" });
@@ -9,11 +10,13 @@ export function ProfileSettings({
   onSave,
   onClose,
   onLogout,
+  onTagClick,
 }: {
   user: UserProfile;
   onSave: (payload: Partial<UserProfile>) => Promise<unknown>;
   onClose: () => void;
   onLogout: () => Promise<void>;
+  onTagClick?: (tag: import("../types").GroupTag) => void;
 }) {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? "");
@@ -83,6 +86,9 @@ export function ProfileSettings({
             <span className={`member-badge ${user.isRegistered ? "registered" : "guest"}`}>
               {user.isRegistered ? "Registered member" : "Guest session"}
             </span>
+            {user.groupTags?.length > 0 && (
+              <GroupTagList tags={user.groupTags} onTagClick={onTagClick} />
+            )}
           </div>
         </div>
 

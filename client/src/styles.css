@@ -920,6 +920,247 @@ body {
   cursor: pointer;
 }
 
+/* Groups */
+
+.groups-btn {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--cream-dark);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--coffee);
+}
+
+.groups-btn:hover {
+  background: var(--cream);
+}
+
+.group-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+}
+
+.group-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.group-tag.public {
+  background: rgba(107, 124, 94, 0.15);
+  color: var(--sage);
+}
+
+.group-tag.private {
+  background: rgba(139, 90, 43, 0.12);
+  color: var(--mocha);
+}
+
+.group-tag .tag-private {
+  font-size: 0.6rem;
+}
+
+.create-group-btn {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1.5px dashed var(--latte);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font: inherit;
+  font-weight: 600;
+  color: var(--caramel);
+  cursor: pointer;
+}
+
+.create-group-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+}
+
+.checkbox-label {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem !important;
+}
+
+.groups-section {
+  margin-top: 1.25rem;
+}
+
+.groups-section h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mocha);
+  margin: 0 0 0.5rem;
+}
+
+.groups-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.group-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--cream-dark);
+}
+
+.group-list-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--latte);
+}
+
+.visibility-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.65rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--cream-dark);
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.65rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(196, 92, 38, 0.15);
+  color: var(--caramel);
+}
+
+.group-member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.group-member-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+}
+
+.group-member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-modal-header {
+  margin-bottom: 1rem;
+}
+
+.group-modal-header h3 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.private-group-notice {
+  padding: 0.85rem;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+  color: var(--mocha);
+  font-size: 0.875rem;
+}
+
+.group-member-section h4 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mocha);
+  margin: 0 0 0.5rem;
+}
+
+.tag-status {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+}
+
+.tag-status.on {
+  background: rgba(107, 124, 94, 0.15);
+  color: var(--sage);
+}
+
+.tag-status.off {
+  background: var(--cream-dark);
+  color: var(--latte);
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tag-toggle {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cream-dark);
+  background: var(--white);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tag-toggle.on {
+  color: var(--mocha);
+}
+
+.tag-toggle.off {
+  color: var(--sage);
+  border-color: var(--sage);
+}
+
+.danger-zone {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cream-dark);
+}
+
+.danger-btn {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: #fde8e8;
+  color: #a33;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groups-panel,
+.group-settings {
+  width: min(520px, 100%);
+}
+
 @media (max-width: 720px) {
   .sidebar {
     display: none;

@@ -48,6 +48,78 @@ export const api = {
   refreshPresence: () =>
     request<{ ok: boolean }>("/api/profile/refresh-presence", { method: "POST" }),
 
+  getGroups: () =>
+    request<{ mine: import("./types").Group[]; discover: import("./types").Group[] }>(
+      "/api/groups"
+    ),
+
+  createGroup: (payload: {
+    name: string;
+    tag: string;
+    description?: string;
+    isPublic?: boolean;
+  }) =>
+    request<{ group: import("./types").Group }>("/api/groups", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getGroup: (id: string) =>
+    request<{ group: import("./types").Group }>(`/api/groups/${id}`),
+
+  getGroupByTag: (tag: string) =>
+    request<{
+      group: import("./types").Group;
+      isPrivate: boolean;
+      canViewMembers: boolean;
+      memberCount: number;
+      taggedMembers?: import("./types").GroupMember[];
+      members?: import("./types").GroupMember[] | null;
+    }>(`/api/groups/by-tag/${encodeURIComponent(tag)}`),
+
+  updateGroup: (
+    id: string,
+    payload: Partial<{
+      name: string;
+      description: string;
+      isPublic: boolean;
+      tagsEnabled: boolean;
+    }>
+  ) =>
+    request<{ group: import("./types").Group }>(`/api/groups/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteGroup: (id: string) =>
+    request<{ ok: boolean }>(`/api/groups/${id}`, { method: "DELETE" }),
+
+  joinGroup: (id: string) =>
+    request<{ group: import("./types").Group }>(`/api/groups/${id}/join`, {
+      method: "POST",
+    }),
+
+  leaveGroup: (id: string) =>
+    request<{ ok: boolean }>(`/api/groups/${id}/leave`, { method: "POST" }),
+
+  addMember: (groupId: string, userId: string) =>
+    request<{ group: import("./types").Group }>(`/api/groups/${groupId}/members`, {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+    }),
+
+  removeMember: (groupId: string, userId: string) =>
+    request<{ group: import("./types").Group }>(
+      `/api/groups/${groupId}/members/${userId}`,
+      { method: "DELETE" }
+    ),
+
+  setMemberTag: (groupId: string, userId: string, allowed: boolean) =>
+    request<{ group: import("./types").Group }>(
+      `/api/groups/${groupId}/members/${userId}/tag`,
+      { method: "PUT", body: JSON.stringify({ allowed }) }
+    ),
+
   googleLoginUrl: () => `${API_BASE || window.location.origin}/api/auth/google`,
   twitterLoginUrl: () => `${API_BASE || window.location.origin}/api/auth/twitter`,
 };

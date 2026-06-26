@@ -10,6 +10,42 @@ export interface ProfileLink {
   url: string;
 }
 
+export interface GroupTag {
+  id: string;
+  name: string;
+  tag: string;
+  isPublic: boolean;
+}
+
+export interface GroupMember {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  bio?: string;
+  provider?: string;
+  role: "admin" | "member";
+  tagAllowed: boolean;
+  joinedAt: number;
+  groupTags?: GroupTag[];
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  tag: string;
+  description: string;
+  isPublic: boolean;
+  tagsEnabled: boolean;
+  creatorId: string;
+  memberCount: number;
+  createdAt: number;
+  role?: "admin" | "member";
+  tagAllowed?: boolean;
+  myRole?: "admin" | "member" | null;
+  myTagAllowed?: boolean;
+  members?: GroupMember[];
+}
+
 export interface UserProfile {
   id: string;
   displayName: string;
@@ -19,6 +55,7 @@ export interface UserProfile {
   isAnonymous: boolean;
   isRegistered: boolean;
   links: ProfileLink[];
+  groupTags: GroupTag[];
 }
 
 export interface PresenceUser {
@@ -31,6 +68,7 @@ export interface PresenceUser {
   isAnonymous: boolean;
   isRegistered: boolean;
   links: ProfileLink[];
+  groupTags: GroupTag[];
   joinedAt: number;
 }
 
@@ -42,6 +80,7 @@ export interface ChatMessage {
   userName?: string;
   avatarUrl?: string | null;
   isRegistered?: boolean;
+  groupTags?: GroupTag[];
   text: string;
   timestamp: number;
 }

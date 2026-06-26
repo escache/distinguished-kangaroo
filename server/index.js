@@ -8,9 +8,11 @@ import {
   attachUser,
   profileFromUser,
   registerAuthRoutes,
+  requireUser,
   sessionMiddleware,
 } from "./auth.js";
 import { getUserById, publicProfile } from "./db.js";
+import { registerGroupRoutes } from "./groups.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
@@ -34,40 +36,23 @@ const roomHistory = new Map(Object.keys(ROOMS).map((id) => [id, []]));
 const roomUsers = new Map(Object.keys(ROOMS).map((id) => [id, new Map()]));
 const socketToUserId = new Map();
 
-function serializePresenceUser(socketId, sessionUser) {
-  const profile = publicProfile(sessionUser);
-  return {
-    socketId,
-    userId: profile.id,
-    displayName: profile.displayName,
-    avatarUrl: profile.avatarUrl,
-    bio: profile.bio,
-    provider: profile.provider,
-    isAnonymous: profile.isAnonymous,
-    isRegistered: profile.isRegistered,
-    links: profile.links,
-    joinedAt: roomUsers
-      .values()
-      .next()
-      .value?.get(socketId)?.joinedAt ?? Date.now(),
-  };
-}
-
 function getPresenceUsers(roomId) {
   const users = roomUsers.get(roomId);
   return Array.from(users.entries()).map(([socketId, entry]) => {
     const sessionUser = getUserById(entry.userId);
     if (!sessionUser) return null;
+    const profile = publicProfile(sessionUser);
     return {
       socketId,
       userId: entry.userId,
-      displayName: sessionUser.display_name,
-      avatarUrl: sessionUser.avatar_url,
-      bio: sessionUser.bio || "",
-      provider: sessionUser.provider,
-      isAnonymous: sessionUser.provider === "anonymous",
-      isRegistered: sessionUser.provider !== "anonymous",
-      links: publicProfile(sessionUser).links,
+      displayName: profile.displayName,
+      avatarUrl: profile.avatarUrl,
+      bio: profile.bio,
+      provider: profile.provider,
+      isAnonymous: profile.isAnonymous,
+      isRegistered: profile.isRegistered,
+      links: profile.links,
+      groupTags: profile.groupTags,
       joinedAt: entry.joinedAt,
     };
   }).filter(Boolean);
@@ -117,6 +102,8 @@ app.use(sessionMiddleware);
 app.use(attachUser);
 
 registerAuthRoutes(app);
+
+registerGroupRoutes(app, { requireUser, broadcastProfileUpdate });
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, rooms: Object.values(ROOMS) });
@@ -226,6 +213,7 @@ io.on("connection", (socket) => {
       userName: profile.displayName,
       avatarUrl: profile.avatarUrl,
       isRegistered: profile.isRegistered,
+      groupTags: profile.groupTags,
       text: trimmed,
       timestamp: Date.now(),
     };

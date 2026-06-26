@@ -41,7 +41,49 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_sessions_expired ON sessions(expired);
   CREATE INDEX IF NOT EXISTS idx_user_links_user ON user_links(user_id);
+
+  CREATE TABLE IF NOT EXISTS groups (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    tag TEXT NOT NULL UNIQUE,
+    description TEXT DEFAULT '',
+    is_public INTEGER NOT NULL DEFAULT 1,
+    creator_id TEXT NOT NULL REFERENCES users(id),
+    tags_enabled INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS group_members (
+    group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'member',
+    tag_allowed INTEGER NOT NULL DEFAULT 0,
+    joined_at INTEGER NOT NULL,
+    PRIMARY KEY (group_id, user_id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id);
+  CREATE INDEX IF NOT EXISTS idx_groups_tag ON groups(tag);
 `);
+
+export function getUserGroupTags(userId) {
+  return db
+    .prepare(
+      `SELECT g.id, g.name, g.tag, g.is_public
+       FROM groups g
+       JOIN group_members gm ON gm.group_id = g.id
+       WHERE gm.user_id = ? AND gm.tag_allowed = 1 AND g.tags_enabled = 1
+       ORDER BY g.name ASC`
+    )
+    .all(userId)
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      tag: row.tag,
+      isPublic: Boolean(row.is_public),
+    }));
+}
 
 export function publicProfile(user) {
   if (!user) return null;
@@ -54,6 +96,7 @@ export function publicProfile(user) {
     isAnonymous: user.provider === "anonymous",
     isRegistered: user.provider !== "anonymous",
     links: getUserLinks(user.id),
+    groupTags: getUserGroupTags(user.id),
   };
 }
 
