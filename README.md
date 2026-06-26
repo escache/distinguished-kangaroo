@@ -2,7 +2,7 @@
 
 Real-time chat rooms for [The Corgi Cafe](https://thecorgi.cafe) — San Francisco's 24/7 cafe for builders.
 
-Connect with fellow event hosts and cafe customers in live chat.
+Connect with fellow event hosts and cafe customers in live chat, with full user profiles and optional OAuth sign-in.
 
 ## Rooms
 
@@ -13,25 +13,38 @@ Connect with fellow event hosts and cafe customers in live chat.
 
 ## Features
 
+### Chat
 - Real-time messaging via WebSockets (Socket.io)
-- Online presence — see who's in the room
-- Typing indicators
-- Join/leave system messages
-- Display name persistence (saved in browser)
-- Mobile-friendly responsive design
-- Corgi Cafe branding (warm cafe palette, 24/7 builder vibe)
+- Typing indicators and join/leave notifications
+- Message history per room
+
+### Profiles & onboarding
+- **Guest mode** — join anonymously with a display name
+- **Registered accounts** — sign in with Google or X (Twitter)
+- **Profile settings** — display name, photo URL, bio, and up to 8 external links
+- **Online presence** — see who's online, split into Members and Guests
+- Click any online user to view their profile card with links
 
 ## Quick start
 
 ```bash
-# Install dependencies
+cp .env.example .env
 npm install
-
-# Run dev server (API on :3001, UI on :5173)
-npm run dev
+npm run dev        # API on :3001, UI on :5173
 ```
 
-Open [http://localhost:5173/#host](http://localhost:5173/#host) to join the Host Lounge.
+Open [http://localhost:5173/#host](http://localhost:5173/#host).
+
+## OAuth setup
+
+Copy `.env.example` to `.env` and add credentials:
+
+| Provider | Console | Redirect URI |
+|----------|---------|--------------|
+| Google | [Google Cloud Console](https://console.cloud.google.com/) | `{BASE_URL}/api/auth/google/callback` |
+| X / Twitter | [Twitter Developer Portal](https://developer.twitter.com/) | `{BASE_URL}/api/auth/twitter/callback` |
+
+Without OAuth credentials, guest mode still works. OAuth buttons appear but require server configuration.
 
 ## Production
 
@@ -40,23 +53,27 @@ npm run build
 npm start
 ```
 
-Serves the built React app and WebSocket API from a single process on port 3001 (or `PORT` env var).
+Set `BASE_URL` to your public HTTPS URL (e.g. `https://chat.thecorgi.cafe`). Cookies are marked secure automatically when `BASE_URL` uses HTTPS.
 
 ## Environment variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `3001` | Server port |
-| `NODE_ENV` | — | Set to `production` to serve static client |
-| `VITE_SOCKET_URL` | — | Client socket URL (defaults to same origin in prod) |
+| `BASE_URL` | `http://localhost:3001` | Public URL for OAuth callbacks |
+| `SESSION_SECRET` | — | Session signing secret (required in production) |
+| `DATABASE_PATH` | `./data/corgi-chat.db` | SQLite database path |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google OAuth |
+| `TWITTER_CLIENT_ID` / `TWITTER_CLIENT_SECRET` | — | X / Twitter OAuth 2.0 |
+| `COOKIE_SECURE` | auto | Set `true` to force secure cookies |
 
 ## Tech stack
 
-- **Server:** Node.js, Express, Socket.io
+- **Server:** Node.js, Express, Socket.io, SQLite (better-sqlite3), express-session
 - **Client:** React 19, TypeScript, Vite
 
 ## Deployment
 
-Deploy to any Node.js host (Railway, Render, Fly.io, etc.). Set `NODE_ENV=production` and expose the `PORT`.
+Deploy to any Node.js host. Persist the `data/` directory for user profiles and sessions.
 
-For embedding on thecorgi.cafe, you can iframe the deployed chat or link directly to `your-chat-url/#host`.
+For embedding on thecorgi.cafe, link or iframe your deployed chat at `your-url/#host`.

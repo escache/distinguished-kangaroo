@@ -4,6 +4,13 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import path from "path";
 import { fileURLToPath } from "url";
+import {
+  attachUser,
+  profileFromUser,
+  registerAuthRoutes,
+  sessionMiddleware,
+} from "./auth.js";
+import { getUserById, publicProfile } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
@@ -25,15 +32,50 @@ const ROOMS = {
 
 const roomHistory = new Map(Object.keys(ROOMS).map((id) => [id, []]));
 const roomUsers = new Map(Object.keys(ROOMS).map((id) => [id, new Map()]));
+const socketToUserId = new Map();
+
+function serializePresenceUser(socketId, sessionUser) {
+  const profile = publicProfile(sessionUser);
+  return {
+    socketId,
+    userId: profile.id,
+    displayName: profile.displayName,
+    avatarUrl: profile.avatarUrl,
+    bio: profile.bio,
+    provider: profile.provider,
+    isAnonymous: profile.isAnonymous,
+    isRegistered: profile.isRegistered,
+    links: profile.links,
+    joinedAt: roomUsers
+      .values()
+      .next()
+      .value?.get(socketId)?.joinedAt ?? Date.now(),
+  };
+}
+
+function getPresenceUsers(roomId) {
+  const users = roomUsers.get(roomId);
+  return Array.from(users.entries()).map(([socketId, entry]) => {
+    const sessionUser = getUserById(entry.userId);
+    if (!sessionUser) return null;
+    return {
+      socketId,
+      userId: entry.userId,
+      displayName: sessionUser.display_name,
+      avatarUrl: sessionUser.avatar_url,
+      bio: sessionUser.bio || "",
+      provider: sessionUser.provider,
+      isAnonymous: sessionUser.provider === "anonymous",
+      isRegistered: sessionUser.provider !== "anonymous",
+      links: publicProfile(sessionUser).links,
+      joinedAt: entry.joinedAt,
+    };
+  }).filter(Boolean);
+}
 
 function getRoomSnapshot(roomId) {
-  const users = roomUsers.get(roomId);
   return {
-    users: Array.from(users.values()).map(({ id, name, joinedAt }) => ({
-      id,
-      name,
-      joinedAt,
-    })),
+    users: getPresenceUsers(roomId),
     messages: roomHistory.get(roomId) ?? [],
     room: ROOMS[roomId],
   };
@@ -54,9 +96,27 @@ function addSystemMessage(roomId, text) {
   return message;
 }
 
+function broadcastPresence(roomId) {
+  io.to(roomId).emit("presence", getPresenceUsers(roomId));
+}
+
+function broadcastProfileUpdate(userId) {
+  for (const [roomId, users] of roomUsers.entries()) {
+    let changed = false;
+    for (const [, entry] of users.entries()) {
+      if (entry.userId === userId) changed = true;
+    }
+    if (changed) broadcastPresence(roomId);
+  }
+}
+
 const app = express();
-app.use(cors({ origin: true }));
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(sessionMiddleware);
+app.use(attachUser);
+
+registerAuthRoutes(app);
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, rooms: Object.values(ROOMS) });
@@ -70,6 +130,14 @@ app.get("/api/rooms/:roomId", (req, res) => {
   res.json(getRoomSnapshot(roomId));
 });
 
+app.post("/api/profile/refresh-presence", (req, res) => {
+  if (!req.session?.userId) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+  broadcastProfileUpdate(req.session.userId);
+  res.json({ ok: true });
+});
+
 if (process.env.NODE_ENV === "production") {
   const clientDist = path.join(__dirname, "../client/dist");
   app.use(express.static(clientDist));
@@ -80,53 +148,66 @@ if (process.env.NODE_ENV === "production") {
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
-  cors: { origin: true },
+  cors: { origin: true, credentials: true },
 });
+
+io.engine.use(sessionMiddleware);
 
 io.on("connection", (socket) => {
   let currentRoom = null;
-  let currentUser = null;
+  let currentEntry = null;
 
-  socket.on("join", ({ roomId, name }, callback) => {
-    const trimmedName = name?.trim().slice(0, 32);
+  socket.on("join", ({ roomId }, callback) => {
+    const session = socket.request.session;
+    const sessionUser = session?.userId ? getUserById(session.userId) : null;
     const room = ROOMS[roomId];
 
-    if (!room) {
-      callback?.({ ok: false, error: "Unknown room" });
+    if (!sessionUser) {
+      callback?.({ ok: false, error: "Please sign in or continue as guest first" });
       return;
     }
-    if (!trimmedName || trimmedName.length < 2) {
-      callback?.({ ok: false, error: "Name must be at least 2 characters" });
+    if (!room) {
+      callback?.({ ok: false, error: "Unknown room" });
       return;
     }
 
     if (currentRoom) {
       socket.leave(currentRoom);
-      const users = roomUsers.get(currentRoom);
-      users.delete(socket.id);
-      io.to(currentRoom).emit("presence", getRoomSnapshot(currentRoom).users);
+      roomUsers.get(currentRoom).delete(socket.id);
+      broadcastPresence(currentRoom);
     }
 
     currentRoom = roomId;
-    currentUser = {
-      id: socket.id,
-      name: trimmedName,
+    currentEntry = {
+      userId: sessionUser.id,
       joinedAt: Date.now(),
     };
 
-    roomUsers.get(roomId).set(socket.id, currentUser);
+    socketToUserId.set(socket.id, sessionUser.id);
+    roomUsers.get(roomId).set(socket.id, currentEntry);
     socket.join(roomId);
 
-    const systemMessage = addSystemMessage(roomId, `${trimmedName} joined the chat`);
+    const displayName = sessionUser.display_name;
+    const systemMessage = addSystemMessage(roomId, `${displayName} joined the chat`);
     io.to(roomId).emit("message", systemMessage);
-    io.to(roomId).emit("presence", getRoomSnapshot(roomId).users);
+    broadcastPresence(roomId);
 
-    callback?.({ ok: true, ...getRoomSnapshot(roomId) });
+    callback?.({
+      ok: true,
+      ...getRoomSnapshot(roomId),
+      me: profileFromUser(sessionUser),
+    });
   });
 
   socket.on("message", (text, callback) => {
-    if (!currentRoom || !currentUser) {
+    if (!currentRoom || !currentEntry) {
       callback?.({ ok: false, error: "Not in a room" });
+      return;
+    }
+
+    const sessionUser = getUserById(currentEntry.userId);
+    if (!sessionUser) {
+      callback?.({ ok: false, error: "User not found" });
       return;
     }
 
@@ -136,11 +217,15 @@ io.on("connection", (socket) => {
       return;
     }
 
+    const profile = publicProfile(sessionUser);
     const message = {
       id: crypto.randomUUID(),
       type: "chat",
-      userId: currentUser.id,
-      userName: currentUser.name,
+      userId: profile.id,
+      socketId: socket.id,
+      userName: profile.displayName,
+      avatarUrl: profile.avatarUrl,
+      isRegistered: profile.isRegistered,
       text: trimmed,
       timestamp: Date.now(),
     };
@@ -156,29 +241,37 @@ io.on("connection", (socket) => {
   });
 
   socket.on("typing", (isTyping) => {
-    if (!currentRoom || !currentUser) return;
+    if (!currentRoom || !currentEntry) return;
+    const sessionUser = getUserById(currentEntry.userId);
+    if (!sessionUser) return;
     socket.to(currentRoom).emit("typing", {
-      userId: currentUser.id,
-      userName: currentUser.name,
+      userId: currentEntry.userId,
+      socketId: socket.id,
+      userName: sessionUser.display_name,
       isTyping: Boolean(isTyping),
     });
   });
 
   socket.on("disconnect", () => {
-    if (!currentRoom || !currentUser) return;
+    socketToUserId.delete(socket.id);
+    if (!currentRoom || !currentEntry) return;
 
-    const users = roomUsers.get(currentRoom);
-    users.delete(socket.id);
+    const sessionUser = getUserById(currentEntry.userId);
+    roomUsers.get(currentRoom).delete(socket.id);
 
-    const systemMessage = addSystemMessage(
-      currentRoom,
-      `${currentUser.name} left the chat`
-    );
-    io.to(currentRoom).emit("message", systemMessage);
-    io.to(currentRoom).emit("presence", getRoomSnapshot(currentRoom).users);
+    if (sessionUser) {
+      const systemMessage = addSystemMessage(
+        currentRoom,
+        `${sessionUser.display_name} left the chat`
+      );
+      io.to(currentRoom).emit("message", systemMessage);
+    }
+    broadcastPresence(currentRoom);
   });
 });
 
 httpServer.listen(PORT, () => {
   console.log(`Corgi Cafe chat server listening on port ${PORT}`);
 });
+
+export { broadcastProfileUpdate };

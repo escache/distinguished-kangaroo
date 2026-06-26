@@ -2,8 +2,10 @@ node_modules/
 dist/
 client/dist/
 client/node_modules/
+data/
 *.tsbuildinfo
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store

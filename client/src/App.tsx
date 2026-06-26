@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
+import { OnboardingScreen } from "./components/OnboardingScreen";
+import { OnlineUsers } from "./components/OnlineUsers";
+import { ProfileSettings } from "./components/ProfileSettings";
+import { UserAvatar } from "./components/UserAvatar";
+import { useAuth } from "./hooks/useAuth";
 import {
-  avatarColor,
   ChatMessage,
   formatTime,
-  getInitials,
   getRoomFromHash,
   JoinResponse,
+  PresenceUser,
   ROOM_CONFIG,
   TypingEvent,
-  User,
 } from "./types";
 
 const SOCKET_URL =
@@ -26,78 +29,6 @@ function useRoomFromHash() {
   }, []);
 
   return roomId;
-}
-
-function JoinScreen({
-  roomId,
-  onJoin,
-  error,
-  isConnecting,
-}: {
-  roomId: string;
-  onJoin: (name: string) => void;
-  error: string | null;
-  isConnecting: boolean;
-}) {
-  const [name, setName] = useState(() => {
-    return localStorage.getItem("corgi-chat-name") ?? "";
-  });
-  const room = ROOM_CONFIG[roomId];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length >= 2) {
-      localStorage.setItem("corgi-chat-name", trimmed);
-      onJoin(trimmed);
-    }
-  };
-
-  return (
-    <div className="join-screen">
-      <div className="join-card">
-        <div className="logo-mark" aria-hidden="true">
-          🐕
-        </div>
-        <p className="eyebrow">Corgi Cafe · San Francisco</p>
-        <h1>{room.name}</h1>
-        <p className="subtitle">{room.description}</p>
-
-        <form onSubmit={handleSubmit} className="join-form">
-          <label htmlFor="display-name">Your display name</label>
-          <input
-            id="display-name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Alex the Builder"
-            maxLength={32}
-            autoFocus
-            disabled={isConnecting}
-          />
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" disabled={isConnecting || name.trim().length < 2}>
-            {isConnecting ? "Connecting…" : "Enter the chat"}
-          </button>
-        </form>
-
-        <div className="room-switch">
-          <span>Also available:</span>
-          {Object.values(ROOM_CONFIG)
-            .filter((r) => r.id !== roomId)
-            .map((r) => (
-              <a key={r.id} href={`#${r.id}`}>
-                {r.name}
-              </a>
-            ))}
-        </div>
-
-        <p className="cafe-note">
-          9 Claude Ln · Open 24/7 for the builders
-        </p>
-      </div>
-    </div>
-  );
 }
 
 function MessageBubble({
@@ -119,16 +50,19 @@ function MessageBubble({
   return (
     <div className={`message chat ${isOwn ? "own" : ""}`}>
       {!isOwn && (
-        <div
-          className="avatar"
-          style={{ backgroundColor: avatarColor(message.userName ?? "") }}
-          aria-hidden="true"
-        >
-          {getInitials(message.userName ?? "?")}
-        </div>
+        <UserAvatar
+          name={message.userName ?? "?"}
+          avatarUrl={message.avatarUrl}
+          size="medium"
+        />
       )}
       <div className="bubble">
-        {!isOwn && <span className="author">{message.userName}</span>}
+        {!isOwn && (
+          <span className="author">
+            {message.userName}
+            {message.isRegistered && <span className="verified-dot" title="Member" />}
+          </span>
+        )}
         <p>{message.text}</p>
         <time>{formatTime(message.timestamp)}</time>
       </div>
@@ -136,51 +70,30 @@ function MessageBubble({
   );
 }
 
-function OnlineUsers({ users, currentUserId }: { users: User[]; currentUserId: string }) {
-  return (
-    <aside className="sidebar">
-      <h2>
-        Online <span className="count">{users.length}</span>
-      </h2>
-      <ul>
-        {users.map((user) => (
-          <li key={user.id} className={user.id === currentUserId ? "you" : ""}>
-            <div
-              className="avatar small"
-              style={{ backgroundColor: avatarColor(user.name) }}
-              aria-hidden="true"
-            >
-              {getInitials(user.name)}
-            </div>
-            <span>
-              {user.name}
-              {user.id === currentUserId && " (you)"}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
 export default function App() {
   const roomId = useRoomFromHash();
   const room = ROOM_CONFIG[roomId];
+  const auth = useAuth();
+
   const [socket, setSocket] = useState<Socket | null>(null);
   const [joined, setJoined] = useState(false);
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<PresenceUser[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [currentUserId, setCurrentUserId] = useState("");
+  const [currentSocketId, setCurrentSocketId] = useState("");
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
 
   useEffect(() => {
-    const newSocket = io(SOCKET_URL, { transports: ["websocket", "polling"] });
+    const newSocket = io(SOCKET_URL, {
+      transports: ["websocket", "polling"],
+      withCredentials: true,
+    });
     setSocket(newSocket);
     return () => {
       newSocket.disconnect();
@@ -194,18 +107,15 @@ export default function App() {
       setMessages((prev) => [...prev, message]);
     };
 
-    const onPresence = (nextUsers: User[]) => {
+    const onPresence = (nextUsers: PresenceUser[]) => {
       setUsers(nextUsers);
     };
 
     const onTyping = ({ userId, userName, isTyping }: TypingEvent) => {
       setTypingUsers((prev) => {
         const next = new Map(prev);
-        if (isTyping) {
-          next.set(userId, userName);
-        } else {
-          next.delete(userId);
-        }
+        if (isTyping) next.set(userId, userName);
+        else next.delete(userId);
         return next;
       });
     };
@@ -221,39 +131,43 @@ export default function App() {
     };
   }, [socket]);
 
+  const joinRoom = useCallback(() => {
+    if (!socket || !auth.user) return;
+    setIsConnecting(true);
+    setChatError(null);
+
+    socket.emit("join", { roomId }, (response: JoinResponse) => {
+      setIsConnecting(false);
+      if (!response.ok) {
+        setChatError(response.error ?? "Could not join room");
+        setJoined(false);
+        return;
+      }
+      setJoined(true);
+      setCurrentSocketId(socket.id ?? "");
+      setUsers(response.users ?? []);
+      setMessages(response.messages ?? []);
+    });
+  }, [socket, auth.user, roomId]);
+
   useEffect(() => {
     setJoined(false);
     setUsers([]);
     setMessages([]);
-    setError(null);
-    setCurrentUserId("");
+    setChatError(null);
+    setCurrentSocketId("");
     setTypingUsers(new Map());
   }, [roomId]);
 
   useEffect(() => {
+    if (auth.user && socket && !joined && !auth.loading) {
+      joinRoom();
+    }
+  }, [auth.user, socket, joined, auth.loading, joinRoom]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typingUsers]);
-
-  const handleJoin = useCallback(
-    (name: string) => {
-      if (!socket) return;
-      setIsConnecting(true);
-      setError(null);
-
-      socket.emit("join", { roomId, name }, (response: JoinResponse) => {
-        setIsConnecting(false);
-        if (!response.ok) {
-          setError(response.error ?? "Could not join room");
-          return;
-        }
-        setJoined(true);
-        setCurrentUserId(socket.id ?? "");
-        setUsers(response.users ?? []);
-        setMessages(response.messages ?? []);
-      });
-    },
-    [socket, roomId]
-  );
 
   const emitTyping = useCallback(
     (isTyping: boolean) => {
@@ -280,30 +194,64 @@ export default function App() {
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     socket.emit("message", draft, (response: { ok: boolean; error?: string }) => {
-      if (response.ok) {
-        setDraft("");
-      }
+      if (response.ok) setDraft("");
     });
   };
 
   const typingLabel = useMemo(() => {
-    const names = Array.from(typingUsers.values()).filter(
-      (name) => name !== users.find((u) => u.id === currentUserId)?.name
-    );
+    const myName = auth.user?.displayName;
+    const names = Array.from(typingUsers.values()).filter((name) => name !== myName);
     if (names.length === 0) return null;
     if (names.length === 1) return `${names[0]} is typing…`;
     if (names.length === 2) return `${names[0]} and ${names[1]} are typing…`;
     return "Several people are typing…";
-  }, [typingUsers, users, currentUserId]);
+  }, [typingUsers, auth.user]);
+
+  const handleAnonymous = async (displayName: string) => {
+    await auth.loginAnonymous(displayName);
+  };
+
+  if (auth.loading) {
+    return (
+      <div className="join-screen">
+        <div className="join-card">
+          <p className="subtitle">Loading…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!auth.user) {
+    return (
+      <OnboardingScreen
+        roomId={roomId}
+        authConfig={auth.authConfig}
+        onAnonymous={handleAnonymous}
+        loading={auth.loading}
+        error={auth.error}
+      />
+    );
+  }
 
   if (!joined) {
     return (
-      <JoinScreen
-        roomId={roomId}
-        onJoin={handleJoin}
-        error={error}
-        isConnecting={isConnecting}
-      />
+      <div className="join-screen">
+        <div className="join-card">
+          <UserAvatar
+            name={auth.user.displayName}
+            avatarUrl={auth.user.avatarUrl}
+            size="large"
+          />
+          <h1>Joining {room.name}…</h1>
+          {chatError && <p className="form-error">{chatError}</p>}
+          {isConnecting && <p className="subtitle">Connecting to the room</p>}
+          {!isConnecting && chatError && (
+            <button type="button" onClick={joinRoom}>
+              Try again
+            </button>
+          )}
+        </div>
+      </div>
     );
   }
 
@@ -319,20 +267,34 @@ export default function App() {
             <p>Corgi Cafe · 24/7</p>
           </div>
         </div>
-        <nav className="room-nav">
-          {Object.values(ROOM_CONFIG).map((r) => (
-            <a
-              key={r.id}
-              href={`#${r.id}`}
-              className={r.id === roomId ? "active" : ""}
-              onClick={() => {
-                setJoined(false);
-              }}
-            >
-              {r.name}
-            </a>
-          ))}
-        </nav>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="profile-chip"
+            onClick={() => setShowSettings(true)}
+          >
+            <UserAvatar
+              name={auth.user.displayName}
+              avatarUrl={auth.user.avatarUrl}
+              size="small"
+            />
+            <span>{auth.user.displayName}</span>
+          </button>
+
+          <nav className="room-nav">
+            {Object.values(ROOM_CONFIG).map((r) => (
+              <a
+                key={r.id}
+                href={`#${r.id}`}
+                className={r.id === roomId ? "active" : ""}
+                onClick={() => setJoined(false)}
+              >
+                {r.name}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
 
       <div className="chat-body">
@@ -342,7 +304,7 @@ export default function App() {
               <MessageBubble
                 key={message.id}
                 message={message}
-                isOwn={message.userId === currentUserId}
+                isOwn={message.userId === auth.user?.id}
               />
             ))}
             <div ref={messagesEndRef} />
@@ -365,8 +327,21 @@ export default function App() {
           </form>
         </main>
 
-        <OnlineUsers users={users} currentUserId={currentUserId} />
+        <OnlineUsers
+          users={users}
+          currentSocketId={currentSocketId}
+          currentUserId={auth.user.id}
+        />
       </div>
+
+      {showSettings && auth.user && (
+        <ProfileSettings
+          user={auth.user}
+          onSave={auth.updateProfile}
+          onClose={() => setShowSettings(false)}
+          onLogout={auth.logout}
+        />
+      )}
     </div>
   );
 }

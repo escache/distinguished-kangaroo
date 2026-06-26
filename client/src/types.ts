@@ -4,9 +4,33 @@ export interface Room {
   description: string;
 }
 
-export interface User {
+export interface ProfileLink {
+  id?: string;
+  label: string;
+  url: string;
+}
+
+export interface UserProfile {
   id: string;
-  name: string;
+  displayName: string;
+  avatarUrl: string | null;
+  bio: string;
+  provider: "anonymous" | "google" | "twitter";
+  isAnonymous: boolean;
+  isRegistered: boolean;
+  links: ProfileLink[];
+}
+
+export interface PresenceUser {
+  socketId: string;
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  bio: string;
+  provider: string;
+  isAnonymous: boolean;
+  isRegistered: boolean;
+  links: ProfileLink[];
   joinedAt: number;
 }
 
@@ -14,7 +38,10 @@ export interface ChatMessage {
   id: string;
   type: "chat" | "system";
   userId?: string;
+  socketId?: string;
   userName?: string;
+  avatarUrl?: string | null;
+  isRegistered?: boolean;
   text: string;
   timestamp: number;
 }
@@ -22,15 +49,22 @@ export interface ChatMessage {
 export interface JoinResponse {
   ok: boolean;
   error?: string;
-  users?: User[];
+  users?: PresenceUser[];
   messages?: ChatMessage[];
   room?: Room;
+  me?: UserProfile;
 }
 
 export interface TypingEvent {
   userId: string;
+  socketId: string;
   userName: string;
   isTyping: boolean;
+}
+
+export interface AuthConfig {
+  google: boolean;
+  twitter: boolean;
 }
 
 export const ROOM_CONFIG: Record<string, Room> = {
@@ -48,8 +82,9 @@ export const ROOM_CONFIG: Record<string, Room> = {
 
 export function getRoomFromHash(): string {
   const hash = window.location.hash.replace("#", "").toLowerCase();
-  if (hash === "host" || hash === "") return "host";
-  if (hash === "cafe") return "cafe";
+  const roomPart = hash.split("?")[0];
+  if (roomPart === "host" || roomPart === "") return "host";
+  if (roomPart === "cafe") return "cafe";
   return "host";
 }
 
@@ -84,4 +119,10 @@ export function avatarColor(name: string): string {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
   return colors[Math.abs(hash) % colors.length];
+}
+
+export function providerLabel(provider: string): string {
+  if (provider === "google") return "Google";
+  if (provider === "twitter") return "X / Twitter";
+  return "Guest";
 }
