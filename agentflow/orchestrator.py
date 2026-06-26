@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .agents import Agent, AgentResult, NodeTask, Verifier, VerifyOutcome
+from .analysis import CycleError, topological_order
 from .schema import Component, Flow, Spec
 
 
@@ -117,3 +118,64 @@ class Orchestrator:
 
     def run_all(self) -> list[FlowRunReport]:
         return [self.run_flow(flow) for flow in self.spec.flows]
+
+    def run_dag(self) -> "DagRunReport":
+        """Build every component once, in dependency (topological) order.
+
+        Unlike :meth:`run_flow`, this respects the *whole* dependency graph: a
+        component is only attempted after all of its ``depends_on`` have passed.
+        If an upstream dependency failed, the component is skipped (so failures
+        propagate exactly along the edges that matter).
+
+        Raises:
+            CycleError: if the dependency graph is cyclic and therefore has no
+                valid build order. Inspect ``CycleError.cycles`` or lint first.
+        """
+        order = topological_order(self.spec)  # raises CycleError on cycles
+        report = DagRunReport(order=order)
+        passed: set[str] = set()
+
+        for name in order:
+            component = self._component_for(name)
+            blocked = [
+                dep
+                for dep in component.depends_on
+                if dep in self.spec.components and dep not in passed
+            ]
+            if blocked:
+                report.stages.append(
+                    StageReport(
+                        name,
+                        False,
+                        0,
+                        None,
+                        None,
+                        skipped_reason=f"blocked by failed upstream: {', '.join(sorted(blocked))}",
+                    )
+                )
+                continue
+            stage_report = self.run_component(name)
+            report.stages.append(stage_report)
+            if stage_report.passed:
+                passed.add(name)
+        return report
+
+
+@dataclass
+class DagRunReport:
+    order: list[str] = field(default_factory=list)
+    stages: list[StageReport] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return all(s.passed for s in self.stages if not s.skipped_reason)
+
+    @property
+    def summary(self) -> str:
+        counts = {"passed": 0, "failed": 0, "skipped": 0}
+        for stage in self.stages:
+            counts[stage.status] += 1
+        return (
+            f"DAG ({len(self.stages)} components): {counts['passed']} passed, "
+            f"{counts['failed']} failed, {counts['skipped']} skipped"
+        )
