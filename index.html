@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT-US Workflow Dashboard</title>
+  <meta name="description" content="Workflow-driven OSINT dashboard: enter a target once, deep-link into every relevant investigation tool, track progress and export a report." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕵️</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🕵️</span>
+      <div>
+        <h1>OSINT-US <span>Workflow Dashboard</span></h1>
+        <p class="tagline">One target in → deep-link searches across every relevant tool.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="region-toggle" class="btn ghost" title="Filter to US-specific tools">Region: All</button>
+      <button id="copy-btn" class="btn ghost" title="Copy report to clipboard">Copy report</button>
+      <button id="export-btn" class="btn ghost" title="Download a Markdown report">Export .md</button>
+      <button id="clear-btn" class="btn danger" title="Clear all targets">Clear case</button>
+    </div>
+  </header>
+
+  <div class="search-zone">
+    <form id="search-form" autocomplete="off">
+      <select id="type-select" class="type-select" title="Entity type"></select>
+      <div class="input-wrap">
+        <input id="target-input" type="text" placeholder="Name, username, email, phone, domain, IP or address…" aria-label="Target" />
+        <span id="detect-hint" class="detect-hint"></span>
+      </div>
+      <button type="submit" class="btn primary">Add target</button>
+    </form>
+    <div id="targets" class="targets"></div>
+  </div>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Workflow</h2>
+        <ol id="workflow" class="workflow"></ol>
+      </section>
+      <section class="panel">
+        <h2>Case notes</h2>
+        <textarea id="notes" placeholder="Findings, links, hypotheses for the selected target…"></textarea>
+      </section>
+      <p class="disclaimer">⚖️ For lawful, ethical OSINT only. Respect each site's Terms of Service, applicable privacy laws and platform rules. No data leaves your browser; everything is stored locally.</p>
+    </aside>
+
+    <section class="content">
+      <div id="active-summary" class="active-summary"></div>
+      <div id="board" class="board"></div>
+    </section>
+  </main>
+
+  <script src="assets/js/tools.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
