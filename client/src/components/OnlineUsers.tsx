@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { GroupTag, PresenceUser } from "../types";
+import { CheckinBadge } from "./CheckinBadge";
 import { GroupTagList } from "./GroupTag";
 import { UserAvatar } from "./UserAvatar";
 import { UserProfileCard } from "./UserProfileCard";
@@ -108,6 +109,7 @@ function OnlineUserRow({
           {user.groupTags?.length > 0 && (
             <GroupTagList tags={user.groupTags} onTagClick={onTagClick} />
           )}
+          {user.checkin && <CheckinBadge checkin={user.checkin} />}
           {user.bio && <span className="online-bio">{user.bio}</span>}
         </span>
         <span className={`status-dot ${user.isRegistered ? "member" : "guest"}`} />

@@ -17,6 +17,51 @@ export interface GroupTag {
   isPublic: boolean;
 }
 
+export interface CafeLocation {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  slug: string;
+  timezone: string;
+}
+
+export interface Checkin {
+  id: string;
+  message: string;
+  checkedInAt: number;
+  location: CafeLocation;
+}
+
+export interface CheckinUser {
+  id: string;
+  message: string;
+  checkedInAt: number;
+  user: {
+    id: string;
+    displayName: string;
+    avatarUrl: string | null;
+    bio: string;
+    provider: string;
+  };
+}
+
+export interface CafeEvent {
+  id: string;
+  title: string;
+  description: string;
+  locationId: string;
+  locationName?: string;
+  creatorId: string;
+  creatorName?: string;
+  startsAt: number;
+  endsAt: number | null;
+  createdAt: number;
+  rsvpCount: number;
+  myRsvp: "going" | "interested" | null;
+  attendees?: { id: string; displayName: string; avatarUrl: string | null; status: string }[];
+}
+
 export interface GroupMember {
   userId: string;
   displayName: string;
@@ -56,6 +101,7 @@ export interface UserProfile {
   isRegistered: boolean;
   links: ProfileLink[];
   groupTags: GroupTag[];
+  checkin: Checkin | null;
 }
 
 export interface PresenceUser {
@@ -69,6 +115,7 @@ export interface PresenceUser {
   isRegistered: boolean;
   links: ProfileLink[];
   groupTags: GroupTag[];
+  checkin: Checkin | null;
   joinedAt: number;
 }
 
@@ -158,6 +205,32 @@ export function avatarColor(name: string): string {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
   return colors[Math.abs(hash) % colors.length];
+}
+
+export function formatDateTime(timestamp: number, timezone = "America/Los_Angeles"): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timezone,
+  }).format(new Date(timestamp));
+}
+
+export function formatEventRange(
+  startsAt: number,
+  endsAt: number | null,
+  timezone = "America/Los_Angeles"
+): string {
+  const start = formatDateTime(startsAt, timezone);
+  if (!endsAt) return start;
+  const end = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timezone,
+  }).format(new Date(endsAt));
+  return `${start} – ${end}`;
 }
 
 export function providerLabel(provider: string): string {

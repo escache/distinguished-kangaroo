@@ -1,4 +1,5 @@
 import { GroupTag, PresenceUser, providerLabel } from "../types";
+import { CheckinBadge } from "./CheckinBadge";
 import { GroupTagList } from "./GroupTag";
 import { UserAvatar } from "./UserAvatar";
 
@@ -45,6 +46,8 @@ export function UserProfileCard({
         {user.groupTags?.length > 0 && (
           <GroupTagList tags={user.groupTags} onTagClick={onTagClick} />
         )}
+
+        {user.checkin && <CheckinBadge checkin={user.checkin} />}
 
         {user.bio && <p className="profile-bio">{user.bio}</p>}
 

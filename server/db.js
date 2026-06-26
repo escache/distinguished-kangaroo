@@ -65,7 +65,99 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id);
   CREATE INDEX IF NOT EXISTS idx_groups_tag ON groups(tag);
+
+  CREATE TABLE IF NOT EXISTS locations (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    city TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    timezone TEXT NOT NULL DEFAULT 'America/Los_Angeles',
+    is_active INTEGER NOT NULL DEFAULT 1
+  );
+
+  CREATE TABLE IF NOT EXISTS checkins (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+    message TEXT DEFAULT '',
+    checked_in_at INTEGER NOT NULL,
+    checked_out_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS events (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+    creator_id TEXT NOT NULL REFERENCES users(id),
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS event_rsvps (
+    event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'going',
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (event_id, user_id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_checkins_location ON checkins(location_id, checked_out_at);
+  CREATE INDEX IF NOT EXISTS idx_checkins_user ON checkins(user_id);
+  CREATE INDEX IF NOT EXISTS idx_events_location ON events(location_id, starts_at);
+  CREATE INDEX IF NOT EXISTS idx_events_starts ON events(starts_at);
 `);
+
+seedLocations();
+
+function seedLocations() {
+  const existing = db.prepare("SELECT COUNT(*) as c FROM locations").get().c;
+  if (existing > 0) return;
+
+  db.prepare(
+    `INSERT INTO locations (id, name, address, city, slug, timezone, is_active)
+     VALUES (?, ?, ?, ?, ?, ?, 1)`
+  ).run(
+    "claude-lane-sf",
+    "Corgi Cafe",
+    "9 Claude Ln",
+    "San Francisco, CA 94108",
+    "san-francisco",
+    "America/Los_Angeles"
+  );
+}
+
+export function getUserCheckin(userId) {
+  const row = db
+    .prepare(
+      `SELECT c.id, c.message, c.checked_in_at, l.id as location_id, l.name as location_name,
+              l.address, l.city, l.slug
+       FROM checkins c
+       JOIN locations l ON l.id = c.location_id
+       WHERE c.user_id = ? AND c.checked_out_at IS NULL
+       ORDER BY c.checked_in_at DESC
+       LIMIT 1`
+    )
+    .get(userId);
+
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    message: row.message || "",
+    checkedInAt: row.checked_in_at,
+    location: {
+      id: row.location_id,
+      name: row.location_name,
+      address: row.address,
+      city: row.city,
+      slug: row.slug,
+    },
+  };
+}
 
 export function getUserGroupTags(userId) {
   return db
@@ -97,6 +189,7 @@ export function publicProfile(user) {
     isRegistered: user.provider !== "anonymous",
     links: getUserLinks(user.id),
     groupTags: getUserGroupTags(user.id),
+    checkin: getUserCheckin(user.id),
   };
 }
 

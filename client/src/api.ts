@@ -120,6 +120,56 @@ export const api = {
       { method: "PUT", body: JSON.stringify({ allowed }) }
     ),
 
+  getLocations: () =>
+    request<{ locations: import("./types").CafeLocation[] }>("/api/locations"),
+
+  getLocation: (id: string) =>
+    request<{
+      location: import("./types").CafeLocation;
+      checkins: import("./types").CheckinUser[];
+    }>(`/api/locations/${id}`),
+
+  checkIn: (locationId: string, message?: string) =>
+    request<{
+      checkin: import("./types").Checkin;
+      checkins: import("./types").CheckinUser[];
+    }>(`/api/locations/${locationId}/checkin`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+
+  checkOut: () => request<{ ok: boolean }>("/api/checkouts", { method: "POST" }),
+
+  getEvents: (locationId?: string) => {
+    const params = new URLSearchParams();
+    if (locationId) params.set("locationId", locationId);
+    const qs = params.toString();
+    return request<{ events: import("./types").CafeEvent[] }>(
+      `/api/events${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  createEvent: (payload: {
+    title: string;
+    description?: string;
+    locationId: string;
+    startsAt: string;
+    endsAt?: string;
+  }) =>
+    request<{ event: import("./types").CafeEvent }>("/api/events", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteEvent: (id: string) =>
+    request<{ ok: boolean }>(`/api/events/${id}`, { method: "DELETE" }),
+
+  rsvpEvent: (id: string, status: "going" | "interested" | "none") =>
+    request<{ event: import("./types").CafeEvent }>(`/api/events/${id}/rsvp`, {
+      method: "POST",
+      body: JSON.stringify({ status }),
+    }),
+
   googleLoginUrl: () => `${API_BASE || window.location.origin}/api/auth/google`,
   twitterLoginUrl: () => `${API_BASE || window.location.origin}/api/auth/twitter`,
 };

@@ -13,6 +13,7 @@ import {
 } from "./auth.js";
 import { getUserById, publicProfile } from "./db.js";
 import { registerGroupRoutes } from "./groups.js";
+import { registerCafeRoutes } from "./cafe.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
@@ -53,6 +54,7 @@ function getPresenceUsers(roomId) {
       isRegistered: profile.isRegistered,
       links: profile.links,
       groupTags: profile.groupTags,
+      checkin: profile.checkin,
       joinedAt: entry.joinedAt,
     };
   }).filter(Boolean);
@@ -104,6 +106,8 @@ app.use(attachUser);
 registerAuthRoutes(app);
 
 registerGroupRoutes(app, { requireUser, broadcastProfileUpdate });
+
+registerCafeRoutes(app, { requireUser, broadcastProfileUpdate });
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, rooms: Object.values(ROOMS) });

@@ -3,6 +3,7 @@ import { io, Socket } from "socket.io-client";
 import { OnboardingScreen } from "./components/OnboardingScreen";
 import { GroupMembersModal } from "./components/GroupMembersModal";
 import { GroupTagList } from "./components/GroupTag";
+import { CafePanel } from "./components/CafePanel";
 import { GroupsPanel } from "./components/GroupsPanel";
 import { OnlineUsers } from "./components/OnlineUsers";
 import { ProfileSettings } from "./components/ProfileSettings";
@@ -94,6 +95,7 @@ export default function App() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showGroups, setShowGroups] = useState(false);
+  const [showCafe, setShowCafe] = useState(false);
   const [selectedTag, setSelectedTag] = useState<GroupTag | null>(null);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -230,6 +232,10 @@ export default function App() {
     await auth.refresh();
   };
 
+  const handleCafeUpdated = async () => {
+    await auth.refresh();
+  };
+
   if (auth.loading) {
     return (
       <div className="join-screen">
@@ -288,6 +294,9 @@ export default function App() {
         </div>
 
         <div className="header-actions">
+          <button type="button" className="groups-btn" onClick={() => setShowCafe(true)}>
+            Cafe
+          </button>
           <button type="button" className="groups-btn" onClick={() => setShowGroups(true)}>
             Groups
           </button>
@@ -373,6 +382,14 @@ export default function App() {
           user={auth.user}
           onClose={() => setShowGroups(false)}
           onGroupsChanged={handleGroupsChanged}
+        />
+      )}
+
+      {showCafe && auth.user && (
+        <CafePanel
+          user={auth.user}
+          onClose={() => setShowCafe(false)}
+          onUpdated={handleCafeUpdated}
         />
       )}
 

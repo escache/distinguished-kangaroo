@@ -32,6 +32,12 @@ Connect with fellow event hosts and cafe customers in live chat, with full user 
 - **Click any tag** — see who's in the group (private groups hide members from non-members)
 - Tags appear on profiles, in chat, and in the online sidebar
 
+### Cafe check-in & events
+- **Check in** to Corgi Cafe (9 Claude Ln, San Francisco) with an optional status message
+- See **who's here now** at the cafe
+- **Events & meetups** — create and browse upcoming events with start/end times
+- RSVP to events; check-in status shows on profiles and online sidebar
+
 ## Quick start
 
 ```bash
