@@ -6,6 +6,7 @@ Usage:
   python solve.py parse data/original_binary_input.txt
   python solve.py crossref data/original_binary_input.txt
   python solve.py classify data/original_binary_input.txt --puzzle 135
+  python solve.py try-all data/original_binary_input.txt
   python solve.py solve data/original_binary_input.txt --puzzle 135
   python solve.py solve data/original_binary_input.txt --all-kangaroo
   python solve.py export-kangaroo --puzzle 135 -o output/puzzle135.txt
@@ -28,7 +29,7 @@ from kangaroo_solver.collision import (
 from kangaroo_solver.dp_parser import parse_file
 from kangaroo_solver.export import export_dp_set, export_kangaroo_config, export_work_report
 from kangaroo_solver.puzzle_db import get_puzzle, kangaroo_targets, load_puzzles
-from kangaroo_solver.secp256k1 import compress_pubkey, lift_x, verify_private_key
+from kangaroo_solver.secp256k1 import N, compress_pubkey, lift_x, scalar_mul, verify_private_key
 
 
 def ripemd160(data: bytes) -> bytes:
@@ -136,6 +137,126 @@ def cmd_classify(args: argparse.Namespace) -> int:
             f"dist={dist} -> {c.herd} ({c.confidence}): {c.reason}"
         )
     return 0
+
+
+def verify_for_puzzle(d: int, target, hash160_fn) -> bool:
+    if not (target.range_min <= d <= target.range_max):
+        return False
+    if target.public_key:
+        return verify_private_key(d, target.public_key)
+    if target.hash160:
+        return hash160_fn(d) == target.hash160
+    return False
+
+
+def cmd_try_all(args: argparse.Namespace) -> int:
+    """Exhaustively test all 160 puzzles with every DP combination."""
+    from kangaroo_solver.secp256k1 import recover_private_key
+
+    result = parse_file(args.input)
+    points = result.points
+    puzzles = load_puzzles()
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def hash160_from_d(d: int) -> str:
+        pt = scalar_mul(d)
+        if not pt:
+            return ""
+        pub = compress_pubkey(pt)
+        return ripemd160(hashlib.sha256(bytes.fromhex(pub)).digest()).hex()
+
+    distance_ops = [
+        ("k1+dist", lambda k1, k2, dist: (k1 + dist) % N),
+        ("k1-dist", lambda k1, k2, dist: (k1 - dist) % N),
+        ("k2-dist", lambda k1, k2, dist: (k2 - dist) % N),
+        ("k2+dist", lambda k1, k2, dist: (k2 + dist) % N),
+        ("dist", lambda k1, k2, dist: dist % N),
+    ]
+
+    print(f"Trying all {len(puzzles)} puzzles against {len(points)} distinguished points")
+    print(f"  DPs with distance: {sum(1 for p in points if p.distance is not None)}")
+    print()
+
+    hits: list[dict] = []
+    our_x = {p.x_hex for p in points}
+    our_h160: set[str] = set()
+    for p in points:
+        pub = compress_pubkey(lift_x(p.x))
+        our_h160.add(ripemd160(hashlib.sha256(bytes.fromhex(pub)).digest()).hex())
+
+    for t in puzzles:
+        if t.public_key and t.public_key[2:66].lower() in our_x:
+            hits.append({"puzzle": t.number, "method": "direct_x_match", "key": None})
+        if t.hash160 in our_h160:
+            hits.append({"puzzle": t.number, "method": "direct_hash160_match", "key": None})
+
+    # Collision pairs (same x required for real kangaroo; also try all dist pairs)
+    pts_dist = [p for p in points if p.distance is not None]
+    for t in puzzles:
+        for i, a in enumerate(pts_dist):
+            for b in pts_dist[i + 1 :]:
+                for tame, wild, label in ((a, b, "pair"), (b, a, "pair_rev")):
+                    d = recover_private_key(t.range_min, tame.distance, wild.distance)
+                    if verify_for_puzzle(d, t, hash160_from_d):
+                        hits.append({
+                            "puzzle": t.number,
+                            "method": f"collision_{label}",
+                            "key": f"{d:064x}",
+                            "tame_dp": tame.index,
+                            "wild_dp": wild.index,
+                        })
+
+        for p in pts_dist:
+            for op_name, fn in distance_ops:
+                d = fn(t.range_min, t.range_max, p.distance)
+                if verify_for_puzzle(d, t, hash160_from_d):
+                    hits.append({
+                        "puzzle": t.number,
+                        "method": f"heuristic_{op_name}",
+                        "key": f"{d:064x}",
+                        "dp": p.index,
+                    })
+
+            if p.metadata_bits:
+                for width in (32, 64, 128):
+                    if len(p.metadata_bits) < width:
+                        continue
+                    dist = int(p.metadata_bits[:width], 2)
+                    for op_name, fn in distance_ops:
+                        d = fn(t.range_min, t.range_max, dist)
+                        if verify_for_puzzle(d, t, hash160_from_d):
+                            hits.append({
+                                "puzzle": t.number,
+                                "method": f"meta_{op_name}_{width}b",
+                                "key": f"{d:064x}",
+                                "dp": p.index,
+                            })
+
+    report = {
+        "puzzles_tested": len(puzzles),
+        "dps": len(points),
+        "hits": hits,
+        "hit_count": len(hits),
+    }
+    (out_dir / "try_all_puzzles_report.json").write_text(json.dumps(report, indent=2))
+
+    if hits:
+        print(f"*** {len(hits)} VERIFIED HIT(S) ***")
+        for h in hits:
+            print(f"  Puzzle #{h['puzzle']} via {h['method']}: {h.get('key', 'n/a')}")
+    else:
+        print("No verified private key for any of 160 puzzles.")
+        print()
+        print("Checks performed per puzzle:")
+        print("  - Direct x-coordinate / pubkey / hash160 match")
+        print("  - Kangaroo collision pairs (all DP distance combinations)")
+        print("  - Heuristic key = k1±dist, k2±dist, dist")
+        print("  - Metadata field brute-force (32/64/128-bit distance candidates)")
+        print()
+        print(f"Report saved: {out_dir / 'try_all_puzzles_report.json'}")
+
+    return 0 if hits else 1
 
 
 def cmd_solve(args: argparse.Namespace) -> int:
@@ -253,6 +374,11 @@ def main() -> int:
     p_class.add_argument("input", type=Path)
     p_class.add_argument("--puzzle", type=int, required=True)
     p_class.set_defaults(func=cmd_classify)
+
+    p_try = sub.add_parser("try-all", help="Exhaustively test all 160 puzzles")
+    p_try.add_argument("input", type=Path)
+    p_try.add_argument("-o", "--output", default="output")
+    p_try.set_defaults(func=cmd_try_all)
 
     p_solve = sub.add_parser("solve", help="Attempt collision solve")
     p_solve.add_argument("input", type=Path)
