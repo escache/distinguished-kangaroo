@@ -14,6 +14,8 @@ import json
 import sys
 
 from .agents import EchoAgent, Verifier
+from .analysis import CycleError, lint
+from .exporters import to_agents_md, to_markdown, to_mermaid
 from .orchestrator import Orchestrator
 from .parser import parse_file
 from .schema import Spec
@@ -55,6 +57,59 @@ def _cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lint(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.input)
+    report = lint(spec)
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(f"Components: {report.component_count}   Flows: {report.flow_count}")
+        print("\nComponents by kind:")
+        for kind, count in report.kinds.items():
+            print(f"  {kind}: {count}")
+        print(f"\nCycles: {len(report.cycles)}")
+        for cycle in report.cycles[:20]:
+            print(f"  ! {' -> '.join(cycle)}")
+        print(f"\nOrphan components (no dependency edges): {len(report.orphans)}")
+        for name in report.orphans[:20]:
+            print(f"  - {name}")
+        if len(report.orphans) > 20:
+            print(f"  ... and {len(report.orphans) - 20} more")
+        print(f"\nComponents with undefined dependencies: {len(report.undefined_references)}")
+        for name, gaps in list(report.undefined_references.items())[:20]:
+            print(f"  - {name} -> {', '.join(gaps)}")
+        print(f"\nUndefined flow stages: {len(report.undefined_flow_stages)}")
+        for stage in report.undefined_flow_stages[:20]:
+            print(f"  - {stage}")
+
+    if args.strict and report.has_blocking_issues:
+        print("\nBlocking issues found (cycles).", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.input)
+    if args.format == "agents-md":
+        text = to_agents_md(spec, title=args.title)
+    elif args.format == "markdown":
+        text = to_markdown(spec, title=args.title)
+    elif args.format == "mermaid":
+        text = to_mermaid(spec, source=args.graph, max_edges=args.max_edges)
+    else:  # pragma: no cover - argparse restricts choices
+        print(f"unknown format {args.format!r}", file=sys.stderr)
+        return 1
+
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+        print(f"Wrote {args.format} to {args.output}")
+    else:
+        print(text)
+    return 0
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
     orch = Orchestrator(
@@ -64,6 +119,19 @@ def _cmd_run(args: argparse.Namespace) -> int:
         max_attempts=args.max_attempts,
         stop_on_failure=not args.keep_going,
     )
+
+    if args.dag:
+        try:
+            dag_report = orch.run_dag()
+        except CycleError as exc:
+            print(f"Cannot run DAG: {exc}", file=sys.stderr)
+            return 1
+        print(dag_report.summary)
+        for stage in dag_report.stages:
+            marker = {"passed": "ok", "failed": "XX", "skipped": "--"}[stage.status]
+            detail = f"  ({stage.skipped_reason})" if stage.skipped_reason else ""
+            print(f"  [{marker}] {stage.component_name} x{stage.attempts}{detail}")
+        return 0 if dag_report.passed else 2
 
     if args.all:
         reports = orch.run_all()
@@ -125,10 +193,45 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_list.set_defaults(func=_cmd_list)
 
+    p_lint = sub.add_parser("lint", help="Analyze a spec: cycles, orphans, undefined refs, stats.")
+    p_lint.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_lint.add_argument("--json", action="store_true", help="Emit the report as JSON.")
+    p_lint.add_argument(
+        "--strict", action="store_true", help="Exit non-zero if blocking issues (cycles) exist."
+    )
+    p_lint.set_defaults(func=_cmd_lint)
+
+    p_export = sub.add_parser("export", help="Export the spec for agents/humans.")
+    p_export.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_export.add_argument(
+        "-f",
+        "--format",
+        choices=["agents-md", "markdown", "mermaid"],
+        default="agents-md",
+        help="Output format (default: agents-md).",
+    )
+    p_export.add_argument("-o", "--output", help="Write to this path instead of stdout.")
+    p_export.add_argument("--title", default="Project", help="Document title.")
+    p_export.add_argument(
+        "--graph",
+        choices=["flows", "deps"],
+        default="flows",
+        help="For mermaid: draw flow edges or the depends_on graph.",
+    )
+    p_export.add_argument(
+        "--max-edges", type=int, default=400, help="For mermaid: cap edges (default 400)."
+    )
+    p_export.set_defaults(func=_cmd_export)
+
     p_run = sub.add_parser("run", help="Run agents over flows with verification gates.")
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_run.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_run.add_argument("--all", action="store_true", help="Run every flow.")
+    p_run.add_argument(
+        "--dag",
+        action="store_true",
+        help="Build every component once in dependency (topological) order.",
+    )
     p_run.add_argument("--max-attempts", type=int, default=3, help="Retries per stage (default 3).")
     p_run.add_argument(
         "--keep-going",
