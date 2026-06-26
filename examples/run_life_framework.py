@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from agentflow import EchoAgent, Orchestrator, Verifier, parse_file
+from agentflow import EchoAgent, Orchestrator, Verifier, lint, parse_file, to_agents_md
 
 
 def main() -> None:
@@ -23,6 +23,17 @@ def main() -> None:
     for flow in spec.flows[:5]:
         print("  " + " -> ".join(flow.stages))
     print()
+
+    # Lint surfaces structural issues an agent would otherwise trip over.
+    report = lint(spec)
+    print(
+        f"Lint: {len(report.cycles)} cycle(s), {len(report.orphans)} orphan(s), "
+        f"{len(report.undefined_references)} component(s) with undefined deps.\n"
+    )
+
+    # Export agent-ready context (the artifact a coding agent loads at repo root).
+    agents_md = to_agents_md(spec, title="Life Framework")
+    print(f"Generated AGENTS.md context ({len(agents_md)} chars).\n")
 
     # Example of enforcing an extra, project-specific contract on every node.
     def must_have_docstring(component, result):
