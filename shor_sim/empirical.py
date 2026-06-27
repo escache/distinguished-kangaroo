@@ -90,8 +90,11 @@ def run_empirical_subprocess(
 
     if parallel and len(jobs) > 1:
         workers = max_workers or os.cpu_count() or 1
+        # Chunk jobs so each worker handles a batch per IPC round-trip; mapping
+        # one tiny trial per task otherwise dominates runtime with overhead.
+        chunksize = max(1, len(jobs) // (workers * 4))
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            return list(pool.map(_trial, jobs))
+            return list(pool.map(_trial, jobs, chunksize=chunksize))
     return [_trial(job) for job in jobs]
 
 
