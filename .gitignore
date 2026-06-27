@@ -1,4 +1,3 @@
-__pycache__/
 *.py[cod]
 *.egg-info/
 .eggs/
@@ -8,3 +7,11 @@ dist/
 .venv/
 venv/
 *.log
+
+# LaTeX build artifacts
+papers/*.aux
+papers/*.bbl
+papers/*.blg
+papers/*.log
+papers/*.out
+papers/*.pdf
