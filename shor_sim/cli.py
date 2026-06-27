@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "quantum":
         est = estimate_quantum_resources(args.bits)
-        print(json.dumps(asdict(est), indent=2))
+        _print_quantum(est)
         return 0
 
     if args.command == "bench":
@@ -108,6 +108,38 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.error("unknown command")
     return 2
+
+
+def _print_quantum(est) -> None:
+    from .quantum import _fmt_time
+    b = est.bit_length
+    print(f"\nQuantum resources for {b}-bit ({b//8}-byte) integer factoring")
+    print("=" * 55)
+    print(f"  Logical qubits        : {est.logical_qubits:>12,}")
+    print(f"  Code distance (d)     : {est.code_distance:>12,}")
+    print(f"  Physical qubits       : {est.physical_qubits:>12,}")
+    print(f"  Toffoli gates (mod-exp): {est.mod_exp_gates:>12,}")
+    print(f"  QFT gates             : {est.qft_gates:>12,}")
+    print(f"  Total gates           : {est.total_gates:>12,}")
+    print(f"  Circuit depth (layers): {est.circuit_depth_toffoli:>12,}")
+    print(f"  Toffoli time (cycles) : {est.toffoli_cycles:>12.1f}")
+    print()
+    print(f"  {'Platform':<20} {'cycle':>8}  {'depth-limited':>16}  {'sequential':>16}")
+    print(f"  {'-'*20}  {'-'*8}  {'-'*16}  {'-'*16}")
+    for p in est.platforms.values():
+        print(
+            f"  {p.name:<20} {p.cycle_time_us:>6.0f}µs"
+            f"  {p.time_depth_human:>16}"
+            f"  {p.time_sequential_human:>16}"
+        )
+    print()
+    print("  depth-limited  = enough parallel T-factories to run each circuit")
+    print("                   layer in one Toffoli time (many-qubit regime).")
+    print("  sequential     = single T-factory; minimum-qubit extreme.")
+    print()
+    print("  Reference: Gidney & Ekerå (2021) estimate ~8 hr for 2048-bit RSA")
+    print("  with 20M qubits, d=27, 1µs cycles (windowed arithmetic; ~log(b)x")
+    print("  fewer gates than this textbook b³ model).")
 
 
 def _bench(args) -> int:
