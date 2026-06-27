@@ -5,8 +5,10 @@ Implements:
 * :func:`multiplicative_order` -- classical period finding for the order of
   ``a`` modulo ``N``, with two interchangeable algorithms:
 
-  - ``"bsgs"`` (default): baby-step / giant-step with iterative deepening,
-    running in ``O(sqrt(r))`` time and memory in the order ``r``;
+  - ``"bsgs"`` (default): iterative-deepening baby-step / giant-step,
+    running in ``O(sqrt(r))`` time and memory in the order ``r``, with
+    incremental baby-table extension and first-collision giant-step return
+    (GMP-accelerated arithmetic via gmpy2 when installed);
   - ``"brent"``: Brent cycle detection on the map ``x -> a * x mod N`` (whose
     cycle length equals ``ord_N(a)``), running in ``Theta(r)`` time;
 
@@ -26,6 +28,18 @@ from dataclasses import dataclass
 from .primes import randprime
 
 ORDER_METHODS = ("bsgs", "brent")
+
+# ---------------------------------------------------------------------------
+# Optional gmpy2 acceleration (GMP-backed multiprecision integers are faster
+# than CPython's bignum for the tight multiply-reduce loops in BSGS/Brent).
+# ---------------------------------------------------------------------------
+try:
+    from gmpy2 import mpz as _mpz
+
+    _HAVE_GMPY2 = True
+except ImportError:  # pragma: no cover
+    _mpz = None  # type: ignore[assignment]
+    _HAVE_GMPY2 = False
 
 
 @dataclass(frozen=True)
@@ -48,20 +62,22 @@ def _order_brent(a: int, n: int, max_steps: int | None) -> int | None:
     The sequence ``x_{i+1} = a * x_i mod n`` starting at ``x_0 = 1`` is a pure
     cycle whose length equals ``ord_n(a)``.
     """
-
-    def f(x: int) -> int:
-        return (a * x) % n
+    # Use GMP arithmetic for the hot multiply-reduce loop when available and the
+    # modulus is large enough (> 32 bits) for GMP to beat Python's fast-int path.
+    if _HAVE_GMPY2 and n.bit_length() > 32:
+        a = _mpz(a)
+        n = _mpz(n)
 
     power = lam = 1
-    tortoise = 1
-    hare = f(1)
+    tortoise = a.__class__(1)
+    hare = a % n
     steps = 0
     while tortoise != hare:
         if power == lam:
             tortoise = hare
             power *= 2
             lam = 0
-        hare = f(hare)
+        hare = a * hare % n
         lam += 1
         steps += 1
         if max_steps is not None and steps > max_steps:
@@ -70,65 +86,74 @@ def _order_brent(a: int, n: int, max_steps: int | None) -> int | None:
 
 
 def _order_bsgs(a: int, n: int, max_steps: int | None) -> int | None:
-    """Order of ``a`` mod ``n`` via baby-step/giant-step -- ``O(sqrt(r))`` time.
+    """Order of ``a`` mod ``n`` via iterative-deepening baby-step/giant-step.
 
-    We seek the least ``r > 0`` with ``a^r == 1 (mod n)``. Writing
-    ``r = i*m + j`` with ``0 <= j < m`` gives ``a^j == (a^{-m})^i``, so we tabulate
-    the baby steps ``a^0 .. a^{m-1}`` and walk the giant steps ``(a^{-m})^i`` until
-    a collision is found. ``m`` is grown by iterative deepening (doubling) so the
-    parameter need not be guessed in advance; the dominant final pass costs
-    ``O(m) = O(sqrt(r))`` modular multiplications and ``O(m)`` memory.
+    We seek the least ``r > 0`` with ``a^r ≡ 1 (mod n)``. Writing
+    ``r = i*m + j`` with ``0 <= j < m`` gives ``a^j = (a^{-m})^i``. The table
+    of baby steps ``{a^j: j}`` is extended incrementally across doubling levels
+    (never rebuilt), so total baby-step work is ``O(sqrt(r))``. The giant scan
+    returns on the first collision (provably the exact order, since all orders
+    ``< m`` are already excluded by the baby phase). Both loops run with GMP
+    arithmetic (gmpy2) when available.
 
-    Two constant-factor optimisations over the textbook form:
-
-    * the baby-step table is **extended incrementally** across deepening passes
-      rather than rebuilt from scratch, so total baby work is ``O(sqrt(r))``
-      rather than twice that; and
-    * the giant scan **returns on the first collision**. Because the baby phase
-      already excludes every order ``< m``, the smallest ``i >= 1`` collision is
-      provably ``r`` itself (any smaller ``i*m + j`` would be a positive multiple
-      of ``r`` strictly below ``r``, which is impossible).
-
-    ``max_steps`` bounds the total number of modular multiplications (returning
-    ``None`` if exceeded), mirroring the cap available for the Brent variant.
+    ``max_steps`` caps total modular multiplications; returns ``None`` if exceeded.
     """
     a %= n
-    if a == 1:  # order of 1 is 1 (for n > 1)
+    if a == 1:
         return 1
 
-    a_inv = pow(a, -1, n)  # exists since the caller guarantees gcd(a, n) == 1
+    # GMP-accelerated arithmetic: beneficial once n exceeds one Python int
+    # "digit" (30 bits); below ~32 bits the mpz call overhead outweighs the
+    # arithmetic gain so we keep native Python ints there.
+    if _HAVE_GMPY2 and n.bit_length() > 32:
+        ag, ng = _mpz(a), _mpz(n)
+    else:
+        ag, ng = a, n
+
+    a_inv = pow(a, -1, n)
     ops = 0
-    baby: dict[int, int] = {1: 0}
-    cur = a  # a^built, with built baby steps already tabulated (a^0 .. a^{built-1})
+    # Use the same type as `ag` for the sentinel 1 so dict equality works
+    # without a type mismatch (mpz == mpz is faster than mpz == int).
+    one = ag.__class__(1)
+    baby: dict = {one: 0}
+    cur = ag
     built = 1
     m = 2
+
+    # Bind frequently used names to locals to avoid repeated attribute lookups.
+    _setdefault = baby.setdefault
+    _get = baby.get
+
     while True:
-        # Extend the baby table to cover a^0 .. a^{m-1}; a small order surfaces.
+        # Extend baby table to a^0 .. a^{m-1}; catch small orders.
         while built < m:
-            if cur == 1:
-                return built  # a^built == 1 -> exact (least) order
-            baby.setdefault(cur, built)
-            cur = (cur * a) % n
+            if cur == one:
+                return built
+            _setdefault(cur, built)
+            cur = cur * ag % ng
             built += 1
             ops += 1
             if max_steps is not None and ops > max_steps:
                 return None
 
-        # Giant steps: scan (a^{-m})^i for i = 1, 2, ... and stop at first hit.
-        factor = pow(a_inv, m, n)
-        gamma = factor  # i = 1 (the i = 0 term is the trivial a^0 = 1 collision)
+        # Giant scan: first collision is provably the exact order.
+        if _HAVE_GMPY2:
+            factor = _mpz(pow(a_inv, m, n))
+        else:
+            factor = pow(a_inv, m, n)
+        gamma = factor
         i = 1
         while i <= m:
-            j = baby.get(gamma)
+            j = _get(gamma)
             if j is not None:
                 return i * m + j
-            gamma = (gamma * factor) % n
+            gamma = gamma * factor % ng
             i += 1
             ops += 1
             if max_steps is not None and ops > max_steps:
                 return None
 
-        if m * m >= n:  # the order is always < n, so it must have been found
+        if m * m >= n:
             return None
         m *= 2
 
