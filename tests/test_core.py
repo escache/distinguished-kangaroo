@@ -11,34 +11,72 @@ from shor_sim.core import (
 from shor_sim.primes import is_prime
 
 
-def test_multiplicative_order_basic():
+@pytest.mark.parametrize("method", ["bsgs", "brent"])
+def test_multiplicative_order_basic(method):
     # ord_15(2) = 4 since 2^4 = 16 = 1 mod 15.
-    assert multiplicative_order(2, 15) == 4
+    assert multiplicative_order(2, 15, method=method) == 4
     # ord_7(3) = 6.
-    assert multiplicative_order(3, 7) == 6
+    assert multiplicative_order(3, 7, method=method) == 6
     # ord_11(10) = 2 since 10^2 = 100 = 1 mod 11.
-    assert multiplicative_order(10, 11) == 2
+    assert multiplicative_order(10, 11, method=method) == 2
 
 
-def test_multiplicative_order_non_coprime():
-    assert multiplicative_order(6, 9) is None
+@pytest.mark.parametrize("method", ["bsgs", "brent"])
+def test_multiplicative_order_non_coprime(method):
+    assert multiplicative_order(6, 9, method=method) is None
 
 
-def test_multiplicative_order_step_cap():
+@pytest.mark.parametrize("method", ["bsgs", "brent"])
+def test_multiplicative_order_step_cap(method):
     # A tiny cap forces an early give-up on a large order.
-    assert multiplicative_order(3, 7, max_steps=1) is None
+    assert multiplicative_order(3, 7, max_steps=1, method=method) is None
 
 
-def test_order_matches_definition_small():
+def test_unknown_order_method():
+    with pytest.raises(ValueError):
+        multiplicative_order(2, 15, method="nope")
+
+
+@pytest.mark.parametrize("method", ["bsgs", "brent"])
+def test_order_matches_definition_small(method):
     for n in range(3, 60, 2):
         for a in range(2, n):
             if math.gcd(a, n) != 1:
                 continue
-            r = multiplicative_order(a, n)
+            r = multiplicative_order(a, n, method=method)
             assert r is not None
             assert pow(a, r, n) == 1
             # r is the *minimal* such exponent.
             assert all(pow(a, k, n) != 1 for k in range(1, r))
+
+
+def test_order_methods_agree_on_larger_n():
+    rng = random.Random(99)
+    n = generate_semiprime(22, rng=rng)
+    for _ in range(25):
+        a = rng.randrange(2, n - 1)
+        if math.gcd(a, n) != 1:
+            continue
+        r_bsgs = multiplicative_order(a, n, method="bsgs")
+        r_brent = multiplicative_order(a, n, method="brent")
+        assert r_bsgs == r_brent
+        assert r_bsgs is not None and pow(a, r_bsgs, n) == 1
+
+
+def test_bsgs_handles_large_order_without_full_traversal():
+    # A prime modulus where ord_p(a) is large; a tight step budget that is far
+    # below the order would defeat Brent's Theta(r) walk but suffices for BSGS.
+    p = 2_000_003  # prime
+    a = 5
+    order = multiplicative_order(a, p, method="bsgs")
+    assert order is not None and pow(a, order, p) == 1
+    # BSGS finds it within O(sqrt(order)) work; a budget << order still succeeds.
+    budget = 20_000  # >> sqrt(p) ~ 1415 but << p
+    assert multiplicative_order(a, p, max_steps=budget, method="bsgs") == order
+    # Brent, walking the whole cycle, is capped out by the same small budget
+    # whenever the order exceeds it.
+    if order > budget:
+        assert multiplicative_order(a, p, max_steps=budget, method="brent") is None
 
 
 @pytest.mark.parametrize("n", [15, 21, 35, 33, 77, 91, 143])
