@@ -140,6 +140,55 @@ est = estimate_quantum_resources(2048)
 print(est.logical_qubits, est.physical_qubits)
 ```
 
+## Benchmarks
+
+A reproducible benchmark script lives in `benchmarks/benchmark.py`:
+
+```bash
+python benchmarks/benchmark.py                 # both tables (plain text)
+python benchmarks/benchmark.py --markdown      # GitHub-flavoured markdown
+python benchmarks/benchmark.py --which order   # order-finding table only
+python benchmarks/benchmark.py --which loop    # loop-timing table only
+python benchmarks/benchmark.py --seed 2026 --samples 25
+```
+
+Representative results (single VM, `--seed 2026 --samples 25`; absolute numbers
+vary with hardware, but the trends and ratios are stable):
+
+### Order finding: mean wall-clock per order computation
+
+Brent is `Theta(r)` so it is only timed up to 26 bits; beyond that it would walk
+cycles of hundreds of millions of elements. Both methods are asserted to return
+identical orders wherever compared. The BSGS column tracks the *actual* order
+`r` of the sampled semiprime (cost is `O(sqrt(r))`), not bit length directly, so
+it is not strictly monotonic.
+
+| bits | N | bases | BSGS ms/order | Brent ms/order | speedup |
+| --- | --- | --- | --- | --- | --- |
+| 16 | 35909 | 25 | 0.021 | 0.957 | 46x |
+| 20 | 597557 | 25 | 0.115 | 26.867 | 234x |
+| 24 | 12429713 | 25 | 0.337 | 294.843 | 876x |
+| 26 | 47790079 | 25 | 0.201 | 84.350 | 420x |
+| 28 | 136899019 | 25 | 2.215 | (intractable) | - |
+| 30 | 651756533 | 25 | 2.522 | (intractable) | - |
+| 32 | 2606706131 | 25 | 1.457 | (intractable) | - |
+| 34 | 9754082929 | 25 | 18.228 | (intractable) | - |
+| 36 | 48966408641 | 25 | 65.481 | (intractable) | - |
+
+### Self-improving loop: per-generation empirical time (30 trials x 5 passes)
+
+Parallelism is a net loss at small sizes (per-trial work is tiny, so process-pool
+IPC dominates) but climbs toward the core count as the order-finding work grows.
+
+| bits | serial ms | parallel ms | parallel speedup |
+| --- | --- | --- | --- |
+| 20 | 17.5 | 18.6 | 0.94x |
+| 24 | 57.9 | 27.2 | 2.13x |
+| 28 | 242.0 | 85.2 | 2.84x |
+| 30 | 371.2 | 123.0 | 3.02x |
+| 32 | 1019.7 | 295.0 | 3.46x |
+| 34 | 5113.8 | 1412.9 | 3.62x |
+
 ## Package layout
 
 | Module | Responsibility |
