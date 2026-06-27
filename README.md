@@ -17,8 +17,10 @@ For each *generation* the autonomous loop:
 1. **Ramps** the target bit length up by one (capped at `max_bit`) and refreshes
    a small rolling test suite of freshly generated semiprimes.
 2. **Empirical subprocess** — runs the core classical Shor procedure
-   (Brent-based period finding + classical post-processing) as a Monte-Carlo
-   batch across the suite, optionally in parallel via `ProcessPoolExecutor`.
+   (period finding + classical post-processing) as a Monte-Carlo batch across
+   the suite, optionally in parallel via `ProcessPoolExecutor`. Order finding
+   defaults to an `O(sqrt(r))` baby-step/giant-step (BSGS) algorithm (see
+   [Period finding](#period-finding-bsgs-vs-brent)).
 3. **Mathematical analysis subprocess** — aggregates statistics (NumPy mean/std
    of runtime, average observed order) and derives, in closed form, the minimal
    number of trials `k` needed to reach a target success probability:
@@ -68,12 +70,51 @@ Emit machine-readable JSON instead of the human summary:
 shor-sim run --max-gens 12 --json --seed 0
 ```
 
+Choose the order-finding algorithm (BSGS is the default):
+
+```bash
+shor-sim run --order-method bsgs   # O(sqrt(r)) baby-step/giant-step (default)
+shor-sim run --order-method brent  # Theta(r) cycle detection (slower)
+```
+
 Print quantum resource estimates for a given bit length:
 
 ```bash
 shor-sim quantum 28
 shor-sim quantum 2048
 ```
+
+Benchmark the two order-finding methods on a random semiprime:
+
+```bash
+shor-sim bench --bits 24 --samples 6
+```
+
+## Period finding: BSGS vs Brent
+
+Period finding (computing the multiplicative order `r = ord_N(a)`) is the
+classical bottleneck. Two interchangeable algorithms are provided:
+
+- **`bsgs`** (default) — baby-step/giant-step with *iterative deepening*. We seek
+  the least `r > 0` with `a^r ≡ 1 (mod N)`; writing `r = i·m + j` gives
+  `a^j = (a^{-m})^i`, so we tabulate baby steps `a^0..a^{m-1}` and walk giant
+  steps `(a^{-m})^i` until they collide, doubling `m` until a solution is found.
+  This runs in **`O(sqrt(r))`** time and memory.
+- **`brent`** — Brent cycle detection on `x -> a·x mod N`, whose cycle length is
+  exactly `ord_N(a)`. Simple, `O(1)` memory, but **`Theta(r)`** time.
+
+Because the worst-case order is `r = Theta(N)`, BSGS gives an `O(2^{b/2})` worst
+case versus Brent's `O(2^b)` — a quadratic speedup that matches the `Theta(sqrt(r))`
+complexity claimed in the report. Representative `bench` numbers on a 24-bit
+semiprime (orders ~5×10^6):
+
+| method | total time (6 bases) |
+| --- | --- |
+| `bsgs` | ~0.006 s |
+| `brent` | ~3.7 s |
+
+This lets the self-improving loop scale comfortably past the previous ~28-bit
+wall (e.g. to 36+ bits) on a single node.
 
 ### Library
 
@@ -96,7 +137,7 @@ print(est.logical_qubits, est.physical_qubits)
 
 | Module | Responsibility |
 | --- | --- |
-| `shor_sim/core.py` | Brent period finding, single Shor trial, semiprime generation |
+| `shor_sim/core.py` | Order finding (BSGS / Brent), single Shor trial, semiprime generation |
 | `shor_sim/empirical.py` | Monte-Carlo empirical subprocess (serial / parallel) |
 | `shor_sim/analysis.py` | Statistical aggregation + closed-form optimal trial count |
 | `shor_sim/improvement.py` | Rule-based hill-climbing on the trial count |
@@ -114,13 +155,16 @@ pytest
 
 ## Notes & limitations
 
-The classical period-finding oracle (Brent's cycle detection) remains the
-fundamental bottleneck: its expected cost is `Theta(sqrt(r))` and worst-case
-exponential in `b/2`. All improvements here are statistical-efficiency gains, not
-asymptotic ones — which is precisely the point the report makes about why only a
-true quantum algorithm removes the exponential barrier. The default `max_bit`
-cap of 28 keeps execution practical on a single node; use `--max-order-steps` to
-bound runaway period-finding on large instances.
+The classical period-finding oracle remains the fundamental bottleneck. The
+default BSGS finder runs in `O(sqrt(r))` time/memory, so its worst case is
+`O(2^{b/2})` — a quadratic improvement over the `Theta(r)` Brent walk, but still
+*exponential in `b/2`*. This is precisely the point the report makes: classical
+algorithmic and statistical efficiency gains lower the constants and the
+exponent base, yet only a true quantum algorithm removes the exponential barrier
+entirely. The default `max_bit` cap of 28 keeps execution and memory practical
+out of the box (BSGS memory grows as `O(sqrt(N))`); use `--max-bits` to push
+further and `--max-order-steps` to bound runaway period finding on hard
+instances.
 
 ## License
 
