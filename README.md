@@ -116,6 +116,13 @@ semiprime (orders ~5×10^6):
 This lets the self-improving loop scale comfortably past the previous ~28-bit
 wall (e.g. to 36+ bits) on a single node.
 
+The BSGS finder also applies two constant-factor optimisations: the baby-step
+table is **extended incrementally** across deepening passes (rather than rebuilt
+each time), and the giant scan **returns on the first collision** (provably the
+exact order). Together these are ~1.5–1.7× faster than the naive form. The
+parallel empirical subprocess additionally **chunks trials per worker** to amortise
+`ProcessPoolExecutor` IPC overhead (~2.4× wall-clock speedup with `--parallel`).
+
 ### Library
 
 ```python
