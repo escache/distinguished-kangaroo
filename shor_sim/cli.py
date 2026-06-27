@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
+import time
 from dataclasses import asdict
 
+from .core import ORDER_METHODS, generate_semiprime, multiplicative_order
 from .loop import self_improving_shor
 from .quantum import estimate_quantum_resources
 
@@ -32,7 +35,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "--max-order-steps",
         type=int,
         default=None,
-        help="cap on Brent period-finding steps per trial",
+        help="cap on period-finding work per trial",
+    )
+    run.add_argument(
+        "--order-method",
+        choices=ORDER_METHODS,
+        default="bsgs",
+        help="order-finding algorithm (default: bsgs, O(sqrt(r)))",
     )
     run.add_argument("--seed", type=int, default=None)
     run.add_argument("--json", action="store_true", help="emit JSON history")
@@ -41,6 +50,14 @@ def _build_parser() -> argparse.ArgumentParser:
         "quantum", help="print quantum resource estimates for a bit length"
     )
     quantum.add_argument("bits", type=int)
+
+    bench = sub.add_parser(
+        "bench",
+        help="benchmark order-finding methods on a random semiprime",
+    )
+    bench.add_argument("--bits", type=int, default=24)
+    bench.add_argument("--samples", type=int, default=5)
+    bench.add_argument("--seed", type=int, default=None)
 
     return parser
 
@@ -54,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(asdict(est), indent=2))
         return 0
 
+    if args.command == "bench":
+        return _bench(args)
+
     if args.command == "run":
         history, params = self_improving_shor(
             initial_bit_length=args.initial_bits,
@@ -64,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             suite_window=args.suite_window,
             parallel=args.parallel,
             max_order_steps=args.max_order_steps,
+            order_method=args.order_method,
             seed=args.seed,
             verbose=not args.json,
         )
@@ -87,6 +108,39 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.error("unknown command")
     return 2
+
+
+def _bench(args) -> int:
+    """Compare order-finding methods on random coprime bases of a semiprime."""
+    import math
+
+    rng = random.Random(args.seed)
+    n = generate_semiprime(args.bits, rng=rng)
+    bases = []
+    while len(bases) < args.samples:
+        a = rng.randrange(2, n - 1)
+        if math.gcd(a, n) == 1:
+            bases.append(a)
+
+    print(f"benchmark: N={n} ({n.bit_length()} bits), {len(bases)} bases\n")
+    header = f"{'method':>6} | {'total time (s)':>14} | {'orders':>30}"
+    print(header)
+    print("-" * len(header))
+
+    reference = None
+    for method in ORDER_METHODS:
+        start = time.perf_counter()
+        orders = [multiplicative_order(a, n, method=method) for a in bases]
+        elapsed = time.perf_counter() - start
+        shown = ", ".join(str(o) for o in orders[:4]) + (
+            ", ..." if len(orders) > 4 else ""
+        )
+        print(f"{method:>6} | {elapsed:>14.4f} | {shown:>30}")
+        if reference is None:
+            reference = orders
+        elif orders != reference:
+            print("  WARNING: methods disagree on computed orders!")
+    return 0
 
 
 if __name__ == "__main__":  # pragma: no cover

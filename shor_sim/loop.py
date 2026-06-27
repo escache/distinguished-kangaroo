@@ -56,6 +56,7 @@ def self_improving_shor(
     suite_window: int = 3,
     parallel: bool = False,
     max_order_steps: int | None = None,
+    order_method: str = "bsgs",
     seed: int | None = None,
     verbose: bool = False,
 ) -> tuple[list[GenerationRecord], Parameters]:
@@ -79,7 +80,9 @@ def self_improving_shor(
     parallel:
         Whether the empirical subprocess uses a process pool.
     max_order_steps:
-        Optional cap on Brent period-finding steps per trial.
+        Optional cap on period-finding work per trial.
+    order_method:
+        Order-finding algorithm to use (``"bsgs"`` or ``"brent"``).
     seed:
         Base RNG seed for reproducibility.
     verbose:
@@ -108,6 +111,7 @@ def self_improving_shor(
             params.trials,
             parallel=parallel,
             max_order_steps=max_order_steps,
+            order_method=order_method,
             seed=rng.randrange(2**31),
         )
         analysis = analyse(records, p_target=p_target)

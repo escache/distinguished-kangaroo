@@ -28,10 +28,12 @@ class EmpiricalRecord:
     reason: str
 
 
-def _trial(args: tuple[int, int, int | None]) -> EmpiricalRecord:
-    n, seed, max_order_steps = args
+def _trial(args: tuple[int, int, int | None, str]) -> EmpiricalRecord:
+    n, seed, max_order_steps, order_method = args
     rng = random.Random(seed)
-    result = factor_with_shor(n, rng=rng, max_order_steps=max_order_steps)
+    result = factor_with_shor(
+        n, rng=rng, max_order_steps=max_order_steps, order_method=order_method
+    )
     return EmpiricalRecord(
         n=result.n,
         success=result.success,
@@ -49,6 +51,7 @@ def run_empirical_subprocess(
     parallel: bool = False,
     max_workers: int | None = None,
     max_order_steps: int | None = None,
+    order_method: str = "bsgs",
     seed: int | None = None,
 ) -> list[EmpiricalRecord]:
     """Execute ``trials`` Shor attempts against every ``N`` in ``test_suite``.
@@ -64,8 +67,10 @@ def run_empirical_subprocess(
     max_workers:
         Worker count for the process pool (defaults to ``os.cpu_count()``).
     max_order_steps:
-        Optional cap on Brent period-finding steps, preventing runaway runtime on
-        large bit lengths.
+        Optional cap on period-finding work, preventing runaway runtime on large
+        bit lengths.
+    order_method:
+        Order-finding algorithm to use (``"bsgs"`` or ``"brent"``).
     seed:
         Base seed for reproducibility; per-trial seeds are derived from it.
     """
@@ -73,10 +78,12 @@ def run_empirical_subprocess(
         raise ValueError("trials must be positive")
 
     base_rng = random.Random(seed)
-    jobs: list[tuple[int, int, int | None]] = []
+    jobs: list[tuple[int, int, int | None, str]] = []
     for n in test_suite:
         for _ in range(trials):
-            jobs.append((n, base_rng.randrange(2**31), max_order_steps))
+            jobs.append(
+                (n, base_rng.randrange(2**31), max_order_steps, order_method)
+            )
 
     if not jobs:
         return []
