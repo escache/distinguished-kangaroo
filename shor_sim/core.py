@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 import random
+import time
 from dataclasses import dataclass
 
 from .primes import randprime
@@ -78,6 +79,16 @@ def _order_bsgs(a: int, n: int, max_steps: int | None) -> int | None:
     parameter need not be guessed in advance; the dominant final pass costs
     ``O(m) = O(sqrt(r))`` modular multiplications and ``O(m)`` memory.
 
+    Two constant-factor optimisations over the textbook form:
+
+    * the baby-step table is **extended incrementally** across deepening passes
+      rather than rebuilt from scratch, so total baby work is ``O(sqrt(r))``
+      rather than twice that; and
+    * the giant scan **returns on the first collision**. Because the baby phase
+      already excludes every order ``< m``, the smallest ``i >= 1`` collision is
+      provably ``r`` itself (any smaller ``i*m + j`` would be a positive multiple
+      of ``r`` strictly below ``r``, which is impossible).
+
     ``max_steps`` bounds the total number of modular multiplications (returning
     ``None`` if exceeded), mirroring the cap available for the Brent variant.
     """
@@ -87,36 +98,35 @@ def _order_bsgs(a: int, n: int, max_steps: int | None) -> int | None:
 
     a_inv = pow(a, -1, n)  # exists since the caller guarantees gcd(a, n) == 1
     ops = 0
+    baby: dict[int, int] = {1: 0}
+    cur = a  # a^built, with built baby steps already tabulated (a^0 .. a^{built-1})
+    built = 1
     m = 2
     while True:
-        # Baby steps: tabulate a^0, a^1, ..., a^{m-1}; a small order surfaces here.
-        baby: dict[int, int] = {}
-        cur = 1
-        for j in range(m):
-            if j > 0 and cur == 1:
-                return j  # a^j == 1 -> exact (least) order below m
-            baby.setdefault(cur, j)
+        # Extend the baby table to cover a^0 .. a^{m-1}; a small order surfaces.
+        while built < m:
+            if cur == 1:
+                return built  # a^built == 1 -> exact (least) order
+            baby.setdefault(cur, built)
             cur = (cur * a) % n
+            built += 1
             ops += 1
             if max_steps is not None and ops > max_steps:
                 return None
 
-        # Giant steps: scan (a^{-m})^i and record the least positive collision.
+        # Giant steps: scan (a^{-m})^i for i = 1, 2, ... and stop at first hit.
         factor = pow(a_inv, m, n)
-        gamma = 1
-        best: int | None = None
-        for i in range(m + 1):
+        gamma = factor  # i = 1 (the i = 0 term is the trivial a^0 = 1 collision)
+        i = 1
+        while i <= m:
             j = baby.get(gamma)
             if j is not None:
-                r = i * m + j
-                if r > 0 and (best is None or r < best):
-                    best = r
+                return i * m + j
             gamma = (gamma * factor) % n
+            i += 1
             ops += 1
             if max_steps is not None and ops > max_steps:
                 return None
-        if best is not None:
-            return best
 
         if m * m >= n:  # the order is always < n, so it must have been found
             return None
@@ -200,8 +210,6 @@ def factor_with_shor(
     classical post-processing via ``gcd(a^{r/2} +/- 1, N)``. The order-finding
     algorithm is selectable via ``order_method`` (``"bsgs"`` or ``"brent"``).
     """
-    import time
-
     rng = rng or random.Random()
     start = time.perf_counter()
 
