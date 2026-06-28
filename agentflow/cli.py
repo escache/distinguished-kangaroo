@@ -21,6 +21,9 @@ from .exporters import to_agents_md, to_markdown, to_mermaid
 from .harness import Harness
 from .orchestrator import Orchestrator
 from .parser import parse_file
+from .runbook import load as load_runbook
+from .runner import RunbookRunner
+from .runstore import RunStore
 from .scaffold import write_package
 from .schema import Spec
 
@@ -190,6 +193,73 @@ def _cmd_agent(args: argparse.Namespace) -> int:
     return 0 if report.achieved else 2
 
 
+def _cmd_runbook(args: argparse.Namespace) -> int:
+    runbook = load_runbook(args.input)
+    problems = runbook.validate()
+    if problems:
+        print("Invalid runbook:", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    if args.validate_only:
+        print(f"OK: {runbook.name} ({len(runbook.steps)} steps)")
+        return 0
+
+    store = RunStore(args.store)
+    runner = RunbookRunner(
+        store=store,
+        max_attempts=args.max_attempts,
+        stop_on_failure=not args.keep_going,
+    )
+    record = runner.run(runbook, goal=args.goal or "")
+    print(record.summary)
+    marker = {"passed": "ok", "failed": "XX", "skipped": "--"}
+    for outcome in record.outcomes:
+        detail = ""
+        if outcome.result and outcome.result.error:
+            detail = f"  ({outcome.result.error})"
+        elif outcome.reason:
+            detail = f"  ({outcome.reason})"
+        print(f"  [{marker[outcome.status]}] {outcome.action} x{outcome.attempts}{detail}")
+    print(f"\nPersisted to {args.store} as run {record.run_id}")
+    store.close()
+    return 0 if record.passed else 2
+
+
+def _cmd_runs(args: argparse.Namespace) -> int:
+    store = RunStore(args.store)
+    try:
+        if args.id:
+            run = store.get_run(args.id)
+            if not run:
+                print(f"No run {args.id!r} in {args.store}", file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(run, indent=2))
+                return 0
+            dur = run.get("duration_s")
+            print(f"Run {run['id']}  runbook={run['runbook']}  status={run['status']}", end="")
+            print(f"  duration={dur}s" if dur is not None else "")
+            if run.get("goal"):
+                print(f"Goal: {run['goal']}")
+            for step in run.get("steps", []):
+                print(f"  [{step['status']}] {step['action']} ({step.get('type')}) x{step['attempts']}", end="")
+                print(f"  err={step['error']}" if step.get("error") else "")
+        elif args.stats:
+            print(json.dumps(store.stats(), indent=2))
+        else:
+            runs = store.list_runs(status=args.status, limit=args.limit)
+            if not runs:
+                print("No runs recorded.")
+            for run in runs:
+                dur = run.get("duration_s")
+                dur_s = f"{dur}s" if dur is not None else "-"
+                print(f"{run['id']}  {run['status']:<8}  {run['runbook']:<24}  {dur_s}")
+    finally:
+        store.close()
+    return 0
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
     orch = Orchestrator(
@@ -346,6 +416,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_agent.add_argument("--trace", action="store_true", help="Print the run timeline.")
     p_agent.set_defaults(func=_cmd_agent)
+
+    p_runbook = sub.add_parser(
+        "runbook", help="Execute a runbook (real shell/http/check steps) and persist the run."
+    )
+    p_runbook.add_argument("input", help="Path to a runbook (.json, or .yaml with pyyaml).")
+    p_runbook.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
+    p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")
+    p_runbook.add_argument("--max-attempts", type=int, default=1, help="Retries per step.")
+    p_runbook.add_argument("--keep-going", action="store_true", help="Continue after a step fails.")
+    p_runbook.add_argument("--validate-only", action="store_true", help="Validate without running.")
+    p_runbook.set_defaults(func=_cmd_runbook)
+
+    p_runs = sub.add_parser("runs", help="Query persisted runs (the audit trail).")
+    p_runs.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
+    p_runs.add_argument("--id", help="Show a single run by id.")
+    p_runs.add_argument("--status", help="Filter list by status (running/passed/failed).")
+    p_runs.add_argument("--limit", type=int, default=50, help="Max runs to list.")
+    p_runs.add_argument("--stats", action="store_true", help="Show aggregate stats.")
+    p_runs.add_argument("--json", action="store_true", help="JSON output (with --id).")
+    p_runs.set_defaults(func=_cmd_runs)
 
     p_run = sub.add_parser("run", help="Run code-gen agents over flows with verification gates.")
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
