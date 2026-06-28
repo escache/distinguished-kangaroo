@@ -26,6 +26,9 @@ ProcessRegistry  (one process function per stage/action)
    │  harness (run flows / DAG, with guards · retries · tracing)
    ▼
  Agent  (plan a goal → actions → drive the harness → re-plan on failure)
+
+ ── or, the productizable vertical ──
+Runbook (typed shell/http/check steps) → Harness → RunStore (persisted, queryable audit trail)
 ```
 
 Everything is **dependency-free** and runs fully offline/deterministically, so it
@@ -136,10 +139,62 @@ harness = Harness(spec, guard=guard, max_attempts=3)
 - **Planning:** `LLMPlanner(complete)` — the model picks actions; choices are
   validated against the registry and fall back to `FlowPlanner` on error.
 
+## Runbooks: the productizable wedge
+
+The generic harness is the engine; **runbooks** are the vertical that's worth
+money. A runbook is a concrete operational process (deploy, incident response,
+compliance check) written as ordered, typed, *real* steps — and every run is
+persisted to a queryable **audit trail** (the embryo of a system-of-record and
+the seed of a data flywheel).
+
+Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
+`noop`. Steps write structured output to the shared context, so later steps and
+`check` gates can reference earlier results via dotted paths (`build.exit`,
+`health.status`).
+
+```jsonc
+// examples/deploy_runbook.json (excerpt)
+{
+  "name": "deploy_service",
+  "steps": [
+    { "id": "run_tests", "type": "shell", "params": { "cmd": "pytest -q" } },
+    { "id": "tests_passed", "type": "check",
+      "params": { "ref": "run_tests.exit", "op": "equals", "value": 0 } },
+    { "id": "deploy", "type": "shell", "params": { "cmd": "./deploy.sh" } },
+    { "id": "health", "type": "http",
+      "params": { "url": "https://svc/health", "expect_status": 200 } }
+  ]
+}
+```
+
+```bash
+# Execute a runbook; every step is gated, retried, and persisted
+python -m agentflow runbook examples/deploy_runbook.json --store runs.db --goal "ship 1.4.2"
+
+# Query the audit trail
+python -m agentflow runs --store runs.db                 # list runs
+python -m agentflow runs --store runs.db --id <run_id>   # full step-by-step detail
+python -m agentflow runs --store runs.db --stats         # aggregate + flaky-action stats
+```
+
+```python
+from agentflow import load_runbook, RunbookRunner, RunStore
+
+store = RunStore("runs.db")
+record = RunbookRunner(store=store).run(load_runbook("examples/deploy_runbook.json"))
+print(record.summary)                 # run <id> [passed]: 4 passed, ...
+print(store.get_run(record.run_id))   # durable, queryable audit record
+```
+
+Why this is the wedge: the verification gates + retries + **persisted, queryable
+run history** are exactly what regulated/ops teams can't get from "just prompt an
+LLM" — and the accumulated run data is what compounds into a moat.
+
 ## Demo
 
 ```bash
-python examples/run_life_framework.py
+python examples/run_life_framework.py   # the spec → harness → agent pipeline
+python examples/run_runbook.py          # the runbook wedge + audit trail
 ```
 
 On the bundled `specs/life_framework.txt` this recovers **384 components / 486
@@ -162,9 +217,14 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/agent.py` | Tools + planners + `HarnessAgent` loop |
 | `agentflow/agents.py` | Code-gen `Agent` / `EchoAgent` / `LLMAgent` / `Verifier` |
 | `agentflow/orchestrator.py` | Code-gen flow + DAG runner |
-| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run` |
+| `agentflow/steptypes.py` | Real step types: `shell` / `http` / `check` / `set` / `noop` |
+| `agentflow/runbook.py` | Runbook format → compiles to Spec + real process registry |
+| `agentflow/runstore.py` | SQLite audit trail (persist + query runs/steps) |
+| `agentflow/runner.py` | `RunbookRunner`: execute via harness, persist each step |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs` |
 | `specs/life_framework.txt` | Source notes used in the demo |
-| `tests/` | 45 tests across parser, analysis, exporters, scaffold, harness, agent |
+| `examples/deploy_runbook.json` | Example runbook |
+| `tests/` | 58 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook |
 
 ## Two layers, on purpose
 
@@ -177,7 +237,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 ## Tests
 
 ```bash
-python -m pytest -q     # 45 passed
+python -m pytest -q     # 58 passed
 ```
 
 ## Design notes / limitations

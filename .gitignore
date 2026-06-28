@@ -11,3 +11,5 @@ venv/
 run_report.json
 spec.json
 generated/
+*.db
+runs.db
