@@ -13,11 +13,15 @@ import argparse
 import json
 import sys
 
+from .agent import DagPlanner, FlowPlanner, HarnessAgent
 from .agents import EchoAgent, Verifier
 from .analysis import CycleError, lint
+from .context import RunContext
 from .exporters import to_agents_md, to_markdown, to_mermaid
+from .harness import Harness
 from .orchestrator import Orchestrator
 from .parser import parse_file
+from .scaffold import write_package
 from .schema import Spec
 
 
@@ -108,6 +112,82 @@ def _cmd_export(args: argparse.Namespace) -> int:
     else:
         print(text)
     return 0
+
+
+def _cmd_scaffold(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.input)
+    summary = write_package(spec, args.output, package_name=args.package)
+    print(
+        f"Generated {summary['processes']} process functions "
+        f"({summary['actions']} action names) across {summary['modules']} modules."
+    )
+    print(f"Package: {summary['package']}")
+    print(f"Files written: {len(summary['files'])}")
+    return 0
+
+
+def _print_outcomes(outcomes) -> None:
+    marker = {"passed": "ok", "failed": "XX", "skipped": "--"}
+    for outcome in outcomes:
+        detail = f"  ({outcome.reason})" if outcome.reason else ""
+        print(f"  [{marker[outcome.status]}] {outcome.action} x{outcome.attempts}{detail}")
+
+
+def _cmd_harness(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.input)
+    harness = Harness(
+        spec,
+        max_attempts=args.max_attempts,
+        stop_on_failure=not args.keep_going,
+    )
+    ctx = RunContext()
+
+    if args.dag:
+        try:
+            report = harness.run_dag(ctx)
+        except CycleError as exc:
+            print(f"Cannot run DAG: {exc}", file=sys.stderr)
+            return 1
+    elif args.flow:
+        report = harness.run_flow(args.flow, ctx)
+    else:
+        if not spec.flows:
+            print("No flows found in spec.", file=sys.stderr)
+            return 1
+        report = harness.run_flow(spec.flows[0], ctx)
+
+    print(report.summary)
+    _print_outcomes(report.outcomes)
+    if args.trace:
+        print("\n--- trace ---")
+        print(harness.tracer.timeline())
+    return 0 if report.passed else 2
+
+
+def _cmd_agent(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.input)
+    harness = Harness(
+        spec,
+        max_attempts=args.max_attempts,
+        stop_on_failure=not args.keep_going,
+    )
+    planner = DagPlanner() if args.planner == "dag" else FlowPlanner()
+    agent = HarnessAgent(harness, planner=planner, max_replans=args.max_replans)
+
+    try:
+        report = agent.achieve(args.goal)
+    except CycleError as exc:
+        print(f"Planning failed: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Goal: {args.goal}")
+    print(f"Plan: {' -> '.join(report.plan) or '(empty)'}")
+    print(report.summary)
+    _print_outcomes(report.outcomes)
+    if args.trace:
+        print("\n--- trace ---")
+        print(harness.tracer.timeline())
+    return 0 if report.achieved else 2
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
@@ -223,7 +303,51 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_export.set_defaults(func=_cmd_export)
 
-    p_run = sub.add_parser("run", help="Run agents over flows with verification gates.")
+    p_scaffold = sub.add_parser(
+        "scaffold", help="Generate a process function for every stage/action (editable package)."
+    )
+    p_scaffold.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_scaffold.add_argument(
+        "-o", "--output", default="generated", help="Output directory (default: generated)."
+    )
+    p_scaffold.add_argument("--package", default="processes", help="Package name (default: processes).")
+    p_scaffold.set_defaults(func=_cmd_scaffold)
+
+    p_harness = sub.add_parser(
+        "harness", help="Execute process functions over a flow or the dependency DAG."
+    )
+    p_harness.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_harness.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
+    p_harness.add_argument(
+        "--dag", action="store_true", help="Run every component in dependency order."
+    )
+    p_harness.add_argument("--max-attempts", type=int, default=3, help="Retries per action.")
+    p_harness.add_argument(
+        "--keep-going", action="store_true", help="Continue after an action fails."
+    )
+    p_harness.add_argument("--trace", action="store_true", help="Print the run timeline.")
+    p_harness.set_defaults(func=_cmd_harness)
+
+    p_agent = sub.add_parser(
+        "agent", help="Plan a goal into actions and drive the harness to achieve it."
+    )
+    p_agent.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_agent.add_argument("--goal", required=True, help="Natural-language goal to achieve.")
+    p_agent.add_argument(
+        "--planner",
+        choices=["flow", "dag"],
+        default="flow",
+        help="Planning strategy (default: flow).",
+    )
+    p_agent.add_argument("--max-attempts", type=int, default=3, help="Retries per action.")
+    p_agent.add_argument("--max-replans", type=int, default=1, help="Re-plans allowed on failure.")
+    p_agent.add_argument(
+        "--keep-going", action="store_true", help="Continue after an action fails."
+    )
+    p_agent.add_argument("--trace", action="store_true", help="Print the run timeline.")
+    p_agent.set_defaults(func=_cmd_agent)
+
+    p_run = sub.add_parser("run", help="Run code-gen agents over flows with verification gates.")
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_run.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_run.add_argument("--all", action="store_true", help="Run every flow.")

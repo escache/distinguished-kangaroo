@@ -17,6 +17,20 @@ from .analysis import (
     dependency_graph,
 )
 from .exporters import to_agents_md, to_markdown, to_mermaid
+from .context import RunContext, ProcessResult
+from .registry import ProcessRegistry, ProcessFn
+from .scaffold import build_catalog, generate_registry, write_package, CatalogEntry
+from .tracing import Tracer, Event
+from .harness import Harness, HarnessReport, ActionOutcome
+from .agent import (
+    HarnessAgent,
+    AgentRunReport,
+    Tool,
+    toolbox,
+    FlowPlanner,
+    DagPlanner,
+    LLMPlanner,
+)
 
 __all__ = [
     "Component",
@@ -43,6 +57,27 @@ __all__ = [
     "to_agents_md",
     "to_markdown",
     "to_mermaid",
+    # harness framework
+    "RunContext",
+    "ProcessResult",
+    "ProcessRegistry",
+    "ProcessFn",
+    "build_catalog",
+    "generate_registry",
+    "write_package",
+    "CatalogEntry",
+    "Tracer",
+    "Event",
+    "Harness",
+    "HarnessReport",
+    "ActionOutcome",
+    "HarnessAgent",
+    "AgentRunReport",
+    "Tool",
+    "toolbox",
+    "FlowPlanner",
+    "DagPlanner",
+    "LLMPlanner",
 ]
 
 __version__ = "0.1.0"
