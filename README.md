@@ -47,6 +47,46 @@ code-gen, `LLMPlanner` for the agent loop).
 | **HarnessAgent** | Plans a natural-language goal into an ordered list of actions (via a `Planner`) and drives the harness to achieve it, re-planning on failure. |
 | **Tracer** | Structured, ordered events → human timeline or JSON. |
 
+## Quick start (configured)
+
+The repo ships with **`agentflow.toml`** — configure once, use everywhere.
+
+```bash
+make setup          # install, seed runbooks, write dashboard.html
+make dashboard      # live dashboard on port 8000 (forward in Cursor Ports)
+```
+
+Or step by step:
+
+```bash
+pip install -e ".[dev]"
+python -m agentflow setup
+python -m agentflow dashboard --serve    # http://127.0.0.1:8000
+open dashboard.html                      # static preview
+```
+
+### `agentflow.toml` (edit to taste)
+
+```toml
+[store]
+path = "data/runs.db"
+
+[dashboard]
+title = "Ops Run History"
+host = "0.0.0.0"          # use 0.0.0.0 for cloud / port-forwarding
+port = 8000
+html = "dashboard.html"
+
+[runbooks]
+deploy = "examples/deploy_runbook.json"
+incident = "examples/incident_runbook.json"
+
+[setup]
+seed = true               # run example runbooks on setup
+```
+
+Environment overrides: `AGENTFLOW_STORE`, `AGENTFLOW_DASHBOARD_HOST`, `AGENTFLOW_DASHBOARD_PORT`.
+
 ## Install
 
 ```bash

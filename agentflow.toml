@@ -1,0 +1,21 @@
+# agentflow project configuration
+# All CLI commands read this file automatically from the project root.
+
+[store]
+path = "data/runs.db"
+
+[dashboard]
+title = "Ops Run History"
+host = "0.0.0.0"       # 0.0.0.0 so port-forwarding / cloud preview works
+port = 8000
+html = "dashboard.html"
+
+[runbooks]
+deploy = "examples/deploy_runbook.json"
+incident = "examples/incident_runbook.json"
+
+[spec]
+path = "specs/life_framework.txt"
+
+[setup]
+seed = true            # run example runbooks on `agentflow setup`

@@ -4,7 +4,7 @@ Pipeline:
     raw notes --(parser)--> Spec --(orchestrator + agents)--> verified outputs
 """
 
-from .schema import Component, Flow, Spec
+from .config import Config, load_config, find_project_root
 from .parser import parse_text, parse_file
 from .agents import Agent, EchoAgent, LLMAgent, AgentResult, NodeTask, Verifier
 from .orchestrator import Orchestrator, FlowRunReport, DagRunReport, StageReport
@@ -96,6 +96,9 @@ __all__ = [
     "render_html",
     "write_html",
     "serve_dashboard",
+    "Config",
+    "load_config",
+    "find_project_root",
 ]
 
 __version__ = "0.1.0"

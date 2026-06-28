@@ -16,6 +16,7 @@ import sys
 from .agent import DagPlanner, FlowPlanner, HarnessAgent
 from .agents import EchoAgent, Verifier
 from .analysis import CycleError, lint
+from .config import Config, load_config
 from .context import RunContext
 from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
@@ -115,6 +116,50 @@ def _cmd_export(args: argparse.Namespace) -> int:
         print(f"Wrote {args.format} to {args.output}")
     else:
         print(text)
+    return 0
+
+
+def _cmd_setup(args: argparse.Namespace) -> int:
+    cfg: Config = args.config
+    cfg.ensure_dirs()
+    store_path = cfg.store_abs()
+    store = RunStore(store_path)
+    runner = RunbookRunner(store=store)
+
+    if cfg.seed_on_setup and cfg.runbooks:
+        print(f"Seeding runbooks from {cfg.config_path or 'defaults'}...")
+        for name, rel_path in cfg.runbooks.items():
+            path = cfg.resolve(rel_path)
+            runbook = load_runbook(path)
+            problems = runbook.validate()
+            if problems:
+                print(f"  skip {name}: invalid runbook ({problems[0]})", file=sys.stderr)
+                continue
+            record = runner.run(runbook, goal=f"setup:{name}")
+            print(f"  [{record.status}] {name} -> {record.run_id}")
+
+    html_path = cfg.dashboard_html_abs()
+    write_html(store, html_path, title=cfg.dashboard_title)
+    stats = store.stats()
+    store.close()
+
+    print()
+    print("agentflow is configured.")
+    if cfg.config_path:
+        print(f"  config     {cfg.config_path}")
+    print(f"  store      {store_path}")
+    print(f"  dashboard  {html_path}")
+    print(f"  runs       {stats.get('total_runs', 0)} in store")
+    print()
+    print("Next:")
+    print(
+        f"  python -m agentflow dashboard --serve   "
+        f"# live at http://127.0.0.1:{cfg.dashboard_port}"
+    )
+    print(f"  open {html_path}                        # static preview")
+    if cfg.runbooks:
+        example = next(iter(cfg.runbooks.values()))
+        print(f"  python -m agentflow runbook {example}")
     return 0
 
 
@@ -263,9 +308,14 @@ def _cmd_runs(args: argparse.Namespace) -> int:
 
 def _cmd_dashboard(args: argparse.Namespace) -> int:
     if args.serve:
-        httpd = serve(args.store, host=args.host, port=args.port)
-        url = f"http://{args.host}:{args.port}"
-        print(f"Serving dashboard for {args.store} at {url}  (Ctrl-C to stop)")
+        httpd = serve(args.store, host=args.host, port=args.port, title=args.title)
+        local = f"http://127.0.0.1:{args.port}"
+        print(f"Serving dashboard for {args.store}")
+        print(f"  local   {local}")
+        print(f"  api     {local}/api/runs")
+        if args.host == "0.0.0.0":
+            print("  tip     forward this port in Cursor Ports if you're remote")
+        print("  (Ctrl-C to stop)")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
@@ -276,9 +326,12 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
 
     store = RunStore(args.store)
     try:
-        if args.output:
-            write_html(store, args.output, title=args.title)
-            print(f"Wrote dashboard to {args.output}")
+        output = args.output
+        if not output and hasattr(args, "config"):
+            output = args.config.dashboard_html_abs()
+        if output:
+            write_html(store, output, title=args.title)
+            print(f"Wrote dashboard to {output}")
         else:
             print(render_html(store, title=args.title))
     finally:
@@ -353,12 +406,19 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if overall_ok else 2
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
+    cfg = cfg or load_config()
     parser = argparse.ArgumentParser(
         prog="agentflow",
         description="Turn architecture notes into agent-ready specs and run a self-verifying agent pipeline.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_setup = sub.add_parser(
+        "setup",
+        help="One-time setup: create dirs, seed runbooks, write dashboard (reads agentflow.toml).",
+    )
+    p_setup.set_defaults(func=_cmd_setup, config=cfg)
 
     p_parse = sub.add_parser("parse", help="Parse notes/JSON into a structured spec.")
     p_parse.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
@@ -447,32 +507,32 @@ def build_parser() -> argparse.ArgumentParser:
         "runbook", help="Execute a runbook (real shell/http/check steps) and persist the run."
     )
     p_runbook.add_argument("input", help="Path to a runbook (.json, or .yaml with pyyaml).")
-    p_runbook.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
+    p_runbook.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")
     p_runbook.add_argument("--max-attempts", type=int, default=1, help="Retries per step.")
     p_runbook.add_argument("--keep-going", action="store_true", help="Continue after a step fails.")
     p_runbook.add_argument("--validate-only", action="store_true", help="Validate without running.")
-    p_runbook.set_defaults(func=_cmd_runbook)
+    p_runbook.set_defaults(func=_cmd_runbook, config=cfg)
 
     p_runs = sub.add_parser("runs", help="Query persisted runs (the audit trail).")
-    p_runs.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
+    p_runs.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runs.add_argument("--id", help="Show a single run by id.")
     p_runs.add_argument("--status", help="Filter list by status (running/passed/failed).")
     p_runs.add_argument("--limit", type=int, default=50, help="Max runs to list.")
     p_runs.add_argument("--stats", action="store_true", help="Show aggregate stats.")
     p_runs.add_argument("--json", action="store_true", help="JSON output (with --id).")
-    p_runs.set_defaults(func=_cmd_runs)
+    p_runs.set_defaults(func=_cmd_runs, config=cfg)
 
     p_dash = sub.add_parser(
         "dashboard", help="Render the run history as an HTML dashboard (file or live server)."
     )
-    p_dash.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
-    p_dash.add_argument("-o", "--output", help="Write a static HTML file here.")
-    p_dash.add_argument("--title", default="agentflow runs", help="Dashboard title.")
+    p_dash.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
+    p_dash.add_argument("-o", "--output", help="Write a static HTML file (default from config).")
+    p_dash.add_argument("--title", default=cfg.dashboard_title, help="Dashboard title.")
     p_dash.add_argument("--serve", action="store_true", help="Serve a live dashboard instead.")
-    p_dash.add_argument("--host", default="127.0.0.1", help="Serve host (default: 127.0.0.1).")
-    p_dash.add_argument("--port", type=int, default=8000, help="Serve port (default: 8000).")
-    p_dash.set_defaults(func=_cmd_dashboard)
+    p_dash.add_argument("--host", default=cfg.dashboard_host, help="Serve host.")
+    p_dash.add_argument("--port", type=int, default=cfg.dashboard_port, help="Serve port.")
+    p_dash.set_defaults(func=_cmd_dashboard, config=cfg)
 
     p_run = sub.add_parser("run", help="Run code-gen agents over flows with verification gates.")
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
@@ -496,7 +556,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+    cfg = load_config()
+    parser = build_parser(cfg)
     args = parser.parse_args(argv)
     try:
         return args.func(args)
