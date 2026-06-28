@@ -1,0 +1,25 @@
+{
+  "block1_donation_scan": {
+    "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+    "tx_count": 227,
+    "der_prefix_hits": [],
+    "r_related_hits": [],
+    "p_pubkey_hits": []
+  },
+  "coinbase_0_200": {
+    "p_hits": [],
+    "r_hits": [
+      {
+        "height": 1,
+        "txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098"
+      }
+    ],
+    "der_hits": []
+  },
+  "all_tx_0_50": {
+    "p_hits": [],
+    "der_hits": []
+  },
+  "puzzle_signer_p2pk_scripthash_txs": 0,
+  "puzzle_signer_p2pkh_address_txs": 0
+}
