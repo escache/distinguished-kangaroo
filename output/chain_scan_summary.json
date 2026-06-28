@@ -21,5 +21,16 @@
     "der_hits": []
   },
   "puzzle_signer_p2pk_scripthash_txs": 0,
-  "puzzle_signer_p2pkh_address_txs": 0
+  "puzzle_signer_p2pkh_address_txs": 0,
+  "user_confirmed": {
+    "no_signatures_any_chain": true,
+    "keys_checked": [
+      "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y",
+      "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E"
+    ],
+    "note": "Nonce-reuse and multi-signature lattice attacks ruled out; single off-chain signature only."
+  }
 }
