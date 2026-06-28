@@ -28,7 +28,7 @@ ProcessRegistry  (one process function per stage/action)
  Agent  (plan a goal → actions → drive the harness → re-plan on failure)
 
  ── or, the productizable vertical ──
-Runbook (typed shell/http/check steps) → Harness → RunStore (persisted, queryable audit trail)
+Runbook (typed shell/http/check steps) → Harness → RunStore (audit trail) → Dashboard (HTML / live)
 ```
 
 Everything is **dependency-free** and runs fully offline/deterministically, so it
@@ -190,6 +190,28 @@ Why this is the wedge: the verification gates + retries + **persisted, queryable
 run history** are exactly what regulated/ops teams can't get from "just prompt an
 LLM" — and the accumulated run data is what compounds into a moat.
 
+### Dashboard (the system-of-record, made visible)
+
+Render the run history as a self-contained HTML page (inline CSS, no
+dependencies), or serve it live with a JSON API:
+
+```bash
+# Static HTML file
+python -m agentflow dashboard --store runs.db -o dashboard.html
+
+# Live dashboard + JSON API at /api/runs (re-reads the store each request)
+python -m agentflow dashboard --store runs.db --serve --port 8000
+```
+
+```python
+from agentflow import RunStore, write_html
+write_html(RunStore("runs.db"), "dashboard.html", title="Ops run history")
+```
+
+The dashboard shows run cards (totals by status), an expandable run/step
+breakdown with durations and errors, and a **flaky-actions** chart driven by the
+accumulated run data.
+
 ## Demo
 
 ```bash
@@ -221,10 +243,11 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/runbook.py` | Runbook format → compiles to Spec + real process registry |
 | `agentflow/runstore.py` | SQLite audit trail (persist + query runs/steps) |
 | `agentflow/runner.py` | `RunbookRunner`: execute via harness, persist each step |
-| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs` |
+| `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard` |
 | `specs/life_framework.txt` | Source notes used in the demo |
-| `examples/deploy_runbook.json` | Example runbook |
-| `tests/` | 58 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook |
+| `examples/deploy_runbook.json`, `examples/incident_runbook.json` | Example runbooks |
+| `tests/` | 63 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook, dashboard |
 
 ## Two layers, on purpose
 
@@ -237,7 +260,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 ## Tests
 
 ```bash
-python -m pytest -q     # 58 passed
+python -m pytest -q     # 63 passed
 ```
 
 ## Design notes / limitations
