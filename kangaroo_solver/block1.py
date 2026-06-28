@@ -28,6 +28,12 @@ MESSAGE = (
 )
 Z = int.from_bytes(hashlib.sha256(MESSAGE).digest(), "big")
 
+# Linear decomposition (always holds for this signature):
+#   R = (z/s)·G + (r/s)·P   and   w ≡ (z/s) + (r/s)·d   (mod n)
+# where w is the manual nonce (Block 1 key) and d is the signer key.
+A = (Z * pow(S, -1, N)) % N  # z/s
+B = (R * pow(S, -1, N)) % N  # r/s
+
 # Trailing 138 bits from distinguished-point binary (possible range hint; unconfirmed)
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
 
@@ -61,6 +67,16 @@ def get_block1_target(
 def recover_signer_private_key(wallet_key: int) -> int:
     """Given w (Block 1 key / manual nonce), recover off-chain signer d for P."""
     return ((S * wallet_key - Z) * pow(R, -1, N)) % N
+
+
+def recover_wallet_from_signer(signer_key: int) -> int:
+    """Given signer d, recover wallet nonce w = (z/s) + (r/s)·d. No ECDLP needed."""
+    return (A + B * signer_key) % N
+
+
+def recover_signer_from_wallet(wallet_key: int) -> int:
+    """Given wallet w, recover signer d = (w - z/s) · (r/s)⁻¹. No ECDLP needed."""
+    return ((wallet_key - A) * pow(B, -1, N)) % N
 
 
 def trailing_bit_range(bits: int = 66) -> tuple[int, int]:
