@@ -7,24 +7,26 @@ from __future__ import annotations
 
 import os
 
-from agentflow import RunbookRunner, RunStore, load_runbook
+from agentflow import RunbookRunner, RunStore, load_runbook, write_html
 
 
 def main() -> None:
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    runbook = load_runbook(os.path.join(here, "examples", "deploy_runbook.json"))
+    examples = os.path.join(here, "examples")
+    deploy = load_runbook(os.path.join(examples, "deploy_runbook.json"))
+    incident = load_runbook(os.path.join(examples, "incident_runbook.json"))
 
-    problems = runbook.validate()
-    print(f"Runbook: {runbook.name} ({len(runbook.steps)} steps), problems={problems}\n")
+    print(f"Runbooks: {deploy.name} ({len(deploy.steps)}), {incident.name} ({len(incident.steps)})\n")
 
-    # In-memory store for the demo (use a file path to persist across runs).
-    store = RunStore(":memory:")
+    # File-backed store so the dashboard reflects a real, persisted audit trail.
+    db_path = os.path.join(here, "runs.db")
+    store = RunStore(db_path)
     runner = RunbookRunner(store=store)
 
-    # Run it twice to show the audit trail accumulating.
+    # A few runs to populate the audit trail.
     for _ in range(2):
-        record = runner.run(runbook, goal="ship 1.4.2")
-        print(record.summary)
+        print(runner.run(deploy, goal="ship 1.4.2").summary)
+    print(runner.run(incident, goal="SEV2 checkout-api").summary)
 
     print("\n--- persisted runs (audit trail) ---")
     for run in store.list_runs():
@@ -42,6 +44,12 @@ def main() -> None:
 
     print("\n--- stats (flywheel seed) ---")
     print(store.stats())
+
+    # Emit the dashboard: the system-of-record made visible.
+    dash_path = os.path.join(here, "dashboard.html")
+    write_html(store, dash_path, title="Ops run history")
+    print(f"\nWrote dashboard to {dash_path}")
+    print("Tip: live view with  python -m agentflow dashboard --store runs.db --serve")
     store.close()
 
 
