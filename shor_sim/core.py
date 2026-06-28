@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 from .primes import randprime
 
-ORDER_METHODS = ("bsgs", "brent")
+ORDER_METHODS = ("bsgs", "kangaroo", "brent")
 
 # ---------------------------------------------------------------------------
 # Optional gmpy2 acceleration (GMP-backed multiprecision integers are faster
@@ -158,6 +158,93 @@ def _order_bsgs(a: int, n: int, max_steps: int | None) -> int | None:
         m *= 2
 
 
+def _kangaroo_interval(
+    a: int, n: int, lo: int, hi: int, budget: int | None
+) -> tuple[int | None, int]:
+    """Pollard kangaroo: find ``x`` in ``[lo, hi]`` with ``a^x = 1 (mod n)``.
+
+    Tame kangaroo starts at ``a^hi`` (exponent ``hi``); wild at ``1`` (exponent
+    ``0``).  Both take pseudorandom jumps ``a^j``; a collision yields
+    ``x = tame_dist - wild_dist``.  Expected ``O(sqrt(hi-lo))`` jumps,
+    ``O(sqrt(hi-lo))`` memory for the tame table.
+    """
+    if lo > hi:
+        return None, 0
+    width = hi - lo
+    if width == 0:
+        return (lo if pow(a, lo, n) == 1 else None), 0
+
+    nj = 32
+    mean_jump = max(1, int(math.sqrt(width / 2)))
+    jumps = tuple(max(1, mean_jump >> (i % 8)) for i in range(nj))
+
+    def jump(pos: int, dist: int, ops: int) -> tuple[int, int, int]:
+        j = jumps[pos % nj]
+        return (pos * pow(a, j, n)) % n, dist + j, ops + 1
+
+    steps = 0
+    limit = max(256, 4 * mean_jump + 200)
+    table: dict[int, int] = {}
+
+    t_pos = pow(a, hi, n)
+    t_dist = hi
+    for _ in range(limit):
+        table[t_pos] = t_dist
+        t_pos, t_dist, steps = jump(t_pos, t_dist, steps)
+        if budget is not None and steps > budget:
+            return None, steps
+
+    w_pos = 1
+    w_dist = 0
+    for _ in range(limit * 4):
+        if w_pos in table:
+            x = table[w_pos] - w_dist
+            if lo <= x <= hi and pow(a, x, n) == 1:
+                return x, steps
+        w_pos, w_dist, steps = jump(w_pos, w_dist, steps)
+        if budget is not None and steps > budget:
+            return None, steps
+    return None, steps
+
+
+def _order_kangaroo(a: int, n: int, max_steps: int | None) -> int | None:
+    """Order of ``a`` mod ``n`` via Pollard kangaroo with iterative deepening.
+
+    Searches expanding exponent intervals ``[1, 2], [3, 4], [5, 8], ...`` until
+    the order is found.  Per interval the kangaroo runs in ``O(sqrt(r))`` expected
+    time with a table of size ``O(sqrt(interval))`` --- typically smaller than
+    BSGS at cryptographic orders because the table covers only the current
+    interval, not the full ``sqrt(r)`` baby table at once.
+
+    For small orders the first intervals terminate quickly; BSGS may be faster
+    due to lower constant factors on tiny tables.
+    """
+    a %= n
+    if a == 1:
+        return 1
+
+    ops = 0
+    lo = 1
+    hi = 2
+    while hi < n:
+        r, used = _kangaroo_interval(a, n, lo, hi, None if max_steps is None else max_steps - ops)
+        ops += used
+        if r is not None:
+            return r
+        if max_steps is not None and ops > max_steps:
+            return None
+        lo = hi + 1
+        hi = min(hi * 2, n - 1)
+        if lo > hi:
+            break
+    # Final sweep on the tail interval if needed.
+    if lo <= n - 1:
+        r, _ = _kangaroo_interval(a, n, lo, n - 1, None if max_steps is None else max(0, (max_steps or 0) - ops))
+        if r is not None:
+            return r
+    return None
+
+
 def multiplicative_order(
     a: int, n: int, max_steps: int | None = None, method: str = "bsgs"
 ) -> int | None:
@@ -166,11 +253,11 @@ def multiplicative_order(
     Parameters
     ----------
     method:
-        ``"bsgs"`` (default) for the ``O(sqrt(r))`` baby-step/giant-step finder,
-        or ``"brent"`` for the ``Theta(r)`` cycle-detection finder.
+        ``"bsgs"`` (default) for iterative-deepening baby-step/giant-step,
+        ``"kangaroo"`` for Pollard kangaroo with iterative deepening, or
+        ``"brent"`` for ``Theta(r)`` cycle detection.
     max_steps:
-        Optional cap on the work performed (modular multiplications for BSGS,
-        cycle iterations for Brent); ``None`` if the cap is exceeded.
+        Optional cap on modular multiplications / jumps; ``None`` if exceeded.
 
     Returns ``None`` if ``gcd(a, n) != 1`` or if ``max_steps`` is exceeded.
     """
@@ -178,6 +265,8 @@ def multiplicative_order(
         return None
     if method == "bsgs":
         return _order_bsgs(a, n, max_steps)
+    if method == "kangaroo":
+        return _order_kangaroo(a, n, max_steps)
     if method == "brent":
         return _order_brent(a, n, max_steps)
     raise ValueError(f"unknown order method {method!r}; expected one of {ORDER_METHODS}")

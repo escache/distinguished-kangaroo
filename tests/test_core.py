@@ -11,7 +11,7 @@ from shor_sim.core import (
 from shor_sim.primes import is_prime
 
 
-@pytest.mark.parametrize("method", ["bsgs", "brent"])
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
 def test_multiplicative_order_basic(method):
     # ord_15(2) = 4 since 2^4 = 16 = 1 mod 15.
     assert multiplicative_order(2, 15, method=method) == 4
@@ -21,12 +21,12 @@ def test_multiplicative_order_basic(method):
     assert multiplicative_order(10, 11, method=method) == 2
 
 
-@pytest.mark.parametrize("method", ["bsgs", "brent"])
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
 def test_multiplicative_order_non_coprime(method):
     assert multiplicative_order(6, 9, method=method) is None
 
 
-@pytest.mark.parametrize("method", ["bsgs", "brent"])
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
 def test_multiplicative_order_step_cap(method):
     # A tiny cap forces an early give-up on a large order.
     assert multiplicative_order(3, 7, max_steps=1, method=method) is None
@@ -37,7 +37,7 @@ def test_unknown_order_method():
         multiplicative_order(2, 15, method="nope")
 
 
-@pytest.mark.parametrize("method", ["bsgs", "brent"])
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
 def test_order_matches_definition_small(method):
     for n in range(3, 60, 2):
         for a in range(2, n):
@@ -58,8 +58,9 @@ def test_order_methods_agree_on_larger_n():
         if math.gcd(a, n) != 1:
             continue
         r_bsgs = multiplicative_order(a, n, method="bsgs")
+        r_kang = multiplicative_order(a, n, method="kangaroo")
         r_brent = multiplicative_order(a, n, method="brent")
-        assert r_bsgs == r_brent
+        assert r_bsgs == r_kang == r_brent
         assert r_bsgs is not None and pow(a, r_bsgs, n) == 1
 
 
