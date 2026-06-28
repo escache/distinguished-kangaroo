@@ -5,11 +5,11 @@ Pollard's kangaroo solve pipeline.
 Usage:
   python solve.py parse data/original_binary_input.txt
   python solve.py crossref data/original_binary_input.txt
-  python solve.py classify data/original_binary_input.txt --puzzle 135
+  python solve.py classify data/original_binary_input.txt --block1
   python solve.py try-all data/original_binary_input.txt
-  python solve.py solve data/original_binary_input.txt --puzzle 135
-  python solve.py solve data/original_binary_input.txt --all-kangaroo
-  python solve.py export-kangaroo --puzzle 135 -o output/puzzle135.txt
+  python solve.py solve data/original_binary_input.txt --block1
+  python solve.py block1 data/original_binary_input.txt
+  python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt
 """
 
 from __future__ import annotations
@@ -20,6 +20,17 @@ import json
 import sys
 from pathlib import Path
 
+from kangaroo_solver.block1 import (
+    MESSAGE,
+    PUBLIC_KEY_COMPRESSED,
+    R,
+    S,
+    SIGNER_PUBLIC_KEY,
+    Z,
+    get_block1_target,
+    recover_signer_private_key,
+    trailing_bit_range,
+)
 from kangaroo_solver.collision import (
     classify_point_for_puzzle,
     detect_collisions,
@@ -28,9 +39,55 @@ from kangaroo_solver.collision import (
 )
 from kangaroo_solver.dp_parser import parse_file
 from kangaroo_solver.export import export_dp_set, export_kangaroo_config, export_work_report
-from kangaroo_solver.puzzle_db import get_puzzle, kangaroo_targets, load_puzzles
+from kangaroo_solver.puzzle_db import PuzzleTarget, get_puzzle, kangaroo_targets, load_puzzles
 from kangaroo_solver.secp256k1 import N, compress_pubkey, lift_x, scalar_mul, verify_private_key
 
+
+def parse_hex_int(value: str) -> int:
+    return int(value, 16) if value.lower().startswith("0x") else int(value, 16 if any(c in "abcdef" for c in value.lower()) else 10)
+
+
+def resolve_target(args: argparse.Namespace) -> PuzzleTarget | None:
+    if getattr(args, "block1", False):
+        range_min = getattr(args, "range_min", None)
+        range_max = getattr(args, "range_max", None)
+        if getattr(args, "trailing_range", False):
+            bits = getattr(args, "trailing_bits", 66)
+            lo, hi = trailing_bit_range(bits)
+            range_min, range_max = f"{lo:x}", f"{hi:x}"
+        return get_block1_target(
+            range_min=parse_hex_int(range_min) if range_min else None,
+            range_max=parse_hex_int(range_max) if range_max else None,
+        )
+    puzzle = getattr(args, "puzzle", None)
+    if puzzle is not None:
+        return get_puzzle(puzzle)
+    return None
+
+
+def add_target_flags(parser: argparse.ArgumentParser, *, require_one: bool = False) -> None:
+    g = parser.add_mutually_exclusive_group(required=require_one)
+    g.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (e.g. 135)")
+    g.add_argument("--block1", action="store_true", help="Block 1 coinbase ECDLP (Aranyn wallet key w)")
+    parser.add_argument(
+        "--range-min",
+        help="Hex range start for --block1 (default: 1)",
+    )
+    parser.add_argument(
+        "--range-max",
+        help="Hex range end for --block1 (default: n-1)",
+    )
+    parser.add_argument(
+        "--trailing-range",
+        action="store_true",
+        help="Use 138-bit trailing metadata from binary as range center (--block1 only)",
+    )
+    parser.add_argument(
+        "--trailing-bits",
+        type=int,
+        default=66,
+        help="Bit width for --trailing-range window (default: 66)",
+    )
 
 def ripemd160(data: bytes) -> bytes:
     h = hashlib.new("ripemd160")
@@ -118,12 +175,13 @@ def cmd_crossref(args: argparse.Namespace) -> int:
 
 def cmd_classify(args: argparse.Namespace) -> int:
     result = parse_file(args.input)
-    target = get_puzzle(args.puzzle)
+    target = resolve_target(args)
     if not target:
-        print(f"Unknown puzzle #{args.puzzle}", file=sys.stderr)
+        print("Specify --puzzle N or --block1", file=sys.stderr)
         return 1
 
-    print(f"Classifying {len(result.points)} DPs against puzzle #{target.number}")
+    label = "Block 1 coinbase w" if args.block1 else f"puzzle #{target.number}"
+    print(f"Classifying {len(result.points)} DPs against {label}")
     print(f"  Range: {target.range_min:#x} .. {target.range_max:#x}")
     print(f"  Target: {target.public_key or '(no pubkey)'}")
     print(f"  Address: {target.address}")
@@ -266,17 +324,18 @@ def cmd_solve(args: argparse.Namespace) -> int:
 
     if args.all_kangaroo:
         targets = kangaroo_targets()
-    elif args.puzzle:
-        t = get_puzzle(args.puzzle)
-        if not t:
-            print(f"Unknown puzzle #{args.puzzle}", file=sys.stderr)
+    elif args.block1 or args.puzzle:
+        target = resolve_target(args)
+        if not target:
+            print("Unknown target", file=sys.stderr)
             return 1
-        targets = [t]
+        targets = [target]
     else:
-        print("Specify --puzzle N or --all-kangaroo", file=sys.stderr)
+        print("Specify --puzzle N, --block1, or --all-kangaroo", file=sys.stderr)
         return 1
 
-    print(f"Attempting kangaroo solve with {len(result.points)} distinguished points")
+    label = "Block 1 (w = dlog_G(R))" if args.block1 else "kangaroo"
+    print(f"Attempting {label} solve with {len(result.points)} distinguished points")
     print(f"  Points with distance metadata: {sum(1 for p in result.points if p.distance is not None)}")
     print(f"  Internal same-x collisions: {len(detect_collisions(result.points))}")
     print()
@@ -293,13 +352,25 @@ def cmd_solve(args: argparse.Namespace) -> int:
         solution = find_verified_key_for_puzzle(result.points, target)
         if solution and solution.verified:
             solved_any = True
-            print(f"*** SOLVED puzzle #{solution.puzzle} ***")
-            print(f"  Private key: {solution.private_key_hex}")
-            print(f"  Verified:    d*G == target pubkey")
-            (out_dir / f"solution_puzzle_{solution.puzzle}.txt").write_text(
-                f"puzzle={solution.puzzle}\n"
-                f"private_key={solution.private_key_hex}\n"
+            tag = "block1_wallet" if args.block1 else f"puzzle_{solution.puzzle}"
+            print(f"*** SOLVED {tag} ***")
+            print(f"  Wallet key w: {solution.private_key_hex}")
+            print(f"  Verified:       w*G == {PUBLIC_KEY_COMPRESSED if args.block1 else 'target pubkey'}")
+            if args.block1:
+                d = recover_signer_private_key(solution.private_key)
+                d_hex = format(d, "064x")
+                ok = verify_private_key(d, SIGNER_PUBLIC_KEY)
+                print(f"  Signer key d:   {d_hex}")
+                print(f"  Verified:       d*G == {SIGNER_PUBLIC_KEY} ({ok})")
+            (out_dir / f"solution_{tag}.txt").write_text(
+                f"target={tag}\n"
+                f"wallet_private_key={solution.private_key_hex}\n"
                 f"pubkey={solution.pubkey}\n"
+                + (
+                    f"signer_private_key={format(recover_signer_private_key(solution.private_key), '064x')}\n"
+                    if args.block1
+                    else ""
+                )
             )
         else:
             # Report best near-miss: try brute collision pairs anyway
@@ -320,16 +391,24 @@ def cmd_solve(args: argparse.Namespace) -> int:
             elif args.all_kangaroo:
                 pass  # quiet for bulk scan
             else:
-                print(f"Puzzle #{target.number}: no verified collision")
+                name = "Block 1" if args.block1 else f"Puzzle #{target.number}"
+                print(f"{name}: no verified collision")
 
     if not solved_any:
         print()
         print("No key recovered. Proper solve path:")
-        print("  1. Export kangaroo config:  python solve.py export-kangaroo --puzzle 135")
-        print("  2. Run GPU kangaroo (JeanLucPons/Kangaroo or RCKangaroo) on that config")
-        print("  3. Merge workfiles / DP batches into collision detector")
-        print("  4. Re-run: python solve.py solve <workfile> --puzzle 135")
-        export_kangaroo_config(targets[0], out_dir / f"puzzle_{targets[0].number}_kangaroo.txt")
+        if args.block1:
+            print("  1. Export:  python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt")
+            print("  2. GPU kangaroo on R = 0296b538… (JeanLucPons/Kangaroo or RCKangaroo)")
+            print("  3. Merge GPU workfiles with output/dp_set_for_merge.txt")
+            print("  4. Re-run:  python solve.py solve data/original_binary_input.txt --block1")
+        else:
+            print("  1. Export kangaroo config:  python solve.py export-kangaroo --puzzle 135")
+            print("  2. Run GPU kangaroo (JeanLucPons/Kangaroo or RCKangaroo) on that config")
+            print("  3. Merge workfiles / DP batches into collision detector")
+            print("  4. Re-run: python solve.py solve <workfile> --puzzle 135")
+        tag = "block1" if args.block1 else f"puzzle_{targets[0].number}"
+        export_kangaroo_config(targets[0], out_dir / f"{tag}_kangaroo.txt")
         export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
         print(f"\nExported starter files to {out_dir}/")
 
@@ -337,24 +416,108 @@ def cmd_solve(args: argparse.Namespace) -> int:
 
 
 def cmd_export_kangaroo(args: argparse.Namespace) -> int:
-    target = get_puzzle(args.puzzle)
+    if not args.block1 and args.puzzle is None:
+        args.puzzle = 135
+    target = resolve_target(args)
     if not target or not target.public_key:
-        print(f"Puzzle #{args.puzzle} not kangaroo-eligible", file=sys.stderr)
+        print("Specify --block1 or a kangaroo-eligible --puzzle", file=sys.stderr)
         return 1
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     export_kangaroo_config(target, out)
-    print(f"Kangaroo config for puzzle #{args.puzzle} -> {out}")
+    label = "Block 1 coinbase w" if args.block1 else f"puzzle #{target.number}"
+    print(f"Kangaroo config for {label} -> {out}")
     print(f"  Range: {target.range_min:#x}")
     print(f"         {target.range_max:#x}")
     print(f"  Pubkey: {target.public_key}")
     print(f"  Address: {target.address}")
+    if args.block1:
+        span = target.range_max - target.range_min
+        bits = span.bit_length()
+        print(f"  Search width: ~2^{bits} ({bits}-bit interval)")
+        print(f"  After w found: d = (s*w - z)/r mod n  (signer {SIGNER_PUBLIC_KEY[:16]}…)")
     print()
     print("Run with JeanLucPons/Kangaroo:")
-    print(f"  ./_kangaroo -gpu -d 20 -w puzzle{args.puzzle}.work {out}")
+    print(f"  ./_kangaroo -gpu -d 20 -w block1.work {out}")
     print("Or RCKangaroo (faster, SOTA):")
     print(f"  ./rckangaroo -range {target.range_min:#x} {target.range_max:#x} -pub {target.public_key}")
     return 0
+
+
+def cmd_block1(args: argparse.Namespace) -> int:
+    """Full Block 1 pipeline: parse, classify, solve attempt, export GPU config."""
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print("=== Block 1 ECDLP (Aranyn manual-nonce puzzle) ===")
+    print(f"  Target R: {PUBLIC_KEY_COMPRESSED}")
+    print(f"  Find w:   w*G = R  (Block 1 coinbase private key)")
+    print(f"  Then d:   (s*w - z)/r mod n  -> signer pubkey")
+    print(f"  r = x(R): {R:#x}")
+    print()
+
+    result = parse_file(args.input)
+    export_work_report(result, out_dir / "parse_report.txt")
+    export_dp_set(result.points, out_dir / "dp_set.txt")
+
+    target = resolve_target(args)
+    if not target:
+        return 1
+
+    print(f"Range: {target.range_min:#x} .. {target.range_max:#x}")
+    print(f"Classifying {len(result.points)} distinguished points...")
+    classified = []
+    for p in result.points:
+        c = classify_point_for_puzzle(p, target)
+        classified.append(c)
+        dist = p.distance if p.distance is not None else "?"
+        print(f"  DP{p.index:02d} dist={dist} -> {c.herd} ({c.confidence})")
+
+    report = {
+        "target": PUBLIC_KEY_COMPRESSED,
+        "range_min": f"{target.range_min:x}",
+        "range_max": f"{target.range_max:x}",
+        "signature": {"r": f"{R:x}", "s": f"{S:x}", "z": f"{Z:x}", "message": MESSAGE.decode()},
+        "points": [
+            {
+                "index": c.point.index,
+                "x": c.point.x_hex,
+                "distance": c.point.distance,
+                "herd": c.herd,
+                "confidence": c.confidence,
+                "reason": c.reason,
+            }
+            for c in classified
+        ],
+        "internal_collisions": len(detect_collisions(result.points)),
+    }
+    (out_dir / "block1_classify_report.json").write_text(json.dumps(report, indent=2))
+
+    solution = find_verified_key_for_puzzle(result.points, target)
+    if solution and solution.verified:
+        d = recover_signer_private_key(solution.private_key)
+        print()
+        print("*** SOLVED Block 1 wallet key ***")
+        print(f"  w = {solution.private_key_hex}")
+        print(f"  d = {format(d, '064x')}")
+        (out_dir / "solution_block1.txt").write_text(
+            f"wallet_private_key={solution.private_key_hex}\n"
+            f"signer_private_key={format(d, '064x')}\n"
+            f"pubkey_R={PUBLIC_KEY_COMPRESSED}\n"
+        )
+        return 0
+
+    print()
+    print("No collision in parsed DPs alone (expected). Exporting GPU kangaroo config...")
+    export_kangaroo_config(target, out_dir / "block1_kangaroo.txt")
+    export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
+    print(f"  {out_dir}/block1_kangaroo.txt")
+    print(f"  {out_dir}/dp_set_for_merge.txt")
+    print(f"  {out_dir}/block1_classify_report.json")
+    print()
+    print("Next: run GPU kangaroo, merge opposite-herd DPs, re-run:")
+    print(f"  python solve.py solve {args.input} --block1")
+    return 1
 
 
 def main() -> int:
@@ -370,9 +533,9 @@ def main() -> int:
     p_cross.add_argument("input", type=Path)
     p_cross.set_defaults(func=cmd_crossref)
 
-    p_class = sub.add_parser("classify", help="Classify DPs as tame/wild for a puzzle")
+    p_class = sub.add_parser("classify", help="Classify DPs as tame/wild for a target")
     p_class.add_argument("input", type=Path)
-    p_class.add_argument("--puzzle", type=int, required=True)
+    add_target_flags(p_class, require_one=True)
     p_class.set_defaults(func=cmd_classify)
 
     p_try = sub.add_parser("try-all", help="Exhaustively test all 160 puzzles")
@@ -382,15 +545,24 @@ def main() -> int:
 
     p_solve = sub.add_parser("solve", help="Attempt collision solve")
     p_solve.add_argument("input", type=Path)
-    p_solve.add_argument("--puzzle", type=int)
     p_solve.add_argument("--all-kangaroo", action="store_true")
+    add_target_flags(p_solve)
     p_solve.add_argument("-o", "--output", default="output")
     p_solve.set_defaults(func=cmd_solve)
 
+    p_b1 = sub.add_parser("block1", help="Block 1 ECDLP pipeline (parse, classify, solve, export)")
+    p_b1.add_argument("input", type=Path, nargs="?", default=Path("data/original_binary_input.txt"))
+    p_b1.add_argument("-o", "--output", default="output")
+    p_b1.add_argument("--range-min")
+    p_b1.add_argument("--range-max")
+    p_b1.add_argument("--trailing-range", action="store_true")
+    p_b1.add_argument("--trailing-bits", type=int, default=66)
+    p_b1.set_defaults(block1=True, func=cmd_block1)
+
     p_exp = sub.add_parser("export-kangaroo", help="Export Kangaroo solver config")
-    p_exp.add_argument("--puzzle", type=int, default=135)
+    add_target_flags(p_exp)
     p_exp.add_argument("-o", "--output", default="output/puzzle_kangaroo.txt")
-    p_exp.set_defaults(func=cmd_export_kangaroo)
+    p_exp.set_defaults(puzzle=135, func=cmd_export_kangaroo)
 
     args = parser.parse_args()
     return args.func(args)

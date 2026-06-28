@@ -13,6 +13,12 @@ Proper Pollard's kangaroo workflow for the Bitcoin puzzle distinguished points.
 ## Quick start
 
 ```bash
+# Block 1 ECDLP puzzle (Aranyn manual-nonce / w = dlog_G(R))
+python solve.py block1 data/original_binary_input.txt
+python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt
+python solve.py solve data/original_binary_input.txt --block1
+
+# Bitcoin puzzle #135 workflow
 # 1. Parse your binary input
 python solve.py parse data/original_binary_input.txt
 
@@ -28,6 +34,19 @@ python solve.py solve data/original_binary_input.txt --puzzle 135
 # 5. Export kangaroo config for GPU solvers
 python solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt
 ```
+
+## Block 1 coinbase puzzle (Aranyn)
+
+Manual nonce **k = w** with **w·G = R** (`0296b538…`, Block 1 coinbase). Solve **w = dlog_G(R)**, then **d = (s·w − z)·r⁻¹ mod n** for the off-chain signer.
+
+```bash
+python solve.py block1                              # parse + classify + export
+python solve.py export-kangaroo --block1            # GPU config only
+python solve.py solve data/original_binary_input.txt --block1
+python solve.py export-kangaroo --block1 --trailing-range   # optional 66-bit window on trailing metadata
+```
+
+Full-range search is ~2^128 kangaroo work. See `output/block1_puzzle.md` for constants.
 
 ## The correct solve path
 
@@ -103,6 +122,7 @@ The binary alone cannot produce a key yet — it needs merging with opposite-her
 
 ```
 kangaroo_solver/
+  block1.py         # Block 1 coinbase ECDLP target + signer recovery
   secp256k1.py      # Curve math + key recovery
   puzzle_db.py      # All 160 puzzle targets
   dp_parser.py      # Binary distinguished point parser
