@@ -35,6 +35,7 @@ from .runbook import Runbook, Step, load as load_runbook, from_dict as runbook_f
 from .runstore import RunStore
 from .runner import RunbookRunner, RunRecord
 from .steptypes import STEP_TYPES, build_process
+from .dashboard import render_html, write_html, serve as serve_dashboard
 
 __all__ = [
     "Component",
@@ -92,6 +93,9 @@ __all__ = [
     "RunRecord",
     "STEP_TYPES",
     "build_process",
+    "render_html",
+    "write_html",
+    "serve_dashboard",
 ]
 
 __version__ = "0.1.0"

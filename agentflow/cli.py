@@ -17,6 +17,7 @@ from .agent import DagPlanner, FlowPlanner, HarnessAgent
 from .agents import EchoAgent, Verifier
 from .analysis import CycleError, lint
 from .context import RunContext
+from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
 from .harness import Harness
 from .orchestrator import Orchestrator
@@ -260,6 +261,31 @@ def _cmd_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    if args.serve:
+        httpd = serve(args.store, host=args.host, port=args.port)
+        url = f"http://{args.host}:{args.port}"
+        print(f"Serving dashboard for {args.store} at {url}  (Ctrl-C to stop)")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nStopped.")
+        finally:
+            httpd.server_close()
+        return 0
+
+    store = RunStore(args.store)
+    try:
+        if args.output:
+            write_html(store, args.output, title=args.title)
+            print(f"Wrote dashboard to {args.output}")
+        else:
+            print(render_html(store, title=args.title))
+    finally:
+        store.close()
+    return 0
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
     orch = Orchestrator(
@@ -436,6 +462,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_runs.add_argument("--stats", action="store_true", help="Show aggregate stats.")
     p_runs.add_argument("--json", action="store_true", help="JSON output (with --id).")
     p_runs.set_defaults(func=_cmd_runs)
+
+    p_dash = sub.add_parser(
+        "dashboard", help="Render the run history as an HTML dashboard (file or live server)."
+    )
+    p_dash.add_argument("--store", default="runs.db", help="SQLite run store (default: runs.db).")
+    p_dash.add_argument("-o", "--output", help="Write a static HTML file here.")
+    p_dash.add_argument("--title", default="agentflow runs", help="Dashboard title.")
+    p_dash.add_argument("--serve", action="store_true", help="Serve a live dashboard instead.")
+    p_dash.add_argument("--host", default="127.0.0.1", help="Serve host (default: 127.0.0.1).")
+    p_dash.add_argument("--port", type=int, default=8000, help="Serve port (default: 8000).")
+    p_dash.set_defaults(func=_cmd_dashboard)
 
     p_run = sub.add_parser("run", help="Run code-gen agents over flows with verification gates.")
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
