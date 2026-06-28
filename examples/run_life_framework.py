@@ -9,7 +9,20 @@ from __future__ import annotations
 
 import os
 
-from agentflow import EchoAgent, Orchestrator, Verifier, lint, parse_file, to_agents_md
+from agentflow import (
+    EchoAgent,
+    FlowPlanner,
+    Harness,
+    HarnessAgent,
+    Orchestrator,
+    RunContext,
+    Verifier,
+    build_catalog,
+    generate_registry,
+    lint,
+    parse_file,
+    to_agents_md,
+)
 
 
 def main() -> None:
@@ -50,9 +63,28 @@ def main() -> None:
     # Run the first non-trivial flow through the build+verify gates.
     flow = next((f for f in spec.flows if len(f.stages) >= 3), spec.flows[0])
     report = orch.run_flow(flow)
-    print(report.summary)
-    for stage in report.stages:
-        print(f"  [{stage.status}] {stage.component_name} (attempts={stage.attempts})")
+    print("[code-gen] " + report.summary)
+
+    # --- The harness: every stage/action has a runnable process function ---
+    catalog = build_catalog(spec)
+    registry = generate_registry(spec)
+    print(
+        f"\nHarness registry: {len(registry)} process functions covering "
+        f"{sum(len(e.aliases) for e in catalog)} action spellings.\n"
+    )
+
+    harness = Harness(spec)
+    ctx = RunContext()
+    run = harness.run_flow(flow, ctx)
+    print("[harness] " + run.summary)
+
+    # --- The agent: plan a goal into actions, then drive the harness ---
+    agent = HarnessAgent(Harness(spec), planner=FlowPlanner())
+    goal = "scan analyze and report on the security framework"
+    achieved = agent.achieve(goal)
+    print(f"\n[agent] goal: {goal!r}")
+    print("[agent] plan: " + " -> ".join(achieved.plan[:6]))
+    print("[agent] " + achieved.summary)
 
 
 if __name__ == "__main__":

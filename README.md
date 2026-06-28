@@ -1,38 +1,48 @@
 # agentflow
 
-Turn loose architecture notes into a **machine-readable spec** that a coding
-agent can consume, then run a **self-verifying agent pipeline** over the flows in
-that spec.
+An **agentic harness framework**: turn loose architecture notes into a
+machine-readable spec, generate a runnable **process function for every stage and
+action**, then plan and execute goals over them with verification gates, retries,
+and tracing.
 
-This started from a simple question: *how could an abstract "system framework"
-document be useful today in a way that's in demand for agentic coding?* The
-answer this repo implements: coding agents succeed far more often when every
-component declares its **responsibility, inputs/outputs, dependencies, and how
-its output should be verified** — and when pipelines insert a **verification gate
-between every step** instead of blindly trusting the previous one. `agentflow`
-extracts that structure from notes and runs it.
+It started from a simple question — *how could an abstract "system framework"
+document be useful today for agentic coding?* The answer this repo implements:
+agents succeed far more when every action declares its **responsibility,
+dependencies, and how it's verified**, when there's **one callable process per
+action**, and when a runtime puts a **gate between every step** instead of blindly
+trusting the previous one.
 
-## What it does
+## The pipeline
 
 ```
-raw notes  --(parser)-->  Spec (components + flows)  --(orchestrator + agents)-->  verified outputs
+raw notes
+   │  parse
+   ▼
+ Spec ──► lint (cycles / orphans / undefined refs)
+   │  ├─► export  → AGENTS.md · Markdown · Mermaid
+   │  scaffold
+   ▼
+ProcessRegistry  (one process function per stage/action)
+   │  harness (run flows / DAG, with guards · retries · tracing)
+   ▼
+ Agent  (plan a goal → actions → drive the harness → re-plan on failure)
 ```
 
-1. **Parse** hierarchical "tree" docs and arrow-style data-flow mappings
-   (`A -> B -> C`, `\--> TARGET`) into structured components and ordered flows.
-2. **Contract** every component with derived `kind`, a `responsibility`, wired
-   `depends_on`/`inputs`/`outputs`, and concrete `verify` checks.
-3. **Lint** the spec for cycles, orphans, and undefined references so an agent
-   doesn't trip over a broken graph.
-4. **Run** agents either along a flow or across the whole **dependency DAG**
-   (topological order), with a verifier gate after each step that retries with
-   feedback (critique) until the contract is met.
-5. **Export** the spec as `AGENTS.md`, a Markdown reference, or a Mermaid graph —
-   the artifacts a coding agent (Cursor, Claude Code, …) actually consumes.
+Everything is **dependency-free** and runs fully offline/deterministically, so it
+works in CI without API keys. Real models plug in at two seams (`LLMAgent` for
+code-gen, `LLMPlanner` for the agent loop).
 
-The package is **dependency-free** and runs fully offline using a deterministic
-`EchoAgent`, so it works in CI without any API keys. A real model plugs in via
-the `LLMAgent` seam.
+## Concepts
+
+| Concept | What it is |
+| --- | --- |
+| **Spec** | `Component`s + `Flow`s parsed from notes; each component has a contract (`kind`, `responsibility`, `depends_on`, `verify`). |
+| **Process function** | `(RunContext) -> ProcessResult`. There is exactly one per action; casing/plural variants (`AUDIT`/`Audit`/`Audits`) collapse to a single canonical process via aliases. |
+| **ProcessRegistry** | Resolves any action spelling to its process function. |
+| **RunContext** | The shared blackboard threaded through a run: state, artifacts, completed set, history. |
+| **Harness** | Runtime executor: runs process functions over a flow or the whole dependency DAG, with optional guards, retries, and tracing. |
+| **HarnessAgent** | Plans a natural-language goal into an ordered list of actions (via a `Planner`) and drives the harness to achieve it, re-planning on failure. |
+| **Tracer** | Structured, ordered events → human timeline or JSON. |
 
 ## Install
 
@@ -40,74 +50,91 @@ the `LLMAgent` seam.
 pip install -e .          # or: pip install -e ".[dev]" for tests
 ```
 
-No third-party runtime dependencies are required (Python 3.10+).
+No third-party runtime dependencies (Python 3.10+).
 
 ## CLI
 
 ```bash
-# Parse notes into a structured spec (stdout or a file)
+# Parse / inspect
 python -m agentflow parse specs/life_framework.txt -o spec.json
-
-# List the components and flows that were recovered
-python -m agentflow list specs/life_framework.txt
-
-# Lint the spec: cycles, orphans, undefined references, stats (CI-gateable)
-python -m agentflow lint specs/life_framework.txt --strict
+python -m agentflow list  specs/life_framework.txt
+python -m agentflow lint  specs/life_framework.txt --strict
 
 # Export agent-ready context / diagrams
 python -m agentflow export specs/life_framework.txt -f agents-md -o AGENTS.md
 python -m agentflow export specs/life_framework.txt -f mermaid --graph deps
 
-# Run a single flow through the build + verify gates
-python -m agentflow run specs/life_framework.txt --flow flow_002 --max-attempts 2
+# Generate a process function for EVERY stage/action (editable package)
+python -m agentflow scaffold specs/life_framework.txt -o generated
 
-# Run every flow and write a JSON run report
-python -m agentflow run spec.json --all --report run_report.json
+# Execute the process functions (the harness)
+python -m agentflow harness specs/life_framework.txt --flow flow_158 --trace
+python -m agentflow harness spec.json --dag
 
-# Build every component once, in dependency (topological) order
-python -m agentflow run spec.json --dag
+# Let the agent plan + achieve a goal
+python -m agentflow agent specs/life_framework.txt \
+    --goal "scan analyze and report security" --trace
+
+# (Code-gen path) have an agent scaffold code per component with verify gates
+python -m agentflow run specs/life_framework.txt --flow flow_002
 ```
 
 ## Library
 
 ```python
-from agentflow import parse_file, Orchestrator, EchoAgent, Verifier
+from agentflow import (
+    parse_file, generate_registry, Harness, HarnessAgent, FlowPlanner, RunContext,
+)
 
 spec = parse_file("specs/life_framework.txt")
 
-orch = Orchestrator(spec, agent=EchoAgent(), verifier=Verifier(), max_attempts=3)
-report = orch.run_flow(spec.flows[0])
+# One process function per stage/action.
+registry = generate_registry(spec)
+print(len(registry), "process functions")
+
+# Run a flow through the harness.
+harness = Harness(spec)
+ctx = RunContext()
+report = harness.run_flow("flow_158", ctx)
 print(report.summary)
+print(harness.tracer.timeline())
+
+# Or give the agent a goal.
+agent = HarnessAgent(Harness(spec), planner=FlowPlanner())
+result = agent.achieve("scan analyze and report security")
+print(result.plan, result.summary)
 ```
 
-### Plugging in a real model
+### Scaffolding real implementations
 
-`LLMAgent` accepts any `complete(prompt) -> str` callable, so you can wire it to
-the model of your choice. With no callable it falls back to the offline agent.
+`scaffold` writes an editable package (one module per `kind`) where each function
+is a stub you (or an agent) fill in. It exposes a `REGISTRY` you can load back:
 
 ```python
-from agentflow.agents import LLMAgent
+import processes                       # the generated package
+from agentflow import ProcessRegistry, Harness, parse_file
 
-def complete(prompt: str) -> str:
-    ...  # call your LLM / coding model here, return the generated code
-
-orch = Orchestrator(spec, agent=LLMAgent(complete))
+registry = ProcessRegistry.from_module(processes)
+harness = Harness(parse_file("specs/life_framework.txt"), registry=registry)
 ```
 
-### Custom verification gates
+### Runtime guards (definition of done)
 
-The verifier is where you encode your team's "definition of done". Pass extra
-checks that receive the component and the agent's result:
+A guard runs after each action and can reject it (triggering a retry):
 
 ```python
-from agentflow import Verifier
+def guard(action, result, ctx):
+    ok = result.output is not None
+    return ok, "process must produce output"
 
-def must_have_tests(component, result):
-    ok = "def test_" in result.artifact
-    return ok, "artifact must include a test"
-
-verifier = Verifier(custom_checks=[must_have_tests])
+harness = Harness(spec, guard=guard, max_attempts=3)
 ```
+
+### Plugging in real models
+
+- **Code-gen:** `LLMAgent(complete)` — any `complete(prompt) -> str` returns code.
+- **Planning:** `LLMPlanner(complete)` — the model picks actions; choices are
+  validated against the registry and fall back to `FlowPlanner` on error.
 
 ## Demo
 
@@ -115,32 +142,50 @@ verifier = Verifier(custom_checks=[must_have_tests])
 python examples/run_life_framework.py
 ```
 
+On the bundled `specs/life_framework.txt` this recovers **384 components / 486
+flows**, generates **565 process functions** covering **666 action spellings**,
+runs flows through the harness, and has the agent plan + achieve a goal.
+
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `agentflow/schema.py` | `Component` / `Flow` / `Spec` data model + JSON (de)serialization |
+| `agentflow/schema.py` | `Component` / `Flow` / `Spec` data model + JSON |
 | `agentflow/parser.py` | Notes → structured spec |
 | `agentflow/analysis.py` | Topological order, cycle/orphan detection, `lint` |
-| `agentflow/agents.py` | Agent protocol, offline `EchoAgent`, `LLMAgent` seam, `Verifier` |
-| `agentflow/orchestrator.py` | Self-verifying flow + dependency-DAG runner |
 | `agentflow/exporters.py` | `AGENTS.md` / Markdown / Mermaid exporters |
-| `agentflow/cli.py` | `parse` / `list` / `lint` / `export` / `run` commands |
+| `agentflow/context.py` | `RunContext` blackboard + `ProcessResult` |
+| `agentflow/registry.py` | `ProcessRegistry` (canonical names + aliases) |
+| `agentflow/scaffold.py` | Catalog + process-function generation (in-memory & on-disk) |
+| `agentflow/tracing.py` | `Tracer` + structured run events |
+| `agentflow/harness.py` | Runtime executor (flows + DAG, guards, retries, tracing) |
+| `agentflow/agent.py` | Tools + planners + `HarnessAgent` loop |
+| `agentflow/agents.py` | Code-gen `Agent` / `EchoAgent` / `LLMAgent` / `Verifier` |
+| `agentflow/orchestrator.py` | Code-gen flow + DAG runner |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run` |
 | `specs/life_framework.txt` | Source notes used in the demo |
-| `tests/` | Parser + orchestrator tests |
+| `tests/` | 45 tests across parser, analysis, exporters, scaffold, harness, agent |
+
+## Two layers, on purpose
+
+- **Code-gen layer** (`orchestrator.py` + `agents.py`): an agent *writes code* for
+  each component, gated by a `Verifier`. Use it to bootstrap a codebase.
+- **Runtime layer** (`harness.py` + `agent.py`): the generated/registered process
+  functions are *executed* against a shared context. Use it to actually run the
+  framework's actions and to let an agent pursue goals over them.
 
 ## Tests
 
 ```bash
-python -m pytest -q
+python -m pytest -q     # 45 passed
 ```
 
 ## Design notes / limitations
 
-- The parser is heuristic. It recovers structure from semi-formal notes; it does
-  not validate that the *content* is meaningful. Garbage in, structured garbage
-  out — but now diffable and agent-consumable.
-- Generic node names (e.g. `PROCESS_X_VERIFY_28`) should be renamed to real
-  domain concepts to be genuinely useful to an agent.
-- `EchoAgent` scaffolds stubs only; it exists to exercise the pipeline and to be
-  a deterministic baseline. Swap in `LLMAgent` for real generation.
+- The parser is heuristic — it recovers *structure*, not meaning. Generic node
+  names (`PROCESS_X_VERIFY_28`) should be renamed to real domain concepts.
+- Generated processes are runnable stubs (they record execution and check
+  dependencies); fill in real behavior in the scaffolded package or by overriding
+  registry entries.
+- The bundled spec has 3 real dependency cycles, so `harness --dag` refuses to run
+  until they're resolved (run `lint` to see them); flow execution still works.

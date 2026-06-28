@@ -10,3 +10,4 @@ venv/
 *.run_report.json
 run_report.json
 spec.json
+generated/
