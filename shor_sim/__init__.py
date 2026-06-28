@@ -19,9 +19,11 @@ classical scaling can be contrasted with the polynomial quantum scaling.
 
 from .core import (
     ShorResult,
+    factor_fast,
     factor_with_shor,
     generate_semiprime,
     multiplicative_order,
+    rust_available,
 )
 from .empirical import EmpiricalRecord, run_empirical_subprocess
 from .analysis import AnalysisResult, analyse, optimal_trial_count
@@ -31,9 +33,11 @@ from .loop import GenerationRecord, Parameters, self_improving_shor
 
 __all__ = [
     "ShorResult",
+    "factor_fast",
     "factor_with_shor",
     "generate_semiprime",
     "multiplicative_order",
+    "rust_available",
     "EmpiricalRecord",
     "run_empirical_subprocess",
     "AnalysisResult",

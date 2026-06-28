@@ -51,7 +51,7 @@ def run_empirical_subprocess(
     parallel: bool = False,
     max_workers: int | None = None,
     max_order_steps: int | None = None,
-    order_method: str = "bsgs",
+    order_method: str = "auto",
     seed: int | None = None,
 ) -> list[EmpiricalRecord]:
     """Execute ``trials`` Shor attempts against every ``N`` in ``test_suite``.

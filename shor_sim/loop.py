@@ -56,7 +56,7 @@ def self_improving_shor(
     suite_window: int = 3,
     parallel: bool = False,
     max_order_steps: int | None = None,
-    order_method: str = "bsgs",
+    order_method: str = "auto",
     seed: int | None = None,
     verbose: bool = False,
 ) -> tuple[list[GenerationRecord], Parameters]:

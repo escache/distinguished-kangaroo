@@ -8,7 +8,7 @@ import random
 import time
 from dataclasses import asdict
 
-from .core import ORDER_METHODS, generate_semiprime, multiplicative_order
+from .core import ORDER_METHODS, factor_fast, generate_semiprime, multiplicative_order, rust_available
 from .loop import self_improving_shor
 from .quantum import estimate_quantum_resources
 
@@ -40,8 +40,8 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--order-method",
         choices=ORDER_METHODS,
-        default="bsgs",
-        help="order-finding algorithm (default: bsgs, O(sqrt(r)))",
+        default="auto",
+        help="order-finding algorithm (default: auto — fastest available)",
     )
     run.add_argument("--seed", type=int, default=None)
     run.add_argument("--json", action="store_true", help="emit JSON history")
@@ -59,6 +59,16 @@ def _build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--samples", type=int, default=5)
     bench.add_argument("--seed", type=int, default=None)
 
+    factor = sub.add_parser("factor", help="factor an integer with the fastest path")
+    factor.add_argument("n", type=int)
+    factor.add_argument("--seed", type=int, default=None)
+    factor.add_argument(
+        "--method",
+        choices=("fast", "shor"),
+        default="fast",
+        help="fast = Pollard rho + Shor fallback; shor = single Shor trial",
+    )
+
     return parser
 
 
@@ -73,6 +83,21 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "bench":
         return _bench(args)
+
+    if args.command == "factor":
+        rng = random.Random(args.seed)
+        if args.method == "fast":
+            res = factor_fast(args.n, rng=rng)
+        else:
+            from .core import factor_with_shor
+
+            res = factor_with_shor(args.n, rng=rng)
+        status = "OK" if res.success else "FAIL"
+        print(
+            f"{status}  n={res.n}  factor={res.factor}  "
+            f"time={res.elapsed:.6f}s  reason={res.reason}"
+        )
+        return 0 if res.success else 1
 
     if args.command == "run":
         history, params = self_improving_shor(
@@ -160,7 +185,13 @@ def _bench(args) -> int:
     print("-" * len(header))
 
     reference = None
-    for method in ORDER_METHODS:
+    methods = [
+        m
+        for m in ORDER_METHODS
+        if m not in ("auto",)
+        and (m != "rust" or rust_available())
+    ]
+    for method in methods:
         start = time.perf_counter()
         orders = [multiplicative_order(a, n, method=method) for a in bases]
         elapsed = time.perf_counter() - start

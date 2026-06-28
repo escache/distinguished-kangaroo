@@ -25,9 +25,10 @@ import random
 import time
 from dataclasses import dataclass
 
-from .primes import randprime
+from .primes import is_prime, randprime
 
-ORDER_METHODS = ("bsgs", "kangaroo", "brent")
+ORDER_METHODS = ("auto", "bsgs", "rust", "kangaroo", "brent")
+_RUST_ORDER_MIN_BITS = 40  # PyO3 overhead dominates below this
 
 # ---------------------------------------------------------------------------
 # Optional gmpy2 acceleration (GMP-backed multiprecision integers are faster
@@ -40,6 +41,49 @@ try:
 except ImportError:  # pragma: no cover
     _mpz = None  # type: ignore[assignment]
     _HAVE_GMPY2 = False
+
+# ---------------------------------------------------------------------------
+# Optional Rust BSGS extension (``maturin develop -m rust/shor_fast/Cargo.toml``).
+# ---------------------------------------------------------------------------
+_HAVE_RUST = False
+_rust_order_bsgs = None
+_rust_order_bsgs_big = None
+
+
+def _load_rust() -> bool:
+    global _HAVE_RUST, _rust_order_bsgs, _rust_order_bsgs_big
+    if _rust_order_bsgs is not None or _HAVE_RUST:
+        return _HAVE_RUST
+    try:
+        from shor_fast import order_bsgs as _ob, order_bsgs_big as _obb
+
+        _rust_order_bsgs = _ob
+        _rust_order_bsgs_big = _obb
+        _HAVE_RUST = True
+    except ImportError:
+        _HAVE_RUST = False
+    return _HAVE_RUST
+
+
+def rust_available() -> bool:
+    """Return whether the native ``shor_fast`` extension is importable."""
+    return _load_rust()
+
+
+def _resolve_order_method(n: int, method: str) -> str:
+    if method != "auto":
+        if method == "rust" and not _load_rust():
+            raise ValueError(
+                "order method 'rust' requested but shor_fast is not installed; "
+                "build with: python -m maturin develop -m rust/shor_fast/Cargo.toml"
+            )
+        return method
+    # gmpy2-accelerated Python BSGS beats the PyO3 Rust path on typical sizes.
+    if _HAVE_GMPY2 and n.bit_length() >= 28:
+        return "bsgs"
+    if _load_rust() and n.bit_length() >= _RUST_ORDER_MIN_BITS:
+        return "rust"
+    return "bsgs"
 
 
 @dataclass(frozen=True)
@@ -83,6 +127,17 @@ def _order_brent(a: int, n: int, max_steps: int | None) -> int | None:
         if max_steps is not None and steps > max_steps:
             return None
     return lam
+
+
+def _order_rust(a: int, n: int, max_steps: int | None) -> int | None:
+    """BSGS order finding via the native ``shor_fast`` extension."""
+    if not _load_rust():
+        raise RuntimeError("shor_fast is not installed")
+    assert _rust_order_bsgs is not None and _rust_order_bsgs_big is not None
+    if n.bit_length() <= 64 and a < 2**64 and n < 2**64:
+        return _rust_order_bsgs(a, n, max_steps)
+    big = _rust_order_bsgs_big(str(a), str(n), max_steps)
+    return int(big) if big is not None else None
 
 
 def _order_bsgs(a: int, n: int, max_steps: int | None) -> int | None:
@@ -246,14 +301,16 @@ def _order_kangaroo(a: int, n: int, max_steps: int | None) -> int | None:
 
 
 def multiplicative_order(
-    a: int, n: int, max_steps: int | None = None, method: str = "bsgs"
+    a: int, n: int, max_steps: int | None = None, method: str = "auto"
 ) -> int | None:
     """Return the multiplicative order of ``a`` modulo ``n``.
 
     Parameters
     ----------
     method:
-        ``"bsgs"`` (default) for iterative-deepening baby-step/giant-step,
+        ``"auto"`` (default) picks the fastest available backend for ``n``,
+        ``"bsgs"`` for iterative-deepening baby-step/giant-step,
+        ``"rust"`` for the native ``shor_fast`` BSGS kernel,
         ``"kangaroo"`` for Pollard kangaroo with iterative deepening, or
         ``"brent"`` for ``Theta(r)`` cycle detection.
     max_steps:
@@ -263,11 +320,14 @@ def multiplicative_order(
     """
     if n < 2 or math.gcd(a, n) != 1:
         return None
-    if method == "bsgs":
+    resolved = _resolve_order_method(n, method)
+    if resolved == "bsgs":
         return _order_bsgs(a, n, max_steps)
-    if method == "kangaroo":
+    if resolved == "rust":
+        return _order_rust(a, n, max_steps)
+    if resolved == "kangaroo":
         return _order_kangaroo(a, n, max_steps)
-    if method == "brent":
+    if resolved == "brent":
         return _order_brent(a, n, max_steps)
     raise ValueError(f"unknown order method {method!r}; expected one of {ORDER_METHODS}")
 
@@ -311,18 +371,145 @@ def _is_perfect_power(n: int) -> int | None:
     return None
 
 
+_TRIAL_DIVISION_LIMIT = 1 << 12
+
+
+def _trial_division(n: int) -> int | None:
+    """Return a small prime factor of ``n`` via trial division, else ``None``."""
+    if n < 2:
+        return None
+    if n % 2 == 0:
+        return 2
+    # Semiprimes from ``generate_semiprime`` have factors ~sqrt(n); skip the
+    # expensive scan when factors cannot live in the trial range.
+    if n.bit_length() > 24:
+        return None
+    limit = min(_TRIAL_DIVISION_LIMIT, int(math.isqrt(n)))
+    f = 3
+    while f <= limit:
+        if n % f == 0:
+            return f
+        f += 2
+    return None
+
+
+def _pollard_rho_brent(n: int, rng: random.Random) -> int | None:
+    """Brent's Pollard rho: expected ``O(sqrt(p))`` for smallest prime factor ``p``."""
+    if n < 2:
+        return None
+    if n % 2 == 0:
+        return 2
+
+    def step(x: int, c: int) -> int:
+        return (x * x + c) % n
+
+    for _ in range(24):
+        c = rng.randrange(1, n - 1)
+        y = rng.randrange(0, n - 1)
+        r = 1
+        q = 1
+        ys = y
+        while r < n:
+            x = ys
+            for _ in range(r):
+                ys = step(ys, c)
+            k = 0
+            while k < r and q == 1:
+                ys = step(ys, c)
+                q = math.gcd(abs(x - ys), n)
+                k += 1
+            if q > 1:
+                if q < n:
+                    return q
+                break
+            r <<= 1
+    return None
+
+
+def factor_fast(
+    n: int,
+    rng: random.Random | None = None,
+    *,
+    max_shor_trials: int = 32,
+    order_method: str = "auto",
+    max_order_steps: int | None = None,
+) -> ShorResult:
+    """Fastest available classical factorization path for composite ``n``.
+
+    Tries cheap classical methods first (parity, perfect powers, trial division,
+    Pollard rho), then falls back to randomized Shor simulation with the
+    fastest order-finding backend (``order_method="auto"`` by default).
+    """
+    rng = rng or random.Random()
+    start = time.perf_counter()
+
+    def done(success, factor, base, order, classical, reason):
+        return ShorResult(
+            n=n,
+            success=success,
+            factor=factor,
+            base=base,
+            order=order,
+            elapsed=time.perf_counter() - start,
+            classical_shortcut=classical,
+            reason=reason,
+        )
+
+    if n < 2:
+        return done(False, None, None, None, False, "n < 2")
+    if n % 2 == 0:
+        return done(True, 2, None, None, True, "even")
+
+    base = _is_perfect_power(n)
+    if base is not None:
+        return done(True, base, None, None, True, "perfect power")
+
+    small = _trial_division(n)
+    if small is not None:
+        return done(True, small, None, None, True, "trial division")
+
+    rho = _pollard_rho_brent(n, rng)
+    if rho is not None and 1 < rho < n:
+        return done(True, rho, None, None, True, "pollard rho")
+
+    for _ in range(max_shor_trials):
+        res = factor_with_shor(
+            n,
+            rng=rng,
+            max_order_steps=max_order_steps,
+            order_method=order_method,
+            use_pollard_rho=False,
+        )
+        if res.success:
+            return ShorResult(
+                n=n,
+                success=True,
+                factor=res.factor,
+                base=res.base,
+                order=res.order,
+                elapsed=time.perf_counter() - start,
+                classical_shortcut=False,
+                reason="shor",
+            )
+
+    return done(False, None, None, None, False, "all methods exhausted")
+
+
 def factor_with_shor(
     n: int,
     rng: random.Random | None = None,
     max_order_steps: int | None = None,
-    order_method: str = "bsgs",
+    order_method: str = "auto",
+    *,
+    use_pollard_rho: bool = True,
 ) -> ShorResult:
     """Run a single randomised classical Shor trial against ``n``.
 
     Mirrors the three-step formal statement in the report: classical
     pre-processing, (classical simulation of) quantum order finding, and
     classical post-processing via ``gcd(a^{r/2} +/- 1, N)``. The order-finding
-    algorithm is selectable via ``order_method`` (``"bsgs"`` or ``"brent"``).
+    algorithm is selectable via ``order_method`` (``"auto"``, ``"bsgs"``,
+    ``"rust"``, ``"kangaroo"``, or ``"brent"``).
     """
     rng = rng or random.Random()
     start = time.perf_counter()
@@ -352,6 +539,10 @@ def factor_with_shor(
     d = math.gcd(a, n)
     if d > 1:
         return done(True, d, a, None, True, "gcd shortcut")
+
+    rho = _pollard_rho_brent(n, rng) if use_pollard_rho else None
+    if rho is not None and 1 < rho < n:
+        return done(True, rho, None, None, True, "pollard rho")
 
     r = multiplicative_order(a, n, max_steps=max_order_steps, method=order_method)
     if r is None:

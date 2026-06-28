@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.0"]
+fast = ["gmpy2>=2.1"]
 
 [project.scripts]
 shor-sim = "shor_sim.cli:main"
