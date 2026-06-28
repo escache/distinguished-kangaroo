@@ -9,6 +9,9 @@ dist/
 venv/
 *.log
 
+# Rust
+rust/target/
+
 # LaTeX build artifacts
 papers/*.aux
 papers/*.bbl
