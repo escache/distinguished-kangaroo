@@ -236,6 +236,12 @@ python -m agentflow runbook --name incident --export reports/incident.md
 
 # Or: make run NAME=production GOAL="SEV1 outage"
 
+# Retrieve a runbook from the live dashboard API and execute it
+python -m agentflow dashboard --serve          # terminal 1
+python -m agentflow runbook --live production --goal "live retrieval"
+# Or fetch any HTTP(S) URL directly:
+python -m agentflow runbook http://127.0.0.1:8000/api/runbooks/incident
+
 # Query / export compliance reports
 python -m agentflow runs --id <run_id> --export reports/audit.md
 ```

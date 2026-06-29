@@ -1,3 +1,4 @@
+import json
 import threading
 import urllib.request
 
@@ -69,6 +70,35 @@ def test_live_server_serves_html_and_json(tmp_path):
 
         body = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/runs", timeout=5).read().decode()
         assert '"runs"' in body and '"stats"' in body
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_live_server_exposes_runbooks(tmp_path):
+    rb_path = tmp_path / "incident.json"
+    rb_path.write_text(
+        '{"name":"incident","steps":[{"id":"a","type":"shell","params":{"cmd":"true"}}]}',
+        encoding="utf-8",
+    )
+    db = str(tmp_path / "runs.db")
+    RunStore(db).close()
+    httpd = serve(
+        db,
+        host="127.0.0.1",
+        port=0,
+        runbooks={"incident": str(rb_path)},
+        resolve_runbook=lambda rel: rel,
+    )
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        payload = json.loads(
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/runbooks/incident", timeout=5).read()
+        )
+        assert payload["name"] == "incident"
     finally:
         httpd.shutdown()
         httpd.server_close()

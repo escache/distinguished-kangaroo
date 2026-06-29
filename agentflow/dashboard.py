@@ -175,36 +175,76 @@ def write_html(store: RunStore, path: str, title: str = "agentflow runs") -> Non
         handle.write(render_html(store, title=title))
 
 
-def make_handler(store_path: str, title: str):
+def make_handler(
+    store_path: str,
+    title: str,
+    *,
+    runbooks: dict[str, str] | None = None,
+    resolve_runbook=None,
+):
     """Build a request handler that re-reads the store on every request.
 
     A fresh :class:`RunStore` per request keeps it safe to view while runs are
     being written by another process.
+
+    When *runbooks* and *resolve_runbook* are provided, ``GET /api/runbooks``
+    lists configured runbooks and ``GET /api/runbooks/<name>`` returns JSON.
     """
     from http.server import BaseHTTPRequestHandler
+    from urllib.parse import unquote
+
+    runbooks = runbooks or {}
 
     class DashboardHandler(BaseHTTPRequestHandler):
-        def _send(self, body: bytes, content_type: str) -> None:
-            self.send_response(200)
+        def _send(self, body: bytes, content_type: str, *, status: int = 200) -> None:
+            self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_json(self, payload: Any, *, status: int = 200) -> None:
+            self._send(json.dumps(payload, indent=2).encode(), "application/json", status=status)
+
         def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
             store = RunStore(store_path)
             try:
-                if self.path.rstrip("/") in ("/api/runs", "/api"):
+                path = self.path.split("?", 1)[0].rstrip("/") or "/"
+                if path == "/api/runbooks":
+                    manifest = {
+                        name: f"/api/runbooks/{name}"
+                        for name in sorted(runbooks)
+                    }
+                    self._send_json({"runbooks": manifest})
+                    return
+                if path.startswith("/api/runbooks/"):
+                    name = unquote(path[len("/api/runbooks/") :])
+                    if not name or name not in runbooks:
+                        self._send_json({"error": f"unknown runbook {name!r}"}, status=404)
+                        return
+                    if resolve_runbook is None:
+                        self._send_json({"error": "runbooks not configured"}, status=503)
+                        return
+                    try:
+                        runbook_path = resolve_runbook(runbooks[name])
+                        with open(runbook_path, "r", encoding="utf-8") as handle:
+                            payload = json.load(handle)
+                    except FileNotFoundError:
+                        self._send_json({"error": f"runbook file missing for {name!r}"}, status=404)
+                        return
+                    self._send_json(payload)
+                    return
+                if path in ("/api/runs", "/api"):
                     payload = {
                         "stats": store.stats(),
                         "runs": [store.get_run(r["id"]) for r in store.list_runs()],
                     }
-                    self._send(json.dumps(payload, indent=2).encode(), "application/json")
-                else:
-                    self._send(
-                        render_html(store, title=title, live=True).encode(),
-                        "text/html; charset=utf-8",
-                    )
+                    self._send_json(payload)
+                    return
+                self._send(
+                    render_html(store, title=title, live=True).encode(),
+                    "text/html; charset=utf-8",
+                )
             finally:
                 store.close()
 
@@ -214,9 +254,22 @@ def make_handler(store_path: str, title: str):
     return DashboardHandler
 
 
-def serve(store_path: str, host: str = "127.0.0.1", port: int = 8000, title: str = "agentflow runs"):
+def serve(
+    store_path: str,
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    title: str = "agentflow runs",
+    *,
+    runbooks: dict[str, str] | None = None,
+    resolve_runbook=None,
+):
     """Serve a live dashboard until interrupted. Returns the server (for tests)."""
     from http.server import HTTPServer
 
-    handler = make_handler(store_path, title)
+    handler = make_handler(
+        store_path,
+        title,
+        runbooks=runbooks,
+        resolve_runbook=resolve_runbook,
+    )
     return HTTPServer((host, port), handler)

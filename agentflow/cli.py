@@ -26,7 +26,7 @@ from .harness import Harness
 from .orchestrator import Orchestrator
 from .parser import parse_file
 from .reports import run_to_json, run_to_markdown
-from .runbook import load as load_runbook
+from .runbook import is_remote_source, load as load_runbook
 from .runner import RunbookRunner
 from .runstore import RunStore
 from .scaffold import write_package
@@ -299,20 +299,46 @@ def _cmd_agent(args: argparse.Namespace) -> int:
     return 0 if report.achieved else 2
 
 
-def _cmd_runbook(args: argparse.Namespace) -> int:
-    cfg: Config = args.config
+def _live_runbook_url(cfg: Config, name: str) -> str:
+    host = os.environ.get("AGENTFLOW_LIVE_HOST", "127.0.0.1")
+    return f"http://{host}:{cfg.dashboard_port}/api/runbooks/{name}"
+
+
+def _resolve_runbook_source(args: argparse.Namespace, cfg: Config) -> tuple[str, str]:
+    """Return ``(load_source, display_source)`` for a runbook command."""
+    chosen = sum(1 for value in (args.live, args.name, args.input) if value)
+    if chosen > 1:
+        raise ValueError("Use only one of: path/URL argument, --name, or --live")
+    if args.live:
+        if args.live not in cfg.runbooks:
+            known = ", ".join(cfg.runbooks) or "(none configured)"
+            raise ValueError(f"Unknown live runbook {args.live!r}. Configured: {known}")
+        url = _live_runbook_url(cfg, args.live)
+        return url, url
     if args.name:
         if args.name not in cfg.runbooks:
-            print(f"Unknown runbook {args.name!r}. Configured: {', '.join(cfg.runbooks)}", file=sys.stderr)
-            return 1
-        input_path = cfg.resolve(cfg.runbooks[args.name])
-    elif args.input:
-        input_path = args.input
-    else:
-        print("Provide a runbook path or --name from agentflow.toml", file=sys.stderr)
+            known = ", ".join(cfg.runbooks) or "(none configured)"
+            raise ValueError(f"Unknown runbook {args.name!r}. Configured: {known}")
+        path = cfg.resolve(cfg.runbooks[args.name])
+        return path, path
+    if args.input:
+        return args.input, args.input
+    raise ValueError("Provide a runbook path/URL, --name, or --live from agentflow.toml")
+
+
+def _cmd_runbook(args: argparse.Namespace) -> int:
+    cfg: Config = args.config
+    try:
+        load_source, display_source = _resolve_runbook_source(args, cfg)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
 
-    runbook = load_runbook(input_path)
+    try:
+        runbook = load_runbook(load_source)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"Failed to load runbook from {display_source}: {exc}", file=sys.stderr)
+        return 1
     problems = runbook.validate()
     if problems:
         print("Invalid runbook:", file=sys.stderr)
@@ -329,7 +355,7 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
         goal=args.goal or "",
         step_count=len(runbook.steps),
         store_path=args.store,
-        input_path=input_path,
+        input_path=display_source,
         verbosity=verbosity,
     )
 
@@ -419,12 +445,24 @@ def _cmd_runs(args: argparse.Namespace) -> int:
 
 
 def _cmd_dashboard(args: argparse.Namespace) -> int:
+    cfg: Config = getattr(args, "config", None)
     if args.serve:
-        httpd = serve(args.store, host=args.host, port=args.port, title=args.title)
+        httpd = serve(
+            args.store,
+            host=args.host,
+            port=args.port,
+            title=args.title,
+            runbooks=cfg.runbooks if cfg else None,
+            resolve_runbook=cfg.resolve if cfg else None,
+        )
         local = f"http://127.0.0.1:{args.port}"
         print(f"Serving dashboard for {args.store}")
         print(f"  local   {local}")
         print(f"  api     {local}/api/runs")
+        if cfg and cfg.runbooks:
+            print(f"  runbooks {local}/api/runbooks")
+            for name in sorted(cfg.runbooks):
+                print(f"           {local}/api/runbooks/{name}")
         if args.host == "0.0.0.0":
             print("  tip     forward this port in Cursor Ports if you're remote")
         print("  (Ctrl-C to stop)")
@@ -640,8 +678,13 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         parents=[vflags],
         help="Execute a runbook (real shell/http/check/webhook steps) and persist the run.",
     )
-    p_runbook.add_argument("input", nargs="?", help="Path to a runbook (.json/.yaml), or use --name.")
+    p_runbook.add_argument("input", nargs="?", help="Path or URL to a runbook (.json/.yaml), or use --name/--live.")
     p_runbook.add_argument("--name", help="Runbook name from agentflow.toml (e.g. incident, deploy).")
+    p_runbook.add_argument(
+        "--live",
+        metavar="NAME",
+        help="Fetch runbook JSON from the live dashboard API (/api/runbooks/<name>) and execute.",
+    )
     p_runbook.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")
     p_runbook.add_argument("--max-attempts", type=int, default=1, help="Retries per step.")

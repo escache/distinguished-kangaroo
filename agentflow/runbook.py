@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -84,6 +86,44 @@ class Runbook:
         return spec, registry
 
 
+def is_remote_source(source: str) -> bool:
+    """Return True when *source* is an HTTP(S) URL."""
+    return source.startswith("http://") or source.startswith("https://")
+
+
+def fetch_text(url: str, *, timeout: int = 30) -> str:
+    """Download text from a URL (stdlib ``urllib``)."""
+    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace") if hasattr(exc, "read") else ""
+        detail = body.strip() or str(exc)
+        raise ValueError(f"failed to fetch runbook from {url!r}: HTTP {exc.code} {detail}") from exc
+    except urllib.error.URLError as exc:
+        raise ValueError(f"failed to fetch runbook from {url!r}: {exc.reason}") from exc
+
+
+def parse_text(text: str, *, source: str = "") -> Runbook:
+    """Parse runbook JSON (or YAML when the source name ends in .yaml/.yml)."""
+    ext = os.path.splitext(source.rsplit("?", 1)[0])[1].lower() if source else ".json"
+    if ext in (".yaml", ".yml"):
+        try:
+            import yaml  # type: ignore
+        except ImportError as exc:  # pragma: no cover - depends on environment
+            raise ImportError(
+                "YAML runbooks require pyyaml (`pip install pyyaml`); "
+                "or convert the runbook to JSON."
+            ) from exc
+        data = yaml.safe_load(text)
+    else:
+        data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("runbook payload must be a JSON object")
+    return from_dict(data)
+
+
 def from_dict(data: dict[str, Any]) -> Runbook:
     steps = [
         Step(
@@ -103,20 +143,15 @@ def from_dict(data: dict[str, Any]) -> Runbook:
     )
 
 
-def load(path: str) -> Runbook:
-    """Load a runbook from a ``.json`` (always) or ``.yaml``/``.yml`` (if pyyaml)."""
+def load(source: str, *, timeout: int = 30) -> Runbook:
+    """Load a runbook from a local path or HTTP(S) URL."""
+    if is_remote_source(source):
+        return parse_text(fetch_text(source, timeout=timeout), source=source)
+    with open(source, "r", encoding="utf-8") as handle:
+        return parse_text(handle.read(), source=source)
+
+
+def load_path(path: str) -> Runbook:
+    """Load a runbook from a local filesystem path."""
     with open(path, "r", encoding="utf-8") as handle:
-        text = handle.read()
-    ext = os.path.splitext(path)[1].lower()
-    if ext in (".yaml", ".yml"):
-        try:
-            import yaml  # type: ignore
-        except ImportError as exc:  # pragma: no cover - depends on environment
-            raise ImportError(
-                "YAML runbooks require pyyaml (`pip install pyyaml`); "
-                "or convert the runbook to JSON."
-            ) from exc
-        data = yaml.safe_load(text)
-    else:
-        data = json.loads(text)
-    return from_dict(data)
+        return parse_text(handle.read(), source=path)
