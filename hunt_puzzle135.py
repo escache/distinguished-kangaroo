@@ -90,6 +90,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Hunt puzzle #135 private key")
     p.add_argument("--max-bits", type=int, default=66, help="Max window size")
     p.add_argument("--full-trailing", action="store_true", help="Include 66-bit trailing window")
+    p.add_argument("--trailing-only", action="store_true", help="Only trailing-centered windows")
     p.add_argument("--full-range", action="store_true", help="Attempt full puzzle range (CPU impractical)")
     args = p.parse_args()
 
@@ -112,12 +113,20 @@ def main() -> int:
         hi = min(hi, target.range_max)
         ranges.append(("trailing-66bit", lo, hi))
 
-    for b in range(20, min(args.max_bits, 40) + 1, 4):
-        half = 1 << (b - 1)
-        center = 0x677C41C59A37363851BBA21A2DB1A8EB95 % N
-        lo = max(target.range_min, center - half)
-        hi = min(target.range_max, center + half - 1)
-        ranges.append((f"trailing±{b}bit", lo, hi))
+    if not args.trailing_only:
+        for b in range(20, min(args.max_bits, 40) + 1, 4):
+            half = 1 << (b - 1)
+            center = 0x677C41C59A37363851BBA21A2DB1A8EB95 % N
+            lo = max(target.range_min, center - half)
+            hi = min(target.range_max, center + half - 1)
+            ranges.append((f"trailing±{b}bit", lo, hi))
+    elif not args.full_trailing:
+        for b in range(32, args.max_bits + 1, 4):
+            half = 1 << (b - 1)
+            center = 0x677C41C59A37363851BBA21A2DB1A8EB95 % N
+            lo = max(target.range_min, center - half)
+            hi = min(target.range_max, center + half - 1)
+            ranges.append((f"trailing±{b}bit", lo, hi))
 
     if args.full_range:
         ranges.append(("full-135", target.range_min, target.range_max))

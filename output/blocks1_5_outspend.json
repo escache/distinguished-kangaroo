@@ -1,0 +1,37 @@
+[
+  {
+    "block": 1,
+    "coinbase_txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+    "outspend_vout0": {
+      "spent": false
+    }
+  },
+  {
+    "block": 2,
+    "coinbase_txid": "9b0fc92260312ce44e74ef369f5c66bbb85848f2eddd5a7a1cde251e54ccfdd5",
+    "outspend_vout0": {
+      "spent": false
+    }
+  },
+  {
+    "block": 3,
+    "coinbase_txid": "999e1c837c76a1b7fbb7e57baf87b309960f5ffefbf2a9b95dd890602272f644",
+    "outspend_vout0": {
+      "spent": false
+    }
+  },
+  {
+    "block": 4,
+    "coinbase_txid": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a",
+    "outspend_vout0": {
+      "spent": false
+    }
+  },
+  {
+    "block": 5,
+    "coinbase_txid": "63522845d294ee9b0188ae5cac91bf389a0c3723f084ca1025e7d9cdfe481ce1",
+    "outspend_vout0": {
+      "spent": false
+    }
+  }
+]

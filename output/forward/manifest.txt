@@ -1,0 +1,15 @@
+Trailing 66-bit window centered on 0x677c41c5…
+
+Block 1 R (w):
+  output/forward/block1_trailing66_kangaroo.txt
+  RCKangaroo: ./rckangaroo -range 0x677c41c59a3736384fbba21a2db1a8eb95 0x677c41c59a37363853bba21a2db1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+Puzzle #135:
+  output/forward/puzzle135_trailing66_kangaroo.txt
+  RCKangaroo: ./rckangaroo -range 0x677c41c59a3736384fbba21a2db1a8eb95 0x677c41c59a37363853bba21a2db1a8eb94 -pub 02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16
+
+Signer P (d):
+  output/forward/signer_trailing66_kangaroo.txt
+  RCKangaroo: ./rckangaroo -range 0x677c41c59a3736384fbba21a2db1a8eb95 0x677c41c59a37363853bba21a2db1a8eb94 -pub 03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733
+
+After w or d: recover partner via block1.recover_* helpers.
