@@ -8,12 +8,12 @@ plus a :class:`~agentflow.registry.ProcessRegistry` of real process functions, s
 it runs through the same harness (guards, retries, tracing) and persists to the
 run store.
 
-Loading supports JSON natively, and YAML if ``pyyaml`` is installed.
+Runbooks are authored in **TOML** (stdlib ``tomllib``). YAML is supported when
+``pyyaml`` is installed.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import urllib.error
 import urllib.request
@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .registry import ProcessRegistry
+from .runbook_toml import RUNBOOK_MEDIA_TYPE, parse_toml, to_toml
 from .schema import Component, Flow, Spec
 from .steptypes import STEP_TYPES, build_process
 
@@ -85,6 +86,10 @@ class Runbook:
             registry.register(step.id, build_process(step))
         return spec, registry
 
+    def to_toml(self) -> str:
+        """Serialize this runbook to TOML."""
+        return to_toml(self)
+
 
 def is_remote_source(source: str) -> bool:
     """Return True when *source* is an HTTP(S) URL."""
@@ -92,8 +97,11 @@ def is_remote_source(source: str) -> bool:
 
 
 def fetch_text(url: str, *, timeout: int = 30) -> str:
-    """Download text from a URL (stdlib ``urllib``)."""
-    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    """Download runbook TOML from a URL (stdlib ``urllib``)."""
+    request = urllib.request.Request(
+        url,
+        headers={"Accept": f"{RUNBOOK_MEDIA_TYPE}, text/plain"},
+    )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as resp:
             return resp.read().decode("utf-8", "replace")
@@ -105,22 +113,32 @@ def fetch_text(url: str, *, timeout: int = 30) -> str:
         raise ValueError(f"failed to fetch runbook from {url!r}: {exc.reason}") from exc
 
 
+def _format_hint(source: str) -> str:
+    ext = os.path.splitext(source.rsplit("?", 1)[0])[1].lower() if source else ".toml"
+    return ext
+
+
 def parse_text(text: str, *, source: str = "") -> Runbook:
-    """Parse runbook JSON (or YAML when the source name ends in .yaml/.yml)."""
-    ext = os.path.splitext(source.rsplit("?", 1)[0])[1].lower() if source else ".json"
+    """Parse runbook TOML (or YAML when the source name ends in .yaml/.yml)."""
+    ext = _format_hint(source)
+    if ext == ".json":
+        raise ValueError(
+            "JSON runbooks are not supported; author runbooks in TOML (.toml) "
+            "or YAML (.yaml/.yml with pyyaml installed)"
+        )
     if ext in (".yaml", ".yml"):
         try:
             import yaml  # type: ignore
         except ImportError as exc:  # pragma: no cover - depends on environment
             raise ImportError(
                 "YAML runbooks require pyyaml (`pip install pyyaml`); "
-                "or convert the runbook to JSON."
+                "prefer TOML (.toml) for zero-dependency authoring."
             ) from exc
         data = yaml.safe_load(text)
-    else:
-        data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("runbook payload must be a JSON object")
+        if not isinstance(data, dict):
+            raise ValueError("runbook YAML must be a mapping at the root")
+        return from_dict(data)
+    data = parse_toml(text)
     return from_dict(data)
 
 
@@ -144,9 +162,9 @@ def from_dict(data: dict[str, Any]) -> Runbook:
 
 
 def load(source: str, *, timeout: int = 30) -> Runbook:
-    """Load a runbook from a local path or HTTP(S) URL."""
+    """Load a runbook from a local ``.toml`` path or HTTP(S) URL."""
     if is_remote_source(source):
-        return parse_text(fetch_text(source, timeout=timeout), source=source)
+        return parse_text(fetch_text(source, timeout=timeout), source=f"{source}.toml")
     with open(source, "r", encoding="utf-8") as handle:
         return parse_text(handle.read(), source=source)
 

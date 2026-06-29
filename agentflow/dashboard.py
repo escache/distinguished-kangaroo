@@ -188,10 +188,12 @@ def make_handler(
     being written by another process.
 
     When *runbooks* and *resolve_runbook* are provided, ``GET /api/runbooks``
-    lists configured runbooks and ``GET /api/runbooks/<name>`` returns JSON.
+    lists configured runbooks and ``GET /api/runbooks/<name>`` returns TOML.
     """
     from http.server import BaseHTTPRequestHandler
     from urllib.parse import unquote
+
+    from .runbook_toml import RUNBOOK_MEDIA_TYPE, runbook_manifest_toml
 
     runbooks = runbooks or {}
 
@@ -206,33 +208,43 @@ def make_handler(
         def _send_json(self, payload: Any, *, status: int = 200) -> None:
             self._send(json.dumps(payload, indent=2).encode(), "application/json", status=status)
 
+        def _send_text(self, text: str, content_type: str, *, status: int = 200) -> None:
+            self._send(text.encode("utf-8"), content_type, status=status)
+
         def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
             store = RunStore(store_path)
             try:
                 path = self.path.split("?", 1)[0].rstrip("/") or "/"
                 if path == "/api/runbooks":
-                    manifest = {
-                        name: f"/api/runbooks/{name}"
-                        for name in sorted(runbooks)
-                    }
-                    self._send_json({"runbooks": manifest})
+                    self._send_text(runbook_manifest_toml(runbooks), RUNBOOK_MEDIA_TYPE)
                     return
                 if path.startswith("/api/runbooks/"):
                     name = unquote(path[len("/api/runbooks/") :])
                     if not name or name not in runbooks:
-                        self._send_json({"error": f"unknown runbook {name!r}"}, status=404)
+                        self._send_text(
+                            f'error = "unknown runbook {name!r}"\n',
+                            "text/plain; charset=utf-8",
+                            status=404,
+                        )
                         return
                     if resolve_runbook is None:
-                        self._send_json({"error": "runbooks not configured"}, status=503)
+                        self._send_text(
+                            'error = "runbooks not configured"\n',
+                            "text/plain; charset=utf-8",
+                            status=503,
+                        )
                         return
                     try:
                         runbook_path = resolve_runbook(runbooks[name])
-                        with open(runbook_path, "r", encoding="utf-8") as handle:
-                            payload = json.load(handle)
+                        text = open(runbook_path, "r", encoding="utf-8").read()
                     except FileNotFoundError:
-                        self._send_json({"error": f"runbook file missing for {name!r}"}, status=404)
+                        self._send_text(
+                            f'error = "runbook file missing for {name!r}"\n',
+                            "text/plain; charset=utf-8",
+                            status=404,
+                        )
                         return
-                    self._send_json(payload)
+                    self._send_text(text, RUNBOOK_MEDIA_TYPE)
                     return
                 if path in ("/api/runs", "/api"):
                     payload = {

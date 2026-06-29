@@ -23,4 +23,4 @@ so you do not need to reinstall. Key non-obvious notes for running/developing he
   `agentflow.toml` sets host `0.0.0.0` so the Cursor port-forward on 8000 works. The live
   server re-reads the store on each request, so new runs appear on refresh without a restart.
 - Execute a runbook (core action, persisted to the audit trail):
-  `python3 -m agentflow runbook examples/deploy_runbook.json --goal "<goal>"`.
+  `python3 -m agentflow runbook examples/deploy_runbook.toml --goal "<goal>"`.

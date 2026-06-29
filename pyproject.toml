@@ -7,7 +7,7 @@ name = "agentflow"
 version = "0.1.0"
 description = "Turn architecture notes into agent-ready specs and run a self-verifying agent pipeline over them."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = []
 

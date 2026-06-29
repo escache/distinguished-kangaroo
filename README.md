@@ -78,8 +78,8 @@ port = 8000
 html = "dashboard.html"
 
 [runbooks]
-deploy = "examples/deploy_runbook.json"
-incident = "examples/incident_runbook.json"
+deploy = "examples/deploy_runbook.toml"
+incident = "examples/incident_runbook.toml"
 
 [setup]
 seed = true               # run example runbooks on setup
@@ -206,25 +206,34 @@ compliance check) written as ordered, typed, *real* steps — and every run is
 persisted to a queryable **audit trail** (the embryo of a system-of-record and
 the seed of a data flywheel).
 
+Runbooks are authored in **TOML** (stdlib `tomllib`). The live dashboard serves
+`GET /api/runbooks/<name>` as TOML, not JSON. Audit exports remain Markdown or JSON.
+
 Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
 `webhook` (Slack/generic POST, supports `$env:VAR` and `{{step.field}}` templates),
 `noop`. `http` and `webhook` dry-run when their URL env var is unset. Steps write structured output to the shared context, so later steps and
 `check` gates can reference earlier results via dotted paths (`build.exit`,
 `health.status`).
 
-```jsonc
-// examples/deploy_runbook.json (excerpt)
-{
-  "name": "deploy_service",
-  "steps": [
-    { "id": "run_tests", "type": "shell", "params": { "cmd": "pytest -q" } },
-    { "id": "tests_passed", "type": "check",
-      "params": { "ref": "run_tests.exit", "op": "equals", "value": 0 } },
-    { "id": "deploy", "type": "shell", "params": { "cmd": "./deploy.sh" } },
-    { "id": "health", "type": "http",
-      "params": { "url": "https://svc/health", "expect_status": 200 } }
-  ]
-}
+```toml
+# examples/deploy_runbook.toml (excerpt)
+name = "deploy_service"
+
+[[steps]]
+id = "run_tests"
+type = "shell"
+
+[steps.params]
+cmd = "pytest -q"
+
+[[steps]]
+id = "tests_passed"
+type = "check"
+
+[steps.params]
+ref = "run_tests.exit"
+op = "equals"
+value = 0
 ```
 
 ```bash
@@ -250,7 +259,7 @@ python -m agentflow runs --id <run_id> --export reports/audit.md
 from agentflow import load_runbook, RunbookRunner, RunStore
 
 store = RunStore("runs.db")
-record = RunbookRunner(store=store).run(load_runbook("examples/deploy_runbook.json"))
+record = RunbookRunner(store=store).run(load_runbook("examples/deploy_runbook.toml"))
 print(record.summary)                 # run <id> [passed]: 4 passed, ...
 print(store.get_run(record.run_id))   # durable, queryable audit record
 ```
@@ -316,7 +325,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
 | `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
-| `examples/deploy_runbook.json`, `examples/incident_runbook.json` | Example runbooks |
+| `examples/*.toml` | Example runbooks (TOML, not JSON) |
 | `tests/` | 76 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook, dashboard, env |
 
 ## Two layers, on purpose

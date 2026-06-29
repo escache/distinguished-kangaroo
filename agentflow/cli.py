@@ -336,7 +336,7 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
 
     try:
         runbook = load_runbook(load_source)
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"Failed to load runbook from {display_source}: {exc}", file=sys.stderr)
         return 1
     problems = runbook.validate()
@@ -678,12 +678,12 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         parents=[vflags],
         help="Execute a runbook (real shell/http/check/webhook steps) and persist the run.",
     )
-    p_runbook.add_argument("input", nargs="?", help="Path or URL to a runbook (.json/.yaml), or use --name/--live.")
+    p_runbook.add_argument("input", nargs="?", help="Path or URL to a runbook (.toml), or use --name/--live.")
     p_runbook.add_argument("--name", help="Runbook name from agentflow.toml (e.g. incident, deploy).")
     p_runbook.add_argument(
         "--live",
         metavar="NAME",
-        help="Fetch runbook JSON from the live dashboard API (/api/runbooks/<name>) and execute.",
+        help="Fetch runbook TOML from the live dashboard API (/api/runbooks/<name>) and execute.",
     )
     p_runbook.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")

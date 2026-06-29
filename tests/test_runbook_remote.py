@@ -1,32 +1,60 @@
-import json
 import threading
 from pathlib import Path
 
 import pytest
+import tomllib
 import urllib.request
 
 from agentflow.dashboard import serve
-from agentflow.runbook import fetch_text, is_remote_source, load, load_path
+from agentflow.runbook import fetch_text, is_remote_source, load, load_path, parse_text
+from agentflow.runbook_toml import to_toml
+from agentflow.runbook import from_dict
 from agentflow.runstore import RunStore
 
 
-SAMPLE = {
-    "name": "remote_demo",
-    "steps": [
-        {"id": "ping", "type": "shell", "name": "Say hello", "params": {"cmd": "echo remote-ok"}},
-        {"id": "gate", "type": "check", "params": {"ref": "ping.exit", "op": "equals", "value": 0}},
-    ],
-}
+SAMPLE_TOML = """\
+name = "remote_demo"
+
+[[steps]]
+id = "ping"
+type = "shell"
+name = "Say hello"
+
+[steps.params]
+cmd = "echo remote-ok"
+
+[[steps]]
+id = "gate"
+type = "check"
+
+[steps.params]
+ref = "ping.exit"
+op = "equals"
+value = 0
+"""
 
 
 def test_is_remote_source():
     assert is_remote_source("http://127.0.0.1:8000/api/runbooks/deploy")
-    assert not is_remote_source("examples/deploy_runbook.json")
+    assert not is_remote_source("examples/deploy_runbook.toml")
+
+
+def test_rejects_json_runbooks():
+    with pytest.raises(ValueError, match="JSON runbooks are not supported"):
+        parse_text('{"name":"x","steps":[]}', source="bad.json")
+
+
+def test_toml_roundtrip():
+    runbook = from_dict(tomllib.loads(SAMPLE_TOML))
+    restored = parse_text(to_toml(runbook), source="demo.toml")
+    assert restored.name == runbook.name
+    assert len(restored.steps) == len(runbook.steps)
+    assert restored.steps[0].params["cmd"] == "echo remote-ok"
 
 
 def test_load_runbook_from_http(tmp_path):
-    rb_path = tmp_path / "demo.json"
-    rb_path.write_text(json.dumps(SAMPLE), encoding="utf-8")
+    rb_path = tmp_path / "demo.toml"
+    rb_path.write_text(SAMPLE_TOML, encoding="utf-8")
     db = str(tmp_path / "runs.db")
     RunStore(db).close()
 
@@ -41,8 +69,8 @@ def test_load_runbook_from_http(tmp_path):
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
-        manifest = json.loads(
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/runbooks", timeout=5).read()
+        manifest = tomllib.loads(
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/runbooks", timeout=5).read().decode()
         )
         assert manifest["runbooks"]["demo"] == "/api/runbooks/demo"
 
@@ -59,8 +87,8 @@ def test_load_runbook_from_http(tmp_path):
 
 
 def test_load_path_local_roundtrip(tmp_path):
-    path = tmp_path / "local.json"
-    path.write_text(json.dumps(SAMPLE), encoding="utf-8")
+    path = tmp_path / "local.toml"
+    path.write_text(SAMPLE_TOML, encoding="utf-8")
     runbook = load_path(str(path))
     assert runbook.name == "remote_demo"
 

@@ -13,8 +13,8 @@ from agentflow import RunbookRunner, RunStore, load_runbook, write_html
 def main() -> None:
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     examples = os.path.join(here, "examples")
-    deploy = load_runbook(os.path.join(examples, "deploy_runbook.json"))
-    incident = load_runbook(os.path.join(examples, "incident_runbook.json"))
+    deploy = load_runbook(os.path.join(examples, "deploy_runbook.toml"))
+    incident = load_runbook(os.path.join(examples, "incident_runbook.toml"))
 
     print(f"Runbooks: {deploy.name} ({len(deploy.steps)}), {incident.name} ({len(incident.steps)})\n")
 
