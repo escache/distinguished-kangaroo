@@ -147,11 +147,21 @@ def build_http(step, opener: HttpOpener | None = None) -> ProcessFn:
     timeout = params.get("timeout", 30)
     expect_status_lt = params.get("expect_status_lt", 400)
     expect_status = params.get("expect_status")  # exact match if provided
+    dry_run_param = params.get("dry_run")
 
     def process(ctx: RunContext) -> ProcessResult:
         resolved_url = resolve_value(ctx, url)
-        if not resolved_url:
-            return ProcessResult(step.id, ok=False, error="http step requires 'url'")
+        dry_run = bool(dry_run_param) if dry_run_param is not None else not resolved_url
+        if dry_run or not resolved_url:
+            simulated_status = expect_status if expect_status is not None else 200
+            output = {
+                "dry_run": True,
+                "url": resolved_url or None,
+                "method": method,
+                "status": simulated_status,
+            }
+            ctx.set(step.id, output)
+            return ProcessResult(step.id, ok=True, output=output, logs=["http dry-run (no request)"])
         resolved_body = resolve_value(ctx, body) if body is not None else None
         resolved_headers = resolve_value(ctx, headers) if headers is not None else None
         data = None

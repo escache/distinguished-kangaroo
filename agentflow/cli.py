@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 from .agent import DagPlanner, FlowPlanner, HarnessAgent
 from .agents import EchoAgent, Verifier
 from .analysis import CycleError, lint
-from .config import Config, load_config
+from .config import Config, bootstrap, load_config
 from .context import RunContext
 from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
@@ -118,6 +119,49 @@ def _cmd_export(args: argparse.Namespace) -> int:
         print(f"Wrote {args.format} to {args.output}")
     else:
         print(text)
+    return 0
+
+
+def _mask_secret(value: str) -> str:
+    if not value:
+        return "(not set)"
+    if len(value) <= 8:
+        return "***"
+    return f"{value[:4]}...{value[-4:]}"
+
+
+def _cmd_env(args: argparse.Namespace) -> int:
+    cfg: Config = args.config
+    keys = args.keys or [
+        "SLACK_WEBHOOK_URL",
+        "HEALTH_CHECK_URL",
+        "AGENTFLOW_STORE",
+        "AGENTFLOW_DASHBOARD_HOST",
+        "AGENTFLOW_DASHBOARD_PORT",
+    ]
+    dotenv_path = Path(cfg.project_root) / ".env"
+    suggested_health = f"http://127.0.0.1:{cfg.dashboard_port}/api/runs"
+    print(f"project root  {cfg.project_root}")
+    print(f".env file    {'found' if dotenv_path.is_file() else 'missing'} ({dotenv_path})")
+    if cfg.config_path:
+        print(f"config        {cfg.config_path}")
+    print()
+    for key in keys:
+        value = os.environ.get(key, "")
+        default = cfg.env_defaults.get(key)
+        source = "environment"
+        if not value and default:
+            value = default
+            source = "agentflow.toml [env]"
+        elif not value:
+            source = "unset"
+        masked = _mask_secret(value) if key.endswith("_URL") or "WEBHOOK" in key else (value or "(not set)")
+        extra = ""
+        if key == "HEALTH_CHECK_URL" and not os.environ.get(key) and not default:
+            extra = f"  (suggested: {suggested_health} when dashboard is running)"
+        elif default and key not in os.environ:
+            extra = f"  (default in config: {_mask_secret(default)})"
+        print(f"  {key:<28} {masked:<24} [{source}]{extra}")
     return 0
 
 
@@ -465,6 +509,17 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     )
     p_setup.set_defaults(func=_cmd_setup, config=cfg)
 
+    p_env = sub.add_parser(
+        "env",
+        help="Show integration env vars (masked). Loads .env and agentflow.toml [env] defaults.",
+    )
+    p_env.add_argument(
+        "keys",
+        nargs="*",
+        help="Specific keys to show (default: SLACK_WEBHOOK_URL, HEALTH_CHECK_URL, ...).",
+    )
+    p_env.set_defaults(func=_cmd_env, config=cfg)
+
     p_parse = sub.add_parser("parse", help="Parse notes/JSON into a structured spec.")
     p_parse.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_parse.add_argument("-o", "--output", help="Write spec JSON here instead of stdout.")
@@ -618,7 +673,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    cfg = load_config()
+    cfg = bootstrap()
     parser = build_parser(cfg)
     args = parser.parse_args(argv)
     try:

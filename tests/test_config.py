@@ -12,6 +12,7 @@ def test_load_config_from_toml():
     assert cfg.dashboard_port == 8000
     assert cfg.dashboard_host == "0.0.0.0"
     assert "deploy" in cfg.runbooks
+    assert isinstance(cfg.env_defaults, dict)
     assert cfg.resolve("examples/deploy_runbook.json").endswith("deploy_runbook.json")
 
 

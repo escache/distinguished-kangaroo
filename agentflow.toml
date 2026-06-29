@@ -20,3 +20,7 @@ path = "specs/life_framework.txt"
 
 [setup]
 seed = true            # run example runbooks on `agentflow setup`
+
+# Optional integration defaults (applied only when not set in the shell or .env).
+# Leave empty for dry-run mode; copy .env.example when wiring real endpoints.
+[env]

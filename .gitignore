@@ -7,6 +7,7 @@ dist/
 .pytest_cache/
 .venv/
 venv/
+.env
 *.run_report.json
 run_report.json
 spec.json

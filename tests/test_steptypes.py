@@ -85,6 +85,16 @@ def test_http_step_bad_status_fails():
     assert result.output["status"] == 503
 
 
+def test_http_step_env_ref_dry_runs_when_unset(monkeypatch):
+    monkeypatch.delenv("HEALTH_CHECK_URL", raising=False)
+    ctx = RunContext()
+    step = Step(id="health", type="http", params={"url": "$env:HEALTH_CHECK_URL", "expect_status": 200})
+    result = build_http(step)(ctx)
+    assert result.ok
+    assert result.output["dry_run"] is True
+    assert result.output["status"] == 200
+
+
 def test_build_process_unknown_type():
     step = Step(id="x", type="does_not_exist")
     try:

@@ -1,6 +1,6 @@
 {
   "name": "production_incident",
-  "description": "Pilot-shaped incident flow: triage, gate, mitigate, verify, notify (webhook dry-run unless SLACK_WEBHOOK_URL is set).",
+  "description": "Pilot-shaped incident flow: triage, gate, mitigate, verify, notify. Webhook and HTTP steps dry-run unless SLACK_WEBHOOK_URL / HEALTH_CHECK_URL are set.",
   "steps": [
     {
       "id": "declare",
@@ -49,15 +49,25 @@
     },
     {
       "id": "health",
-      "type": "shell",
-      "name": "Post-rollback health probe (swap for http step in prod)",
-      "params": { "cmd": "curl -sf https://payment-api/health || echo 'HTTP 200 simulated'" }
+      "type": "http",
+      "name": "Post-rollback health probe",
+      "params": {
+        "url": "$env:HEALTH_CHECK_URL",
+        "method": "GET",
+        "expect_status": 200,
+        "timeout": 10
+      }
     },
     {
       "id": "recovery_gate",
       "type": "check",
-      "name": "Gate: rollback command succeeded",
-      "params": { "ref": "rollback.exit", "op": "equals", "value": 0 }
+      "name": "Gate: rollback succeeded and health OK",
+      "params": {
+        "assertions": [
+          { "ref": "rollback.exit", "op": "equals", "value": 0 },
+          { "ref": "health.status", "op": "equals", "value": 200 }
+        ]
+      }
     },
     {
       "id": "resolve_notify",

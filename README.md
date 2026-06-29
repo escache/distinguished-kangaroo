@@ -87,6 +87,25 @@ seed = true               # run example runbooks on setup
 
 Environment overrides: `AGENTFLOW_STORE`, `AGENTFLOW_DASHBOARD_HOST`, `AGENTFLOW_DASHBOARD_PORT`.
 
+### Integration env vars (Slack, health checks)
+
+Copy `.env.example` to `.env` (or set **Cursor Secrets**) to wire real endpoints:
+
+| Variable | Purpose |
+| --- | --- |
+| `SLACK_WEBHOOK_URL` | Slack incoming webhook for `webhook` runbook steps |
+| `HEALTH_CHECK_URL` | Target URL for `http` health probes (e.g. `http://127.0.0.1:8000/api/runs` while the dashboard is live) |
+
+When unset, `webhook` and `http` steps **dry-run** (no network call; HTTP simulates status 200 so gates still pass offline).
+
+```bash
+python -m agentflow env          # masked status + suggested HEALTH_CHECK_URL
+cp .env.example .env             # then edit with your webhook / health URL
+python -m agentflow runbook --name production --goal "SEV1 payment-api"
+```
+
+With the dashboard running (`make dashboard`), set `HEALTH_CHECK_URL=http://127.0.0.1:8000/api/runs` for a **real** HTTP health probe against `/api/runs`.
+
 ## Install
 
 ```bash
@@ -189,7 +208,7 @@ the seed of a data flywheel).
 
 Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
 `webhook` (Slack/generic POST, supports `$env:VAR` and `{{step.field}}` templates),
-`noop`. Steps write structured output to the shared context, so later steps and
+`noop`. `http` and `webhook` dry-run when their URL env var is unset. Steps write structured output to the shared context, so later steps and
 `check` gates can reference earlier results via dotted paths (`build.exit`,
 `health.status`).
 
@@ -281,12 +300,13 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/agent.py` | Tools + planners + `HarnessAgent` loop |
 | `agentflow/agents.py` | Code-gen `Agent` / `EchoAgent` / `LLMAgent` / `Verifier` |
 | `agentflow/orchestrator.py` | Code-gen flow + DAG runner |
-| `agentflow/steptypes.py` | Real step types: `shell` / `http` / `check` / `set` / `noop` |
+| `agentflow/steptypes.py` | Real step types: `shell` / `http` / `check` / `set` / `webhook` / `noop` |
 | `agentflow/runbook.py` | Runbook format → compiles to Spec + real process registry |
 | `agentflow/runstore.py` | SQLite audit trail (persist + query runs/steps) |
 | `agentflow/runner.py` | `RunbookRunner`: execute via harness, persist each step |
 | `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API |
-| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard` |
+| `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `examples/deploy_runbook.json`, `examples/incident_runbook.json` | Example runbooks |
 | `tests/` | 63 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook, dashboard |
@@ -302,7 +322,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 ## Tests
 
 ```bash
-python -m pytest -q     # 63 passed
+python -m pytest -q     # 76 passed
 ```
 
 ## Design notes / limitations
