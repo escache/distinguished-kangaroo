@@ -30,7 +30,12 @@ from .runbook import load as load_runbook
 from .runner import RunbookRunner
 from .runstore import RunStore
 from .scaffold import write_package
-from .schema import Spec
+from .verbosity import (
+    effective_verbosity,
+    print_action_outcomes,
+    print_runbook_header,
+    verbosity_parent,
+)
 
 
 def _load_spec(path: str) -> Spec:
@@ -167,6 +172,7 @@ def _cmd_env(args: argparse.Namespace) -> int:
 
 def _cmd_setup(args: argparse.Namespace) -> int:
     cfg: Config = args.config
+    verbosity = effective_verbosity(args, base=1)
     cfg.ensure_dirs()
     store_path = cfg.store_abs()
     store = RunStore(store_path)
@@ -182,7 +188,19 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                 print(f"  skip {name}: invalid runbook ({problems[0]})", file=sys.stderr)
                 continue
             record = runner.run(runbook, goal=f"setup:{name}")
-            print(f"  [{record.status}] {name} -> {record.run_id}")
+            if verbosity <= 0:
+                print(f"  [{record.status}] {name} -> {record.run_id}")
+            else:
+                print(f"  [{record.status}] {name} -> {record.run_id}  ({record.summary.split(':', 1)[-1].strip()})")
+                if verbosity >= 2:
+                    steps_by_id = {s.id: s for s in runbook.steps}
+                    stored = store.get_run(record.run_id)
+                    print_action_outcomes(
+                        record.outcomes,
+                        steps_by_id=steps_by_id,
+                        stored_steps=stored.get("steps", []) if stored else None,
+                        verbosity=verbosity - 1,
+                    )
 
     html_path = cfg.dashboard_html_abs()
     write_html(store, html_path, title=cfg.dashboard_title)
@@ -221,15 +239,10 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
     return 0
 
 
-def _print_outcomes(outcomes) -> None:
-    marker = {"passed": "ok", "failed": "XX", "skipped": "--"}
-    for outcome in outcomes:
-        detail = f"  ({outcome.reason})" if outcome.reason else ""
-        print(f"  [{marker[outcome.status]}] {outcome.action} x{outcome.attempts}{detail}")
-
 
 def _cmd_harness(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
+    verbosity = effective_verbosity(args, base=1)
     harness = Harness(
         spec,
         max_attempts=args.max_attempts,
@@ -252,8 +265,8 @@ def _cmd_harness(args: argparse.Namespace) -> int:
         report = harness.run_flow(spec.flows[0], ctx)
 
     print(report.summary)
-    _print_outcomes(report.outcomes)
-    if args.trace:
+    print_action_outcomes(report.outcomes, verbosity=verbosity)
+    if args.trace or verbosity >= 2:
         print("\n--- trace ---")
         print(harness.tracer.timeline())
     return 0 if report.passed else 2
@@ -261,6 +274,7 @@ def _cmd_harness(args: argparse.Namespace) -> int:
 
 def _cmd_agent(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
+    verbosity = effective_verbosity(args, base=1)
     harness = Harness(
         spec,
         max_attempts=args.max_attempts,
@@ -278,8 +292,8 @@ def _cmd_agent(args: argparse.Namespace) -> int:
     print(f"Goal: {args.goal}")
     print(f"Plan: {' -> '.join(report.plan) or '(empty)'}")
     print(report.summary)
-    _print_outcomes(report.outcomes)
-    if args.trace:
+    print_action_outcomes(report.outcomes, verbosity=verbosity)
+    if args.trace or verbosity >= 2:
         print("\n--- trace ---")
         print(harness.tracer.timeline())
     return 0 if report.achieved else 2
@@ -309,6 +323,16 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
         print(f"OK: {runbook.name} ({len(runbook.steps)} steps)")
         return 0
 
+    verbosity = effective_verbosity(args, base=1)
+    print_runbook_header(
+        runbook.name,
+        goal=args.goal or "",
+        step_count=len(runbook.steps),
+        store_path=args.store,
+        input_path=input_path,
+        verbosity=verbosity,
+    )
+
     store = RunStore(args.store)
     runner = RunbookRunner(
         store=store,
@@ -316,15 +340,14 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
         stop_on_failure=not args.keep_going,
     )
     record = runner.run(runbook, goal=args.goal or "")
+    stored = store.get_run(record.run_id)
     print(record.summary)
-    marker = {"passed": "ok", "failed": "XX", "skipped": "--"}
-    for outcome in record.outcomes:
-        detail = ""
-        if outcome.result and outcome.result.error:
-            detail = f"  ({outcome.result.error})"
-        elif outcome.reason:
-            detail = f"  ({outcome.reason})"
-        print(f"  [{marker[outcome.status]}] {outcome.action} x{outcome.attempts}{detail}")
+    print_action_outcomes(
+        record.outcomes,
+        steps_by_id={s.id: s for s in runbook.steps},
+        stored_steps=stored.get("steps", []) if stored else None,
+        verbosity=verbosity,
+    )
     print(f"\nPersisted to {args.store} as run {record.run_id}")
 
     if args.export:
@@ -430,6 +453,7 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
 
 def _cmd_run(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
+    verbosity = effective_verbosity(args, base=1)
     orch = Orchestrator(
         spec,
         agent=EchoAgent(),
@@ -448,7 +472,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
         for stage in dag_report.stages:
             marker = {"passed": "ok", "failed": "XX", "skipped": "--"}[stage.status]
             detail = f"  ({stage.skipped_reason})" if stage.skipped_reason else ""
-            print(f"  [{marker}] {stage.component_name} x{stage.attempts}{detail}")
+            line = f"  [{marker}] {stage.component_name} x{stage.attempts}{detail}"
+            if verbosity >= 1 and stage.outcome and stage.outcome.notes:
+                line += f"  ({stage.outcome.notes})"
+            print(line)
         return 0 if dag_report.passed else 2
 
     if args.all:
@@ -469,7 +496,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
             detail = ""
             if stage.outcome and not stage.passed and stage.outcome.failed_checks:
                 detail = f"  ({stage.outcome.notes})"
-            print(f"  [{marker}] {stage.component_name} x{stage.attempts}{detail}")
+            line = f"  [{marker}] {stage.component_name} x{stage.attempts}{detail}"
+            if verbosity >= 1 and stage.outcome and stage.passed and stage.outcome.notes:
+                line += f"  ({stage.outcome.notes})"
+            print(line)
         overall_ok = overall_ok and report.passed
 
     if args.report:
@@ -497,6 +527,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     cfg = cfg or load_config()
+    vflags = verbosity_parent()
     parser = argparse.ArgumentParser(
         prog="agentflow",
         description="Turn architecture notes into agent-ready specs and run a self-verifying agent pipeline.",
@@ -505,6 +536,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
 
     p_setup = sub.add_parser(
         "setup",
+        parents=[vflags],
         help="One-time setup: create dirs, seed runbooks, write dashboard (reads agentflow.toml).",
     )
     p_setup.set_defaults(func=_cmd_setup, config=cfg)
@@ -570,7 +602,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_scaffold.set_defaults(func=_cmd_scaffold)
 
     p_harness = sub.add_parser(
-        "harness", help="Execute process functions over a flow or the dependency DAG."
+        "harness", parents=[vflags], help="Execute process functions over a flow or the dependency DAG."
     )
     p_harness.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_harness.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
@@ -585,7 +617,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_harness.set_defaults(func=_cmd_harness)
 
     p_agent = sub.add_parser(
-        "agent", help="Plan a goal into actions and drive the harness to achieve it."
+        "agent", parents=[vflags], help="Plan a goal into actions and drive the harness to achieve it."
     )
     p_agent.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_agent.add_argument("--goal", required=True, help="Natural-language goal to achieve.")
@@ -604,7 +636,9 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_agent.set_defaults(func=_cmd_agent)
 
     p_runbook = sub.add_parser(
-        "runbook", help="Execute a runbook (real shell/http/check/webhook steps) and persist the run."
+        "runbook",
+        parents=[vflags],
+        help="Execute a runbook (real shell/http/check/webhook steps) and persist the run.",
     )
     p_runbook.add_argument("input", nargs="?", help="Path to a runbook (.json/.yaml), or use --name.")
     p_runbook.add_argument("--name", help="Runbook name from agentflow.toml (e.g. incident, deploy).")
@@ -651,7 +685,9 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_dash.add_argument("--port", type=int, default=cfg.dashboard_port, help="Serve port.")
     p_dash.set_defaults(func=_cmd_dashboard, config=cfg)
 
-    p_run = sub.add_parser("run", help="Run code-gen agents over flows with verification gates.")
+    p_run = sub.add_parser(
+        "run", parents=[vflags], help="Run code-gen agents over flows with verification gates."
+    )
     p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
     p_run.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_run.add_argument("--all", action="store_true", help="Run every flow.")

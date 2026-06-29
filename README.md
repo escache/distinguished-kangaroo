@@ -230,6 +230,8 @@ Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
 ```bash
 # Execute by name from agentflow.toml (refreshes dashboard + optional audit export)
 python -m agentflow runbook --name production --goal "SEV1 payment-api"
+python -m agentflow runbook --name production -v    # step names + logs
+python -m agentflow runbook --name production -vv   # full JSON output per step
 python -m agentflow runbook --name incident --export reports/incident.md
 
 # Or: make run NAME=production GOAL="SEV1 outage"
@@ -309,7 +311,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `examples/deploy_runbook.json`, `examples/incident_runbook.json` | Example runbooks |
-| `tests/` | 63 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook, dashboard |
+| `tests/` | 76 tests across parser, analysis, exporters, scaffold, harness, agent, steptypes, runbook, dashboard, env |
 
 ## Two layers, on purpose
 
