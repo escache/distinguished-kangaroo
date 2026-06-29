@@ -14,6 +14,8 @@ like ``build.exit`` or ``health.status``.
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -26,6 +28,8 @@ from .registry import ProcessFn
 # An HTTP transport: (url, method, headers, data, timeout) -> (status, body, headers)
 HttpOpener = Callable[..., "tuple[int, str, dict]"]
 
+_TEMPLATE_RE = re.compile(r"\{\{([^}]+)\}\}")
+
 
 def resolve_ref(ctx: RunContext, ref: Any) -> Any:
     """Resolve a dotted reference (``"build.exit"``) into ``ctx.state``.
@@ -35,6 +39,8 @@ def resolve_ref(ctx: RunContext, ref: Any) -> Any:
     """
     if not isinstance(ref, str):
         return ref
+    if ref.startswith("$env:"):
+        return os.environ.get(ref[5:], "")
     key = ref[1:] if ref.startswith("$") else ref
     parts = key.split(".")
     current: Any = ctx.state
@@ -44,6 +50,34 @@ def resolve_ref(ctx: RunContext, ref: Any) -> Any:
         else:
             return None
     return current
+
+
+def resolve_template(ctx: RunContext, text: str) -> str:
+    """Replace ``{{step.field}}`` placeholders from ``ctx.state``."""
+
+    def repl(match: re.Match[str]) -> str:
+        value = resolve_ref(ctx, match.group(1).strip())
+        return "" if value is None else str(value)
+
+    return _TEMPLATE_RE.sub(repl, text)
+
+
+def resolve_value(ctx: RunContext, value: Any) -> Any:
+    """Resolve env refs, context refs, and templates in params."""
+    if isinstance(value, str):
+        if value.startswith("$env:"):
+            return os.environ.get(value[5:], "")
+        if value.startswith("$") and not value.startswith("{{"):
+            resolved = resolve_ref(ctx, value)
+            return value if resolved is None and "." not in value.lstrip("$") else resolved
+        if "{{" in value:
+            return resolve_template(ctx, value)
+        return value
+    if isinstance(value, dict):
+        return {k: resolve_value(ctx, v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [resolve_value(ctx, v) for v in value]
+    return value
 
 
 # --------------------------------------------------------------------------- #
@@ -58,12 +92,13 @@ def build_shell(step) -> ProcessFn:
     shell = isinstance(cmd, str)
 
     def process(ctx: RunContext) -> ProcessResult:
-        if cmd is None:
+        resolved_cmd = resolve_value(ctx, cmd)
+        if resolved_cmd is None:
             return ProcessResult(step.id, ok=False, error="shell step requires 'cmd'")
         started = time.time()
         try:
             completed = subprocess.run(
-                cmd,
+                resolved_cmd,
                 shell=shell,
                 cwd=cwd,
                 capture_output=True,
@@ -114,14 +149,23 @@ def build_http(step, opener: HttpOpener | None = None) -> ProcessFn:
     expect_status = params.get("expect_status")  # exact match if provided
 
     def process(ctx: RunContext) -> ProcessResult:
-        if not url:
+        resolved_url = resolve_value(ctx, url)
+        if not resolved_url:
             return ProcessResult(step.id, ok=False, error="http step requires 'url'")
+        resolved_body = resolve_value(ctx, body) if body is not None else None
+        resolved_headers = resolve_value(ctx, headers) if headers is not None else None
         data = None
-        if body is not None:
-            data = body.encode("utf-8") if isinstance(body, str) else json.dumps(body).encode()
+        if resolved_body is not None:
+            data = (
+                resolved_body.encode("utf-8")
+                if isinstance(resolved_body, str)
+                else json.dumps(resolved_body).encode()
+            )
         started = time.time()
         try:
-            status, resp_body, resp_headers = opener(url, method, headers, data, timeout)
+            status, resp_body, resp_headers = opener(
+                resolved_url, method, resolved_headers, data, timeout
+            )
         except Exception as exc:
             output = {"error": repr(exc)}
             ctx.set(step.id, output)
@@ -214,7 +258,7 @@ def build_set(step) -> ProcessFn:
         if not values:
             return ProcessResult(step.id, ok=False, error="set step requires 'values' or 'key'")
         for key, value in values.items():
-            ctx.set(key, resolve_ref(ctx, value) if isinstance(value, str) and value.startswith("$") else value)
+            ctx.set(key, resolve_value(ctx, value))
         ctx.set(step.id, dict(values))
         return ProcessResult(step.id, ok=True, output=dict(values))
 
@@ -229,12 +273,68 @@ def build_noop(step) -> ProcessFn:
     return process
 
 
+# --------------------------------------------------------------------------- #
+# webhook (Slack / generic JSON POST)
+# --------------------------------------------------------------------------- #
+def build_webhook(step, opener: HttpOpener | None = None) -> ProcessFn:
+    params = step.params
+    opener = opener or _default_http_opener
+
+    def process(ctx: RunContext) -> ProcessResult:
+        url = resolve_value(ctx, params.get("url", ""))
+        dry_run = bool(params.get("dry_run", not url))
+        message = resolve_value(ctx, params.get("message", ""))
+        title = resolve_value(ctx, params.get("title", "agentflow notification"))
+        fmt = params.get("format", "json")
+        timeout = params.get("timeout", 15)
+
+        if fmt == "slack":
+            payload = {"text": message or title}
+        else:
+            payload = params.get("body") or {"title": title, "message": message, "run": ctx.get("_run")}
+
+        payload = resolve_value(ctx, payload)
+        body_bytes = json.dumps(payload).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+
+        if dry_run or not url:
+            output = {"dry_run": True, "url": url or None, "payload": payload}
+            ctx.set(step.id, output)
+            return ProcessResult(step.id, ok=True, output=output, logs=["webhook dry-run (no POST)"])
+
+        started = time.time()
+        try:
+            status, resp_body, _ = opener(url, "POST", headers, body_bytes, timeout)
+        except Exception as exc:
+            output = {"error": repr(exc), "payload": payload}
+            ctx.set(step.id, output)
+            return ProcessResult(step.id, ok=False, output=output, error=f"webhook failed: {exc!r}")
+
+        output = {
+            "status": status,
+            "body": resp_body[:500],
+            "duration_s": round(time.time() - started, 4),
+            "payload": payload,
+        }
+        ctx.set(step.id, output)
+        ok = status < 400
+        return ProcessResult(
+            step.id,
+            ok=ok,
+            output=output,
+            error=None if ok else f"webhook status {status}",
+        )
+
+    return process
+
+
 STEP_TYPES: dict[str, Callable[[Any], ProcessFn]] = {
     "shell": build_shell,
     "http": build_http,
     "check": build_check,
     "set": build_set,
     "noop": build_noop,
+    "webhook": build_webhook,
 }
 
 

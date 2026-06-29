@@ -13,6 +13,7 @@ html = "dashboard.html"
 [runbooks]
 deploy = "examples/deploy_runbook.json"
 incident = "examples/incident_runbook.json"
+production = "examples/production_incident_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"

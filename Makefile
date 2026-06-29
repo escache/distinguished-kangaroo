@@ -1,4 +1,4 @@
-.PHONY: install setup dashboard demo test
+.PHONY: install setup dashboard demo test run report
 
 install:
 	pip install -e ".[dev]"
@@ -12,6 +12,12 @@ dashboard:
 demo:
 	python -m agentflow setup
 	python examples/run_life_framework.py
+
+run:
+	python -m agentflow runbook --name $(or $(NAME),incident) --goal "$(or $(GOAL),demo run)"
+
+report:
+	python -m agentflow runs --limit 1 | head -1 | awk '{print $$1}' | xargs -I{} python -m agentflow runs --id {} --export reports/last-run.md
 
 test:
 	python -m pytest -q

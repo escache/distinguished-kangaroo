@@ -108,7 +108,7 @@ def _run_block(run: dict) -> str:
     )
 
 
-def render_html(store: RunStore, title: str = "agentflow runs", limit: int = 200) -> str:
+def render_html(store: RunStore, title: str = "agentflow runs", limit: int = 200, live: bool = False) -> str:
     runs = store.list_runs(limit=limit)
     detailed = [store.get_run(r["id"]) or r for r in runs]
     stats = store.stats()
@@ -147,10 +147,16 @@ def render_html(store: RunStore, title: str = "agentflow runs", limit: int = 200
     else:
         flaky_html = ""
 
+    refresh = ""
+    if live:
+        refresh = (
+            '<script>setInterval(()=>fetch("/api/runs").then(()=>location.reload()), 5000);</script>'
+        )
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_esc(title)}</title><style>{_CSS}</style></head>
+<title>{_esc(title)}</title><style>{_CSS}</style>{refresh}</head>
 <body>
 <header><h1>{_esc(title)}</h1>
 <div class="sub">Persisted, queryable run history &middot; the system-of-record</div></header>
@@ -195,7 +201,10 @@ def make_handler(store_path: str, title: str):
                     }
                     self._send(json.dumps(payload, indent=2).encode(), "application/json")
                 else:
-                    self._send(render_html(store, title=title).encode(), "text/html; charset=utf-8")
+                    self._send(
+                        render_html(store, title=title, live=True).encode(),
+                        "text/html; charset=utf-8",
+                    )
             finally:
                 store.close()
 

@@ -67,6 +67,7 @@ class RunbookRunner:
         run_id = self.store.start_run(runbook.name, goal=goal)
         tracer.emit("run_start", runbook.name, detail=run_id)
 
+        ctx.set("_run", {"id": run_id, "runbook": runbook.name, "goal": goal})
         outcomes: list[ActionOutcome] = []
         halted = False
         for seq, step in enumerate(runbook.steps):

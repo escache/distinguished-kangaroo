@@ -188,6 +188,7 @@ persisted to a queryable **audit trail** (the embryo of a system-of-record and
 the seed of a data flywheel).
 
 Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
+`webhook` (Slack/generic POST, supports `$env:VAR` and `{{step.field}}` templates),
 `noop`. Steps write structured output to the shared context, so later steps and
 `check` gates can reference earlier results via dotted paths (`build.exit`,
 `health.status`).
@@ -208,13 +209,14 @@ Built-in step types (standard library only): `shell`, `http`, `check`, `set`,
 ```
 
 ```bash
-# Execute a runbook; every step is gated, retried, and persisted
-python -m agentflow runbook examples/deploy_runbook.json --store runs.db --goal "ship 1.4.2"
+# Execute by name from agentflow.toml (refreshes dashboard + optional audit export)
+python -m agentflow runbook --name production --goal "SEV1 payment-api"
+python -m agentflow runbook --name incident --export reports/incident.md
 
-# Query the audit trail
-python -m agentflow runs --store runs.db                 # list runs
-python -m agentflow runs --store runs.db --id <run_id>   # full step-by-step detail
-python -m agentflow runs --store runs.db --stats         # aggregate + flaky-action stats
+# Or: make run NAME=production GOAL="SEV1 outage"
+
+# Query / export compliance reports
+python -m agentflow runs --id <run_id> --export reports/audit.md
 ```
 
 ```python

@@ -11,6 +11,7 @@ venv/
 run_report.json
 spec.json
 generated/
+reports/
 data/
 dashboard.html
 *.db

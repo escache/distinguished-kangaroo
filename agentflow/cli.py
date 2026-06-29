@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .agent import DagPlanner, FlowPlanner, HarnessAgent
 from .agents import EchoAgent, Verifier
@@ -23,6 +24,7 @@ from .exporters import to_agents_md, to_markdown, to_mermaid
 from .harness import Harness
 from .orchestrator import Orchestrator
 from .parser import parse_file
+from .reports import run_to_json, run_to_markdown
 from .runbook import load as load_runbook
 from .runner import RunbookRunner
 from .runstore import RunStore
@@ -240,7 +242,19 @@ def _cmd_agent(args: argparse.Namespace) -> int:
 
 
 def _cmd_runbook(args: argparse.Namespace) -> int:
-    runbook = load_runbook(args.input)
+    cfg: Config = args.config
+    if args.name:
+        if args.name not in cfg.runbooks:
+            print(f"Unknown runbook {args.name!r}. Configured: {', '.join(cfg.runbooks)}", file=sys.stderr)
+            return 1
+        input_path = cfg.resolve(cfg.runbooks[args.name])
+    elif args.input:
+        input_path = args.input
+    else:
+        print("Provide a runbook path or --name from agentflow.toml", file=sys.stderr)
+        return 1
+
+    runbook = load_runbook(input_path)
     problems = runbook.validate()
     if problems:
         print("Invalid runbook:", file=sys.stderr)
@@ -268,6 +282,25 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
             detail = f"  ({outcome.reason})"
         print(f"  [{marker[outcome.status]}] {outcome.action} x{outcome.attempts}{detail}")
     print(f"\nPersisted to {args.store} as run {record.run_id}")
+
+    if args.export:
+        run = store.get_run(record.run_id)
+        if run:
+            export_path = Path(args.export)
+            export_path.parent.mkdir(parents=True, exist_ok=True)
+            if str(export_path).endswith(".json"):
+                text = run_to_json(run)
+            else:
+                text = run_to_markdown(run)
+            with open(export_path, "w", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+            print(f"Wrote audit report to {export_path}")
+
+    if args.refresh_dashboard:
+        html_path = cfg.dashboard_html_abs()
+        write_html(store, html_path, title=cfg.dashboard_title)
+        print(f"Refreshed dashboard: {html_path}")
+
     store.close()
     return 0 if record.passed else 2
 
@@ -275,6 +308,18 @@ def _cmd_runbook(args: argparse.Namespace) -> int:
 def _cmd_runs(args: argparse.Namespace) -> int:
     store = RunStore(args.store)
     try:
+        if args.export and args.id:
+            run = store.get_run(args.id)
+            if not run:
+                print(f"No run {args.id!r} in {args.store}", file=sys.stderr)
+                return 1
+            export_path = Path(args.export)
+            export_path.parent.mkdir(parents=True, exist_ok=True)
+            text = run_to_json(run) if str(export_path).endswith(".json") else run_to_markdown(run)
+            with open(export_path, "w", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+            print(f"Wrote audit report to {export_path}")
+            return 0
         if args.id:
             run = store.get_run(args.id)
             if not run:
@@ -504,14 +549,26 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_agent.set_defaults(func=_cmd_agent)
 
     p_runbook = sub.add_parser(
-        "runbook", help="Execute a runbook (real shell/http/check steps) and persist the run."
+        "runbook", help="Execute a runbook (real shell/http/check/webhook steps) and persist the run."
     )
-    p_runbook.add_argument("input", help="Path to a runbook (.json, or .yaml with pyyaml).")
+    p_runbook.add_argument("input", nargs="?", help="Path to a runbook (.json/.yaml), or use --name.")
+    p_runbook.add_argument("--name", help="Runbook name from agentflow.toml (e.g. incident, deploy).")
     p_runbook.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")
     p_runbook.add_argument("--max-attempts", type=int, default=1, help="Retries per step.")
     p_runbook.add_argument("--keep-going", action="store_true", help="Continue after a step fails.")
     p_runbook.add_argument("--validate-only", action="store_true", help="Validate without running.")
+    p_runbook.add_argument(
+        "--refresh-dashboard",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Regenerate dashboard.html after the run (default: on).",
+    )
+    p_runbook.add_argument(
+        "--export",
+        metavar="PATH",
+        help="Write a compliance audit report (.md or .json) for this run.",
+    )
     p_runbook.set_defaults(func=_cmd_runbook, config=cfg)
 
     p_runs = sub.add_parser("runs", help="Query persisted runs (the audit trail).")
@@ -521,6 +578,11 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_runs.add_argument("--limit", type=int, default=50, help="Max runs to list.")
     p_runs.add_argument("--stats", action="store_true", help="Show aggregate stats.")
     p_runs.add_argument("--json", action="store_true", help="JSON output (with --id).")
+    p_runs.add_argument(
+        "--export",
+        metavar="PATH",
+        help="Export audit report for --id (.md or .json).",
+    )
     p_runs.set_defaults(func=_cmd_runs, config=cfg)
 
     p_dash = sub.add_parser(
