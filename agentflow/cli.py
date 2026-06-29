@@ -1,10 +1,10 @@
 """Command-line interface for agentflow.
 
 Examples:
-    python -m agentflow parse specs/life_framework.txt -o spec.json
+    python -m agentflow parse specs/life_framework.txt -o spec.toml
     python -m agentflow list specs/life_framework.txt
     python -m agentflow run specs/life_framework.txt --flow flow_001
-    python -m agentflow run spec.json --all --max-attempts 2
+    python -m agentflow harness spec.toml --dag
 """
 
 from __future__ import annotations
@@ -39,16 +39,25 @@ from .verbosity import (
 
 
 def _load_spec(path: str) -> Spec:
-    """Load a Spec from either a raw notes file or a previously emitted JSON."""
+    """Load a Spec from notes (.txt), TOML (.toml), or reject legacy JSON for agent harnesses."""
     if path.endswith(".json"):
+        raise ValueError(
+            "JSON specs are not supported for harness/agent commands; "
+            "use TOML (.toml) or raw notes (.txt). "
+            "Example: python -m agentflow parse specs/life_framework.txt -o spec.toml"
+        )
+    if path.endswith(".toml"):
         with open(path, "r", encoding="utf-8") as handle:
-            return Spec.from_json(handle.read())
+            return Spec.from_toml(handle.read())
     return parse_file(path)
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:
-    spec = _load_spec(args.input)
-    payload = spec.to_json()
+    if args.input.endswith(".toml"):
+        spec = _load_spec(args.input)
+    else:
+        spec = parse_file(args.input)
+    payload = spec.to_toml()
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(payload + "\n")
@@ -591,16 +600,16 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_env.set_defaults(func=_cmd_env, config=cfg)
 
     p_parse = sub.add_parser("parse", help="Parse notes/JSON into a structured spec.")
-    p_parse.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_parse.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_parse.add_argument("-o", "--output", help="Write spec JSON here instead of stdout.")
     p_parse.set_defaults(func=_cmd_parse)
 
     p_list = sub.add_parser("list", help="List components and flows.")
-    p_list.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_list.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_list.set_defaults(func=_cmd_list)
 
     p_lint = sub.add_parser("lint", help="Analyze a spec: cycles, orphans, undefined refs, stats.")
-    p_lint.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_lint.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_lint.add_argument("--json", action="store_true", help="Emit the report as JSON.")
     p_lint.add_argument(
         "--strict", action="store_true", help="Exit non-zero if blocking issues (cycles) exist."
@@ -608,7 +617,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_lint.set_defaults(func=_cmd_lint)
 
     p_export = sub.add_parser("export", help="Export the spec for agents/humans.")
-    p_export.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_export.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_export.add_argument(
         "-f",
         "--format",
@@ -632,7 +641,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_scaffold = sub.add_parser(
         "scaffold", help="Generate a process function for every stage/action (editable package)."
     )
-    p_scaffold.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_scaffold.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_scaffold.add_argument(
         "-o", "--output", default="generated", help="Output directory (default: generated)."
     )
@@ -642,7 +651,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_harness = sub.add_parser(
         "harness", parents=[vflags], help="Execute process functions over a flow or the dependency DAG."
     )
-    p_harness.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_harness.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_harness.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_harness.add_argument(
         "--dag", action="store_true", help="Run every component in dependency order."
@@ -657,7 +666,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_agent = sub.add_parser(
         "agent", parents=[vflags], help="Plan a goal into actions and drive the harness to achieve it."
     )
-    p_agent.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_agent.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_agent.add_argument("--goal", required=True, help="Natural-language goal to achieve.")
     p_agent.add_argument(
         "--planner",
@@ -678,12 +687,12 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         parents=[vflags],
         help="Execute a runbook (real shell/http/check/webhook steps) and persist the run.",
     )
-    p_runbook.add_argument("input", nargs="?", help="Path or URL to a runbook (.toml), or use --name/--live.")
+    p_runbook.add_argument("input", nargs="?", help="Path or URL to a runbook (.json), or use --name/--live.")
     p_runbook.add_argument("--name", help="Runbook name from agentflow.toml (e.g. incident, deploy).")
     p_runbook.add_argument(
         "--live",
         metavar="NAME",
-        help="Fetch runbook TOML from the live dashboard API (/api/runbooks/<name>) and execute.",
+        help="Fetch runbook JSON from the live dashboard API (/api/runbooks/<name>) and execute.",
     )
     p_runbook.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_runbook.add_argument("--goal", help="Optional goal/description recorded with the run.")
@@ -731,7 +740,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_run = sub.add_parser(
         "run", parents=[vflags], help="Run code-gen agents over flows with verification gates."
     )
-    p_run.add_argument("input", help="Path to notes (.txt) or an existing spec (.json).")
+    p_run.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
     p_run.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_run.add_argument("--all", action="store_true", help="Run every flow.")
     p_run.add_argument(
@@ -757,6 +766,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     except BrokenPipeError:
         # Downstream consumer (e.g. `head`) closed the pipe; exit quietly.
         try:

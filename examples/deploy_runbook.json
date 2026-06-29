@@ -1,0 +1,47 @@
+{
+  "name": "deploy_service",
+  "description": "Example deploy runbook: real shell/check/set steps, offline-safe.",
+  "steps": [
+    {
+      "id": "set_version",
+      "type": "set",
+      "name": "Pin the version being deployed",
+      "params": { "values": { "version": "1.4.2" } }
+    },
+    {
+      "id": "run_tests",
+      "type": "shell",
+      "name": "Run the test suite",
+      "params": { "cmd": "echo 'running tests' && true" }
+    },
+    {
+      "id": "tests_passed",
+      "type": "check",
+      "name": "Gate: tests must have exited 0",
+      "params": { "ref": "run_tests.exit", "op": "equals", "value": 0 }
+    },
+    {
+      "id": "build",
+      "type": "shell",
+      "name": "Build the artifact",
+      "params": { "cmd": "echo 'building artifact'" }
+    },
+    {
+      "id": "deploy",
+      "type": "shell",
+      "name": "Deploy the artifact",
+      "params": { "cmd": "echo 'deploying version 1.4.2'" }
+    },
+    {
+      "id": "health",
+      "type": "check",
+      "name": "Post-deploy health gate",
+      "params": {
+        "assertions": [
+          { "ref": "deploy.exit", "op": "equals", "value": 0 },
+          { "ref": "build.stdout", "op": "contains", "value": "building" }
+        ]
+      }
+    }
+  ]
+}

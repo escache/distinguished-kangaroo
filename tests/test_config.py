@@ -13,7 +13,7 @@ def test_load_config_from_toml():
     assert cfg.dashboard_host == "0.0.0.0"
     assert "deploy" in cfg.runbooks
     assert isinstance(cfg.env_defaults, dict)
-    assert cfg.resolve("examples/deploy_runbook.toml").endswith("deploy_runbook.toml")
+    assert cfg.resolve("examples/deploy_runbook.json").endswith("deploy_runbook.json")
 
 
 def test_config_resolve_and_ensure_dirs(tmp_path, monkeypatch):

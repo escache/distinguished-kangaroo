@@ -16,6 +16,9 @@ import json
 from dataclasses import dataclass, field, asdict
 from typing import Any
 
+from .spec_toml import parse_toml as _parse_spec_toml
+from .spec_toml import to_toml_dict
+
 
 @dataclass
 class Component:
@@ -104,7 +107,12 @@ class Spec:
         }
 
     def to_json(self, indent: int = 2) -> str:
+        """Legacy JSON export (not used by harness/agent commands)."""
         return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
+
+    def to_toml(self) -> str:
+        """Serialize to TOML for harness/agent consumption."""
+        return to_toml_dict(self.to_dict())
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Spec":
@@ -117,7 +125,13 @@ class Spec:
 
     @classmethod
     def from_json(cls, text: str) -> "Spec":
+        """Legacy JSON loader (not used by harness/agent commands)."""
         return cls.from_dict(json.loads(text))
+
+    @classmethod
+    def from_toml(cls, text: str) -> "Spec":
+        """Load a spec from TOML (the harness/agent interchange format)."""
+        return cls.from_dict(_parse_spec_toml(text))
 
 
 def _dedupe(items: list[str]) -> list[str]:

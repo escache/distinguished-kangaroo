@@ -1,0 +1,83 @@
+{
+  "name": "production_incident",
+  "description": "Pilot-shaped incident flow: triage, gate, mitigate, verify, notify. Webhook and HTTP steps dry-run unless SLACK_WEBHOOK_URL / HEALTH_CHECK_URL are set.",
+  "steps": [
+    {
+      "id": "declare",
+      "type": "set",
+      "name": "Declare incident metadata",
+      "params": {
+        "values": {
+          "severity": "SEV1",
+          "service": "payment-api",
+          "owner": "oncall-platform"
+        }
+      }
+    },
+    {
+      "id": "page_oncall",
+      "type": "webhook",
+      "name": "Page on-call (Slack)",
+      "params": {
+        "url": "$env:SLACK_WEBHOOK_URL",
+        "format": "slack",
+        "message": "[{{declare.severity}}] {{declare.service}} incident declared — owner {{declare.owner}}"
+      }
+    },
+    {
+      "id": "capture_metrics",
+      "type": "shell",
+      "name": "Capture error-rate snapshot",
+      "params": { "cmd": "echo 'error_rate=0.02'" }
+    },
+    {
+      "id": "triage_gate",
+      "type": "check",
+      "name": "Gate: incident metadata present",
+      "params": {
+        "assertions": [
+          { "ref": "declare.severity", "op": "equals", "value": "SEV1" },
+          { "ref": "capture_metrics.exit", "op": "equals", "value": 0 }
+        ]
+      }
+    },
+    {
+      "id": "rollback",
+      "type": "shell",
+      "name": "Rollback deployment",
+      "params": { "cmd": "echo 'kubectl rollout undo deploy/{{declare.service}}'" }
+    },
+    {
+      "id": "health",
+      "type": "http",
+      "name": "Post-rollback health probe",
+      "params": {
+        "url": "$env:HEALTH_CHECK_URL",
+        "method": "GET",
+        "expect_status": 200,
+        "timeout": 10
+      }
+    },
+    {
+      "id": "recovery_gate",
+      "type": "check",
+      "name": "Gate: rollback succeeded and health OK",
+      "params": {
+        "assertions": [
+          { "ref": "rollback.exit", "op": "equals", "value": 0 },
+          { "ref": "health.status", "op": "equals", "value": 200 }
+        ]
+      }
+    },
+    {
+      "id": "resolve_notify",
+      "type": "webhook",
+      "name": "Resolve notification",
+      "params": {
+        "url": "$env:SLACK_WEBHOOK_URL",
+        "format": "slack",
+        "message": "RESOLVED {{declare.service}} — rollback complete (run {{_run.id}})"
+      }
+    }
+  ]
+}

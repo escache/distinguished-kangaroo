@@ -11,9 +11,9 @@ port = 8000
 html = "dashboard.html"
 
 [runbooks]
-deploy = "examples/deploy_runbook.toml"
-incident = "examples/incident_runbook.toml"
-production = "examples/production_incident_runbook.toml"
+deploy = "examples/deploy_runbook.json"
+incident = "examples/incident_runbook.json"
+production = "examples/production_incident_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"

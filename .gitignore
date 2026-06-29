@@ -11,6 +11,7 @@ venv/
 *.run_report.json
 run_report.json
 spec.json
+spec.toml
 generated/
 reports/
 data/

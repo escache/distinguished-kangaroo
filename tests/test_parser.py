@@ -77,3 +77,10 @@ def test_spec_roundtrips_through_json():
     restored = Spec.from_json(spec.to_json())
     assert set(restored.components) == set(spec.components)
     assert [f.stages for f in restored.flows] == [f.stages for f in spec.flows]
+
+
+def test_spec_roundtrips_through_toml():
+    spec = parse_text(FLOW_SAMPLE)
+    restored = Spec.from_toml(spec.to_toml())
+    assert set(restored.components) == set(spec.components)
+    assert [f.stages for f in restored.flows] == [f.stages for f in spec.flows]

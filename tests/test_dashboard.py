@@ -1,5 +1,5 @@
+import json
 import threading
-import tomllib
 import urllib.request
 
 from agentflow.dashboard import render_html, serve, write_html
@@ -77,9 +77,9 @@ def test_live_server_serves_html_and_json(tmp_path):
 
 
 def test_live_server_exposes_runbooks(tmp_path):
-    rb_path = tmp_path / "incident.toml"
+    rb_path = tmp_path / "incident.json"
     rb_path.write_text(
-        'name = "incident"\n\n[[steps]]\nid = "a"\ntype = "shell"\n\n[steps.params]\ncmd = "true"\n',
+        '{"name":"incident","steps":[{"id":"a","type":"shell","params":{"cmd":"true"}}]}',
         encoding="utf-8",
     )
     db = str(tmp_path / "runs.db")
@@ -95,7 +95,7 @@ def test_live_server_exposes_runbooks(tmp_path):
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
-        payload = tomllib.loads(
+        payload = json.loads(
             urllib.request.urlopen(f"http://127.0.0.1:{port}/api/runbooks/incident", timeout=5)
             .read()
             .decode()
