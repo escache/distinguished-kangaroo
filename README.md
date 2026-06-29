@@ -296,6 +296,36 @@ The dashboard shows run cards (totals by status), an expandable run/step
 breakdown with durations and errors, and a **flaky-actions** chart driven by the
 accumulated run data.
 
+### Admin control plane (dashboard + CLI parity)
+
+Every user-facing operation is registered as an **admin action** and can be run
+from the web UI or the CLI:
+
+```bash
+# List all actions (grouped by domain)
+python -m agentflow admin list
+python -m agentflow admin domains
+
+# Run any action by id with key=value params
+python -m agentflow admin run config.show --json
+python -m agentflow admin run runbook.validate --param name=deploy
+python -m agentflow admin run spec.lint --param input=specs/life_framework.txt
+```
+
+With the live dashboard running, open **`/admin`** for dynamic forms, or call
+the JSON API directly:
+
+```bash
+python -m agentflow dashboard --serve   # terminal 1
+curl http://127.0.0.1:8000/api/admin/actions
+curl -X POST http://127.0.0.1:8000/api/admin/execute \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"runs.stats","params":{}}'
+```
+
+Domains covered: `config`, `env`, `spec`, `harness`, `agent`, `orchestrator`,
+`runbook`, `runs`, `dashboard`, and `setup`.
+
 ## Demo
 
 ```bash
@@ -327,9 +357,10 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/runbook.py` | Runbook format → compiles to Spec + real process registry |
 | `agentflow/runstore.py` | SQLite audit trail (persist + query runs/steps) |
 | `agentflow/runner.py` | `RunbookRunner`: execute via harness, persist each step |
-| `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API |
+| `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API + `/admin` |
+| `agentflow/admin/` | Unified action registry (handlers, executor, admin UI) |
 | `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
-| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`env` |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`admin`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `agentflow/spec_toml.py` | TOML interchange for harness/agent specs |
 | `examples/*.json` | Example runbooks (JSON) |

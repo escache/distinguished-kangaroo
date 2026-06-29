@@ -148,6 +148,7 @@ def render_html(store: RunStore, title: str = "agentflow runs", limit: int = 200
         flaky_html = ""
 
     refresh = ""
+    admin_link = '<a href="/admin" style="color:var(--accent);margin-left:12px">Admin</a>' if live else ""
     if live:
         refresh = (
             '<script>setInterval(()=>fetch("/api/runs").then(()=>location.reload()), 5000);</script>'
@@ -159,7 +160,7 @@ def render_html(store: RunStore, title: str = "agentflow runs", limit: int = 200
 <title>{_esc(title)}</title><style>{_CSS}</style>{refresh}</head>
 <body>
 <header><h1>{_esc(title)}</h1>
-<div class="sub">Persisted, queryable run history &middot; the system-of-record</div></header>
+<div class="sub">Persisted, queryable run history &middot; the system-of-record{admin_link}</div></header>
 <main>
 <div class="cards">{cards}</div>
 <h2>Runs</h2>
@@ -181,6 +182,8 @@ def make_handler(
     *,
     runbooks: dict[str, str] | None = None,
     resolve_runbook=None,
+    config=None,
+    admin_title: str = "agentflow admin",
 ):
     """Build a request handler that re-reads the store on every request.
 
@@ -189,9 +192,16 @@ def make_handler(
 
     When *runbooks* and *resolve_runbook* are provided, ``GET /api/runbooks``
     lists configured runbooks and ``GET /api/runbooks/<name>`` returns JSON.
+
+    When *config* is provided, ``/admin`` and ``/api/admin/*`` expose the
+    full action control plane.
     """
     from http.server import BaseHTTPRequestHandler
     from urllib.parse import unquote
+
+    from .admin.executor import AdminContext, execute
+    from .admin.registry import action_catalog, domains
+    from .admin.ui import render_admin_html
 
     runbooks = runbooks or {}
 
@@ -206,10 +216,30 @@ def make_handler(
         def _send_json(self, payload: Any, *, status: int = 200) -> None:
             self._send(json.dumps(payload, indent=2).encode(), "application/json", status=status)
 
+        def _read_json_body(self) -> dict:
+            length = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(length) if length else b"{}"
+            data = json.loads(raw.decode("utf-8") or "{}")
+            return data if isinstance(data, dict) else {}
+
+        def _admin_ctx(self) -> AdminContext:
+            if config is None:
+                raise RuntimeError("admin routes require config")
+            return AdminContext(config=config, store_path=store_path)
+
         def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
             store = RunStore(store_path)
             try:
                 path = self.path.split("?", 1)[0].rstrip("/") or "/"
+                if path == "/admin" and config is not None:
+                    self._send(
+                        render_admin_html(title=admin_title).encode(),
+                        "text/html; charset=utf-8",
+                    )
+                    return
+                if path == "/api/admin/actions" and config is not None:
+                    self._send_json({"domains": domains(), "actions": action_catalog()})
+                    return
                 if path == "/api/runbooks":
                     manifest = {name: f"/api/runbooks/{name}" for name in sorted(runbooks)}
                     self._send_json({"runbooks": manifest})
@@ -245,6 +275,21 @@ def make_handler(
             finally:
                 store.close()
 
+        def do_POST(self) -> None:  # noqa: N802 (stdlib naming)
+            path = self.path.split("?", 1)[0].rstrip("/") or "/"
+            if path != "/api/admin/execute" or config is None:
+                self._send_json({"error": "not found"}, status=404)
+                return
+            try:
+                body = self._read_json_body()
+                action_id = body.get("action", "")
+                params = body.get("params") or {}
+                result = execute(self._admin_ctx(), action_id, params)
+                status = 200 if result.ok else 422
+                self._send_json(result.to_dict(), status=status)
+            except json.JSONDecodeError as exc:
+                self._send_json({"ok": False, "error": f"invalid JSON: {exc}"}, status=400)
+
         def log_message(self, *args) -> None:  # silence default stderr logging
             pass
 
@@ -259,6 +304,8 @@ def serve(
     *,
     runbooks: dict[str, str] | None = None,
     resolve_runbook=None,
+    config=None,
+    admin_title: str = "agentflow admin",
 ):
     """Serve a live dashboard until interrupted. Returns the server (for tests)."""
     from http.server import HTTPServer
@@ -268,5 +315,7 @@ def serve(
         title,
         runbooks=runbooks,
         resolve_runbook=resolve_runbook,
+        config=config,
+        admin_title=admin_title,
     )
     return HTTPServer((host, port), handler)

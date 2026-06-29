@@ -30,26 +30,10 @@ from .runbook import is_remote_source, load as load_runbook
 from .runner import RunbookRunner
 from .runstore import RunStore
 from .scaffold import write_package
-from .verbosity import (
-    effective_verbosity,
-    print_action_outcomes,
-    print_runbook_header,
-    verbosity_parent,
-)
-
-
-def _load_spec(path: str) -> Spec:
-    """Load a Spec from notes (.txt), TOML (.toml), or reject legacy JSON for agent harnesses."""
-    if path.endswith(".json"):
-        raise ValueError(
-            "JSON specs are not supported for harness/agent commands; "
-            "use TOML (.toml) or raw notes (.txt). "
-            "Example: python -m agentflow parse specs/life_framework.txt -o spec.toml"
-        )
-    if path.endswith(".toml"):
-        with open(path, "r", encoding="utf-8") as handle:
-            return Spec.from_toml(handle.read())
-    return parse_file(path)
+from .admin.executor import AdminContext, execute
+from .admin.registry import action_catalog, domains, list_actions
+from .spec_loader import load_spec as _load_spec
+from .verbosity import effective_verbosity, print_action_outcomes, verbosity_parent
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:
@@ -453,6 +437,58 @@ def _cmd_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_admin(args: argparse.Namespace) -> int:
+    from .admin import handlers as _handlers  # noqa: F401
+
+    cfg: Config = args.config
+    ctx = AdminContext(config=cfg, store_path=args.store)
+
+    if args.admin_command == "list":
+        items = list_actions(domain=args.domain)
+        if args.json:
+            print(json.dumps(action_catalog(), indent=2))
+            return 0
+        print(f"# {len(items)} admin actions\n")
+        current = ""
+        for item in items:
+            if item.domain != current:
+                current = item.domain
+                print(f"\n## {current}")
+            req = ", ".join(p.name for p in item.params if p.required) or "—"
+            print(f"  {item.id:<22} {item.description}")
+            print(f"    params: {req}")
+        return 0
+
+    if args.admin_command == "domains":
+        print("\n".join(domains()))
+        return 0
+
+    # run
+    params: dict = {}
+    if args.params:
+        params.update(json.loads(args.params))
+    for pair in args.param or []:
+        if "=" not in pair:
+            print(f"invalid --param {pair!r}, expected key=value", file=sys.stderr)
+            return 1
+        key, value = pair.split("=", 1)
+        params[key] = value
+
+    result = execute(ctx, args.action, params)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(f"[{'ok' if result.ok else 'XX'}] {result.action} ({result.duration_s}s)")
+        if result.error:
+            print(f"  error: {result.error}", file=sys.stderr)
+        if result.output is not None:
+            if isinstance(result.output, (dict, list)):
+                print(json.dumps(result.output, indent=2))
+            else:
+                print(result.output)
+    return result.exit_code
+
+
 def _cmd_dashboard(args: argparse.Namespace) -> int:
     cfg: Config = getattr(args, "config", None)
     if args.serve:
@@ -463,11 +499,15 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
             title=args.title,
             runbooks=cfg.runbooks if cfg else None,
             resolve_runbook=cfg.resolve if cfg else None,
+            config=cfg,
+            admin_title=f"{cfg.dashboard_title} — Admin" if cfg else "agentflow admin",
         )
         local = f"http://127.0.0.1:{args.port}"
         print(f"Serving dashboard for {args.store}")
         print(f"  local   {local}")
+        print(f"  admin   {local}/admin")
         print(f"  api     {local}/api/runs")
+        print(f"  actions {local}/api/admin/actions")
         if cfg and cfg.runbooks:
             print(f"  runbooks {local}/api/runbooks")
             for name in sorted(cfg.runbooks):
@@ -736,6 +776,38 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_dash.add_argument("--host", default=cfg.dashboard_host, help="Serve host.")
     p_dash.add_argument("--port", type=int, default=cfg.dashboard_port, help="Serve port.")
     p_dash.set_defaults(func=_cmd_dashboard, config=cfg)
+
+    p_admin = sub.add_parser(
+        "admin",
+        help="Admin control plane: list and run any registered action (parity with /admin UI).",
+    )
+    admin_sub = p_admin.add_subparsers(dest="admin_command", required=True)
+
+    p_admin_list = admin_sub.add_parser("list", help="List registered admin actions.")
+    p_admin_list.add_argument("--domain", help="Filter by domain (config, spec, runbook, …).")
+    p_admin_list.add_argument("--json", action="store_true", help="JSON catalog output.")
+    p_admin_list.set_defaults(
+        func=_cmd_admin, config=cfg, store=cfg.store_abs(), admin_command="list"
+    )
+
+    p_admin_domains = admin_sub.add_parser("domains", help="List action domains.")
+    p_admin_domains.set_defaults(
+        func=_cmd_admin, config=cfg, store=cfg.store_abs(), admin_command="domains"
+    )
+
+    p_admin_run = admin_sub.add_parser("run", help="Execute an admin action by id.")
+    p_admin_run.add_argument("action", help="Action id (e.g. runbook.execute, spec.lint).")
+    p_admin_run.add_argument(
+        "-p",
+        "--param",
+        action="append",
+        metavar="KEY=VALUE",
+        help="Action parameter (repeatable).",
+    )
+    p_admin_run.add_argument("--params", help="JSON object of parameters.")
+    p_admin_run.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
+    p_admin_run.add_argument("--json", action="store_true", help="JSON result output.")
+    p_admin_run.set_defaults(func=_cmd_admin, config=cfg, admin_command="run")
 
     p_run = sub.add_parser(
         "run", parents=[vflags], help="Run code-gen agents over flows with verification gates."

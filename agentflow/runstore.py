@@ -150,6 +150,12 @@ class RunStore:
             ],
         }
 
+    def delete_run(self, run_id: str) -> bool:
+        self._conn.execute("DELETE FROM steps WHERE run_id=?", (run_id,))
+        cur = self._conn.execute("DELETE FROM runs WHERE id=?", (run_id,))
+        self._conn.commit()
+        return cur.rowcount > 0
+
     def close(self) -> None:
         self._conn.close()
 
