@@ -10,6 +10,7 @@ Connect with fellow event hosts and cafe customers in live chat, with full user 
 |----------|------|---------|
 | `#host` (default) | **Host Lounge** | For people hosting events at Corgi Cafe |
 | `#cafe` | **Cafe Floor** | General chat for builders and customers |
+| `#builders` | **Builder Desk** | Ship, debug, and collab with fellow builders |
 
 ## Features
 
@@ -29,13 +30,15 @@ Connect with fellow event hosts and cafe customers in live chat, with full user 
 
 ### Groups
 - **Create groups** (registered users) — creator becomes admin
-- **Public or private** — public groups are discoverable; private groups are invite-only
+- **Public or private** — public groups are discoverable; private groups use **invite codes**
 - **Group tags** — admins allow or remove tags on member profiles
 - **Click any tag** — see who's in the group (private groups hide members from non-members)
 - Tags appear on profiles, in chat, and in the online sidebar
 
 ### Cafe check-in & events
 - **Check in** to Corgi Cafe (9 Claude Ln, San Francisco) with an optional status message
+- **Auto check-out** after 12 hours
+- Check-in prompts you to join the **Cafe Floor** chat
 - See **who's here now** at the cafe
 - **Events & meetups** — create and browse upcoming events with start/end times
 - RSVP to events; check-in status shows on profiles and online sidebar

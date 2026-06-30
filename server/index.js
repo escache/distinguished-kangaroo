@@ -33,6 +33,11 @@ const ROOMS = {
     name: "Cafe Floor",
     description: "Chat with builders and customers at the cafe",
   },
+  builders: {
+    id: "builders",
+    name: "Builder Desk",
+    description: "Ship, debug, and collab with fellow builders — open 24/7",
+  },
 };
 
 const roomUsers = new Map(Object.keys(ROOMS).map((id) => [id, new Map()]));

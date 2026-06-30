@@ -165,14 +165,21 @@ export const ROOM_CONFIG: Record<string, Room> = {
     name: "Cafe Floor",
     description: "Chat with builders and customers at the cafe",
   },
+  builders: {
+    id: "builders",
+    name: "Builder Desk",
+    description: "Ship, debug, and collab with fellow builders — open 24/7",
+  },
 };
+
+export const DEFAULT_ROOM = "host";
 
 export function getRoomFromHash(): string {
   const hash = window.location.hash.replace("#", "").toLowerCase();
   const roomPart = hash.split("?")[0];
-  if (roomPart === "host" || roomPart === "") return "host";
-  if (roomPart === "cafe") return "cafe";
-  return "host";
+  if (!roomPart) return DEFAULT_ROOM;
+  if (roomPart in ROOM_CONFIG) return roomPart;
+  return DEFAULT_ROOM;
 }
 
 export function formatTime(timestamp: number): string {
