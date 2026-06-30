@@ -116,6 +116,9 @@ No third-party runtime dependencies (Python 3.10+).
 
 ## CLI
 
+See [`docs/CLI.md`](docs/CLI.md) for the **command book** — every command with a
+real, captured example outcome.
+
 ```bash
 # Parse / inspect
 python -m agentflow parse specs/life_framework.txt -o spec.toml
