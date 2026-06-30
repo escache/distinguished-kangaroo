@@ -80,6 +80,13 @@ function MessageBubble({
   );
 }
 
+function mergeMessages(existing: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const byId = new Map<string, ChatMessage>();
+  for (const message of existing) byId.set(message.id, message);
+  for (const message of incoming) byId.set(message.id, message);
+  return Array.from(byId.values()).sort((a, b) => a.timestamp - b.timestamp);
+}
+
 export default function App() {
   const roomId = useRoomFromHash();
   const room = ROOM_CONFIG[roomId];
@@ -99,6 +106,7 @@ export default function App() {
   const [selectedTag, setSelectedTag] = useState<GroupTag | null>(null);
   const [showOnline, setShowOnline] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [socketConnected, setSocketConnected] = useState(false);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,6 +136,12 @@ export default function App() {
       setIsConnecting(false);
     });
 
+    newSocket.on("connect", () => setSocketConnected(true));
+    newSocket.on("disconnect", () => {
+      setSocketConnected(false);
+      setCurrentSocketId("");
+    });
+
     setSocket(newSocket);
     setJoined(false);
     setChatError(null);
@@ -141,7 +155,10 @@ export default function App() {
     if (!socket) return;
 
     const onMessage = (message: ChatMessage) => {
-      setMessages((prev) => [...prev, message]);
+      setMessages((prev) => {
+        if (prev.some((entry) => entry.id === message.id)) return prev;
+        return [...prev, message];
+      });
     };
 
     const onPresence = (nextUsers: PresenceUser[]) => {
@@ -193,7 +210,7 @@ export default function App() {
       setJoined(true);
       setCurrentSocketId(socket.id ?? "");
       setUsers(response.users ?? []);
-      setMessages(response.messages ?? []);
+      setMessages((prev) => mergeMessages(prev, response.messages ?? []));
     });
   }, [socket, auth.user, roomId]);
 
@@ -207,20 +224,19 @@ export default function App() {
   }, [roomId]);
 
   useEffect(() => {
-    if (!auth.user || !socket || joined || auth.loading) return;
+    if (!auth.user || !socket || auth.loading) return;
 
     const attemptJoin = () => joinRoom();
 
+    socket.on("connect", attemptJoin);
     if (socket.connected) {
       attemptJoin();
-      return;
     }
 
-    socket.once("connect", attemptJoin);
     return () => {
       socket.off("connect", attemptJoin);
     };
-  }, [auth.user, socket, joined, auth.loading, roomId, joinRoom]);
+  }, [auth.user, socket, auth.loading, roomId, joinRoom]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -245,7 +261,7 @@ export default function App() {
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!socket || !draft.trim()) return;
+    if (!socket || !joined || !draft.trim()) return;
 
     emitTyping(false);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -413,6 +429,9 @@ export default function App() {
       <div className="chat-body">
         <main className="chat-main">
           <div className="messages" role="log" aria-live="polite">
+            {joined && !socketConnected && (
+              <p className="reconnect-banner">Reconnecting to the room…</p>
+            )}
             {messages.map((message) => (
               <MessageBubble
                 key={message.id}
