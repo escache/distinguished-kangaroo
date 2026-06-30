@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { Group, UserProfile } from "../types";
+import { normalizeGroupTag } from "../utils";
 import { GroupSettings } from "./GroupSettings";
 
 export function GroupsPanel({
@@ -15,7 +16,9 @@ export function GroupsPanel({
   const [mine, setMine] = useState<Group[]>([]);
   const [discover, setDiscover] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [managing, setManaging] = useState<Group | null>(null);
 
@@ -35,7 +38,7 @@ export function GroupsPanel({
         setMine(data.mine);
         setDiscover(data.discover);
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setListError(err.message))
       .finally(() => setLoading(false));
   };
 
@@ -46,9 +49,10 @@ export function GroupsPanel({
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
-    setError(null);
+    setCreateError(null);
     try {
-      await api.createGroup({ name, tag, description, isPublic });
+      const normalizedTag = normalizeGroupTag(tag);
+      await api.createGroup({ name: name.trim(), tag: normalizedTag, description, isPublic });
       setShowCreate(false);
       setName("");
       setTag("");
@@ -56,7 +60,7 @@ export function GroupsPanel({
       load();
       onGroupsChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create group");
+      setCreateError(err instanceof Error ? err.message : "Could not create group");
     } finally {
       setCreating(false);
     }
@@ -68,7 +72,7 @@ export function GroupsPanel({
       load();
       onGroupsChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not join group");
+      setListError(err instanceof Error ? err.message : "Could not join group");
     }
   };
 
@@ -76,14 +80,14 @@ export function GroupsPanel({
     e.preventDefault();
     if (!inviteCode.trim()) return;
     setJoiningInvite(true);
-    setError(null);
+    setInviteError(null);
     try {
       await api.joinGroupByInvite(inviteCode.trim());
       setInviteCode("");
       load();
       onGroupsChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid invite code");
+      setInviteError(err instanceof Error ? err.message : "Invalid invite code");
     } finally {
       setJoiningInvite(false);
     }
@@ -132,29 +136,40 @@ export function GroupsPanel({
         )}
 
         {showCreate && (
-          <form onSubmit={handleCreate} className="create-group-form">
-            <label>
+          <form onSubmit={handleCreate} className="create-group-form" noValidate>
+            <label htmlFor="group-name">
               Group name
-              <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={64} />
+              <input
+                id="group-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={64}
+                placeholder="e.g. Corgi Builders"
+              />
             </label>
-            <label>
+            <label htmlFor="group-tag">
               Group tag
               <input
+                id="group-tag"
                 value={tag}
-                onChange={(e) => setTag(e.target.value.toLowerCase())}
+                onChange={(e) => setTag(normalizeGroupTag(e.target.value))}
                 placeholder="e.g. builders"
                 required
                 maxLength={32}
                 pattern="[a-z0-9][a-z0-9-]{1,30}[a-z0-9]"
               />
+              <span className="form-hint">Lowercase letters, numbers, and hyphens only (3–32 chars).</span>
             </label>
-            <label>
+            <label htmlFor="group-description">
               Description
               <textarea
+                id="group-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 maxLength={280}
                 rows={2}
+                placeholder="What's this group about?"
               />
             </label>
             <label className="checkbox-label">
@@ -165,30 +180,36 @@ export function GroupsPanel({
               />
               Public group (anyone can join)
             </label>
-            <button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create group"}
-            </button>
+            {createError && <p className="form-error">{createError}</p>}
+            <div className="form-actions">
+              <button type="submit" className="btn-primary" disabled={creating}>
+                {creating ? "Creating…" : "Create group"}
+              </button>
+            </div>
           </form>
         )}
 
-        {error && <p className="form-error">{error}</p>}
+        {listError && <p className="form-error">{listError}</p>}
         {loading && <p className="subtitle">Loading…</p>}
 
-        <form onSubmit={handleJoinInvite} className="invite-join-form">
-          <label>
+        <form onSubmit={handleJoinInvite} className="invite-join-form" noValidate>
+          <label htmlFor="invite-code">
             Join private group with invite code
             <div className="invite-row">
               <input
+                id="invite-code"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
                 placeholder="e.g. a1b2c3d4"
                 maxLength={16}
+                required
               />
               <button type="submit" className="secondary-btn" disabled={joiningInvite}>
                 {joiningInvite ? "…" : "Join"}
               </button>
             </div>
           </label>
+          {inviteError && <p className="form-error">{inviteError}</p>}
         </form>
 
         {mine.length > 0 && (

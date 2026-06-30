@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { AuthConfig, ROOM_CONFIG } from "../types";
+import { authErrorMessage } from "../utils";
 
 export function OnboardingScreen({
   roomId,
@@ -18,24 +19,33 @@ export function OnboardingScreen({
   const [displayName, setDisplayName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [nameTouched, setNameTouched] = useState(false);
   const room = ROOM_CONFIG[roomId];
 
   const authError = new URLSearchParams(window.location.search).get("auth_error");
+  const authErrorText = authErrorMessage(authError);
+  const trimmedName = displayName.trim();
+  const nameTooShort = nameTouched && trimmedName.length > 0 && trimmedName.length < 2;
 
   const handleAnonymous = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = displayName.trim();
-    if (trimmed.length < 2) return;
+    setNameTouched(true);
+    if (trimmedName.length < 2) {
+      setLocalError("Display name must be at least 2 characters.");
+      return;
+    }
     setSubmitting(true);
     setLocalError(null);
     try {
-      await onAnonymous(trimmed);
+      await onAnonymous(trimmedName);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "Could not continue as guest");
     } finally {
       setSubmitting(false);
     }
   };
+
+  const bannerError = localError || error || authErrorText;
 
   return (
     <div className="join-screen">
@@ -47,11 +57,7 @@ export function OnboardingScreen({
         <h1>Welcome to {room.name}</h1>
         <p className="subtitle">{room.description}</p>
 
-        {(authError || error || localError) && (
-          <p className="form-error banner-error">
-            {localError || error || "Sign-in failed. Please try again."}
-          </p>
-        )}
+        {bannerError && <p className="form-error banner-error">{bannerError}</p>}
 
         <div className="onboarding-options">
           <section className="onboard-section">
@@ -98,21 +104,29 @@ export function OnboardingScreen({
               Chat anonymously with a display name. No profile saved after you leave.
             </p>
 
-            <form onSubmit={handleAnonymous} className="join-form">
+            <form onSubmit={handleAnonymous} className="join-form" noValidate>
               <label htmlFor="display-name">Display name</label>
               <input
                 id="display-name"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
+                onBlur={() => setNameTouched(true)}
                 placeholder="e.g. Alex the Builder"
                 maxLength={32}
                 disabled={loading || submitting}
+                aria-invalid={nameTooShort}
+                aria-describedby={nameTooShort ? "display-name-hint" : undefined}
               />
+              {nameTooShort && (
+                <p id="display-name-hint" className="form-error">
+                  Use at least 2 characters.
+                </p>
+              )}
               <button
                 type="submit"
                 className="secondary-btn"
-                disabled={loading || submitting || displayName.trim().length < 2}
+                disabled={loading || submitting || trimmedName.length < 2}
               >
                 {submitting ? "Joining…" : "Enter as guest"}
               </button>

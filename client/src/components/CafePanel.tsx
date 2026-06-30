@@ -62,7 +62,8 @@ export function CafePanel({
     load();
   }, []);
 
-  const handleCheckIn = async () => {
+  const handleCheckIn = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!selectedLocation) return;
     setSubmitting(true);
     setError(null);
@@ -207,20 +208,21 @@ export function CafePanel({
             )}
 
             {!isCheckedInHere ? (
-              <div className="checkin-form">
-                <label>
+              <form className="checkin-form" onSubmit={handleCheckIn} noValidate>
+                <label htmlFor="checkin-message">
                   What are you working on? (optional)
                   <input
+                    id="checkin-message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="e.g. Shipping a new feature"
                     maxLength={140}
                   />
                 </label>
-                <button type="button" onClick={handleCheckIn} disabled={submitting}>
+                <button type="submit" className="btn-primary" disabled={submitting}>
                   {submitting ? "Checking in…" : `Check in at ${selectedLocation.name}`}
                 </button>
-              </div>
+              </form>
             ) : (
               <button
                 type="button"
@@ -268,10 +270,11 @@ export function CafePanel({
             </button>
 
             {showCreateEvent && (
-              <form onSubmit={handleCreateEvent} className="create-group-form">
-                <label>
+              <form onSubmit={handleCreateEvent} className="create-group-form" noValidate>
+                <label htmlFor="event-title">
                   Title
                   <input
+                    id="event-title"
                     value={eventTitle}
                     onChange={(e) => setEventTitle(e.target.value)}
                     required
@@ -279,9 +282,10 @@ export function CafePanel({
                     placeholder="e.g. Founder coffee meetup"
                   />
                 </label>
-                <label>
+                <label htmlFor="event-description">
                   Description
                   <textarea
+                    id="event-description"
                     value={eventDescription}
                     onChange={(e) => setEventDescription(e.target.value)}
                     maxLength={500}
@@ -289,26 +293,30 @@ export function CafePanel({
                     placeholder="What's this about?"
                   />
                 </label>
-                <label>
+                <label htmlFor="event-starts">
                   Starts
                   <input
+                    id="event-starts"
                     type="datetime-local"
                     value={eventStarts}
                     onChange={(e) => setEventStarts(e.target.value)}
                     required
                   />
                 </label>
-                <label>
+                <label htmlFor="event-ends">
                   Ends (optional)
                   <input
+                    id="event-ends"
                     type="datetime-local"
                     value={eventEnds}
                     onChange={(e) => setEventEnds(e.target.value)}
                   />
                 </label>
-                <button type="submit" disabled={submitting}>
-                  {submitting ? "Creating…" : "Create event"}
-                </button>
+                <div className="form-actions">
+                  <button type="submit" className="btn-primary" disabled={submitting}>
+                    {submitting ? "Creating…" : "Create event"}
+                  </button>
+                </div>
               </form>
             )}
 

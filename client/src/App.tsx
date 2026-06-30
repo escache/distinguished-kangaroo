@@ -296,17 +296,32 @@ export default function App() {
   return (
     <div className="chat-app">
       <header className="chat-header">
-        <div className="header-brand">
-          <span className="logo-mark small" aria-hidden="true">
-            🐕
-          </span>
-          <div>
-            <h1>{room.name}</h1>
-            <p>Corgi Cafe · 24/7</p>
+        <div className="header-row">
+          <div className="header-brand">
+            <span className="logo-mark small" aria-hidden="true">
+              🐕
+            </span>
+            <div>
+              <h1>{room.name}</h1>
+              <p>Corgi Cafe · 24/7</p>
+            </div>
           </div>
+
+          <nav className="room-nav" aria-label="Chat rooms">
+            {Object.values(ROOM_CONFIG).map((r) => (
+              <a
+                key={r.id}
+                href={`#${r.id}`}
+                className={r.id === roomId ? "active" : ""}
+                onClick={() => setJoined(false)}
+              >
+                {r.name}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div className="header-actions">
+        <div className="header-toolbar">
           <button type="button" className="groups-btn" onClick={() => setShowCafe(true)}>
             Cafe
           </button>
@@ -325,19 +340,6 @@ export default function App() {
             />
             <span>{auth.user.displayName}</span>
           </button>
-
-          <nav className="room-nav">
-            {Object.values(ROOM_CONFIG).map((r) => (
-              <a
-                key={r.id}
-                href={`#${r.id}`}
-                className={r.id === roomId ? "active" : ""}
-                onClick={() => setJoined(false)}
-              >
-                {r.name}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
 
@@ -365,7 +367,6 @@ export default function App() {
               onChange={(e) => handleDraftChange(e.target.value)}
               placeholder="Say something to the room…"
               maxLength={1000}
-              autoFocus
             />
             <button type="submit" disabled={!draft.trim()}>
               Send

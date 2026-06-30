@@ -130,14 +130,21 @@ export function GroupSettings({
           Tag: <strong>{group?.tag}</strong>
         </p>
 
-        <form onSubmit={handleSave} className="settings-form">
-          <label>
+        <form onSubmit={handleSave} className="settings-form" noValidate>
+          <label htmlFor="group-settings-name">
             Group name
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={64} required />
+            <input
+              id="group-settings-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={64}
+              required
+            />
           </label>
-          <label>
+          <label htmlFor="group-settings-description">
             Description
             <textarea
+              id="group-settings-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={280}
@@ -160,9 +167,11 @@ export function GroupSettings({
             />
             Group tags enabled
           </label>
-          <button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save settings"}
-          </button>
+          <div className="form-actions">
+            <button type="submit" className="btn-primary" disabled={saving}>
+              {saving ? "Saving…" : "Save settings"}
+            </button>
+          </div>
         </form>
 
         {!isPublic && group?.inviteCode && (
@@ -227,18 +236,22 @@ export function GroupSettings({
         </section>
 
         {!isPublic && (
-          <form onSubmit={addMember} className="add-member-form">
-            <label>
+          <form onSubmit={addMember} className="add-member-form" noValidate>
+            <label htmlFor="add-member-id">
               Add member by user ID
               <input
+                id="add-member-id"
                 value={addUserId}
                 onChange={(e) => setAddUserId(e.target.value)}
-                placeholder="User ID"
+                placeholder="Paste a user ID"
+                required
               />
             </label>
-            <button type="submit" className="secondary-btn">
-              Add to private group
-            </button>
+            <div className="form-actions">
+              <button type="submit" className="secondary-btn">
+                Add to private group
+              </button>
+            </div>
           </form>
         )}
 

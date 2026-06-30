@@ -29,11 +29,16 @@ export function ProfileSettings({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = displayName.trim();
+    if (trimmedName.length < 2) {
+      setError("Display name must be at least 2 characters.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
       await onSave({
-        displayName: displayName.trim(),
+        displayName: trimmedName,
         avatarUrl: avatarUrl.trim() || null,
         bio: bio.trim(),
         links: links.filter((l) => l.label.trim() && l.url.trim()),
@@ -92,20 +97,23 @@ export function ProfileSettings({
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="settings-form">
-          <label>
+        <form onSubmit={handleSave} className="settings-form" noValidate>
+          <label htmlFor="profile-display-name">
             Display name
             <input
+              id="profile-display-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               maxLength={32}
               required
+              minLength={2}
             />
           </label>
 
-          <label>
+          <label htmlFor="profile-avatar-url">
             Profile photo URL
             <input
+              id="profile-avatar-url"
               type="url"
               value={avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
@@ -113,9 +121,10 @@ export function ProfileSettings({
             />
           </label>
 
-          <label>
+          <label htmlFor="profile-bio">
             Bio
             <textarea
+              id="profile-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               maxLength={280}
@@ -161,7 +170,7 @@ export function ProfileSettings({
           {error && <p className="form-error">{error}</p>}
 
           <div className="settings-actions">
-            <button type="submit" disabled={saving}>
+            <button type="submit" className="btn-primary" disabled={saving}>
               {saving ? "Saving…" : "Save profile"}
             </button>
             <button
