@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+from .af_compile import AfBundle, compile_file, registry_from_spec
+from .gates import guard_from_spec
 from .parser import parse_file
 from .schema import Spec
 
 
 def load_spec(path: str) -> Spec:
     """Load a Spec from ``.af``, TOML (``.toml``), or raw notes (``.txt``)."""
+    return load_bundle(path).spec
+
+
+def load_bundle(path: str) -> AfBundle:
+    """Load a compiled bundle: spec, registry, and guard."""
     if path.endswith(".json"):
         raise ValueError(
             "JSON specs are not supported for harness/agent commands; "
@@ -15,10 +22,20 @@ def load_spec(path: str) -> Spec:
             "Example: python -m agentflow parse specs/life_framework.txt -o spec.toml"
         )
     if path.endswith(".af"):
-        from .af_compile import compile_file
-
-        return compile_file(path).spec
+        return compile_file(path)
     if path.endswith(".toml"):
         with open(path, "r", encoding="utf-8") as handle:
-            return Spec.from_toml(handle.read())
-    return parse_file(path)
+            spec = Spec.from_toml(handle.read())
+        return AfBundle(
+            spec=spec,
+            registry=registry_from_spec(spec),
+            guard=guard_from_spec(spec),
+            source=path,
+        )
+    spec = parse_file(path)
+    return AfBundle(
+        spec=spec,
+        registry=registry_from_spec(spec),
+        guard=guard_from_spec(spec),
+        source=path,
+    )

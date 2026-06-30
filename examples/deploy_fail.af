@@ -1,0 +1,20 @@
+# deploy_fail.af — intentional gate failure for demos and tests
+#
+# Run: python3 -m agentflow harness examples/deploy_fail.af
+# Expected: exit code 2, set_version fails on version gate
+
+component set_version {
+  responsibility: "Pin the wrong version on purpose"
+  do: set(version = "9.9.9")
+  gate: version == "1.4.2"
+}
+
+component finish {
+  responsibility: "Should not run after gate failure"
+  depends_on: set_version
+  do: noop()
+}
+
+flow deploy_fail {
+  set_version -> finish
+}

@@ -50,12 +50,12 @@ component <name> {
 | comparison | `run_tests.exit == 0` | Dotted ref into context state |
 | comparison | `version == "1.4.2"` | Works after ``set(version = ...)`` |
 | existence | `exists version` | Ref must not be ``None`` |
+| substring | `build.stdout contains "building"` | String ref must contain the literal |
 | multiple lines | several `gate:` lines | **All** must pass (AND) |
 
 Gates are always enforced by the **harness guard** after each step runs — including
 gate-only components (which execute ``noop()`` then have their gates checked).
 There is no separate code path for “check-only” components.
-```
 
 **``do`` implementations (v0 stdlib):**
 
@@ -66,8 +66,8 @@ There is no separate code path for “check-only” components.
 | `check(ref == value)` | Assert a condition against context (no side effects) |
 | `noop()` | Record execution only |
 
-If a component has a ``gate`` but no ``do``, the compiler emits a ``check`` step
-from the gate expression.
+If a component has a ``gate`` but no ``do``, the compiler emits ``noop()`` and
+enforces gates through the harness guard (unified path).
 
 ### Flows
 
@@ -87,54 +87,32 @@ flow <name> {
 
 ### Gates
 
-Gates are postconditions evaluated after an action runs (when the component also
-has a ``do``), or compiled into ``check`` steps (when ``do`` is omitted).
+Gates are postconditions evaluated after an action runs. For gate-only components,
+the runtime runs ``noop()`` first, then evaluates every declared gate.
 
 ```af
 gate: exit == 0              # after shell — refers to this step's exit code
 gate: run_tests.exit == 0    # dotted ref into context state
+gate: build.stdout contains "building"
 ```
 
-Supported operators: ``==``, ``!=``, ``<``, ``>``, ``<=``, ``>=``.
+Supported operators: ``==``, ``!=``, ``<``, ``>``, ``<=``, ``>=``, and ``contains``.
 
 Literals: integers, floats, ``true``, ``false``, ``null``, quoted strings.
 
 ## Example program
 
-See [`examples/deploy.af`](../examples/deploy.af) (~25 lines):
+See [`examples/deploy.af`](../examples/deploy.af) — a six-stage deploy pipeline with
+cross-step gates (mirrors [`examples/deploy_runbook.json`](../examples/deploy_runbook.json)):
 
-```af
-component set_version {
-  responsibility: "Pin the version being deployed"
-  do: set(version = "1.4.2")
-  gate: exists version
-  gate: version == "1.4.2"
-}
+```bash
+python3 -m agentflow harness examples/deploy.af
+```
 
-component run_tests {
-  responsibility: "Run the test suite"
-  depends_on: set_version
-  do: shell("true")
-  gate: exit == 0
-}
+For a failing gate demo:
 
-component tests_passed {
-  responsibility: "Gate — tests must have exited zero"
-  depends_on: run_tests
-  gate: exists run_tests.exit
-  gate: run_tests.exit == 0
-}
-
-component finish {
-  responsibility: "Pipeline complete"
-  depends_on: tests_passed
-  do: noop()
-  gate: exists version
-}
-
-flow deploy {
-  set_version -> run_tests -> tests_passed -> finish
-}
+```bash
+python3 -m agentflow harness examples/deploy_fail.af   # exits 2
 ```
 
 ## Running
@@ -143,8 +121,11 @@ flow deploy {
 # Execute the program (real shell + gates)
 python3 -m agentflow harness examples/deploy.af
 
-# Compile to spec TOML (IR)
+# Compile to spec TOML (IR — includes impl + gates)
 python3 -m agentflow parse examples/deploy.af -o deploy.toml
+
+# Re-run from compiled TOML (same registry, not scaffold stubs)
+python3 -m agentflow harness deploy.toml
 
 # Lint the recovered spec
 python3 -m agentflow lint examples/deploy.af
@@ -155,7 +136,7 @@ python3 -m agentflow lint examples/deploy.af
 | Language construct | Runtime artifact |
 | --- | --- |
 | `component` | ``Component`` in ``Spec`` + ``ProcessFn`` in ``ProcessRegistry`` |
-| `do: shell(...)` etc. | Real process via ``steptypes`` (same as runbooks) |
+| `do: shell(...)` etc. | Real process via ``steptypes``; stored as ``impl`` in TOML |
 | `gate:` | Harness ``guard`` on **every** component that declares one |
 | multiple `gate:` | AND semantics — all must pass |
 | `gate:` without `do` | ``noop()`` process + harness guard (unified path) |
@@ -175,6 +156,6 @@ python3 -m agentflow lint examples/deploy.af
 | Format | Role |
 | --- | --- |
 | **``.af``** | Human/agent-authored **source language** |
-| **``.toml`` spec** | Compiled **IR** for harness/agent tools |
+| **``.toml`` spec** | Compiled **IR** for harness/agent tools (includes ``impl`` + ``gates``) |
 | **``.txt`` notes** | Legacy heuristic import (architecture documents) |
 | **runbook JSON** | Application-layer ops recipes (stdlib hosts, not the language) |

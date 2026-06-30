@@ -45,6 +45,7 @@ class Component:
     depends_on: list[str] = field(default_factory=list)
     verify: list[str] = field(default_factory=list)
     gates: list[str] = field(default_factory=list)
+    impl: str = ""  # compiled ``do`` expression (shell/set/check/noop) for TOML round-trip
     source_lines: list[int] = field(default_factory=list)
 
     def merge(self, other: "Component") -> None:
@@ -56,6 +57,8 @@ class Component:
         self.depends_on = _dedupe(self.depends_on + other.depends_on)
         self.verify = _dedupe(self.verify + other.verify)
         self.gates = _dedupe(self.gates + other.gates)
+        if not self.impl and other.impl:
+            self.impl = other.impl
         self.source_lines = sorted(set(self.source_lines + other.source_lines))
 
 

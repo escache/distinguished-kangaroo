@@ -10,6 +10,7 @@ Supported forms (v0):
 - ``ref op value`` — compare a resolved reference to a literal
   (``exit == 0``, ``run_tests.exit == 0``, ``version == "1.4.2"``)
 - ``exists ref`` — reference is not ``None`` (``exists version``, ``exists run_tests.exit``)
+- ``ref contains "text"`` — substring match on a string ref (``build.stdout contains "building"``)
 
 References resolve against the current step's ``output`` first (for bare field
 names like ``exit``), then against ``ctx.state`` (dotted paths).
@@ -33,6 +34,10 @@ _COMPARE_RE = re.compile(
 )
 _EXISTS_RE = re.compile(
     r"^exists\s+(?P<ref>[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*$",
+    re.IGNORECASE,
+)
+_CONTAINS_RE = re.compile(
+    r"^(?P<ref>[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s+contains\s+(?P<expected>.+)$",
     re.IGNORECASE,
 )
 
@@ -103,6 +108,15 @@ def evaluate_gate(
         if actual is not None:
             return True, ""
         return False, f"gate failed: exists {ref} (got None)"
+
+    contains = _CONTAINS_RE.match(expr)
+    if contains:
+        ref = contains.group("ref")
+        expected = _parse_literal(contains.group("expected"))
+        actual = _resolve_gate_ref(ref, action, result, ctx)
+        if actual is not None and str(expected) in str(actual):
+            return True, ""
+        return False, f"gate failed: {ref}={actual!r} does not contain {expected!r}"
 
     match = _COMPARE_RE.match(expr)
     if not match:

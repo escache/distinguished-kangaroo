@@ -6,10 +6,11 @@ import re
 from dataclasses import dataclass
 
 from .af_parser import AfComponent, AfProgram, parse_file, parse_text
-from .gates import guard_from_spec, make_guard
+from .gates import guard_from_spec
 from .harness import Guard
 from .registry import ProcessFn, ProcessRegistry
 from .runbook import Step
+from .scaffold import generate_registry
 from .schema import Component, Flow, Spec
 from .steptypes import build_check, build_noop, build_set, build_shell
 
@@ -74,16 +75,20 @@ def _coerce_check_value(value: str):
 
 def _build_do(comp: AfComponent) -> ProcessFn:
     """Build the process function for a component's ``do`` (gates are separate)."""
-    do = (comp.do or "").strip()
+    return build_process_fn(comp.name, comp.do)
+
+
+def build_process_fn(name: str, do: str | None) -> ProcessFn:
+    """Build a process function from a ``do`` implementation string."""
+    do = (do or "").strip()
     if not do:
-        # Gate-only components still run a noop; the harness guard enforces gates.
-        step = Step(id=comp.name, type="noop")
+        step = Step(id=name, type="noop")
         return build_noop(step)
 
     shell = _SHELL_RE.match(do)
     if shell:
         cmd = shell.group(1) or shell.group(2) or shell.group(3)
-        step = Step(id=comp.name, type="shell", params={"cmd": cmd})
+        step = Step(id=name, type="shell", params={"cmd": cmd})
         return build_shell(step)
 
     set_match = _SET_RE.match(do)
@@ -91,14 +96,14 @@ def _build_do(comp: AfComponent) -> ProcessFn:
         key = set_match.group(1)
         value = _literal_from_groups(set_match.groups()[1:])
         step = Step(
-            id=comp.name,
+            id=name,
             type="set",
             params={"key": key, "value": value},
         )
         return build_set(step)
 
     if _NOOP_RE.match(do):
-        step = Step(id=comp.name, type="noop")
+        step = Step(id=name, type="noop")
         return build_noop(step)
 
     check = _CHECK_RE.match(do)
@@ -107,13 +112,23 @@ def _build_do(comp: AfComponent) -> ProcessFn:
         op = _GATE_TO_CHECK_OP.get(check.group(2), "equals")
         value = _literal_from_groups(check.groups()[2:])
         step = Step(
-            id=comp.name,
+            id=name,
             type="check",
             params={"ref": ref, "op": op, "value": _coerce_check_value(value)},
         )
         return build_check(step)
 
-    raise ValueError(f"component {comp.name!r}: unsupported do: {do!r}")
+    raise ValueError(f"component {name!r}: unsupported do: {do!r}")
+
+
+def registry_from_spec(spec: Spec) -> ProcessRegistry:
+    """Rebuild a process registry from compiled ``impl`` fields on the spec."""
+    if not any(comp.impl.strip() for comp in spec.components.values()):
+        return generate_registry(spec)
+    registry = ProcessRegistry()
+    for name, comp in spec.components.items():
+        registry.register(name, build_process_fn(name, comp.impl or None))
+    return registry
 
 
 def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
@@ -133,6 +148,7 @@ def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
                 depends_on=list(comp.depends_on),
                 verify=list(comp.verify),
                 gates=list(comp.gates),
+                impl=(comp.do or "").strip(),
                 source_lines=[comp.source_line] if comp.source_line else [],
             )
         )

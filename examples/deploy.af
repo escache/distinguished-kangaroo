@@ -1,4 +1,4 @@
-# deploy.af — a minimal AgentFlow program
+# deploy.af — AgentFlow deploy pipeline (mirrors examples/deploy_runbook.json)
 #
 # Run: python3 -m agentflow harness examples/deploy.af
 # Every component declares gates; the runtime enforces all of them.
@@ -13,8 +13,8 @@ component set_version {
 component run_tests {
   responsibility: "Run the test suite"
   depends_on: set_version
-  do: shell("true")
-  gate: exit == 0
+  do: shell("echo 'running tests' && true")
+  gate: run_tests.exit == 0
 }
 
 component tests_passed {
@@ -24,13 +24,27 @@ component tests_passed {
   gate: run_tests.exit == 0
 }
 
-component finish {
-  responsibility: "Pipeline complete"
+component build {
+  responsibility: "Build the artifact"
   depends_on: tests_passed
-  do: noop()
-  gate: exists version
+  do: shell("echo 'building artifact'")
+  gate: build.exit == 0
+}
+
+component deploy {
+  responsibility: "Deploy the artifact"
+  depends_on: build
+  do: shell("echo 'deploying version 1.4.2'")
+  gate: deploy.exit == 0
+}
+
+component health {
+  responsibility: "Post-deploy health gate"
+  depends_on: deploy
+  gate: deploy.exit == 0
+  gate: build.stdout contains "building"
 }
 
 flow deploy {
-  set_version -> run_tests -> tests_passed -> finish
+  set_version -> run_tests -> tests_passed -> build -> deploy -> health
 }

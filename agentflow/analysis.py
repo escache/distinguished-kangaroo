@@ -172,6 +172,23 @@ def undefined_flow_stages(spec: Spec) -> list[str]:
     return sorted(undefined)
 
 
+def flow_dep_order_issues(spec: Spec) -> list[str]:
+    """Stages that run before a declared ``depends_on`` upstream."""
+    issues: list[str] = []
+    for flow in spec.flows:
+        seen: set[str] = set()
+        for stage in flow.stages:
+            comp = spec.components.get(stage)
+            if comp:
+                for dep in comp.depends_on:
+                    if dep not in seen:
+                        issues.append(
+                            f"flow {flow.name!r}: stage {stage!r} runs before dependency {dep!r}"
+                        )
+            seen.add(stage)
+    return issues
+
+
 @dataclass
 class LintReport:
     component_count: int
@@ -180,6 +197,7 @@ class LintReport:
     orphans: list[str] = field(default_factory=list)
     undefined_references: dict[str, list[str]] = field(default_factory=dict)
     undefined_flow_stages: list[str] = field(default_factory=list)
+    flow_dep_order_issues: list[str] = field(default_factory=list)
     kinds: dict[str, int] = field(default_factory=dict)
 
     @property
@@ -196,6 +214,7 @@ class LintReport:
             "orphans": self.orphans,
             "undefined_references": self.undefined_references,
             "undefined_flow_stages": self.undefined_flow_stages,
+            "flow_dep_order_issues": self.flow_dep_order_issues,
             "kinds": self.kinds,
         }
 
@@ -211,5 +230,6 @@ def lint(spec: Spec) -> LintReport:
         orphans=orphans(spec),
         undefined_references=undefined_references(spec),
         undefined_flow_stages=undefined_flow_stages(spec),
+        flow_dep_order_issues=flow_dep_order_issues(spec),
         kinds=dict(sorted(kinds.items())),
     )

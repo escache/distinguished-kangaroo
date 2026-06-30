@@ -242,21 +242,18 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
 
 def _cmd_harness(args: argparse.Namespace) -> int:
     verbosity = effective_verbosity(args, base=1)
-    guard = None
-    registry = None
     if args.input.endswith(".af"):
         from .af_compile import compile_file
 
         bundle = compile_file(args.input)
-        spec = bundle.spec
-        registry = bundle.registry
-        guard = bundle.guard
     else:
-        spec = _load_spec(args.input)
+        from .spec_loader import load_bundle
+
+        bundle = load_bundle(args.input)
     harness = Harness(
-        spec,
-        registry=registry,
-        guard=guard,
+        bundle.spec,
+        registry=bundle.registry,
+        guard=bundle.guard,
         max_attempts=args.max_attempts,
         stop_on_failure=not args.keep_going,
     )
@@ -271,10 +268,10 @@ def _cmd_harness(args: argparse.Namespace) -> int:
     elif args.flow:
         report = harness.run_flow(args.flow, ctx)
     else:
-        if not spec.flows:
+        if not bundle.spec.flows:
             print("No flows found in spec.", file=sys.stderr)
             return 1
-        report = harness.run_flow(spec.flows[0], ctx)
+        report = harness.run_flow(bundle.spec.flows[0], ctx)
 
     print(report.summary)
     print_action_outcomes(report.outcomes, verbosity=verbosity)

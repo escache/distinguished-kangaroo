@@ -53,6 +53,8 @@ class AfProgram:
     def validate(self) -> list[str]:
         problems: list[str] = []
         for name, comp in self.components.items():
+            if not comp.responsibility.strip():
+                problems.append(f"component {name!r}: responsibility is required")
             for dep in comp.depends_on:
                 if dep not in self.components:
                     problems.append(f"component {name!r}: unknown depends_on {dep!r}")
@@ -100,6 +102,8 @@ def parse_text(text: str, *, source: str = "") -> AfProgram:
             block_kind, block_name = start.group(1), start.group(2)
             block_start = lineno
             if block_kind == "component":
+                if block_name in program.components:
+                    raise ValueError(f"{source}:{lineno}: duplicate component {block_name!r}")
                 current_comp = AfComponent(name=block_name, source_line=lineno)
             else:
                 current_flow = AfFlow(name=block_name, source_line=lineno)
@@ -146,6 +150,8 @@ def parse_text(text: str, *, source: str = "") -> AfProgram:
         # component body
         if current_comp is None:
             raise ValueError(f"{source}:{lineno}: internal error (no component)")
+        if _BLOCK_START.match(line):
+            raise ValueError(f"{source}:{lineno}: nested block not allowed")
         kv = _KEY_VALUE.match(line)
         if not kv:
             raise ValueError(f"{source}:{lineno}: expected key: value, got {line!r}")
