@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable
 
-from .af_gates import evaluate_gate
 from .af_parser import AfComponent, AfProgram, parse_file, parse_text
-from .context import ProcessResult, RunContext
+from .gates import guard_from_spec, make_guard
 from .harness import Guard
 from .registry import ProcessFn, ProcessRegistry
 from .runbook import Step
@@ -40,15 +38,16 @@ class AfBundle:
         return compile_program(parse_file(path), source=path)
 
 
-def _kind_for(do: str | None) -> str:
-    if not do:
-        return "gate"
+def _kind_for(comp: AfComponent) -> str:
+    do = (comp.do or "").strip()
     if do.startswith("shell"):
         return "shell"
     if do.startswith("set"):
         return "set"
     if do.startswith("check"):
         return "check"
+    if do.startswith("noop") or not do:
+        return "noop" if do else "gate"
     return "noop"
 
 
@@ -59,11 +58,25 @@ def _literal_from_groups(groups: tuple) -> str:
     return ""
 
 
+def _coerce_check_value(value: str):
+    if value == "true":
+        return True
+    if value == "false":
+        return False
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            return float(value)
+        except ValueError:
+            return value
+
+
 def _build_do(comp: AfComponent) -> ProcessFn:
+    """Build the process function for a component's ``do`` (gates are separate)."""
     do = (comp.do or "").strip()
     if not do:
-        if comp.gate:
-            return _build_gate_as_check(comp)
+        # Gate-only components still run a noop; the harness guard enforces gates.
         step = Step(id=comp.name, type="noop")
         return build_noop(step)
 
@@ -103,53 +116,6 @@ def _build_do(comp: AfComponent) -> ProcessFn:
     raise ValueError(f"component {comp.name!r}: unsupported do: {do!r}")
 
 
-def _coerce_check_value(value: str):
-    if value == "true":
-        return True
-    if value == "false":
-        return False
-    try:
-        return int(value)
-    except ValueError:
-        try:
-            return float(value)
-        except ValueError:
-            return value
-
-
-def _build_gate_as_check(comp: AfComponent) -> ProcessFn:
-    gate = (comp.gate or "").strip()
-    match = re.match(
-        r"^([A-Za-z_][A-Za-z0-9_.]*)\s*(==|!=|<=|>=|<|>)\s*(.+)$",
-        gate,
-    )
-    if not match:
-        raise ValueError(f"component {comp.name!r}: cannot compile gate {gate!r}")
-    ref = match.group(1)
-    op = _GATE_TO_CHECK_OP.get(match.group(2), "equals")
-    value = _coerce_check_value(match.group(3).strip().strip('"').strip("'"))
-    step = Step(
-        id=comp.name,
-        type="check",
-        params={"ref": ref, "op": op, "value": value},
-    )
-    return build_check(step)
-
-
-def _make_guard(components: dict[str, AfComponent]) -> Guard | None:
-    gates = {name: comp.gate for name, comp in components.items() if comp.gate and comp.do}
-    if not gates:
-        return None
-
-    def guard(action: str, result: ProcessResult, ctx: RunContext) -> tuple[bool, str]:
-        expr = gates.get(action)
-        if not expr:
-            return True, ""
-        return evaluate_gate(expr, action, result, ctx)
-
-    return guard
-
-
 def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
     problems = program.validate()
     if problems:
@@ -162,11 +128,11 @@ def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
         spec.add_component(
             Component(
                 name=comp.name,
-                kind=_kind_for(comp.do),
+                kind=_kind_for(comp),
                 responsibility=comp.responsibility or comp.name,
                 depends_on=list(comp.depends_on),
-                verify=list(comp.verify)
-                or ([f"gate: {comp.gate}"] if comp.gate else []),
+                verify=list(comp.verify),
+                gates=list(comp.gates),
                 source_lines=[comp.source_line] if comp.source_line else [],
             )
         )
@@ -178,7 +144,7 @@ def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
     return AfBundle(
         spec=spec,
         registry=registry,
-        guard=_make_guard(program.components),
+        guard=guard_from_spec(spec),
         source=source,
     )
 

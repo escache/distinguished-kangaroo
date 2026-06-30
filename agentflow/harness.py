@@ -84,7 +84,12 @@ class Harness:
         self.spec = spec
         self.registry = registry or generate_registry(spec)
         self.tracer = tracer or Tracer()
-        self.guard = guard
+        if guard is not None:
+            self.guard = guard
+        else:
+            from .gates import guard_from_spec
+
+            self.guard = guard_from_spec(spec)
         self.max_attempts = max(1, max_attempts)
         self.stop_on_failure = stop_on_failure
 

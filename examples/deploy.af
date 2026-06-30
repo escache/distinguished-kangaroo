@@ -1,11 +1,13 @@
 # deploy.af — a minimal AgentFlow program
 #
 # Run: python3 -m agentflow harness examples/deploy.af
-# Every action declares what it does; gates are checked by the runtime.
+# Every component declares gates; the runtime enforces all of them.
 
 component set_version {
   responsibility: "Pin the version being deployed"
   do: set(version = "1.4.2")
+  gate: exists version
+  gate: version == "1.4.2"
 }
 
 component run_tests {
@@ -18,6 +20,7 @@ component run_tests {
 component tests_passed {
   responsibility: "Gate — tests must have exited zero"
   depends_on: run_tests
+  gate: exists run_tests.exit
   gate: run_tests.exit == 0
 }
 
@@ -25,6 +28,7 @@ component finish {
   responsibility: "Pipeline complete"
   depends_on: tests_passed
   do: noop()
+  gate: exists version
 }
 
 flow deploy {

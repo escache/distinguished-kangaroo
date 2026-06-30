@@ -73,6 +73,7 @@ def parse_toml(text: str) -> dict[str, Any]:
             "outputs": item.get("outputs", []) or [],
             "depends_on": item.get("depends_on", []) or [],
             "verify": item.get("verify", []) or [],
+            "gates": item.get("gates", []) or [],
             "source_lines": item.get("source_lines", []) or [],
         }
     flows = []

@@ -38,8 +38,23 @@ component <name> {
   depends_on: other_action, another_action   # optional
   verify: "Design-time contract note"         # optional, repeatable
   do: <implementation>                        # optional
-  gate: <predicate>                            # optional, checked at runtime
+  gate: <predicate>                            # optional, repeatable (AND semantics)
 }
+```
+
+**``gate`` predicates (v0):**
+
+| Form | Example | Meaning |
+| --- | --- | --- |
+| comparison | `exit == 0` | Compare a ref to a literal |
+| comparison | `run_tests.exit == 0` | Dotted ref into context state |
+| comparison | `version == "1.4.2"` | Works after ``set(version = ...)`` |
+| existence | `exists version` | Ref must not be ``None`` |
+| multiple lines | several `gate:` lines | **All** must pass (AND) |
+
+Gates are always enforced by the **harness guard** after each step runs — including
+gate-only components (which execute ``noop()`` then have their gates checked).
+There is no separate code path for “check-only” components.
 ```
 
 **``do`` implementations (v0 stdlib):**
@@ -92,6 +107,8 @@ See [`examples/deploy.af`](../examples/deploy.af) (~25 lines):
 component set_version {
   responsibility: "Pin the version being deployed"
   do: set(version = "1.4.2")
+  gate: exists version
+  gate: version == "1.4.2"
 }
 
 component run_tests {
@@ -104,7 +121,15 @@ component run_tests {
 component tests_passed {
   responsibility: "Gate — tests must have exited zero"
   depends_on: run_tests
+  gate: exists run_tests.exit
   gate: run_tests.exit == 0
+}
+
+component finish {
+  responsibility: "Pipeline complete"
+  depends_on: tests_passed
+  do: noop()
+  gate: exists version
 }
 
 flow deploy {
@@ -131,8 +156,9 @@ python3 -m agentflow lint examples/deploy.af
 | --- | --- |
 | `component` | ``Component`` in ``Spec`` + ``ProcessFn`` in ``ProcessRegistry`` |
 | `do: shell(...)` etc. | Real process via ``steptypes`` (same as runbooks) |
-| `gate:` on a `do` step | Harness ``guard`` — fails the step if predicate is false |
-| `gate:` without `do` | Compiled to a ``check`` process function |
+| `gate:` | Harness ``guard`` on **every** component that declares one |
+| multiple `gate:` | AND semantics — all must pass |
+| `gate:` without `do` | ``noop()`` process + harness guard (unified path) |
 | `flow` | ``Flow`` with ordered ``stages`` |
 | `depends_on` | ``Component.depends_on`` (DAG edges for lint / ``--dag``) |
 

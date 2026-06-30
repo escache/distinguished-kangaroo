@@ -27,8 +27,8 @@ class AfComponent:
     responsibility: str = ""
     depends_on: list[str] = field(default_factory=list)
     verify: list[str] = field(default_factory=list)
+    gates: list[str] = field(default_factory=list)
     do: str | None = None  # e.g. shell("true"), set(version = "1.4.2")
-    gate: str | None = None  # e.g. exit == 0, run_tests.exit == 0
     source_line: int = 0
 
 
@@ -159,7 +159,7 @@ def parse_text(text: str, *, source: str = "") -> AfProgram:
         elif key == "do":
             current_comp.do = value
         elif key == "gate":
-            current_comp.gate = value
+            current_comp.gates.append(value.strip())
         else:
             raise ValueError(f"{source}:{lineno}: unknown component field {key!r}")
 

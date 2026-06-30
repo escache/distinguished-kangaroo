@@ -44,6 +44,7 @@ class Component:
     outputs: list[str] = field(default_factory=list)
     depends_on: list[str] = field(default_factory=list)
     verify: list[str] = field(default_factory=list)
+    gates: list[str] = field(default_factory=list)
     source_lines: list[int] = field(default_factory=list)
 
     def merge(self, other: "Component") -> None:
@@ -54,6 +55,7 @@ class Component:
         self.outputs = _dedupe(self.outputs + other.outputs)
         self.depends_on = _dedupe(self.depends_on + other.depends_on)
         self.verify = _dedupe(self.verify + other.verify)
+        self.gates = _dedupe(self.gates + other.gates)
         self.source_lines = sorted(set(self.source_lines + other.source_lines))
 
 
