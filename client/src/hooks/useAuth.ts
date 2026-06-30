@@ -33,9 +33,13 @@ export function useAuth() {
 
   const loginAnonymous = async (displayName: string) => {
     setError(null);
-    const { user: created } = await api.loginAnonymous(displayName);
-    setUser(created);
-    return created;
+    await api.loginAnonymous(displayName);
+    const { user: verified } = await api.getMe();
+    if (!verified) {
+      throw new Error("Signed in, but your session did not persist. Try refreshing the page.");
+    }
+    setUser(verified);
+    return verified;
   };
 
   const logout = async () => {

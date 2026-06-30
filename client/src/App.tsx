@@ -105,15 +105,29 @@ export default function App() {
   const isTypingRef = useRef(false);
 
   useEffect(() => {
+    if (auth.loading) return;
+
+    if (!auth.user) {
+      setSocket((current) => {
+        current?.disconnect();
+        return null;
+      });
+      setJoined(false);
+      return;
+    }
+
     const newSocket = io(SOCKET_URL, {
       transports: ["websocket", "polling"],
       withCredentials: true,
     });
     setSocket(newSocket);
+    setJoined(false);
+    setChatError(null);
+
     return () => {
       newSocket.disconnect();
     };
-  }, []);
+  }, [auth.user?.id, auth.loading]);
 
   useEffect(() => {
     if (!socket) return;
@@ -175,9 +189,19 @@ export default function App() {
   }, [roomId]);
 
   useEffect(() => {
-    if (auth.user && socket && !joined && !auth.loading) {
-      joinRoom();
+    if (!auth.user || !socket || joined || auth.loading) return;
+
+    const attemptJoin = () => joinRoom();
+
+    if (socket.connected) {
+      attemptJoin();
+      return;
     }
+
+    socket.once("connect", attemptJoin);
+    return () => {
+      socket.off("connect", attemptJoin);
+    };
   }, [auth.user, socket, joined, auth.loading, joinRoom]);
 
   useEffect(() => {

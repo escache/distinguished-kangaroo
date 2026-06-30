@@ -72,10 +72,11 @@ export function getAuthConfig() {
   };
 }
 
-const isSecureCookie =
-  process.env.COOKIE_SECURE === "true" ||
-  (process.env.NODE_ENV === "production" &&
-    (process.env.BASE_URL?.startsWith("https") || process.env.BASE_URL === "auto"));
+function resolveCookieSecure() {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  return "auto";
+}
 
 export const sessionMiddleware = session({
   name: "corgi.sid",
@@ -83,11 +84,12 @@ export const sessionMiddleware = session({
   resave: false,
   saveUninitialized: false,
   store: new SqliteSessionStore(),
+  proxy: process.env.TRUST_PROXY !== "false",
   cookie: {
     maxAge: 1000 * 60 * 60 * 24 * 30,
     httpOnly: true,
     sameSite: "lax",
-    secure: isSecureCookie,
+    secure: resolveCookieSecure(),
   },
 });
 
@@ -158,10 +160,19 @@ export function registerAuthRoutes(app) {
       displayName,
     });
 
-    req.session.userId = user.id;
-    req.session.save((err) => {
-      if (err) return res.status(500).json({ error: "Could not create session" });
-      res.json({ user: publicProfile(user) });
+    req.session.regenerate((regenErr) => {
+      if (regenErr) {
+        console.error("Guest session regenerate failed:", regenErr);
+        return res.status(500).json({ error: "Could not create session" });
+      }
+      req.session.userId = user.id;
+      req.session.save((err) => {
+        if (err) {
+          console.error("Guest session save failed:", err);
+          return res.status(500).json({ error: "Could not create session" });
+        }
+        res.json({ user: publicProfile(user) });
+      });
     });
   });
 
