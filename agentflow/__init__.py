@@ -30,10 +30,12 @@ from .agent import (
     FlowPlanner,
     DagPlanner,
     LLMPlanner,
+    PolicyAwarePlanner,
+    PolicyBlockedError,
 )
 from .runbook import Runbook, Step, load as load_runbook, from_dict as runbook_from_dict
 from .runstore import RunStore
-from .runner import RunbookRunner, RunRecord
+from .runner import RunbookRunner, RunRecord, HarnessRunner
 from .steptypes import STEP_TYPES, build_process
 from .dashboard import render_html, write_html, serve as serve_dashboard
 
@@ -83,6 +85,8 @@ __all__ = [
     "FlowPlanner",
     "DagPlanner",
     "LLMPlanner",
+    "PolicyAwarePlanner",
+    "PolicyBlockedError",
     # runbook wedge
     "Runbook",
     "Step",
@@ -91,6 +95,7 @@ __all__ = [
     "RunStore",
     "RunbookRunner",
     "RunRecord",
+    "HarnessRunner",
     "STEP_TYPES",
     "build_process",
     "render_html",

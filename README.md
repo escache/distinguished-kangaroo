@@ -1,9 +1,18 @@
 # agentflow
 
+**The governance-first agentic framework** — policy, gates, and tamper-evident
+audit for production autonomous systems. Turn architecture notes and `.af`
+programs into verified action graphs, execute them through a unified harness,
+and export compliance evidence.
+
+> Models are pluggable. Policy, gates, and the ledger are not.
+>
+> See [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md) for architecture and positioning.
+
 An **agentic harness framework**: turn loose architecture notes into a
 machine-readable spec, generate a runnable **process function for every stage and
-action**, then plan and execute goals over them with verification gates, retries,
-and tracing.
+action**, then plan and execute goals over them with **policy checks**,
+verification gates, retries, tracing, and a **tamper-evident audit ledger**.
 
 It started from a simple question — *how could an abstract "system framework"
 document be useful today for agentic coding?* The answer this repo implements:

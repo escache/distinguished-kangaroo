@@ -47,6 +47,10 @@ class Config:
     spec_path: str = "specs/life_framework.txt"
     seed_on_setup: bool = True
     env_defaults: dict[str, str] = field(default_factory=dict)
+    policy_path: str = ""
+    auth_require: bool = False
+    auth_api_keys: list[str] = field(default_factory=list)
+    persist_harness: bool = True
     config_path: str | None = None
     project_root: str = "."
 
@@ -175,6 +179,8 @@ def load_config(start_dir: str | Path | None = None) -> Config:
     spec = _section(data, "spec")
     setup = _section(data, "setup")
     env_section = _section(data, "env")
+    policy = _section(data, "policy")
+    auth = _section(data, "auth")
     runbooks = data.get("runbooks", {})
     if not isinstance(runbooks, dict):
         runbooks = {}
@@ -189,6 +195,10 @@ def load_config(start_dir: str | Path | None = None) -> Config:
         spec_path=str(spec.get("path", data.get("spec", "specs/life_framework.txt"))),
         seed_on_setup=bool(setup.get("seed", True)),
         env_defaults={str(k): str(v) for k, v in env_section.items()},
+        policy_path=str(policy.get("path", "")),
+        auth_require=bool(auth.get("require", False)),
+        auth_api_keys=[str(k) for k in auth.get("api_keys", []) if k],
+        persist_harness=bool(setup.get("persist_harness", True)),
         config_path=str(path) if path else None,
         project_root=str(root),
     )

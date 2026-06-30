@@ -10,7 +10,9 @@ def test_load_config_from_toml():
     assert cfg.config_path.endswith("agentflow.toml")
     assert cfg.store_path == "data/runs.db"
     assert cfg.dashboard_port == 8000
-    assert cfg.dashboard_host == "0.0.0.0"
+    assert cfg.dashboard_host == "127.0.0.1"
+    assert cfg.policy_path.endswith("examples/policies/default.toml")
+    assert cfg.persist_harness is True
     assert "deploy" in cfg.runbooks
     assert isinstance(cfg.env_defaults, dict)
     assert cfg.resolve("examples/deploy_runbook.json").endswith("deploy_runbook.json")

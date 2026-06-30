@@ -369,8 +369,10 @@ def make_handler(
     from .admin.executor import AdminContext, execute
     from .admin.registry import action_catalog, domains
     from .admin.ui import render_admin_html
+    from .auth import AuthConfig, headers_from_handler
 
     runbooks = runbooks or {}
+    auth_cfg: AuthConfig | None = getattr(config, "_auth", None) if config else None
 
     class DashboardHandler(BaseHTTPRequestHandler):
         def _send(self, body: bytes, content_type: str, *, status: int = 200) -> None:
@@ -394,7 +396,19 @@ def make_handler(
                 raise RuntimeError("admin routes require config")
             return AdminContext(config=config, store_path=store_path)
 
+        def _require_auth(self) -> bool:
+            if auth_cfg is None or not auth_cfg.enabled:
+                return True
+            ok, msg = auth_cfg.authorize(headers_from_handler(self))
+            if not ok:
+                self._send_json({"ok": False, "error": msg}, status=401)
+            return ok
+
         def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
+            path = self.path.split("?", 1)[0].rstrip("/") or "/"
+            if path.startswith("/admin") or path.startswith("/api/admin"):
+                if not self._require_auth():
+                    return
             store = RunStore(store_path)
             try:
                 path = self.path.split("?", 1)[0].rstrip("/") or "/"
@@ -447,6 +461,8 @@ def make_handler(
             if path != "/api/admin/execute" or config is None:
                 self._send_json({"error": "not found"}, status=404)
                 return
+            if not self._require_auth():
+                return
             try:
                 body = self._read_json_body()
                 action_id = body.get("action", "")
@@ -473,9 +489,18 @@ def serve(
     resolve_runbook=None,
     config=None,
     admin_title: str = "agentflow admin",
+    auth=None,
 ):
     """Serve a live dashboard until interrupted. Returns the server (for tests)."""
     from http.server import HTTPServer
+    from .auth import AuthConfig
+
+    if config is not None and auth is not None:
+        config._auth = auth  # type: ignore[attr-defined]
+    elif config is not None:
+        from .auth import auth_from_config
+
+        config._auth = auth_from_config(config)  # type: ignore[attr-defined]
 
     handler = make_handler(
         store_path,

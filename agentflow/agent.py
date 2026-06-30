@@ -21,6 +21,7 @@ from typing import Callable, Protocol
 from .analysis import CycleError, topological_order
 from .context import RunContext
 from .harness import ActionOutcome, Harness
+from .policy import PolicyDocument, evaluate_pre_action, filter_plan
 from .registry import ProcessRegistry
 from .scaffold import build_catalog
 from .schema import Spec
@@ -113,6 +114,26 @@ class LLMPlanner:
             if len(chosen) >= self._max_actions:
                 break
         return chosen or self._fallback.plan(goal, spec, registry)
+
+
+class PolicyBlockedError(ValueError):
+    """Raised when policy blocks every action in a plan."""
+
+
+class PolicyAwarePlanner:
+    """Wrap a planner and drop actions that violate the active policy."""
+
+    def __init__(self, inner: Planner, policy: PolicyDocument | None) -> None:
+        self._inner = inner
+        self._policy = policy
+
+    def plan(self, goal: str, spec: Spec, registry: ProcessRegistry) -> list[str]:
+        raw = self._inner.plan(goal, spec, registry)
+        allowed, denials = filter_plan(raw, spec, self._policy)
+        if denials and not allowed:
+            reasons = "; ".join(d.reason for d in denials[:3])
+            raise PolicyBlockedError(f"policy blocked all planned actions: {reasons}")
+        return allowed
 
 
 @dataclass

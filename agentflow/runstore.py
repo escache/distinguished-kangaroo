@@ -113,19 +113,44 @@ class RunStore:
         run_cols = {row["name"] for row in self._conn.execute("PRAGMA table_info(runs)")}
         if "chain_head" not in run_cols:
             self._conn.execute("ALTER TABLE runs ADD COLUMN chain_head TEXT")
+        if "run_type" not in run_cols:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN run_type TEXT DEFAULT 'runbook'")
+        if "source_hash" not in run_cols:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN source_hash TEXT")
         step_cols = {row["name"] for row in self._conn.execute("PRAGMA table_info(steps)")}
         if "prev_hash" not in step_cols:
             self._conn.execute("ALTER TABLE steps ADD COLUMN prev_hash TEXT")
         if "hash" not in step_cols:
             self._conn.execute("ALTER TABLE steps ADD COLUMN hash TEXT")
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS policy_decisions (
+                run_id       TEXT NOT NULL,
+                seq          INTEGER NOT NULL,
+                action       TEXT NOT NULL,
+                allowed      INTEGER NOT NULL,
+                rule_id      TEXT,
+                reason       TEXT,
+                PRIMARY KEY (run_id, seq),
+                FOREIGN KEY (run_id) REFERENCES runs(id)
+            )
+            """
+        )
 
     # -- writes ------------------------------------------------------------ #
-    def start_run(self, runbook: str, goal: str = "") -> str:
+    def start_run(
+        self,
+        runbook: str,
+        goal: str = "",
+        *,
+        run_type: str = "runbook",
+        source_hash: str = "",
+    ) -> str:
         run_id = uuid.uuid4().hex[:12]
         self._conn.execute(
-            "INSERT INTO runs (id, runbook, goal, status, started_at, chain_head) "
-            "VALUES (?,?,?,?,?,?)",
-            (run_id, runbook, goal, "running", time.time(), GENESIS_HASH),
+            "INSERT INTO runs (id, runbook, goal, status, started_at, chain_head, run_type, source_hash) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (run_id, runbook, goal, "running", time.time(), GENESIS_HASH, run_type, source_hash or None),
         )
         self._conn.commit()
         return run_id
@@ -186,6 +211,39 @@ class RunStore:
         )
         self._conn.commit()
         return link_hash
+
+    def record_policy_decision(
+        self,
+        run_id: str,
+        seq: int,
+        action: str,
+        allowed: bool,
+        rule_id: str = "",
+        reason: str = "",
+    ) -> None:
+        self._conn.execute(
+            """INSERT OR REPLACE INTO policy_decisions
+               (run_id, seq, action, allowed, rule_id, reason)
+               VALUES (?,?,?,?,?,?)""",
+            (run_id, seq, action, 1 if allowed else 0, rule_id, reason),
+        )
+        self._conn.commit()
+
+    def list_policy_decisions(self, run_id: str) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT * FROM policy_decisions WHERE run_id=? ORDER BY seq",
+            (run_id,),
+        ).fetchall()
+        return [
+            {
+                "seq": row["seq"],
+                "action": row["action"],
+                "allowed": bool(row["allowed"]),
+                "rule_id": row["rule_id"],
+                "reason": row["reason"],
+            }
+            for row in rows
+        ]
 
     def finish_run(self, run_id: str, status: str) -> None:
         self._conn.execute(
@@ -282,6 +340,7 @@ class RunStore:
             "SELECT * FROM steps WHERE run_id=? ORDER BY seq", (run_id,)
         ).fetchall()
         run["steps"] = [self._step_row(s) for s in steps]
+        run["policy_decisions"] = self.list_policy_decisions(run_id)
         if verify:
             run["integrity"] = self.verify_chain(run_id)
         return run

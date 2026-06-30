@@ -14,6 +14,7 @@ from typing import Callable
 
 from .analysis import topological_order
 from .context import ProcessResult, RunContext
+from .policy import PolicyDecision, PolicyDocument, evaluate_pre_action
 from .registry import ProcessRegistry
 from .scaffold import generate_registry
 from .schema import Flow, Spec
@@ -78,6 +79,7 @@ class Harness:
         registry: ProcessRegistry | None = None,
         tracer: Tracer | None = None,
         guard: Guard | None = None,
+        policy: PolicyDocument | None = None,
         max_attempts: int = 3,
         stop_on_failure: bool = True,
     ) -> None:
@@ -90,11 +92,21 @@ class Harness:
             from .gates import guard_from_spec
 
             self.guard = guard_from_spec(spec)
+        self.policy = policy
         self.max_attempts = max(1, max_attempts)
         self.stop_on_failure = stop_on_failure
+        self.policy_decisions: list[tuple[str, PolicyDecision]] = []
 
     # -- single action ----------------------------------------------------- #
     def run_action(self, action: str, ctx: RunContext) -> ActionOutcome:
+        if self.policy is not None:
+            decision = evaluate_pre_action(action, self.spec, self.policy)
+            self.policy_decisions.append((action, decision))
+            if not decision.allowed:
+                reason = f"policy denied ({decision.rule_id}): {decision.reason}"
+                self.tracer.emit("policy_denied", action, status="failed", detail=reason)
+                return ActionOutcome(action, "failed", 0, reason=reason)
+
         if not self.registry.has(action):
             self.tracer.emit("action_missing", action, status="failed")
             return ActionOutcome(action, "failed", 0, reason="no process registered")

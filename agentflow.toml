@@ -5,10 +5,17 @@
 path = "data/runs.db"
 
 [dashboard]
-title = "Ops Run History"
-host = "0.0.0.0"       # 0.0.0.0 so port-forwarding / cloud preview works
+title = "AgentFlow Governance Console"
+host = "127.0.0.1"       # bind locally; use 0.0.0.0 only with auth enabled
 port = 8000
 html = "dashboard.html"
+
+[policy]
+path = "examples/policies/default.toml"
+
+[auth]
+require = false
+# api_keys = ["set-a-strong-key-before-exposing-0.0.0.0"]
 
 [runbooks]
 deploy = "examples/deploy_runbook.json"
@@ -20,6 +27,7 @@ path = "specs/life_framework.txt"
 
 [setup]
 seed = true            # run example runbooks on `agentflow setup`
+persist_harness = true # persist .af / harness runs to the audit store
 
 # Optional integration defaults (applied only when not set in the shell or .env).
 # Leave empty for dry-run mode; copy .env.example when wiring real endpoints.

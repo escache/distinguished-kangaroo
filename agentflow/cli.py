@@ -22,7 +22,7 @@ from .config import Config, bootstrap, load_config
 from .context import RunContext
 from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
-from .harness import Harness
+from .harness import Harness, HarnessReport
 from .orchestrator import Orchestrator
 from .parser import parse_file
 from .reports import run_to_json, run_to_markdown
@@ -240,8 +240,18 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
 
 
 
+def _load_policy(cfg: Config | None):
+    if cfg is None or not cfg.policy_path:
+        return None
+    from .policy import load_policy
+
+    return load_policy(cfg.resolve(cfg.policy_path))
+
+
 def _cmd_harness(args: argparse.Namespace) -> int:
     verbosity = effective_verbosity(args, base=1)
+    cfg: Config | None = getattr(args, "config", None)
+    policy = _load_policy(cfg)
     if args.input.endswith(".af"):
         from .af_compile import compile_file
 
@@ -254,12 +264,65 @@ def _cmd_harness(args: argparse.Namespace) -> int:
         bundle.spec,
         registry=bundle.registry,
         guard=bundle.guard,
+        policy=policy,
         max_attempts=args.max_attempts,
         stop_on_failure=not args.keep_going,
     )
     ctx = RunContext()
+    persist = (
+        cfg is not None
+        and cfg.persist_harness
+        and not getattr(args, "no_persist", False)
+    )
+    run_type = "af" if args.input.endswith(".af") else "harness"
+    source_text = ""
+    if persist:
+        try:
+            with open(args.input, "r", encoding="utf-8") as handle:
+                source_text = handle.read()
+        except OSError:
+            source_text = args.input
 
-    if args.dag:
+    report: HarnessReport | None = None
+    if persist and cfg is not None:
+        from .runner import HarnessRunner
+
+        runner = HarnessRunner(
+            store=RunStore(cfg.store_abs()),
+            max_attempts=args.max_attempts,
+            stop_on_failure=not args.keep_going,
+            policy=policy,
+        )
+        if args.dag:
+            try:
+                report = harness.run_dag(ctx)
+            except CycleError as exc:
+                print(f"Cannot run DAG: {exc}", file=sys.stderr)
+                return 1
+            record = runner.run_report(
+                harness,
+                report,
+                name="dag",
+                run_type=run_type,
+                source=source_text,
+                ctx=ctx,
+            )
+        else:
+            flow_name = args.flow or (bundle.spec.flows[0].name if bundle.spec.flows else "")
+            if not flow_name:
+                print("No flows found in spec.", file=sys.stderr)
+                return 1
+            record = runner.run_flow(
+                harness,
+                flow_name,
+                run_type=run_type,
+                source=source_text,
+                ctx=ctx,
+            )
+            report = HarnessReport(name=flow_name, outcomes=record.outcomes)
+        print(record.summary)
+        print(f"  persisted: {cfg.store_abs()} (run_id={record.run_id})")
+    elif args.dag:
         try:
             report = harness.run_dag(ctx)
         except CycleError as exc:
@@ -273,7 +336,9 @@ def _cmd_harness(args: argparse.Namespace) -> int:
             return 1
         report = harness.run_flow(bundle.spec.flows[0], ctx)
 
-    print(report.summary)
+    assert report is not None
+    if not persist:
+        print(report.summary)
     print_action_outcomes(report.outcomes, verbosity=verbosity)
     if args.trace or verbosity >= 2:
         print("\n--- trace ---")
@@ -417,6 +482,23 @@ def _cmd_runs(args: argparse.Namespace) -> int:
                 return 1
             export_path = Path(args.export)
             export_path.parent.mkdir(parents=True, exist_ok=True)
+            if getattr(args, "bundle", False) or str(export_path).endswith(".zip"):
+                from .evidence import export_evidence_bundle
+
+                cfg: Config | None = getattr(args, "config", None)
+                policy_doc = None
+                if cfg and cfg.policy_path:
+                    from .policy import load_policy
+
+                    policy_doc = load_policy(cfg.resolve(cfg.policy_path)).to_dict()
+                path = export_evidence_bundle(
+                    run,
+                    export_path,
+                    policy=policy_doc,
+                    policy_decisions=run.get("policy_decisions"),
+                )
+                print(f"Wrote evidence bundle to {path}")
+                return 0
             text = run_to_json(run) if str(export_path).endswith(".json") else run_to_markdown(run)
             with open(export_path, "w", encoding="utf-8") as handle:
                 handle.write(text + "\n")
@@ -736,7 +818,12 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         "--keep-going", action="store_true", help="Continue after an action fails."
     )
     p_harness.add_argument("--trace", action="store_true", help="Print the run timeline.")
-    p_harness.set_defaults(func=_cmd_harness)
+    p_harness.add_argument(
+        "--no-persist",
+        action="store_true",
+        help="Do not write harness/.af runs to the audit store.",
+    )
+    p_harness.set_defaults(func=_cmd_harness, config=cfg)
 
     p_agent = sub.add_parser(
         "agent", parents=[vflags], help="Plan a goal into actions and drive the harness to achieve it."
@@ -802,7 +889,12 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_runs.add_argument(
         "--export",
         metavar="PATH",
-        help="Export audit report for --id (.md or .json).",
+        help="Export audit report for --id (.md, .json, or .zip evidence bundle).",
+    )
+    p_runs.add_argument(
+        "--bundle",
+        action="store_true",
+        help="With --export, write a signed evidence bundle (.zip).",
     )
     p_runs.set_defaults(func=_cmd_runs, config=cfg)
 
