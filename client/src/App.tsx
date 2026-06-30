@@ -298,9 +298,13 @@ export default function App() {
       <header className="chat-header">
         <div className="header-row">
           <div className="header-brand">
-            <span className="logo-mark small" aria-hidden="true">
-              🐕
-            </span>
+            <img
+              src="/images/corgi-icon.png"
+              alt=""
+              className="brand-icon"
+              width={36}
+              height={36}
+            />
             <div>
               <h1>{room.name}</h1>
               <p>Corgi Cafe · 24/7</p>

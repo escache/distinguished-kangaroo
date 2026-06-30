@@ -192,14 +192,14 @@ export function getInitials(name: string): string {
 
 export function avatarColor(name: string): string {
   const colors = [
-    "#c45c26",
-    "#8b5a2b",
-    "#d4a574",
-    "#6b4423",
-    "#e07b39",
-    "#a0522d",
-    "#cd853f",
-    "#b8860b",
+    "#ff5c00",
+    "#7968fa",
+    "#2a4826",
+    "#191919",
+    "#cc4a00",
+    "#7857ff",
+    "#1f5d2e",
+    "#626262",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {

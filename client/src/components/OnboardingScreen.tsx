@@ -50,10 +50,12 @@ export function OnboardingScreen({
   return (
     <div className="join-screen">
       <div className="join-card onboarding-card">
-        <div className="logo-mark" aria-hidden="true">
-          🐕
-        </div>
-        <p className="eyebrow">Corgi Cafe · San Francisco</p>
+        <img
+          src="/images/corgi-wordmark.svg"
+          alt="Corgi Cafe"
+          className="brand-wordmark"
+        />
+        <p className="eyebrow">San Francisco · 9 Claude Ln</p>
         <h1>Welcome to {room.name}</h1>
         <p className="subtitle">{room.description}</p>
 
@@ -145,7 +147,7 @@ export function OnboardingScreen({
             ))}
         </div>
 
-        <p className="cafe-note">9 Claude Ln · Open 24/7 for the builders</p>
+        <p className="cafe-note">Open 24/7 for the builders</p>
       </div>
     </div>
   );
