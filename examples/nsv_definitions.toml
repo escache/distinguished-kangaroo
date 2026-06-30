@@ -1,0 +1,72 @@
+# NSV definitions: primitive building blocks + pre-built compound NSVs.
+#
+# Each primitive is an atomic action with a typed I/O "link wrapper"
+# (in -> out). Compounds are declared explicitly as an ordered composition of
+# primitives and live alongside them. Adjacent ports must be compatible, and a
+# compound is "accepted by" another NSV when its output port matches that NSV's
+# input port.
+
+# --------------------------------------------------------------------------- #
+# Primitive NSVs (defined individually, reusable across compounds)
+# --------------------------------------------------------------------------- #
+[primitives.BEGIN]
+in = "void"
+out = "session"
+kind = "lifecycle"
+responsibility = "Open a new session/context (source)"
+
+[primitives.GATEWAY]
+in = "session"
+out = "channel"
+kind = "gateway"
+responsibility = "Establish a transport channel from a session"
+
+[primitives.ZERO]
+in = "channel"
+out = "channel"
+kind = "transform"
+responsibility = "Zero/reset the channel buffers"
+
+[primitives.TRANSFER]
+in = "channel"
+out = "receipt"
+kind = "transfer"
+responsibility = "Transfer payload over the channel, emitting a receipt"
+
+[primitives.VERIFY]
+in = "receipt"
+out = "report"
+kind = "verify"
+responsibility = "Verify a transfer receipt and produce a report"
+
+[primitives.ARCHIVE]
+in = "report"
+out = "void"
+kind = "archive"
+responsibility = "Persist a report to the audit store (sink)"
+
+# --------------------------------------------------------------------------- #
+# Compound NSVs (pre-built, defined as ordered compositions of primitives)
+# --------------------------------------------------------------------------- #
+
+# The motivating example: BEGIN -> GATEWAY -> ZERO -> TRANSFER (in: void, out: receipt)
+[compounds.BEGIN_GATEWAY_ZERO_TRANSFER]
+steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+responsibility = "Open, gate, zero, and transfer in one pre-built unit"
+
+# Reuses the same GATEWAY/ZERO/TRANSFER primitives (modular reuse).
+# in: session, out: receipt
+[compounds.GATEWAY_ZERO_TRANSFER]
+steps = ["GATEWAY", "ZERO", "TRANSFER"]
+
+# Consumes a receipt and archives a report (in: receipt, out: void).
+# Because its input port is `receipt`, it is "accepted by" the output of
+# BEGIN_GATEWAY_ZERO_TRANSFER and GATEWAY_ZERO_TRANSFER (both emit `receipt`).
+[compounds.VERIFY_ARCHIVE]
+steps = ["VERIFY", "ARCHIVE"]
+responsibility = "Verify a receipt then archive the resulting report"
+
+# Auto-decomposed: no explicit `steps`, so the UPPER_SNAKE name is split on `_`
+# into [BEGIN, GATEWAY] (each segment must be a defined primitive). in: void, out: channel
+[compounds.BEGIN_GATEWAY]
+responsibility = "Auto-decomposed from its name into BEGIN -> GATEWAY"

@@ -198,6 +198,67 @@ harness = Harness(spec, guard=guard, max_attempts=3)
 - **Planning:** `LLMPlanner(complete)` — the model picks actions; choices are
   validated against the registry and fall back to `FlowPlanner` on error.
 
+## NSVs: modular primitives + pre-built compounds
+
+The parser recovers a node like `BEGIN_GATEWAY_ZERO_TRANSFER` as a single,
+opaque component. **NSVs** (node state variables) add the missing layer: define
+each segment as an individual **primitive** with a typed I/O *link wrapper*
+(`in_type -> out_type`), then declare **compound** NSVs explicitly in a
+*definition* as an ordered composition of those primitives. Pre-built compounds
+live **alongside** the primitives.
+
+Two properties fall out:
+
+- **Modularity / reuse** — the same `TRANSFER` primitive is defined once and
+  reused by every compound that contains it.
+- **Compatibility** — every NSV exposes typed ports, so one NSV's output can be
+  checked against another's input. That is what lets a compound be *accepted by*
+  (chained into) another **compatible** NSV.
+
+```toml
+# examples/nsv_definitions.toml (excerpt)
+[primitives.BEGIN]
+in = "void"          # a source: no input
+out = "session"
+
+[primitives.TRANSFER]
+in = "channel"
+out = "receipt"
+
+[compounds.BEGIN_GATEWAY_ZERO_TRANSFER]
+steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]   # in: void, out: receipt
+
+[compounds.BEGIN_GATEWAY]                          # no steps => auto-split on "_"
+```
+
+```bash
+python -m agentflow nsv list     examples/nsv_definitions.toml
+python -m agentflow nsv validate examples/nsv_definitions.toml   # checks ports/refs
+python -m agentflow nsv show     examples/nsv_definitions.toml BEGIN_GATEWAY_ZERO_TRANSFER
+python -m agentflow nsv run      examples/nsv_definitions.toml BEGIN_GATEWAY_ZERO_TRANSFER --trace
+```
+
+```python
+from agentflow import NSVDefinitions, Harness, RunContext
+
+defs = NSVDefinitions.load("examples/nsv_definitions.toml")
+assert defs.validate() == []                       # adjacent ports are compatible
+defs.decompose("BEGIN_GATEWAY_ZERO_TRANSFER")      # ['BEGIN','GATEWAY','ZERO','TRANSFER']
+defs.ports_of("BEGIN_GATEWAY_ZERO_TRANSFER")       # ('void', 'receipt')
+
+# "Accepted by other compatible NSVs": a receipt-producer feeds a receipt-consumer.
+defs.compatible("BEGIN_GATEWAY_ZERO_TRANSFER", "VERIFY_ARCHIVE")   # True
+defs.compatible_consumers("BEGIN_GATEWAY_ZERO_TRANSFER")           # ['VERIFY', 'VERIFY_ARCHIVE']
+
+# Compounds + primitives are both runnable; run a compound as a flow of primitives.
+harness = Harness(defs.to_spec(), registry=defs.build_registry())
+print(harness.run_flow("BEGIN_GATEWAY_ZERO_TRANSFER", RunContext()).summary)
+```
+
+```bash
+python examples/run_nsv.py        # the full primitives → compounds → compatibility demo
+```
+
 ## Runbooks: the productizable wedge
 
 The generic harness is the engine; **runbooks** are the vertical that's worth
@@ -360,7 +421,8 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API + `/admin` |
 | `agentflow/admin/` | Unified action registry (handlers, executor, admin UI) |
 | `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
-| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`admin`/`env` |
+| `agentflow/nsv.py` | Modular NSV primitives + composable compounds (typed I/O ports, compatibility, definition loader) |
+| `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`admin`/`nsv`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `agentflow/spec_toml.py` | TOML interchange for harness/agent specs |
 | `examples/*.json` | Example runbooks (JSON) |

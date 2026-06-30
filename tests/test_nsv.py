@@ -1,0 +1,169 @@
+import pytest
+
+from agentflow.context import RunContext
+from agentflow.harness import Harness
+from agentflow.nsv import (
+    CompoundNSV,
+    NSVDefinitions,
+    PrimitiveNSV,
+    ports_compatible,
+)
+
+DEFS = {
+    "primitives": {
+        "BEGIN": {"in": "void", "out": "session", "kind": "lifecycle"},
+        "GATEWAY": {"in": "session", "out": "channel", "kind": "gateway"},
+        "ZERO": {"in": "channel", "out": "channel", "kind": "transform"},
+        "TRANSFER": {"in": "channel", "out": "receipt", "kind": "transfer"},
+        "VERIFY": {"in": "receipt", "out": "report", "kind": "verify"},
+        "ARCHIVE": {"in": "report", "out": "void", "kind": "archive"},
+    },
+    "compounds": {
+        "BEGIN_GATEWAY_ZERO_TRANSFER": {"steps": ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]},
+        "GATEWAY_ZERO_TRANSFER": {"steps": ["GATEWAY", "ZERO", "TRANSFER"]},
+        "VERIFY_ARCHIVE": {"steps": ["VERIFY", "ARCHIVE"]},
+        "BEGIN_GATEWAY": {},  # auto-decomposed from the name
+    },
+}
+
+
+def _defs() -> NSVDefinitions:
+    return NSVDefinitions.from_dict(DEFS)
+
+
+def test_ports_compatible_rules():
+    assert ports_compatible("receipt", "receipt")
+    assert not ports_compatible("receipt", "session")
+    assert ports_compatible("any", "session")
+    assert ports_compatible("receipt", "any")
+    assert not ports_compatible("void", "session")
+
+
+def test_compound_decomposes_into_primitives():
+    defs = _defs()
+    assert defs.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == [
+        "BEGIN",
+        "GATEWAY",
+        "ZERO",
+        "TRANSFER",
+    ]
+    # A primitive decomposes to itself.
+    assert defs.decompose("GATEWAY") == ["GATEWAY"]
+
+
+def test_auto_decompose_from_name_when_steps_omitted():
+    defs = _defs()
+    assert defs.decompose("BEGIN_GATEWAY") == ["BEGIN", "GATEWAY"]
+
+
+def test_compound_ports_are_endpoints():
+    defs = _defs()
+    assert defs.ports_of("BEGIN_GATEWAY_ZERO_TRANSFER") == ("void", "receipt")
+    assert defs.ports_of("VERIFY_ARCHIVE") == ("receipt", "void")
+
+
+def test_valid_definitions_have_no_problems():
+    assert _defs().validate() == []
+
+
+def test_validate_flags_incompatible_compound():
+    bad = {
+        "primitives": {
+            "A": {"in": "void", "out": "x"},
+            "B": {"in": "y", "out": "z"},  # expects y, gets x
+        },
+        "compounds": {"A_B": {"steps": ["A", "B"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("incompatible" in p for p in problems)
+
+
+def test_validate_flags_unknown_primitive():
+    bad = {
+        "primitives": {"A": {"in": "void", "out": "x"}},
+        "compounds": {"A_GHOST": {"steps": ["A", "GHOST"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("undefined" in p or "unknown" in p for p in problems)
+
+
+def test_validate_flags_name_collision():
+    bad = {
+        "primitives": {"BEGIN": {"in": "void", "out": "session"}},
+        "compounds": {"BEGIN": {"steps": ["BEGIN"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("collision" in p for p in problems)
+
+
+def test_compatibility_accepts_matching_ports():
+    defs = _defs()
+    # BEGIN_GATEWAY_ZERO_TRANSFER emits a receipt; VERIFY_ARCHIVE consumes one.
+    assert defs.compatible("BEGIN_GATEWAY_ZERO_TRANSFER", "VERIFY_ARCHIVE")
+    # ...but it cannot feed GATEWAY_ZERO_TRANSFER (which wants a session).
+    assert not defs.compatible("BEGIN_GATEWAY_ZERO_TRANSFER", "GATEWAY_ZERO_TRANSFER")
+
+
+def test_compatible_consumers_listing():
+    defs = _defs()
+    consumers = defs.compatible_consumers("BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert "VERIFY_ARCHIVE" in consumers
+    assert "VERIFY" in consumers  # primitive consumer of `receipt`
+    assert "GATEWAY_ZERO_TRANSFER" not in consumers
+
+
+def test_registry_has_primitives_and_compounds_alongside():
+    registry = _defs().build_registry()
+    assert registry.has("BEGIN")  # primitive
+    assert registry.has("BEGIN_GATEWAY_ZERO_TRANSFER")  # compound
+    ctx = RunContext()
+    out = registry.get("BEGIN_GATEWAY_ZERO_TRANSFER")(ctx)
+    assert out.ok
+    assert out.output["steps"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert out.output["out"] == "receipt"
+
+
+def test_compound_runs_through_harness_as_flow():
+    defs = _defs()
+    harness = Harness(defs.to_spec(), registry=defs.build_registry())
+    report = harness.run_flow("BEGIN_GATEWAY_ZERO_TRANSFER", RunContext())
+    assert report.passed
+    assert [o.action for o in report.outcomes] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert all(o.status == "passed" for o in report.outcomes)
+
+
+def test_primitive_process_rejects_incompatible_upstream():
+    defs = _defs()
+    registry = defs.build_registry()
+    ctx = RunContext()
+    # Seed an incompatible upstream payload (a session feeding TRANSFER, which
+    # wants a channel) and confirm the link wrapper fails closed.
+    ctx.set("nsv.last", {"type": "session", "value": "x", "from": "BEGIN"})
+    result = registry.get("TRANSFER")(ctx)
+    assert not result.ok
+    assert "port mismatch" in (result.error or "")
+
+
+def test_load_from_toml_and_json(tmp_path):
+    import json
+
+    toml_text = (
+        '[primitives.A]\nin = "void"\nout = "x"\n\n'
+        '[compounds.A_ONLY]\nsteps = ["A"]\n'
+    )
+    p = tmp_path / "defs.toml"
+    p.write_text(toml_text)
+    defs = NSVDefinitions.load(str(p))
+    assert defs.is_primitive("A") and defs.is_compound("A_ONLY")
+
+    j = tmp_path / "defs.json"
+    j.write_text(json.dumps({"primitives": {"A": {"in": "void", "out": "x"}}, "compounds": {}}))
+    defs2 = NSVDefinitions.load(str(j))
+    assert defs2.is_primitive("A")
+
+
+def test_dataclasses_construct_directly():
+    prim = PrimitiveNSV(name="X", in_type="a", out_type="b")
+    assert prim.in_port == "a" and prim.out_port == "b"
+    comp = CompoundNSV(name="X_Y", steps=("X", "Y"))
+    assert comp.steps == ("X", "Y")
