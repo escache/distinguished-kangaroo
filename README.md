@@ -13,7 +13,10 @@ Proper Pollard's kangaroo workflow for the Bitcoin puzzle distinguished points.
 ## Quick start
 
 ```bash
-# Block 1 ECDLP puzzle (Aranyn manual-nonce / w = dlog_G(R))
+# Map on-chain relationships from genesis (blocks 0–N)
+python map_chain_relationships.py --max-height 200
+# → output/chain_relationship_map.json + .md
+
 python solve.py block1 data/original_binary_input.txt
 python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt
 python solve.py solve data/original_binary_input.txt --block1
