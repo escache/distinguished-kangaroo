@@ -131,8 +131,18 @@ app.post("/api/profile/refresh-presence", (req, res) => {
 
 if (process.env.NODE_ENV === "production") {
   const clientDist = path.join(__dirname, "../client/dist");
-  app.use(express.static(clientDist));
+  app.use(
+    express.static(clientDist, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith("index.html")) {
+          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        }
+      },
+    })
+  );
   app.get("*", (_req, res) => {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     res.sendFile(path.join(clientDist, "index.html"));
   });
 }
@@ -148,44 +158,61 @@ io.on("connection", (socket) => {
   let currentRoom = null;
   let currentEntry = null;
 
+  function withSessionUser(handler) {
+    const req = socket.request;
+    if (!req.session) {
+      handler(null);
+      return;
+    }
+    req.session.reload((err) => {
+      if (err) {
+        console.error("Socket session reload failed:", err);
+        handler(null);
+        return;
+      }
+      const sessionUser = req.session.userId ? getUserById(req.session.userId) : null;
+      handler(sessionUser);
+    });
+  }
+
   socket.on("join", ({ roomId }, callback) => {
-    const session = socket.request.session;
-    const sessionUser = session?.userId ? getUserById(session.userId) : null;
-    const room = ROOMS[roomId];
+    withSessionUser((sessionUser) => {
+      const room = ROOMS[roomId];
 
-    if (!sessionUser) {
-      callback?.({ ok: false, error: "Please sign in or continue as guest first" });
-      return;
-    }
-    if (!room) {
-      callback?.({ ok: false, error: "Unknown room" });
-      return;
-    }
+      if (!sessionUser) {
+        callback?.({ ok: false, error: "Please sign in or continue as guest first" });
+        return;
+      }
+      if (!room) {
+        callback?.({ ok: false, error: "Unknown room" });
+        return;
+      }
 
-    if (currentRoom) {
-      socket.leave(currentRoom);
-      roomUsers.get(currentRoom).delete(socket.id);
-      broadcastPresence(currentRoom);
-    }
+      if (currentRoom) {
+        socket.leave(currentRoom);
+        roomUsers.get(currentRoom).delete(socket.id);
+        broadcastPresence(currentRoom);
+      }
 
-    currentRoom = roomId;
-    currentEntry = {
-      userId: sessionUser.id,
-      joinedAt: Date.now(),
-    };
+      currentRoom = roomId;
+      currentEntry = {
+        userId: sessionUser.id,
+        joinedAt: Date.now(),
+      };
 
-    roomUsers.get(roomId).set(socket.id, currentEntry);
-    socket.join(roomId);
+      roomUsers.get(roomId).set(socket.id, currentEntry);
+      socket.join(roomId);
 
-    const displayName = sessionUser.display_name;
-    const systemMessage = addSystemMessage(roomId, `${displayName} joined the chat`);
-    io.to(roomId).emit("message", systemMessage);
-    broadcastPresence(roomId);
+      const displayName = sessionUser.display_name;
+      const systemMessage = addSystemMessage(roomId, `${displayName} joined the chat`);
+      io.to(roomId).emit("message", systemMessage);
+      broadcastPresence(roomId);
 
-    callback?.({
-      ok: true,
-      ...getRoomSnapshot(roomId),
-      me: profileFromUser(sessionUser),
+      callback?.({
+        ok: true,
+        ...getRoomSnapshot(roomId),
+        me: profileFromUser(sessionUser),
+      });
     });
   });
 

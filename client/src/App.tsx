@@ -103,6 +103,8 @@ export default function App() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
+  const joinTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const joiningRef = useRef(false);
 
   useEffect(() => {
     if (auth.loading) return;
@@ -120,6 +122,12 @@ export default function App() {
       transports: ["websocket", "polling"],
       withCredentials: true,
     });
+
+    newSocket.on("connect_error", (err) => {
+      setChatError(`Could not connect to chat (${err.message}). Try refreshing.`);
+      setIsConnecting(false);
+    });
+
     setSocket(newSocket);
     setJoined(false);
     setChatError(null);
@@ -161,14 +169,24 @@ export default function App() {
   }, [socket]);
 
   const joinRoom = useCallback(() => {
-    if (!socket || !auth.user) return;
+    if (!socket || !auth.user || joiningRef.current) return;
+    joiningRef.current = true;
     setIsConnecting(true);
     setChatError(null);
 
-    socket.emit("join", { roomId }, (response: JoinResponse) => {
+    if (joinTimeoutRef.current) clearTimeout(joinTimeoutRef.current);
+    joinTimeoutRef.current = setTimeout(() => {
+      joiningRef.current = false;
       setIsConnecting(false);
-      if (!response.ok) {
-        setChatError(response.error ?? "Could not join room");
+      setChatError("Timed out joining the room. Click Try again below.");
+    }, 15000);
+
+    socket.emit("join", { roomId }, (response: JoinResponse) => {
+      joiningRef.current = false;
+      if (joinTimeoutRef.current) clearTimeout(joinTimeoutRef.current);
+      setIsConnecting(false);
+      if (!response?.ok) {
+        setChatError(response?.error ?? "Could not join room");
         setJoined(false);
         return;
       }
@@ -202,7 +220,7 @@ export default function App() {
     return () => {
       socket.off("connect", attemptJoin);
     };
-  }, [auth.user, socket, joined, auth.loading, joinRoom]);
+  }, [auth.user, socket, joined, auth.loading, roomId, joinRoom]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -308,9 +326,30 @@ export default function App() {
           {chatError && <p className="form-error">{chatError}</p>}
           {isConnecting && <p className="subtitle">Connecting to the room</p>}
           {!isConnecting && chatError && (
-            <button type="button" onClick={joinRoom}>
-              Try again
-            </button>
+            <div className="form-actions" style={{ justifyContent: "center", marginTop: "1rem" }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  joiningRef.current = false;
+                  if (socket && !socket.connected) socket.connect();
+                  else joinRoom();
+                }}
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={async () => {
+                  await auth.logout();
+                  setJoined(false);
+                  setChatError(null);
+                }}
+              >
+                Sign out
+              </button>
+            </div>
           )}
         </div>
       </div>
