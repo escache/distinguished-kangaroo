@@ -165,6 +165,28 @@ export function GroupSettings({
           </button>
         </form>
 
+        {!isPublic && group?.inviteCode && (
+          <div className="invite-code-box">
+            <h3>Invite link</h3>
+            <p className="section-hint">Share this code so others can join your private group.</p>
+            <code className="invite-code">{group.inviteCode}</code>
+            <button
+              type="button"
+              className="text-btn"
+              onClick={async () => {
+                try {
+                  const { inviteCode: code } = await api.regenerateGroupInvite(groupId);
+                  setGroup((g) => (g ? { ...g, inviteCode: code } : g));
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Could not regenerate");
+                }
+              }}
+            >
+              Regenerate code
+            </button>
+          </div>
+        )}
+
         <section className="groups-section">
           <h3>Members & group tags</h3>
           <p className="section-hint">

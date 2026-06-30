@@ -1,4 +1,4 @@
-import db, { getUserById } from "./db.js";
+import db, { expireStaleCheckins, getUserById } from "./db.js";
 
 function serializeLocation(row) {
   return {
@@ -41,6 +41,7 @@ export function getLocation(id) {
 }
 
 export function getActiveCheckins(locationId) {
+  expireStaleCheckins();
   return db
     .prepare(
       `SELECT c.id, c.message, c.checked_in_at, u.id as user_id, u.display_name, u.avatar_url, u.bio, u.provider

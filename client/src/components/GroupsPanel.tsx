@@ -24,6 +24,8 @@ export function GroupsPanel({
   const [description, setDescription] = useState("");
   const [isPublic, setIsPublic] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [inviteCode, setInviteCode] = useState("");
+  const [joiningInvite, setJoiningInvite] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -67,6 +69,23 @@ export function GroupsPanel({
       onGroupsChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not join group");
+    }
+  };
+
+  const handleJoinInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteCode.trim()) return;
+    setJoiningInvite(true);
+    setError(null);
+    try {
+      await api.joinGroupByInvite(inviteCode.trim());
+      setInviteCode("");
+      load();
+      onGroupsChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid invite code");
+    } finally {
+      setJoiningInvite(false);
     }
   };
 
@@ -154,6 +173,23 @@ export function GroupsPanel({
 
         {error && <p className="form-error">{error}</p>}
         {loading && <p className="subtitle">Loading…</p>}
+
+        <form onSubmit={handleJoinInvite} className="invite-join-form">
+          <label>
+            Join private group with invite code
+            <div className="invite-row">
+              <input
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                placeholder="e.g. a1b2c3d4"
+                maxLength={16}
+              />
+              <button type="submit" className="secondary-btn" disabled={joiningInvite}>
+                {joiningInvite ? "…" : "Join"}
+              </button>
+            </div>
+          </label>
+        </form>
 
         {mine.length > 0 && (
           <section className="groups-section">

@@ -11,14 +11,16 @@ import {
   requireUser,
   sessionMiddleware,
 } from "./auth.js";
+import { registerCafeRoutes } from "./cafe.js";
 import { getUserById, publicProfile } from "./db.js";
 import { registerGroupRoutes } from "./groups.js";
-import { registerCafeRoutes } from "./cafe.js";
+import { getRoomMessages, saveMessage } from "./messages.js";
+import { rateLimit } from "./rateLimit.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
-const MAX_HISTORY = 200;
 const MAX_MESSAGE_LENGTH = 1000;
+const MESSAGES_PER_MINUTE = 30;
 
 const ROOMS = {
   host: {
@@ -33,9 +35,7 @@ const ROOMS = {
   },
 };
 
-const roomHistory = new Map(Object.keys(ROOMS).map((id) => [id, []]));
 const roomUsers = new Map(Object.keys(ROOMS).map((id) => [id, new Map()]));
-const socketToUserId = new Map();
 
 function getPresenceUsers(roomId) {
   const users = roomUsers.get(roomId);
@@ -63,7 +63,7 @@ function getPresenceUsers(roomId) {
 function getRoomSnapshot(roomId) {
   return {
     users: getPresenceUsers(roomId),
-    messages: roomHistory.get(roomId) ?? [],
+    messages: getRoomMessages(roomId),
     room: ROOMS[roomId],
   };
 }
@@ -75,11 +75,7 @@ function addSystemMessage(roomId, text) {
     text,
     timestamp: Date.now(),
   };
-  const history = roomHistory.get(roomId);
-  history.push(message);
-  if (history.length > MAX_HISTORY) {
-    history.splice(0, history.length - MAX_HISTORY);
-  }
+  saveMessage(roomId, message);
   return message;
 }
 
@@ -104,9 +100,7 @@ app.use(sessionMiddleware);
 app.use(attachUser);
 
 registerAuthRoutes(app);
-
 registerGroupRoutes(app, { requireUser, broadcastProfileUpdate });
-
 registerCafeRoutes(app, { requireUser, broadcastProfileUpdate });
 
 app.get("/api/health", (_req, res) => {
@@ -174,7 +168,6 @@ io.on("connection", (socket) => {
       joinedAt: Date.now(),
     };
 
-    socketToUserId.set(socket.id, sessionUser.id);
     roomUsers.get(roomId).set(socket.id, currentEntry);
     socket.join(roomId);
 
@@ -193,6 +186,15 @@ io.on("connection", (socket) => {
   socket.on("message", (text, callback) => {
     if (!currentRoom || !currentEntry) {
       callback?.({ ok: false, error: "Not in a room" });
+      return;
+    }
+
+    const limit = rateLimit(`msg:${currentEntry.userId}`, {
+      max: MESSAGES_PER_MINUTE,
+      windowMs: 60_000,
+    });
+    if (!limit.ok) {
+      callback?.({ ok: false, error: "Slow down — too many messages" });
       return;
     }
 
@@ -222,12 +224,7 @@ io.on("connection", (socket) => {
       timestamp: Date.now(),
     };
 
-    const history = roomHistory.get(currentRoom);
-    history.push(message);
-    if (history.length > MAX_HISTORY) {
-      history.splice(0, history.length - MAX_HISTORY);
-    }
-
+    saveMessage(currentRoom, message);
     io.to(currentRoom).emit("message", message);
     callback?.({ ok: true });
   });
@@ -245,7 +242,6 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    socketToUserId.delete(socket.id);
     if (!currentRoom || !currentEntry) return;
 
     const sessionUser = getUserById(currentEntry.userId);

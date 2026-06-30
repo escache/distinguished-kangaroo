@@ -11,6 +11,10 @@ function normalizeTag(tag) {
     .slice(0, 32);
 }
 
+function generateInviteCode() {
+  return crypto.randomBytes(4).toString("hex");
+}
+
 function serializeGroup(row) {
   if (!row) return null;
   return {
@@ -21,6 +25,7 @@ function serializeGroup(row) {
     isPublic: Boolean(row.is_public),
     tagsEnabled: Boolean(row.tags_enabled),
     creatorId: row.creator_id,
+    inviteCode: row.invite_code ?? null,
     memberCount: row.member_count ?? getGroupMemberCount(row.id),
     createdAt: row.created_at,
   };
@@ -103,10 +108,21 @@ export function createGroup({ creatorId, name, tag, description, isPublic }) {
 
   const id = crypto.randomUUID();
   const now = Date.now();
+  const inviteCode = isPublic ? null : generateInviteCode();
   db.prepare(
-    `INSERT INTO groups (id, name, tag, description, is_public, creator_id, tags_enabled, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`
-  ).run(id, name.trim().slice(0, 64), normalizedTag, (description ?? "").trim().slice(0, 280), isPublic ? 1 : 0, creatorId, now, now);
+    `INSERT INTO groups (id, name, tag, description, is_public, creator_id, tags_enabled, invite_code, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`
+  ).run(
+    id,
+    name.trim().slice(0, 64),
+    normalizedTag,
+    (description ?? "").trim().slice(0, 280),
+    isPublic ? 1 : 0,
+    creatorId,
+    inviteCode,
+    now,
+    now
+  );
 
   db.prepare(
     `INSERT INTO group_members (group_id, user_id, role, tag_allowed, joined_at)
@@ -141,6 +157,39 @@ export function updateGroup(groupId, adminId, { name, description, isPublic, tag
 export function deleteGroup(groupId, adminId) {
   if (!isGroupAdmin(groupId, adminId)) throw new Error("Only admins can delete the group");
   db.prepare("DELETE FROM groups WHERE id = ?").run(groupId);
+}
+
+export function joinGroupByInvite(userId, inviteCode) {
+  const code = inviteCode?.trim().toLowerCase();
+  if (!code) throw new Error("Invite code is required");
+
+  const group = db.prepare("SELECT * FROM groups WHERE invite_code = ?").get(code);
+  if (!group) throw new Error("Invalid invite code");
+
+  const existing = getMembership(group.id, userId);
+  if (existing) return getGroupDetails(group.id, userId);
+
+  db.prepare(
+    `INSERT INTO group_members (group_id, user_id, role, tag_allowed, joined_at)
+     VALUES (?, ?, 'member', 0, ?)`
+  ).run(group.id, userId, Date.now());
+
+  return getGroupDetails(group.id, userId);
+}
+
+export function regenerateInviteCode(groupId, adminId) {
+  if (!isGroupAdmin(groupId, adminId)) throw new Error("Only admins can regenerate invite codes");
+  const group = db.prepare("SELECT is_public FROM groups WHERE id = ?").get(groupId);
+  if (!group) throw new Error("Group not found");
+  if (group.is_public) throw new Error("Public groups do not use invite codes");
+
+  const code = generateInviteCode();
+  db.prepare("UPDATE groups SET invite_code = ?, updated_at = ? WHERE id = ?").run(
+    code,
+    Date.now(),
+    groupId
+  );
+  return code;
 }
 
 export function joinGroup(groupId, userId) {
@@ -369,6 +418,26 @@ export function registerGroupRoutes(app, { requireUser, broadcastProfileUpdate }
     try {
       deleteGroup(req.params.id, req.session.userId);
       res.json({ ok: true });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  });
+
+  app.post("/api/groups/join-by-invite", requireUser, (req, res) => {
+    try {
+      const { inviteCode } = req.body ?? {};
+      const group = joinGroupByInvite(req.session.userId, inviteCode);
+      broadcastProfileUpdate(req.session.userId);
+      res.json({ group });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  });
+
+  app.post("/api/groups/:id/regenerate-invite", requireUser, (req, res) => {
+    try {
+      const inviteCode = regenerateInviteCode(req.params.id, req.session.userId);
+      res.json({ inviteCode, group: getGroupDetails(req.params.id, req.session.userId) });
     } catch (err) {
       res.status(400).json({ error: err.message });
     }

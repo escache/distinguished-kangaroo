@@ -120,6 +120,18 @@ export const api = {
       { method: "PUT", body: JSON.stringify({ allowed }) }
     ),
 
+  joinGroupByInvite: (inviteCode: string) =>
+    request<{ group: import("./types").Group }>("/api/groups/join-by-invite", {
+      method: "POST",
+      body: JSON.stringify({ inviteCode }),
+    }),
+
+  regenerateGroupInvite: (groupId: string) =>
+    request<{ inviteCode: string; group: import("./types").Group }>(
+      `/api/groups/${groupId}/regenerate-invite`,
+      { method: "POST" }
+    ),
+
   getLocations: () =>
     request<{ locations: import("./types").CafeLocation[] }>("/api/locations"),
 

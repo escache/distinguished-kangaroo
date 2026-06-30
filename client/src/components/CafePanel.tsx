@@ -13,10 +13,12 @@ export function CafePanel({
   user,
   onClose,
   onUpdated,
+  onSuggestCafeRoom,
 }: {
   user: UserProfile;
   onClose: () => void;
   onUpdated: () => void;
+  onSuggestCafeRoom?: () => void;
 }) {
   const [tab, setTab] = useState<"checkin" | "events">("checkin");
   const [selectedLocation, setSelectedLocation] = useState<CafeLocation | null>(null);
@@ -32,6 +34,7 @@ export function CafePanel({
   const [eventDescription, setEventDescription] = useState("");
   const [eventStarts, setEventStarts] = useState("");
   const [eventEnds, setEventEnds] = useState("");
+  const [checkinSuccess, setCheckinSuccess] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -67,6 +70,7 @@ export function CafePanel({
       const { checkins: active } = await api.checkIn(selectedLocation.id, message);
       setCheckins(active);
       setMessage("");
+      setCheckinSuccess(true);
       onUpdated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Check-in failed");
@@ -190,6 +194,17 @@ export function CafePanel({
                 <p className="section-hint">Let others know you're building at the cafe.</p>
               )}
             </div>
+
+            {checkinSuccess && (
+              <div className="checkin-success-banner">
+                <p>You're checked in! Say hi in the Cafe Floor chat.</p>
+                {onSuggestCafeRoom && (
+                  <button type="button" className="text-btn" onClick={onSuggestCafeRoom}>
+                    Go to Cafe Floor →
+                  </button>
+                )}
+              </div>
+            )}
 
             {!isCheckedInHere ? (
               <div className="checkin-form">

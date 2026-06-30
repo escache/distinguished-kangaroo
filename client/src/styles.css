@@ -1319,6 +1319,135 @@ body {
   gap: 0.5rem;
 }
 
+.invite-join-form {
+  margin-bottom: 1rem;
+}
+
+.invite-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.invite-row input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.invite-code-box {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+}
+
+.invite-code {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0.5rem 0;
+  color: var(--caramel);
+}
+
+.checkin-success-banner {
+  padding: 0.75rem 1rem;
+  background: rgba(196, 92, 38, 0.1);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.composer-error {
+  padding: 0 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+.mobile-online-fab {
+  display: none;
+}
+
+.mobile-online-sheet {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .mobile-online-fab {
+    display: block;
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 50;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--caramel);
+    color: var(--white);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 16px var(--shadow-strong);
+    cursor: pointer;
+  }
+
+  .mobile-online-sheet {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+  }
+
+  .mobile-online-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(44, 24, 16, 0.35);
+  }
+
+  .mobile-online-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 70vh;
+    background: var(--white);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 1rem;
+    overflow-y: auto;
+    box-shadow: 0 -8px 32px var(--shadow);
+  }
+
+  .mobile-online-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .mobile-online-header h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .mobile-online-header button {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--mocha);
+  }
+
+  .sidebar.mobile {
+    display: block;
+    width: 100%;
+    border: none;
+    padding: 0;
+    background: transparent;
+  }
+}
+
 @media (max-width: 720px) {
   .sidebar {
     display: none;

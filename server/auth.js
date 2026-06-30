@@ -4,6 +4,7 @@ import {
   SqliteSessionStore,
   createUser,
   getUserById,
+  mergeGuestIntoUser,
   publicProfile,
   updateUserProfile,
   upsertOAuthUser,
@@ -66,6 +67,21 @@ export function attachUser(req, _res, next) {
     req.user = getUserById(req.session.userId);
   }
   next();
+}
+
+function oauthGuestId(req) {
+  const id = req.session?.userId;
+  if (!id) return null;
+  const user = getUserById(id);
+  return user?.provider === "anonymous" ? id : null;
+}
+
+function finishOAuthLogin(req, res, user, guestUserId) {
+  if (guestUserId && guestUserId !== user.id) {
+    user = mergeGuestIntoUser(guestUserId, user.id);
+  }
+  req.session.userId = user.id;
+  req.session.save(() => res.redirect("/#host?onboarded=1"));
 }
 
 export function registerAuthRoutes(app) {
@@ -151,7 +167,8 @@ export function registerAuthRoutes(app) {
       return res.status(503).json({ error: "Google login is not configured" });
     }
     const state = crypto.randomBytes(16).toString("hex");
-    oauthStates.set(state, { provider: "google", expires: Date.now() + 600000 });
+    const guestUserId = oauthGuestId(_req);
+    oauthStates.set(state, { provider: "google", guestUserId, expires: Date.now() + 600000 });
 
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
@@ -169,10 +186,11 @@ export function registerAuthRoutes(app) {
   app.get("/api/auth/google/callback", async (req, res) => {
     try {
       const { code, state } = req.query;
-      if (!code || !state || !oauthStates.has(state)) {
+      const stored = oauthStates.get(state);
+      oauthStates.delete(state);
+      if (!code || !state || !stored) {
         return res.redirect("/?auth_error=invalid_state");
       }
-      oauthStates.delete(state);
 
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
@@ -203,8 +221,7 @@ export function registerAuthRoutes(app) {
         avatarUrl: profile.picture,
       });
 
-      req.session.userId = user.id;
-      req.session.save(() => res.redirect("/#host?onboarded=1"));
+      finishOAuthLogin(req, res, user, stored.guestUserId);
     } catch {
       res.redirect("/?auth_error=google_failed");
     }
@@ -216,6 +233,7 @@ export function registerAuthRoutes(app) {
     }
 
     const state = crypto.randomBytes(16).toString("hex");
+    const guestUserId = oauthGuestId(_req);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const codeChallenge = crypto
       .createHash("sha256")
@@ -225,6 +243,7 @@ export function registerAuthRoutes(app) {
     oauthStates.set(state, {
       provider: "twitter",
       codeVerifier,
+      guestUserId,
       expires: Date.now() + 600000,
     });
 
@@ -288,8 +307,7 @@ export function registerAuthRoutes(app) {
         bio: profile.description,
       });
 
-      req.session.userId = user.id;
-      req.session.save(() => res.redirect("/#host?onboarded=1"));
+      finishOAuthLogin(req, res, user, stored.guestUserId);
     } catch {
       res.redirect("/?auth_error=twitter_failed");
     }

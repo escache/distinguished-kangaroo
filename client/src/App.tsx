@@ -97,6 +97,8 @@ export default function App() {
   const [showGroups, setShowGroups] = useState(false);
   const [showCafe, setShowCafe] = useState(false);
   const [selectedTag, setSelectedTag] = useState<GroupTag | null>(null);
+  const [showOnline, setShowOnline] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -207,7 +209,12 @@ export default function App() {
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     socket.emit("message", draft, (response: { ok: boolean; error?: string }) => {
-      if (response.ok) setDraft("");
+      if (response.ok) {
+        setDraft("");
+        setSendError(null);
+      } else if (response.error) {
+        setSendError(response.error);
+      }
     });
   };
 
@@ -234,6 +241,12 @@ export default function App() {
 
   const handleCafeUpdated = async () => {
     await auth.refresh();
+  };
+
+  const goToCafeRoom = () => {
+    setShowCafe(false);
+    window.location.hash = "cafe";
+    setJoined(false);
   };
 
   if (auth.loading) {
@@ -343,6 +356,7 @@ export default function App() {
           </div>
 
           {typingLabel && <p className="typing-indicator">{typingLabel}</p>}
+          {sendError && <p className="form-error composer-error">{sendError}</p>}
 
           <form className="composer" onSubmit={handleSend}>
             <input
@@ -367,6 +381,39 @@ export default function App() {
         />
       </div>
 
+      <button
+        type="button"
+        className="mobile-online-fab"
+        onClick={() => setShowOnline(true)}
+        aria-label={`${users.length} people online`}
+      >
+        Online · {users.length}
+      </button>
+
+      {showOnline && (
+        <div className="mobile-online-sheet">
+          <div className="mobile-online-backdrop" onClick={() => setShowOnline(false)} />
+          <div className="mobile-online-content">
+            <div className="mobile-online-header">
+              <h2>Online now</h2>
+              <button type="button" onClick={() => setShowOnline(false)}>
+                ×
+              </button>
+            </div>
+            <OnlineUsers
+              users={users}
+              currentSocketId={currentSocketId}
+              currentUserId={auth.user.id}
+              onTagClick={(tag) => {
+                setShowOnline(false);
+                handleTagClick(tag);
+              }}
+              mobile
+            />
+          </div>
+        </div>
+      )}
+
       {showSettings && auth.user && (
         <ProfileSettings
           user={auth.user}
@@ -390,6 +437,7 @@ export default function App() {
           user={auth.user}
           onClose={() => setShowCafe(false)}
           onUpdated={handleCafeUpdated}
+          onSuggestCafeRoom={goToCafeRoom}
         />
       )}
 

@@ -84,6 +84,7 @@ export interface Group {
   creatorId: string;
   memberCount: number;
   createdAt: number;
+  inviteCode?: string | null;
   role?: "admin" | "member";
   tagAllowed?: boolean;
   myRole?: "admin" | "member" | null;

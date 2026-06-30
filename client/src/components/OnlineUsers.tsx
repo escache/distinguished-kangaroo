@@ -10,11 +10,13 @@ export function OnlineUsers({
   currentSocketId,
   currentUserId,
   onTagClick,
+  mobile,
 }: {
   users: PresenceUser[];
   currentSocketId: string;
   currentUserId: string;
   onTagClick?: (tag: GroupTag) => void;
+  mobile?: boolean;
 }) {
   const [selected, setSelected] = useState<PresenceUser | null>(null);
   const registered = users.filter((u) => u.isRegistered);
@@ -22,7 +24,7 @@ export function OnlineUsers({
 
   return (
     <>
-      <aside className="sidebar">
+      <aside className={`sidebar ${mobile ? "mobile" : ""}`}>
         <h2>
           Online <span className="count">{users.length}</span>
         </h2>

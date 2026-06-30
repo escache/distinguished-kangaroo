@@ -15,12 +15,14 @@ Connect with fellow event hosts and cafe customers in live chat, with full user 
 
 ### Chat
 - Real-time messaging via WebSockets (Socket.io)
+- **Persistent message history** — survives server restarts (SQLite)
 - Typing indicators and join/leave notifications
-- Message history per room
+- Rate limiting (30 messages/minute per user)
 
 ### Profiles & onboarding
 - **Guest mode** — join anonymously with a display name
 - **Registered accounts** — sign in with Google or X (Twitter)
+- **Guest → registered merge** — signing in preserves groups, check-ins, and RSVPs
 - **Profile settings** — display name, photo URL, bio, and up to 8 external links
 - **Online presence** — see who's online, split into Members and Guests
 - Click any online user to view their profile card with links

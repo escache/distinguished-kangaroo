@@ -109,9 +109,35 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_checkins_user ON checkins(user_id);
   CREATE INDEX IF NOT EXISTS idx_events_location ON events(location_id, starts_at);
   CREATE INDEX IF NOT EXISTS idx_events_starts ON events(starts_at);
+
+  CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY,
+    room_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    user_id TEXT,
+    user_name TEXT,
+    avatar_url TEXT,
+    is_registered INTEGER,
+    group_tags TEXT,
+    text TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id, timestamp);
 `);
 
+runMigrations();
 seedLocations();
+
+function runMigrations() {
+  const groupCols = db.prepare("PRAGMA table_info(groups)").all();
+  if (!groupCols.some((c) => c.name === "invite_code")) {
+    db.exec("ALTER TABLE groups ADD COLUMN invite_code TEXT");
+    db.exec(
+      "CREATE UNIQUE INDEX IF NOT EXISTS idx_groups_invite_code ON groups(invite_code) WHERE invite_code IS NOT NULL"
+    );
+  }
+}
 
 function seedLocations() {
   const existing = db.prepare("SELECT COUNT(*) as c FROM locations").get().c;
@@ -130,7 +156,15 @@ function seedLocations() {
   );
 }
 
+export function expireStaleCheckins() {
+  const cutoff = Date.now() - 12 * 60 * 60 * 1000;
+  db.prepare(
+    "UPDATE checkins SET checked_out_at = ? WHERE checked_out_at IS NULL AND checked_in_at < ?"
+  ).run(Date.now(), cutoff);
+}
+
 export function getUserCheckin(userId) {
+  expireStaleCheckins();
   const row = db
     .prepare(
       `SELECT c.id, c.message, c.checked_in_at, l.id as location_id, l.name as location_name,
@@ -265,6 +299,64 @@ export function updateUserProfile(userId, { displayName, avatarUrl, bio, links }
   }
 
   return getUserById(userId);
+}
+
+export function mergeGuestIntoUser(guestId, registeredUserId) {
+  if (guestId === registeredUserId) return getUserById(registeredUserId);
+
+  const guest = getUserById(guestId);
+  const registered = getUserById(registeredUserId);
+  if (!guest || guest.provider !== "anonymous") return registered;
+  if (!registered || registered.provider === "anonymous") return registered;
+
+  const merge = db.transaction(() => {
+    if (!registered.bio && guest.bio) {
+      db.prepare("UPDATE users SET bio = ? WHERE id = ?").run(guest.bio, registeredUserId);
+    }
+
+    const guestLinks = getUserLinks(guestId);
+    const regLinks = getUserLinks(registeredUserId);
+    if (guestLinks.length > 0 && regLinks.length === 0) {
+      db.prepare("UPDATE user_links SET user_id = ? WHERE user_id = ?").run(
+        registeredUserId,
+        guestId
+      );
+    }
+
+    for (const row of db
+      .prepare("SELECT group_id, role, tag_allowed, joined_at FROM group_members WHERE user_id = ?")
+      .all(guestId)) {
+      const exists = db
+        .prepare("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?")
+        .get(row.group_id, registeredUserId);
+      if (!exists) {
+        db.prepare(
+          `INSERT INTO group_members (group_id, user_id, role, tag_allowed, joined_at)
+           VALUES (?, ?, ?, ?, ?)`
+        ).run(row.group_id, registeredUserId, row.role, row.tag_allowed, row.joined_at);
+      }
+    }
+
+    db.prepare("UPDATE checkins SET user_id = ? WHERE user_id = ?").run(
+      registeredUserId,
+      guestId
+    );
+    db.prepare("UPDATE event_rsvps SET user_id = ? WHERE user_id = ?").run(
+      registeredUserId,
+      guestId
+    );
+    db.prepare("UPDATE events SET creator_id = ? WHERE creator_id = ?").run(
+      registeredUserId,
+      guestId
+    );
+
+    db.prepare("DELETE FROM group_members WHERE user_id = ?").run(guestId);
+    db.prepare("DELETE FROM user_links WHERE user_id = ?").run(guestId);
+    db.prepare("DELETE FROM users WHERE id = ?").run(guestId);
+  });
+
+  merge();
+  return getUserById(registeredUserId);
 }
 
 export class SqliteSessionStore extends session.Store {
