@@ -55,14 +55,43 @@ Open [http://localhost:5173/#host](http://localhost:5173/#host).
 
 ## OAuth setup
 
-Copy `.env.example` to `.env` and add credentials:
+OAuth needs API credentials from Google and/or X. Without them, guest mode still works.
 
-| Provider | Console | Redirect URI |
-|----------|---------|--------------|
-| Google | [Google Cloud Console](https://console.cloud.google.com/) | `{BASE_URL}/api/auth/google/callback` |
-| X / Twitter | [Twitter Developer Portal](https://developer.twitter.com/) | `{BASE_URL}/api/auth/twitter/callback` |
+### 1. Copy environment file
 
-Without OAuth credentials, guest mode still works. OAuth buttons appear but require server configuration.
+```bash
+cp .env.example .env
+```
+
+### 2. Set credentials in `.env`
+
+| Variable | Where to get it |
+|----------|-----------------|
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth 2.0 Client ID (Web) |
+| `TWITTER_CLIENT_ID` / `TWITTER_CLIENT_SECRET` | [X Developer Portal](https://developer.x.com/en/portal/dashboard) → your app → OAuth 2.0 |
+
+### 3. Register callback URLs
+
+With `BASE_URL=auto`, the server uses your current public URL automatically. Visit the chat login screen and click **"Setting up Google / X login?"** to copy the exact callback URLs.
+
+Register these in each provider console:
+
+| Provider | Callback URL |
+|----------|--------------|
+| Google | `{BASE_URL}/api/auth/google/callback` |
+| X / Twitter | `{BASE_URL}/api/auth/twitter/callback` |
+
+For local development, also add `http://localhost:3001/api/auth/google/callback` (and the Twitter equivalent).
+
+### 4. Restart the server
+
+```bash
+npm start
+```
+
+Check `GET /api/auth/config` — it should return `{ "google": true, "twitter": true }` when both are configured.
+
+**Note:** Ephemeral `trycloudflare.com` URLs change on every tunnel restart. You must update callback URLs in Google/X each time, or deploy to a stable domain (e.g. `chat.thecorgi.cafe`).
 
 ## Production
 
@@ -78,7 +107,8 @@ Set `BASE_URL` to your public HTTPS URL (e.g. `https://chat.thecorgi.cafe`). Coo
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `3001` | Server port |
-| `BASE_URL` | `http://localhost:3001` | Public URL for OAuth callbacks |
+| `BASE_URL` | `auto` | Public URL for OAuth callbacks (`auto` = detect from request) |
+| `TRUST_PROXY` | `true` | Trust `X-Forwarded-*` headers from tunnels/reverse proxies |
 | `SESSION_SECRET` | — | Session signing secret (required in production) |
 | `DATABASE_PATH` | `./data/corgi-chat.db` | SQLite database path |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google OAuth |

@@ -99,6 +99,7 @@ function broadcastProfileUpdate(userId) {
 }
 
 const app = express();
+app.set("trust proxy", process.env.TRUST_PROXY !== "false");
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(sessionMiddleware);

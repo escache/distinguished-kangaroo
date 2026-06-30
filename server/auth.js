@@ -2,10 +2,12 @@ import crypto from "crypto";
 import session from "express-session";
 import {
   SqliteSessionStore,
+  consumeOAuthState,
   createUser,
   getUserById,
   mergeGuestIntoUser,
   publicProfile,
+  saveOAuthState,
   updateUserProfile,
   upsertOAuthUser,
 } from "./db.js";
@@ -13,13 +15,10 @@ import {
 const SESSION_SECRET =
   process.env.SESSION_SECRET || "corgi-cafe-dev-secret-change-in-production";
 
-const BASE_URL = process.env.BASE_URL || "http://localhost:3001";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || "";
 const TWITTER_CLIENT_ID = process.env.TWITTER_CLIENT_ID || "";
 const TWITTER_CLIENT_SECRET = process.env.TWITTER_CLIENT_SECRET || "";
-
-const oauthStates = new Map();
 
 function isValidUrl(url) {
   try {
@@ -28,6 +27,42 @@ function isValidUrl(url) {
   } catch {
     return false;
   }
+}
+
+export function getPublicBaseUrl(req) {
+  const configured = process.env.BASE_URL?.trim();
+  if (configured && configured !== "auto") {
+    return configured.replace(/\/$/, "");
+  }
+
+  if (req) {
+    const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = forwardedHost || req.get("host");
+    if (host) {
+      const proto =
+        forwardedProto ||
+        (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+      return `${proto}://${host}`;
+    }
+  }
+
+  return "http://localhost:3001";
+}
+
+function getOAuthSetup(req) {
+  const baseUrl = getPublicBaseUrl(req);
+  return {
+    baseUrl,
+    google: {
+      configured: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
+      redirectUri: `${baseUrl}/api/auth/google/callback`,
+    },
+    twitter: {
+      configured: Boolean(TWITTER_CLIENT_ID && TWITTER_CLIENT_SECRET),
+      redirectUri: `${baseUrl}/api/auth/twitter/callback`,
+    },
+  };
 }
 
 export function getAuthConfig() {
@@ -39,7 +74,8 @@ export function getAuthConfig() {
 
 const isSecureCookie =
   process.env.COOKIE_SECURE === "true" ||
-  (process.env.NODE_ENV === "production" && BASE_URL.startsWith("https"));
+  (process.env.NODE_ENV === "production" &&
+    (process.env.BASE_URL?.startsWith("https") || process.env.BASE_URL === "auto"));
 
 export const sessionMiddleware = session({
   name: "corgi.sid",
@@ -81,12 +117,26 @@ function finishOAuthLogin(req, res, user, guestUserId) {
     user = mergeGuestIntoUser(guestUserId, user.id);
   }
   req.session.userId = user.id;
-  req.session.save(() => res.redirect("/#host?onboarded=1"));
+  req.session.save((err) => {
+    if (err) {
+      console.error("OAuth session save failed:", err);
+      return res.redirect("/?auth_error=session_failed");
+    }
+    res.redirect("/#host?onboarded=1");
+  });
+}
+
+function oauthErrorRedirect(res, code) {
+  return res.redirect(`/?auth_error=${encodeURIComponent(code)}`);
 }
 
 export function registerAuthRoutes(app) {
   app.get("/api/auth/config", (_req, res) => {
     res.json(getAuthConfig());
+  });
+
+  app.get("/api/auth/setup", (req, res) => {
+    res.json(getOAuthSetup(req));
   });
 
   app.get("/api/auth/me", attachUser, (req, res) => {
@@ -162,22 +212,23 @@ export function registerAuthRoutes(app) {
     res.json({ user: publicProfile(user) });
   });
 
-  app.get("/api/auth/google", (_req, res) => {
+  app.get("/api/auth/google", (req, res) => {
     if (!GOOGLE_CLIENT_ID) {
       return res.status(503).json({ error: "Google login is not configured" });
     }
+    const baseUrl = getPublicBaseUrl(req);
     const state = crypto.randomBytes(16).toString("hex");
-    const guestUserId = oauthGuestId(_req);
-    oauthStates.set(state, { provider: "google", guestUserId, expires: Date.now() + 600000 });
+    const guestUserId = oauthGuestId(req);
+    saveOAuthState(state, "google", { guestUserId });
 
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
-      redirect_uri: `${BASE_URL}/api/auth/google/callback`,
+      redirect_uri: `${baseUrl}/api/auth/google/callback`,
       response_type: "code",
       scope: "openid email profile",
       state,
       access_type: "offline",
-      prompt: "consent",
+      prompt: "select_account",
     });
 
     res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
@@ -186,33 +237,41 @@ export function registerAuthRoutes(app) {
   app.get("/api/auth/google/callback", async (req, res) => {
     try {
       const { code, state } = req.query;
-      const stored = oauthStates.get(state);
-      oauthStates.delete(state);
-      if (!code || !state || !stored) {
-        return res.redirect("/?auth_error=invalid_state");
+      const stored = consumeOAuthState(String(state || ""));
+      if (!code || !state || !stored || stored.provider !== "google") {
+        return oauthErrorRedirect(res, "invalid_state");
       }
 
+      const baseUrl = getPublicBaseUrl(req);
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
-          code,
+          code: String(code),
           client_id: GOOGLE_CLIENT_ID,
           client_secret: GOOGLE_CLIENT_SECRET,
-          redirect_uri: `${BASE_URL}/api/auth/google/callback`,
+          redirect_uri: `${baseUrl}/api/auth/google/callback`,
           grant_type: "authorization_code",
         }),
       });
 
       const tokens = await tokenRes.json();
       if (!tokens.access_token) {
-        return res.redirect("/?auth_error=google_token");
+        console.error("Google token exchange failed:", tokens);
+        if (tokens.error === "redirect_uri_mismatch") {
+          return oauthErrorRedirect(res, "redirect_uri_mismatch");
+        }
+        return oauthErrorRedirect(res, "google_token");
       }
 
       const profileRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
       });
       const profile = await profileRes.json();
+      if (!profile.id) {
+        console.error("Google profile fetch failed:", profile);
+        return oauthErrorRedirect(res, "google_profile");
+      }
 
       const user = upsertOAuthUser({
         provider: "google",
@@ -222,35 +281,32 @@ export function registerAuthRoutes(app) {
       });
 
       finishOAuthLogin(req, res, user, stored.guestUserId);
-    } catch {
-      res.redirect("/?auth_error=google_failed");
+    } catch (err) {
+      console.error("Google OAuth callback error:", err);
+      oauthErrorRedirect(res, "google_failed");
     }
   });
 
-  app.get("/api/auth/twitter", (_req, res) => {
+  app.get("/api/auth/twitter", (req, res) => {
     if (!TWITTER_CLIENT_ID) {
       return res.status(503).json({ error: "Twitter login is not configured" });
     }
 
+    const baseUrl = getPublicBaseUrl(req);
     const state = crypto.randomBytes(16).toString("hex");
-    const guestUserId = oauthGuestId(_req);
+    const guestUserId = oauthGuestId(req);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const codeChallenge = crypto
       .createHash("sha256")
       .update(codeVerifier)
       .digest("base64url");
 
-    oauthStates.set(state, {
-      provider: "twitter",
-      codeVerifier,
-      guestUserId,
-      expires: Date.now() + 600000,
-    });
+    saveOAuthState(state, "twitter", { codeVerifier, guestUserId });
 
     const params = new URLSearchParams({
       response_type: "code",
       client_id: TWITTER_CLIENT_ID,
-      redirect_uri: `${BASE_URL}/api/auth/twitter/callback`,
+      redirect_uri: `${baseUrl}/api/auth/twitter/callback`,
       scope: "users.read tweet.read offline.access",
       state,
       code_challenge: codeChallenge,
@@ -263,12 +319,12 @@ export function registerAuthRoutes(app) {
   app.get("/api/auth/twitter/callback", async (req, res) => {
     try {
       const { code, state } = req.query;
-      const stored = oauthStates.get(state);
+      const stored = consumeOAuthState(String(state || ""));
       if (!code || !stored || stored.provider !== "twitter") {
-        return res.redirect("/?auth_error=invalid_state");
+        return oauthErrorRedirect(res, "invalid_state");
       }
-      oauthStates.delete(state);
 
+      const baseUrl = getPublicBaseUrl(req);
       const credentials = Buffer.from(
         `${TWITTER_CLIENT_ID}:${TWITTER_CLIENT_SECRET}`
       ).toString("base64");
@@ -280,17 +336,21 @@ export function registerAuthRoutes(app) {
           Authorization: `Basic ${credentials}`,
         },
         body: new URLSearchParams({
-          code,
+          code: String(code),
           grant_type: "authorization_code",
           client_id: TWITTER_CLIENT_ID,
-          redirect_uri: `${BASE_URL}/api/auth/twitter/callback`,
+          redirect_uri: `${baseUrl}/api/auth/twitter/callback`,
           code_verifier: stored.codeVerifier,
         }),
       });
 
       const tokens = await tokenRes.json();
       if (!tokens.access_token) {
-        return res.redirect("/?auth_error=twitter_token");
+        console.error("Twitter token exchange failed:", tokens);
+        if (tokens.error === "redirect_uri_mismatch") {
+          return oauthErrorRedirect(res, "redirect_uri_mismatch");
+        }
+        return oauthErrorRedirect(res, "twitter_token");
       }
 
       const profileRes = await fetch(
@@ -298,6 +358,10 @@ export function registerAuthRoutes(app) {
         { headers: { Authorization: `Bearer ${tokens.access_token}` } }
       );
       const { data: profile } = await profileRes.json();
+      if (!profile?.id) {
+        console.error("Twitter profile fetch failed:", await profileRes.text());
+        return oauthErrorRedirect(res, "twitter_profile");
+      }
 
       const user = upsertOAuthUser({
         provider: "twitter",
@@ -308,8 +372,9 @@ export function registerAuthRoutes(app) {
       });
 
       finishOAuthLogin(req, res, user, stored.guestUserId);
-    } catch {
-      res.redirect("/?auth_error=twitter_failed");
+    } catch (err) {
+      console.error("Twitter OAuth callback error:", err);
+      oauthErrorRedirect(res, "twitter_failed");
     }
   });
 }

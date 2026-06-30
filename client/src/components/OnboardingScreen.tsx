@@ -1,7 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
-import { AuthConfig, ROOM_CONFIG } from "../types";
+import { AuthConfig, AuthSetup, ROOM_CONFIG } from "../types";
 import { authErrorMessage } from "../utils";
+
+function OAuthSetupPanel({ show }: { show: boolean }) {
+  const [setup, setSetup] = useState<AuthSetup | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!show) return;
+    api.getAuthSetup().then(setSetup).catch(() => setSetup(null));
+  }, [show]);
+
+  if (!show || !setup) return null;
+
+  return (
+    <div className="oauth-setup">
+      <button type="button" className="text-btn oauth-setup-toggle" onClick={() => setOpen(!open)}>
+        {open ? "Hide OAuth setup" : "Setting up Google / X login?"}
+      </button>
+      {open && (
+        <div className="oauth-setup-panel">
+          <p className="section-hint">
+            Add these to your <code>.env</code> file, then register the callback URLs in each
+            provider console.
+          </p>
+          <p className="oauth-setup-url">
+            <span>Public URL</span>
+            <code>{setup.baseUrl}</code>
+          </p>
+          <p className="oauth-setup-url">
+            <span>Google callback</span>
+            <code>{setup.google.redirectUri}</code>
+          </p>
+          <p className="oauth-setup-url">
+            <span>X callback</span>
+            <code>{setup.twitter.redirectUri}</code>
+          </p>
+          <p className="section-hint">
+            Set <code>BASE_URL=auto</code> so callbacks follow your current domain (tunnel or
+            production). Restart the server after updating <code>.env</code>.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function OnboardingScreen({
   roomId,
@@ -91,9 +135,11 @@ export function OnboardingScreen({
 
             {!authConfig.google && !authConfig.twitter && (
               <p className="oauth-hint">
-                OAuth login requires server credentials. Continue as guest below.
+                Google and X sign-in need API keys in the server <code>.env</code> file. Continue
+                as guest below, or expand setup instructions.
               </p>
             )}
+            <OAuthSetupPanel show={!authConfig.google || !authConfig.twitter} />
           </section>
 
           <div className="onboard-divider">

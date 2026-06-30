@@ -124,6 +124,15 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id, timestamp);
+
+  CREATE TABLE IF NOT EXISTS oauth_states (
+    state TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_oauth_states_expires ON oauth_states(expires_at);
 `);
 
 runMigrations();
@@ -137,6 +146,41 @@ function runMigrations() {
       "CREATE UNIQUE INDEX IF NOT EXISTS idx_groups_invite_code ON groups(invite_code) WHERE invite_code IS NOT NULL"
     );
   }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS oauth_states (
+      state TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_oauth_states_expires ON oauth_states(expires_at);
+  `);
+}
+
+export function purgeExpiredOAuthStates() {
+  db.prepare("DELETE FROM oauth_states WHERE expires_at <= ?").run(Date.now());
+}
+
+export function saveOAuthState(state, provider, payload, ttlMs = 600000) {
+  purgeExpiredOAuthStates();
+  db.prepare(
+    `INSERT OR REPLACE INTO oauth_states (state, provider, payload, expires_at)
+     VALUES (?, ?, ?, ?)`
+  ).run(state, provider, JSON.stringify(payload), Date.now() + ttlMs);
+}
+
+export function consumeOAuthState(state) {
+  purgeExpiredOAuthStates();
+  const row = db
+    .prepare(
+      `SELECT provider, payload FROM oauth_states
+       WHERE state = ? AND expires_at > ?`
+    )
+    .get(state, Date.now());
+  if (!row) return null;
+  db.prepare("DELETE FROM oauth_states WHERE state = ?").run(state);
+  return { provider: row.provider, ...JSON.parse(row.payload) };
 }
 
 function seedLocations() {

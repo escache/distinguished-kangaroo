@@ -154,6 +154,17 @@ export interface AuthConfig {
   twitter: boolean;
 }
 
+export interface OAuthProviderSetup {
+  configured: boolean;
+  redirectUri: string;
+}
+
+export interface AuthSetup {
+  baseUrl: string;
+  google: OAuthProviderSetup;
+  twitter: OAuthProviderSetup;
+}
+
 export const ROOM_CONFIG: Record<string, Room> = {
   host: {
     id: "host",

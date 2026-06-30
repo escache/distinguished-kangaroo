@@ -21,6 +21,8 @@ export const api = {
   getAuthConfig: () =>
     request<{ google: boolean; twitter: boolean }>("/api/auth/config"),
 
+  getAuthSetup: () => request<import("./types").AuthSetup>("/api/auth/setup"),
+
   getMe: () => request<{ user: import("./types").UserProfile | null }>("/api/auth/me"),
 
   loginAnonymous: (displayName: string) =>
