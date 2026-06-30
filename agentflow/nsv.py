@@ -37,6 +37,8 @@ UPPER_SNAKE name on ``_`` (each segment must be a defined primitive).
 from __future__ import annotations
 
 import json
+import os
+import re
 import tomllib
 from dataclasses import dataclass, field
 from typing import Any
@@ -149,8 +151,6 @@ class CompoundNSV:
 
 
 def _slug(name: str) -> str:
-    import re
-
     slug = re.sub(r"[^0-9a-zA-Z]+", "_", name).strip("_").lower() or "nsv"
     if slug[0].isdigit():
         slug = f"n_{slug}"
@@ -391,3 +391,209 @@ class NSVDefinitions:
             )
             spec.add_flow(Flow(name=name, stages=sequence, source_line=idx))
         return spec
+
+    # -- explicit reference (technical documentation) ---------------------- #
+    def reference_dict(self) -> dict[str, Any]:
+        """An explicit, machine-readable definition of every NSV + composite.
+
+        Each entry carries its ports, decomposition, and compatibility so the
+        catalog is a self-contained technical reference.
+        """
+        primitives = []
+        for prim in self.primitives.values():
+            primitives.append(
+                {
+                    "name": prim.name,
+                    "kind": prim.kind,
+                    "in": prim.in_type,
+                    "out": prim.out_type,
+                    "responsibility": prim.responsibility,
+                    "accepted_by": defs_consumers(self, prim.name),
+                }
+            )
+        composites = []
+        for name in sorted(self.compounds):
+            in_t, out_t = self.ports_of(name)
+            composites.append(
+                {
+                    "name": name,
+                    "kind": self.compounds[name].kind,
+                    "in": in_t,
+                    "out": out_t,
+                    "responsibility": self.compounds[name].responsibility,
+                    "steps": list(self.compounds[name].steps),
+                    "decomposition": self.decompose(name),
+                    "accepted_by": defs_consumers(self, name),
+                }
+            )
+        return {"primitives": primitives, "composites": composites}
+
+    def to_reference_markdown(self, title: str = "NSV Reference") -> str:
+        """Render an explicit Markdown technical reference for every NSV."""
+        ref = self.reference_dict()
+        lines: list[str] = [f"# {title}", ""]
+        lines.append(
+            f"_Explicit catalog of **{len(ref['primitives'])} primitives** and "
+            f"**{len(ref['composites'])} composites**. Each NSV exposes a typed "
+            f"`in -> out` link wrapper; a producer is *accepted by* any consumer "
+            f"whose input port matches the producer's output port._"
+        )
+        lines.append("")
+        lines.append(f"## Primitives ({len(ref['primitives'])})")
+        lines.append("")
+        for entry in ref["primitives"]:
+            lines.append(f"### {entry['name']}")
+            lines.append(f"- kind: `{entry['kind']}`")
+            lines.append(f"- ports: `{entry['in']} -> {entry['out']}`")
+            if entry["responsibility"]:
+                lines.append(f"- responsibility: {entry['responsibility']}")
+            lines.append(f"- accepted by: {_fmt_names(entry['accepted_by'])}")
+            lines.append("")
+        lines.append(f"## Composites ({len(ref['composites'])})")
+        lines.append("")
+        for entry in ref["composites"]:
+            lines.append(f"### {entry['name']}")
+            lines.append(f"- kind: `{entry['kind']}`")
+            lines.append(f"- ports: `{entry['in']} -> {entry['out']}`")
+            if entry["responsibility"]:
+                lines.append(f"- responsibility: {entry['responsibility']}")
+            lines.append(f"- steps: `{' -> '.join(entry['steps'])}`")
+            lines.append(f"- decomposition (primitives): `{' -> '.join(entry['decomposition'])}`")
+            lines.append(f"- accepted by: {_fmt_names(entry['accepted_by'])}")
+            lines.append("")
+        return "\n".join(lines).rstrip() + "\n"
+
+    # -- explicit code patterns (editable scaffold) ------------------------ #
+    def write_package(self, out_dir: str, package_name: str = "nsv_processes") -> dict:
+        """Emit an editable package defining every NSV + composite as code.
+
+        ``primitives.py`` holds one typed I/O-wrapper stub per primitive;
+        ``compounds.py`` holds one composition function per composite (calling
+        its primitives in order); ``__init__.py`` exposes a ``REGISTRY`` that
+        :meth:`ProcessRegistry.from_module` can load back.
+        """
+        pkg_dir = os.path.join(out_dir, package_name)
+        os.makedirs(pkg_dir, exist_ok=True)
+
+        prim_parts = [_PKG_HEADER.format(kind="primitives")]
+        for prim in self.primitives.values():
+            prim_parts.append(_primitive_pattern(prim))
+        with open(os.path.join(pkg_dir, "primitives.py"), "w", encoding="utf-8") as fh:
+            fh.write("".join(prim_parts))
+
+        comp_parts = [_COMPOUND_HEADER]
+        for name in sorted(self.compounds):
+            sequence = self.decompose(name)
+            comp_parts.append(_compound_pattern(name, self.compounds[name], sequence))
+        with open(os.path.join(pkg_dir, "compounds.py"), "w", encoding="utf-8") as fh:
+            fh.write("".join(comp_parts))
+
+        init_lines = [
+            '"""Generated NSV process package.',
+            "",
+            "REGISTRY maps every NSV name (primitive and composite) to its process.",
+            "Edit primitives.py / compounds.py to implement real behavior.",
+            '"""',
+            "",
+            "from . import compounds, primitives",
+            "",
+            "REGISTRY = {}",
+        ]
+        for prim in self.primitives.values():
+            init_lines.append(f"REGISTRY[{prim.name!r}] = primitives.{_slug(prim.name)}")
+        for name in sorted(self.compounds):
+            init_lines.append(f"REGISTRY[{name!r}] = compounds.{_slug(name)}")
+        init_lines.append("")
+        with open(os.path.join(pkg_dir, "__init__.py"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(init_lines))
+
+        return {
+            "package": pkg_dir,
+            "files": ["primitives.py", "compounds.py", "__init__.py"],
+            "primitives": len(self.primitives),
+            "composites": len(self.compounds),
+        }
+
+
+def defs_consumers(defs: "NSVDefinitions", producer: str) -> list[str]:
+    """Module-level helper mirroring :meth:`NSVDefinitions.compatible_consumers`."""
+    return defs.compatible_consumers(producer)
+
+
+def _fmt_names(names: list[str]) -> str:
+    return ", ".join(f"`{n}`" for n in names) if names else "_none_"
+
+
+_PKG_HEADER = '''"""Generated NSV {kind}: editable code patterns.
+
+Each function is a process ``(RunContext) -> ProcessResult`` implementing an
+NSV's typed I/O link wrapper. Fill in the bodies with real behavior.
+"""
+
+from __future__ import annotations
+
+from agentflow.context import ProcessResult, RunContext
+
+'''
+
+_COMPOUND_HEADER = '''"""Generated NSV composites: editable composition patterns.
+
+Each composite calls its primitives in order, threading the shared RunContext.
+"""
+
+from __future__ import annotations
+
+from agentflow.context import ProcessResult, RunContext
+
+from . import primitives
+
+'''
+
+
+def _primitive_pattern(prim: PrimitiveNSV) -> str:
+    publish = (
+        '    ctx.set("nsv.last", payload)  # publish output for the next NSV'
+        if prim.out_type != VOID
+        else "    # sink: produces no value, nothing to publish"
+    )
+    doc = prim.responsibility or f"Primitive NSV {prim.name}"
+    return f'''
+def {_slug(prim.name)}(ctx: RunContext) -> ProcessResult:
+    """{prim.name} [{prim.in_type} -> {prim.out_type}] ({prim.kind}): {doc}"""
+    logs = ["executing {prim.name} ({prim.kind}) [{prim.in_type} -> {prim.out_type}]"]
+    upstream = ctx.get("nsv.last")
+    # TODO: validate input port {prim.in_type!r} against `upstream`, then implement {prim.name}.
+    payload = {{"type": "{prim.out_type}", "value": "{prim.name}:ok", "from": "{prim.name}"}}
+    ctx.set("{prim.name}.out", payload)
+{publish}
+    return ProcessResult(
+        action="{prim.name}",
+        ok=True,
+        output={{"action": "{prim.name}", "in": "{prim.in_type}", "out": "{prim.out_type}"}},
+        logs=logs,
+    )
+'''
+
+
+def _compound_pattern(name: str, compound: CompoundNSV, sequence: list[str]) -> str:
+    chain = " -> ".join(sequence)
+    steps_tuple = ", ".join(f"primitives.{_slug(s)}" for s in sequence)
+    if len(sequence) == 1:
+        steps_tuple += ","  # keep it a tuple
+    doc = compound.responsibility or f"Compound NSV {name}"
+    return f'''
+def {_slug(name)}(ctx: RunContext) -> ProcessResult:
+    """{name}: {chain} -- {doc}"""
+    logs = ["compound {name}: {chain}"]
+    for step in ({steps_tuple}):
+        result = step(ctx)
+        logs.extend(result.logs)
+        if not result.ok:
+            return ProcessResult(action="{name}", ok=False, error=result.error, logs=logs)
+    return ProcessResult(
+        action="{name}",
+        ok=True,
+        output={{"action": "{name}", "steps": {sequence!r}}},
+        logs=logs,
+    )
+'''

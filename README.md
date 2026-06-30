@@ -231,11 +231,24 @@ steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]   # in: void, out: receipt
 [compounds.BEGIN_GATEWAY]                          # no steps => auto-split on "_"
 ```
 
+Every NSV (primitive **and** composite) is defined explicitly in the definition
+for *distinguishment*, and that single source of truth materializes two ways: an
+explicit **technical reference** (`nsv export`) and editable **code patterns**
+(`nsv scaffold`).
+
 ```bash
 python -m agentflow nsv list     examples/nsv_definitions.toml
 python -m agentflow nsv validate examples/nsv_definitions.toml   # checks ports/refs
 python -m agentflow nsv show     examples/nsv_definitions.toml BEGIN_GATEWAY_ZERO_TRANSFER
 python -m agentflow nsv run      examples/nsv_definitions.toml BEGIN_GATEWAY_ZERO_TRANSFER --trace
+
+# Explicit technical reference (every NSV + composite, ports, decomposition, compatibility)
+python -m agentflow nsv export   examples/nsv_definitions.toml -f md   -o NSV_REFERENCE.md
+python -m agentflow nsv export   examples/nsv_definitions.toml -f json
+
+# Editable code patterns: one typed I/O-wrapper stub per primitive,
+# one composition function per composite, plus a loadable REGISTRY.
+python -m agentflow nsv scaffold examples/nsv_definitions.toml -o generated
 ```
 
 ```python
@@ -253,6 +266,11 @@ defs.compatible_consumers("BEGIN_GATEWAY_ZERO_TRANSFER")           # ['VERIFY', 
 # Compounds + primitives are both runnable; run a compound as a flow of primitives.
 harness = Harness(defs.to_spec(), registry=defs.build_registry())
 print(harness.run_flow("BEGIN_GATEWAY_ZERO_TRANSFER", RunContext()).summary)
+
+# Explicit artifacts from the same definition:
+defs.to_reference_markdown()              # technical reference (str)
+defs.reference_dict()                     # machine-readable reference (dict)
+defs.write_package("generated")           # editable code patterns (package)
 ```
 
 ```bash
@@ -421,7 +439,7 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API + `/admin` |
 | `agentflow/admin/` | Unified action registry (handlers, executor, admin UI) |
 | `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
-| `agentflow/nsv.py` | Modular NSV primitives + composable compounds (typed I/O ports, compatibility, definition loader) |
+| `agentflow/nsv.py` | Modular NSV primitives + composable compounds (typed I/O ports, compatibility, definition loader, reference export, code-pattern scaffold) |
 | `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`admin`/`nsv`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `agentflow/spec_toml.py` | TOML interchange for harness/agent specs |

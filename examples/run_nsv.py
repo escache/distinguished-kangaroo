@@ -54,6 +54,19 @@ def main() -> None:
         f"{defs.compatible(target, 'GATEWAY_ZERO_TRANSFER')}  (receipt != session)"
     )
 
+    # The same definition materializes two explicit artifacts:
+    ref = defs.reference_dict()
+    print(
+        f"\nReference (technical): {len(ref['primitives'])} primitives + "
+        f"{len(ref['composites'])} composites defined explicitly."
+    )
+    out_dir = os.path.join(here, "generated")
+    summary = defs.write_package(out_dir)
+    print(
+        f"Code patterns: wrote {summary['primitives']} primitive + "
+        f"{summary['composites']} composite stubs to {summary['package']}"
+    )
+
 
 if __name__ == "__main__":
     main()

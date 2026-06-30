@@ -655,6 +655,38 @@ def _cmd_nsv(args: argparse.Namespace) -> int:
         print(f"  accepted by (compatible consumers): {', '.join(consumers) or 'none'}")
         return 0
 
+    if command == "export":
+        if args.format == "json":
+            payload = json.dumps(defs.reference_dict(), indent=2)
+        else:
+            payload = defs.to_reference_markdown(title=args.title)
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(payload + ("\n" if not payload.endswith("\n") else ""))
+            print(
+                f"Wrote {len(defs.primitives)} primitives and {len(defs.compounds)} "
+                f"composites to {args.output}"
+            )
+        else:
+            print(payload)
+        return 0
+
+    if command == "scaffold":
+        problems = defs.validate()
+        if problems:
+            print("Invalid NSV definitions:", file=sys.stderr)
+            for problem in problems:
+                print(f"  - {problem}", file=sys.stderr)
+            return 1
+        summary = defs.write_package(args.output, package_name=args.package)
+        print(
+            f"Wrote {summary['primitives']} primitive + {summary['composites']} composite "
+            f"patterns to {summary['package']}"
+        )
+        for fname in summary["files"]:
+            print(f"  - {fname}")
+        return 0
+
     if command == "run":
         name = args.name
         if not defs.is_compound(name) and not defs.is_primitive(name):
@@ -903,6 +935,29 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_nsv_show.add_argument("input", help="Path to NSV definitions (.toml or .json).")
     p_nsv_show.add_argument("name", help="Primitive or compound NSV name.")
     p_nsv_show.set_defaults(func=_cmd_nsv, nsv_command="show")
+
+    p_nsv_export = nsv_sub.add_parser(
+        "export", help="Explicit technical reference of every NSV + composite (md/json)."
+    )
+    p_nsv_export.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_export.add_argument(
+        "-f", "--format", choices=["md", "json"], default="md", help="Output format (default md)."
+    )
+    p_nsv_export.add_argument("-o", "--output", help="Write to this path instead of stdout.")
+    p_nsv_export.add_argument("--title", default="NSV Reference", help="Reference document title.")
+    p_nsv_export.set_defaults(func=_cmd_nsv, nsv_command="export")
+
+    p_nsv_scaffold = nsv_sub.add_parser(
+        "scaffold", help="Generate editable code patterns for every NSV + composite."
+    )
+    p_nsv_scaffold.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_scaffold.add_argument(
+        "-o", "--output", default="generated", help="Output directory (default: generated)."
+    )
+    p_nsv_scaffold.add_argument(
+        "--package", default="nsv_processes", help="Package name (default: nsv_processes)."
+    )
+    p_nsv_scaffold.set_defaults(func=_cmd_nsv, nsv_command="scaffold")
 
     p_nsv_run = nsv_sub.add_parser("run", help="Run a compound (or primitive) through the harness.")
     p_nsv_run.add_argument("input", help="Path to NSV definitions (.toml or .json).")

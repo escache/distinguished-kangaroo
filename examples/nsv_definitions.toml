@@ -66,7 +66,8 @@ steps = ["GATEWAY", "ZERO", "TRANSFER"]
 steps = ["VERIFY", "ARCHIVE"]
 responsibility = "Verify a receipt then archive the resulting report"
 
-# Auto-decomposed: no explicit `steps`, so the UPPER_SNAKE name is split on `_`
-# into [BEGIN, GATEWAY] (each segment must be a defined primitive). in: void, out: channel
+# Every composite is defined explicitly (steps listed) for distinguishment.
+# in: void, out: channel
 [compounds.BEGIN_GATEWAY]
-responsibility = "Auto-decomposed from its name into BEGIN -> GATEWAY"
+steps = ["BEGIN", "GATEWAY"]
+responsibility = "Open a session and establish a gateway channel"

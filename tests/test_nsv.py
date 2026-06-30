@@ -167,3 +167,53 @@ def test_dataclasses_construct_directly():
     assert prim.in_port == "a" and prim.out_port == "b"
     comp = CompoundNSV(name="X_Y", steps=("X", "Y"))
     assert comp.steps == ("X", "Y")
+
+
+def test_reference_dict_defines_every_nsv_explicitly():
+    defs = _defs()
+    ref = defs.reference_dict()
+    prim_names = {p["name"] for p in ref["primitives"]}
+    comp_names = {c["name"] for c in ref["composites"]}
+    assert prim_names == set(defs.primitives)
+    assert comp_names == set(defs.compounds)
+    bgzt = next(c for c in ref["composites"] if c["name"] == "BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert bgzt["in"] == "void" and bgzt["out"] == "receipt"
+    assert bgzt["decomposition"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert "VERIFY_ARCHIVE" in bgzt["accepted_by"]
+
+
+def test_reference_markdown_lists_primitives_and_composites():
+    md = _defs().to_reference_markdown(title="My NSVs")
+    assert md.startswith("# My NSVs")
+    assert "## Primitives" in md and "## Composites" in md
+    assert "BEGIN_GATEWAY_ZERO_TRANSFER" in md
+    assert "void -> receipt" in md
+
+
+def test_scaffold_package_is_importable_and_runs(tmp_path):
+    import importlib
+    import sys
+
+    from agentflow.registry import ProcessRegistry
+
+    defs = _defs()
+    summary = defs.write_package(str(tmp_path), package_name="nsv_pkg")
+    assert summary["primitives"] == len(defs.primitives)
+    assert summary["composites"] == len(defs.compounds)
+
+    sys.path.insert(0, str(tmp_path))
+    try:
+        pkg = importlib.import_module("nsv_pkg")
+        importlib.reload(pkg)
+        registry = ProcessRegistry.from_module(pkg)
+        assert registry.has("BEGIN")
+        assert registry.has("BEGIN_GATEWAY_ZERO_TRANSFER")
+        ctx = RunContext()
+        result = registry.get("BEGIN_GATEWAY_ZERO_TRANSFER")(ctx)
+        assert result.ok
+        assert result.output["steps"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    finally:
+        sys.path.remove(str(tmp_path))
+        for mod in list(sys.modules):
+            if mod == "nsv_pkg" or mod.startswith("nsv_pkg."):
+                del sys.modules[mod]
