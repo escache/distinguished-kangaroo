@@ -1,0 +1,14 @@
+SegWit / legacy address variants for Aranyn pubkeys
+  [block1_R_compressed] p2pkh: 1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y
+  [block1_R_compressed] p2wpkh: bc1q7nfffh4uj7vlrdhq69wdd94jql8xmu8em08l6t
+  [block1_R_compressed] p2sh-p2wpkh: 35izUwfUZudEf8WwDoUbCKpm1gq2vd9Nmv
+  [block1_R_uncompressed] p2pkh: 12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX
+  [block1_R_uncompressed] p2wpkh: bc1qzxdsnr3wnq9z98snn20dqxjxnegcumexwg6504
+  [block1_R_uncompressed] p2sh-p2wpkh: 3AfEGPLpayJsdHcHdHsRU2tAoSu46ZFqrm
+  [signer_P] p2pkh: 1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E
+  [signer_P] p2wpkh: bc1qk77td3f6rw95rtzf3p9p82c0e92wha72k4mghp
+  [signer_P] p2sh-p2wpkh: 3CjAQvfT8kJBzrGwk2nT1xPw2hUALwkCeR
+
+Wrote output/segwit_aranyn_r_scan.json and output/segwit_aranyn_r_scan.md
+Active addresses: 1
+r hits: 0
