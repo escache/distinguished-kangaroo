@@ -118,6 +118,17 @@ Both compile to the same harness runtime.
 4. **MCP / tool adapter** — wrap external tools with policy + ledger
 5. **Distributed workers** — harness activities on Temporal-style backends
 
+## Reference: autonomous dev agent patterns
+
+[`examples/autonomous_dev_agent.py`](../examples/autonomous_dev_agent.py) demonstrates
+the same orchestration ideas applied to a TypeScript codebase:
+
+- `AgentComponent` lifecycle hooks
+- Batch fix → single compiler gate → revert on regression
+- Git branch safety net
+- `CycleEngine` with structured JSON reports
+- Pluggable external implementer via `DEV_AGENT_SPAWN_CMD` (no vendor lock-in)
+
 ## Positioning
 
 > AgentFlow is the control plane for autonomous agents: every action is
