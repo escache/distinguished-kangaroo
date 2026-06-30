@@ -190,6 +190,59 @@ def test_reference_markdown_lists_primitives_and_composites():
     assert "void -> receipt" in md
 
 
+def test_from_spec_defines_every_name():
+    from agentflow.schema import Component, Flow, Spec
+
+    spec = Spec()
+    spec.add_component(Component(name="BEGIN_GATEWAY_ZERO_TRANSFER"))
+    spec.add_component(Component(name="KEY_NODE_5_HASH_2"))  # numeric segment
+    spec.add_flow(Flow(name="f1", stages=["ANALYZE", "REPORT"]))  # single-token stages
+
+    defs = NSVDefinitions.from_spec(spec)
+    # Composites for multi-segment names, primitives for each segment + single tokens.
+    assert defs.is_compound("BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert defs.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == [
+        "BEGIN",
+        "GATEWAY",
+        "ZERO",
+        "TRANSFER",
+    ]
+    assert defs.is_compound("KEY_NODE_5_HASH_2")
+    assert defs.is_primitive("5")  # numeric node-id segment is a primitive
+    assert defs.is_primitive("ANALYZE") and defs.is_primitive("REPORT")
+    # Derived definitions are internally consistent.
+    assert defs.validate() == []
+
+
+def test_to_toml_round_trips():
+    from agentflow.schema import Component, Spec
+
+    spec = Spec()
+    spec.add_component(Component(name="BEGIN_GATEWAY_ZERO_TRANSFER"))
+    defs = NSVDefinitions.from_spec(spec)
+    reloaded = NSVDefinitions.from_toml(defs.to_toml())
+    assert set(reloaded.primitives) == set(defs.primitives)
+    assert set(reloaded.compounds) == set(defs.compounds)
+    assert reloaded.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == defs.decompose(
+        "BEGIN_GATEWAY_ZERO_TRANSFER"
+    )
+
+
+def test_shipped_life_framework_definitions_are_valid():
+    import os
+
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "specs",
+        "life_framework_nsv.toml",
+    )
+    if not os.path.exists(path):
+        pytest.skip("life_framework_nsv.toml not present")
+    defs = NSVDefinitions.load(path)
+    assert defs.validate() == []
+    assert defs.is_compound("BEGIN_GATEWAY_ZERO_TRANSFER")
+
+
 def test_scaffold_package_is_importable_and_runs(tmp_path):
     import importlib
     import sys

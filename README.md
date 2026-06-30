@@ -251,6 +251,21 @@ python -m agentflow nsv export   examples/nsv_definitions.toml -f json
 python -m agentflow nsv scaffold examples/nsv_definitions.toml -o generated
 ```
 
+An NSV definition exists for **every** node in the bundled spec. Regenerate it
+from `specs/life_framework.txt` (each unique `_` segment + single-token name
+becomes a primitive; every multi-segment name a composite):
+
+```bash
+python -m agentflow nsv derive    specs/life_framework.txt -o specs/life_framework_nsv.toml
+python -m agentflow nsv validate  specs/life_framework_nsv.toml    # 340 primitives, 384 composites
+python -m agentflow nsv run       specs/life_framework_nsv.toml BEGIN_GATEWAY_ZERO_TRANSFER
+```
+
+The committed `specs/life_framework_nsv.toml` covers all 666 names (384
+composites + 340 primitives). Derived ports are permissive placeholders
+(`in = "any"`, `out` named after the token) since the source notes carry no port
+semantics — refine them by editing the file.
+
 ```python
 from agentflow import NSVDefinitions, Harness, RunContext
 
@@ -439,7 +454,8 @@ runs flows through the harness, and has the agent plan + achieve a goal.
 | `agentflow/dashboard.py` | HTML run-history dashboard + live server / JSON API + `/admin` |
 | `agentflow/admin/` | Unified action registry (handlers, executor, admin UI) |
 | `agentflow/config.py` | `agentflow.toml` loading, `.env` bootstrap, project root discovery |
-| `agentflow/nsv.py` | Modular NSV primitives + composable compounds (typed I/O ports, compatibility, definition loader, reference export, code-pattern scaffold) |
+| `agentflow/nsv.py` | Modular NSV primitives + composable compounds (typed I/O ports, compatibility, definition loader, derive-from-spec, reference export, code-pattern scaffold) |
+| `specs/life_framework_nsv.toml` | Derived NSV definitions for every node in the bundled spec (384 composites + 340 primitives) |
 | `agentflow/cli.py` | `parse`/`list`/`lint`/`export`/`scaffold`/`harness`/`agent`/`run`/`runbook`/`runs`/`dashboard`/`admin`/`nsv`/`env` |
 | `specs/life_framework.txt` | Source notes used in the demo |
 | `agentflow/spec_toml.py` | TOML interchange for harness/agent specs |

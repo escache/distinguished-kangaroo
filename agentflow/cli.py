@@ -614,13 +614,35 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def _cmd_nsv(args: argparse.Namespace) -> int:
+    command = args.nsv_command
+
+    # `derive` reads a SPEC (notes/.toml), not an NSV definitions file.
+    if command == "derive":
+        spec = _load_spec(args.input)
+        defs = NSVDefinitions.from_spec(spec)
+        payload = defs.to_toml()
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+            print(
+                f"Derived {len(defs.primitives)} primitives and {len(defs.compounds)} "
+                f"composites from {args.input} -> {args.output}"
+            )
+        else:
+            print(payload)
+        problems = defs.validate()
+        if problems:
+            print(f"  warning: {len(problems)} validation issue(s)", file=sys.stderr)
+            for problem in problems[:10]:
+                print(f"    - {problem}", file=sys.stderr)
+        return 0
+
     try:
         defs = NSVDefinitions.load(args.input)
     except (OSError, ValueError) as exc:
         print(f"Failed to load NSV definitions from {args.input}: {exc}", file=sys.stderr)
         return 1
 
-    command = args.nsv_command
     if command == "list":
         print(f"# {len(defs.primitives)} primitives, {len(defs.compounds)} compounds\n")
         print("## Primitives")
@@ -652,7 +674,13 @@ def _cmd_nsv(args: argparse.Namespace) -> int:
         print(f"{name} ({kind}) [{in_t} -> {out_t}]")
         print(f"  decomposition: {' -> '.join(defs.decompose(name))}")
         consumers = defs.compatible_consumers(name)
-        print(f"  accepted by (compatible consumers): {', '.join(consumers) or 'none'}")
+        if not consumers:
+            shown = "none"
+        elif len(consumers) > 15:
+            shown = f"{', '.join(consumers[:15])} ... (+{len(consumers) - 15} more)"
+        else:
+            shown = ", ".join(consumers)
+        print(f"  accepted by ({len(consumers)} compatible consumers): {shown}")
         return 0
 
     if command == "export":
@@ -922,6 +950,13 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         help="Modular NSVs: list/validate/show/run primitives and pre-built compounds.",
     )
     nsv_sub = p_nsv.add_subparsers(dest="nsv_command", required=True)
+
+    p_nsv_derive = nsv_sub.add_parser(
+        "derive", help="Derive an explicit NSV definition for every name in a spec."
+    )
+    p_nsv_derive.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
+    p_nsv_derive.add_argument("-o", "--output", help="Write definitions TOML here (else stdout).")
+    p_nsv_derive.set_defaults(func=_cmd_nsv, nsv_command="derive")
 
     p_nsv_list = nsv_sub.add_parser("list", help="List primitives and compounds with ports.")
     p_nsv_list.add_argument("input", help="Path to NSV definitions (.toml or .json).")

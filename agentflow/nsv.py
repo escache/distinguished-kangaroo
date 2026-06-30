@@ -157,6 +157,20 @@ def _slug(name: str) -> str:
     return slug
 
 
+def _humanize(name: str) -> str:
+    words = [w for w in name.replace("_", " ").split() if w]
+    return " ".join(w.capitalize() for w in words)
+
+
+def _toml_str(value: str) -> str:
+    text = str(value).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{text}"'
+
+
+def _toml_list(values) -> str:
+    return "[" + ", ".join(_toml_str(v) for v in values) + "]"
+
+
 @dataclass
 class NSVDefinitions:
     """A registry of primitive and compound NSV definitions."""
@@ -206,6 +220,50 @@ class NSVDefinitions:
         if path.endswith(".json"):
             return cls.from_json(text)
         return cls.from_toml(text)
+
+    @classmethod
+    def from_spec(cls, spec: Spec, in_type: str = ANY) -> "NSVDefinitions":
+        """Derive an explicit NSV definition for *every* name in a spec.
+
+        Each unique underscore segment (and every single-token name) becomes a
+        **primitive**; every multi-segment name becomes a **composite** whose
+        ``steps`` are its segments. Names are normalized to UPPER_CASE so casing
+        variants collapse. Derived ports are deliberately permissive
+        (``in = "any"``, ``out`` named after the token) since the source notes
+        carry no port semantics -- refine them by editing the generated file.
+        """
+        defs = cls()
+        names: set[str] = set(spec.components)
+        for flow in spec.flows:
+            names.update(flow.stages)
+
+        def add_primitive(token: str) -> str:
+            norm = token.upper()
+            if norm not in defs.primitives:
+                defs.primitives[norm] = PrimitiveNSV(
+                    name=norm,
+                    in_type=in_type,
+                    out_type=norm.lower(),
+                    kind="primitive",
+                    responsibility=_humanize(norm),
+                )
+            return norm
+
+        for name in sorted(names):
+            segments = [s for s in name.split("_") if s]
+            if len(segments) <= 1:
+                add_primitive(name.replace("_", ""))
+                continue
+            steps = [add_primitive(seg) for seg in segments]
+            comp_name = name.upper()
+            if comp_name not in defs.primitives:
+                defs.compounds[comp_name] = CompoundNSV(
+                    name=comp_name,
+                    steps=tuple(steps),
+                    responsibility=_humanize(comp_name),
+                    kind="compound",
+                )
+        return defs
 
     # -- queries ------------------------------------------------------------ #
     def names(self) -> list[str]:
@@ -269,7 +327,9 @@ class NSVDefinitions:
         """Return a list of problems; empty means the definitions are sound."""
         problems: list[str] = []
         for prim in self.primitives.values():
-            if not prim.name.isupper():
+            # Tokens may be alphanumeric (e.g. node-id fragments like 87/6J), but
+            # they must not contain lowercase letters.
+            if prim.name != prim.name.upper():
                 problems.append(f"primitive {prim.name!r} should be UPPER_CASE")
         for name in self.compounds:
             if name in self.primitives:
@@ -460,6 +520,31 @@ class NSVDefinitions:
             lines.append(f"- steps: `{' -> '.join(entry['steps'])}`")
             lines.append(f"- decomposition (primitives): `{' -> '.join(entry['decomposition'])}`")
             lines.append(f"- accepted by: {_fmt_names(entry['accepted_by'])}")
+            lines.append("")
+        return "\n".join(lines).rstrip() + "\n"
+
+    def to_toml(self) -> str:
+        """Serialize the definitions back to TOML (deterministic, sorted)."""
+        lines: list[str] = [
+            "# Auto-generated NSV definitions: one entry per NSV.",
+            "# Primitives carry typed I/O ports; composites list their primitive steps.",
+            "",
+        ]
+        for name in sorted(self.primitives):
+            prim = self.primitives[name]
+            lines.append(f"[primitives.{name}]")
+            lines.append(f"in = {_toml_str(prim.in_type)}")
+            lines.append(f"out = {_toml_str(prim.out_type)}")
+            lines.append(f"kind = {_toml_str(prim.kind)}")
+            if prim.responsibility:
+                lines.append(f"responsibility = {_toml_str(prim.responsibility)}")
+            lines.append("")
+        for name in sorted(self.compounds):
+            comp = self.compounds[name]
+            lines.append(f"[compounds.{name}]")
+            lines.append(f"steps = {_toml_list(comp.steps)}")
+            if comp.responsibility:
+                lines.append(f"responsibility = {_toml_str(comp.responsibility)}")
             lines.append("")
         return "\n".join(lines).rstrip() + "\n"
 
