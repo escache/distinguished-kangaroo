@@ -1,20 +1,31 @@
-"""SQLite-backed store for runbook runs -- the embryo of a system-of-record.
+"""SQLite-backed store for runbook runs -- a tamper-evident system-of-record.
 
 Every run and every step is persisted with status, timing, output, and error.
 This is what turns "an agent did something" into a durable, queryable audit
 trail: the asset that (a) satisfies compliance and (b) becomes the data flywheel
 for improving planners/verifiers over time.
 
-Uses only the standard-library ``sqlite3``.
+To make the trail trustworthy as *evidence*, steps are linked into a hash chain
+(each step's ``hash`` covers its own fields plus the previous step's ``hash``).
+Editing, reordering, inserting, or deleting any recorded step breaks the chain,
+and :meth:`RunStore.verify_chain` recomputes it to detect exactly where. This is
+the difference between "a log we asked you to trust" and "a record you can prove
+was not altered after the fact".
+
+Uses only the standard-library ``sqlite3`` and ``hashlib``.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import time
 import uuid
 from typing import Any
+
+# Seed of every per-run hash chain (the "genesis" link).
+GENESIS_HASH = "0" * 64
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -23,7 +34,8 @@ CREATE TABLE IF NOT EXISTS runs (
     goal         TEXT,
     status       TEXT NOT NULL,
     started_at   REAL NOT NULL,
-    finished_at  REAL
+    finished_at  REAL,
+    chain_head   TEXT
 );
 CREATE TABLE IF NOT EXISTS steps (
     run_id       TEXT NOT NULL,
@@ -36,6 +48,8 @@ CREATE TABLE IF NOT EXISTS steps (
     finished_at  REAL,
     output       TEXT,
     error        TEXT,
+    prev_hash    TEXT,
+    hash         TEXT,
     PRIMARY KEY (run_id, seq),
     FOREIGN KEY (run_id) REFERENCES runs(id)
 );
@@ -44,23 +58,86 @@ CREATE INDEX IF NOT EXISTS idx_steps_run ON steps(run_id);
 """
 
 
+def _canonical_payload(
+    run_id: str,
+    seq: int,
+    action: str,
+    type_: str | None,
+    status: str,
+    attempts: int,
+    started_at: float | None,
+    finished_at: float | None,
+    output_text: str | None,
+    error: str | None,
+) -> str:
+    """Deterministic serialization of the immutable fields of one step.
+
+    The same bytes must be produced at write time and at verify time, so this
+    hashes the *stored* representation of ``output`` (its JSON text), never a
+    re-encoded Python object.
+    """
+    return json.dumps(
+        {
+            "run_id": run_id,
+            "seq": seq,
+            "action": action,
+            "type": type_,
+            "status": status,
+            "attempts": attempts,
+            "started_at": started_at,
+            "finished_at": finished_at,
+            "output": output_text,
+            "error": error,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        default=str,
+    )
+
+
+def _hash_link(prev_hash: str, payload: str) -> str:
+    return hashlib.sha256(f"{prev_hash}\n{payload}".encode("utf-8")).hexdigest()
+
+
 class RunStore:
     def __init__(self, path: str = ":memory:") -> None:
         self.path = path
         self._conn = sqlite3.connect(path)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(_SCHEMA)
+        self._migrate()
         self._conn.commit()
+
+    def _migrate(self) -> None:
+        """Add hash-chain columns to stores created before they existed."""
+        run_cols = {row["name"] for row in self._conn.execute("PRAGMA table_info(runs)")}
+        if "chain_head" not in run_cols:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN chain_head TEXT")
+        step_cols = {row["name"] for row in self._conn.execute("PRAGMA table_info(steps)")}
+        if "prev_hash" not in step_cols:
+            self._conn.execute("ALTER TABLE steps ADD COLUMN prev_hash TEXT")
+        if "hash" not in step_cols:
+            self._conn.execute("ALTER TABLE steps ADD COLUMN hash TEXT")
 
     # -- writes ------------------------------------------------------------ #
     def start_run(self, runbook: str, goal: str = "") -> str:
         run_id = uuid.uuid4().hex[:12]
         self._conn.execute(
-            "INSERT INTO runs (id, runbook, goal, status, started_at) VALUES (?,?,?,?,?)",
-            (run_id, runbook, goal, "running", time.time()),
+            "INSERT INTO runs (id, runbook, goal, status, started_at, chain_head) "
+            "VALUES (?,?,?,?,?,?)",
+            (run_id, runbook, goal, "running", time.time(), GENESIS_HASH),
         )
         self._conn.commit()
         return run_id
+
+    def _prev_hash(self, run_id: str) -> str:
+        row = self._conn.execute(
+            "SELECT hash FROM steps WHERE run_id=? ORDER BY seq DESC LIMIT 1",
+            (run_id,),
+        ).fetchone()
+        if row is None or row["hash"] is None:
+            return GENESIS_HASH
+        return row["hash"]
 
     def record_step(
         self,
@@ -74,11 +151,19 @@ class RunStore:
         finished_at: float | None = None,
         output: Any = None,
         error: str | None = None,
-    ) -> None:
+    ) -> str:
+        output_text = json.dumps(output) if output is not None else None
+        prev_hash = self._prev_hash(run_id)
+        payload = _canonical_payload(
+            run_id, seq, action, type, status, attempts,
+            started_at, finished_at, output_text, error,
+        )
+        link_hash = _hash_link(prev_hash, payload)
         self._conn.execute(
             """INSERT OR REPLACE INTO steps
-               (run_id, seq, action, type, status, attempts, started_at, finished_at, output, error)
-               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+               (run_id, seq, action, type, status, attempts, started_at, finished_at,
+                output, error, prev_hash, hash)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 run_id,
                 seq,
@@ -88,11 +173,19 @@ class RunStore:
                 attempts,
                 started_at,
                 finished_at,
-                json.dumps(output) if output is not None else None,
+                output_text,
                 error,
+                prev_hash,
+                link_hash,
             ),
         )
+        # The run's chain head advances to the latest link so the run row itself
+        # seals the whole sequence.
+        self._conn.execute(
+            "UPDATE runs SET chain_head=? WHERE id=?", (link_hash, run_id)
+        )
         self._conn.commit()
+        return link_hash
 
     def finish_run(self, run_id: str, status: str) -> None:
         self._conn.execute(
@@ -100,6 +193,72 @@ class RunStore:
             (status, time.time(), run_id),
         )
         self._conn.commit()
+
+    # -- integrity --------------------------------------------------------- #
+    def verify_chain(self, run_id: str) -> dict | None:
+        """Recompute the per-run hash chain and report whether it is intact.
+
+        Returns ``None`` if the run does not exist. Otherwise a dict::
+
+            {
+              "run_id": ...,
+              "ok": bool,            # chain intact AND sealed by runs.chain_head
+              "steps": int,
+              "head": "<sha256>",    # recomputed head of the chain
+              "sealed_head": "...",  # head recorded on the run row
+              "broken_at": int|None, # seq of the first tampered/relinked step
+              "reason": str,         # human-readable verdict
+            }
+        """
+        run = self._conn.execute(
+            "SELECT chain_head FROM runs WHERE id=?", (run_id,)
+        ).fetchone()
+        if run is None:
+            return None
+        rows = self._conn.execute(
+            "SELECT * FROM steps WHERE run_id=? ORDER BY seq", (run_id,)
+        ).fetchall()
+
+        prev = GENESIS_HASH
+        broken_at: int | None = None
+        reason = "intact"
+        for row in rows:
+            payload = _canonical_payload(
+                run_id,
+                row["seq"],
+                row["action"],
+                row["type"],
+                row["status"],
+                row["attempts"],
+                row["started_at"],
+                row["finished_at"],
+                row["output"],
+                row["error"],
+            )
+            expected = _hash_link(prev, payload)
+            if row["prev_hash"] != prev:
+                broken_at = row["seq"]
+                reason = f"step {row['seq']} prev_hash does not link to step {row['seq'] - 1}"
+                break
+            if row["hash"] != expected:
+                broken_at = row["seq"]
+                reason = f"step {row['seq']} contents were altered after recording"
+                break
+            prev = row["hash"]
+
+        sealed_head = run["chain_head"]
+        ok = broken_at is None and prev == sealed_head
+        if broken_at is None and not ok:
+            reason = "chain head recorded on the run does not match the steps"
+        return {
+            "run_id": run_id,
+            "ok": ok,
+            "steps": len(rows),
+            "head": prev,
+            "sealed_head": sealed_head,
+            "broken_at": broken_at,
+            "reason": reason if not ok else "intact",
+        }
 
     # -- reads ------------------------------------------------------------- #
     def list_runs(self, status: str | None = None, limit: int = 50) -> list[dict]:
@@ -114,7 +273,7 @@ class RunStore:
             )
         return [self._run_row(row) for row in cur.fetchall()]
 
-    def get_run(self, run_id: str) -> dict | None:
+    def get_run(self, run_id: str, *, verify: bool = True) -> dict | None:
         row = self._conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
         if row is None:
             return None
@@ -123,6 +282,8 @@ class RunStore:
             "SELECT * FROM steps WHERE run_id=? ORDER BY seq", (run_id,)
         ).fetchall()
         run["steps"] = [self._step_row(s) for s in steps]
+        if verify:
+            run["integrity"] = self.verify_chain(run_id)
         return run
 
     def stats(self) -> dict:

@@ -91,6 +91,17 @@ def _step_row(step: dict) -> str:
     )
 
 
+def _integrity_badge(run: dict) -> str:
+    integrity = run.get("integrity")
+    if not integrity:
+        return ""
+    if integrity.get("ok"):
+        title = f"Hash chain verified · head {integrity.get('head', '')[:16]}…"
+        return f'<span class="badge passed" title="{_esc(title)}">verified</span>'
+    detail = integrity.get("reason", "chain broken")
+    return f'<span class="badge failed" title="{_esc(detail)}">tampered</span>'
+
+
 def _run_block(run: dict) -> str:
     steps_html = "".join(_step_row(s) for s in run.get("steps", []))
     goal = f'<span style="color:var(--muted)">{_esc(run["goal"])}</span>' if run.get("goal") else ""
@@ -98,6 +109,7 @@ def _run_block(run: dict) -> str:
         "<details>"
         "<summary>"
         f"{_badge(run['status'])}"
+        f"{_integrity_badge(run)}"
         f'<code class="mono">{_esc(run["id"])}</code>'
         f"<strong>{_esc(run['runbook'])}</strong>"
         f'<span style="color:var(--muted)">{_dur(run.get("duration_s"))}</span>'

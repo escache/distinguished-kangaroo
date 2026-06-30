@@ -395,6 +395,18 @@ def _runs_stats(ctx: AdminContext, _params: dict) -> dict:
         store.close()
 
 
+def _runs_verify(ctx: AdminContext, params: dict) -> dict:
+    store = RunStore(ctx.store_abs)
+    try:
+        result = store.verify_chain(params["id"])
+        if result is None:
+            return {"error": f"no run {params['id']!r}", "exit_code": 1}
+        result["exit_code"] = 0 if result["ok"] else 1
+        return result
+    finally:
+        store.close()
+
+
 def _runs_export(ctx: AdminContext, params: dict) -> dict:
     store = RunStore(ctx.store_abs)
     try:
@@ -635,6 +647,13 @@ def _register_all() -> None:
             _runs_get,
         ),
         ("runs.stats", "runs", "Aggregate run statistics", [], _runs_stats),
+        (
+            "runs.verify",
+            "runs",
+            "Verify the tamper-evident hash chain of a run",
+            [ActionParam("id", "string", "Run id", True)],
+            _runs_verify,
+        ),
         (
             "runs.export",
             "runs",

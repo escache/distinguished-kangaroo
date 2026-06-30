@@ -33,7 +33,12 @@ from .scaffold import write_package
 from .admin.executor import AdminContext, execute
 from .admin.registry import action_catalog, domains, list_actions
 from .spec_loader import load_spec as _load_spec
-from .verbosity import effective_verbosity, print_action_outcomes, verbosity_parent
+from .verbosity import (
+    effective_verbosity,
+    print_action_outcomes,
+    print_runbook_header,
+    verbosity_parent,
+)
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:
@@ -406,6 +411,21 @@ def _cmd_runs(args: argparse.Namespace) -> int:
                 handle.write(text + "\n")
             print(f"Wrote audit report to {export_path}")
             return 0
+        if args.verify and args.id:
+            result = store.verify_chain(args.id)
+            if result is None:
+                print(f"No run {args.id!r} in {args.store}", file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(result, indent=2))
+            elif result["ok"]:
+                print(f"VERIFIED  run {args.id}  ({result['steps']} steps)")
+                print(f"  sealed head: {result['head']}")
+            else:
+                print(f"TAMPERED  run {args.id}: {result['reason']}", file=sys.stderr)
+                if result["broken_at"] is not None:
+                    print(f"  first broken step: seq {result['broken_at']}", file=sys.stderr)
+            return 0 if result["ok"] else 1
         if args.id:
             run = store.get_run(args.id)
             if not run:
@@ -417,6 +437,10 @@ def _cmd_runs(args: argparse.Namespace) -> int:
             dur = run.get("duration_s")
             print(f"Run {run['id']}  runbook={run['runbook']}  status={run['status']}", end="")
             print(f"  duration={dur}s" if dur is not None else "")
+            integrity = run.get("integrity") or {}
+            if integrity:
+                verdict = "VERIFIED" if integrity.get("ok") else f"TAMPERED ({integrity.get('reason')})"
+                print(f"Integrity: {verdict}")
             if run.get("goal"):
                 print(f"Goal: {run['goal']}")
             for step in run.get("steps", []):
@@ -758,6 +782,11 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_runs.add_argument("--status", help="Filter list by status (running/passed/failed).")
     p_runs.add_argument("--limit", type=int, default=50, help="Max runs to list.")
     p_runs.add_argument("--stats", action="store_true", help="Show aggregate stats.")
+    p_runs.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify the tamper-evident hash chain for --id.",
+    )
     p_runs.add_argument("--json", action="store_true", help="JSON output (with --id).")
     p_runs.add_argument(
         "--export",

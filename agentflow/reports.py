@@ -18,6 +18,19 @@ def _ts(epoch: float | None) -> str:
     return datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
+def _integrity_line(run: dict[str, Any]) -> str:
+    integrity = run.get("integrity")
+    head = run.get("chain_head")
+    if not integrity:
+        return f"- **Integrity:** chain head `{head or '—'}`"
+    if integrity.get("ok"):
+        return f"- **Integrity:** ✅ VERIFIED · sealed head `{integrity.get('head', '—')}`"
+    detail = integrity.get("reason", "chain broken")
+    broken = integrity.get("broken_at")
+    where = f" (step {broken})" if broken is not None else ""
+    return f"- **Integrity:** ❌ TAMPERED{where} — {detail}"
+
+
 def run_to_markdown(run: dict[str, Any]) -> str:
     lines = [
         f"# Run audit report: `{run.get('id', '?')}`",
@@ -28,6 +41,7 @@ def run_to_markdown(run: dict[str, Any]) -> str:
         f"- **Started:** {_ts(run.get('started_at'))}",
         f"- **Finished:** {_ts(run.get('finished_at'))}",
         f"- **Duration:** {run.get('duration_s', '—')}s",
+        _integrity_line(run),
         "",
         "## Steps",
         "",
