@@ -119,6 +119,9 @@ No third-party runtime dependencies (Python 3.10+).
 See [`docs/CLI.md`](docs/CLI.md) for the **command book** — every command with a
 real, captured example outcome.
 
+**AgentFlow language (``.af``):** a small DSL for verified action graphs. See
+[`docs/LANGUAGE.md`](docs/LANGUAGE.md) and run `python3 -m agentflow harness examples/deploy.af`.
+
 ```bash
 # Parse / inspect
 python -m agentflow parse specs/life_framework.txt -o spec.toml

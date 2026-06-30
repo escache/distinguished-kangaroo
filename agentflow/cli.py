@@ -42,7 +42,9 @@ from .verbosity import (
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:
-    if args.input.endswith(".toml"):
+    if args.input.endswith(".af"):
+        spec = _load_spec(args.input)
+    elif args.input.endswith(".toml"):
         spec = _load_spec(args.input)
     else:
         spec = parse_file(args.input)
@@ -239,10 +241,22 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
 
 
 def _cmd_harness(args: argparse.Namespace) -> int:
-    spec = _load_spec(args.input)
     verbosity = effective_verbosity(args, base=1)
+    guard = None
+    registry = None
+    if args.input.endswith(".af"):
+        from .af_compile import compile_file
+
+        bundle = compile_file(args.input)
+        spec = bundle.spec
+        registry = bundle.registry
+        guard = bundle.guard
+    else:
+        spec = _load_spec(args.input)
     harness = Harness(
         spec,
+        registry=registry,
+        guard=guard,
         max_attempts=args.max_attempts,
         stop_on_failure=not args.keep_going,
     )
@@ -664,7 +678,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_env.set_defaults(func=_cmd_env, config=cfg)
 
     p_parse = sub.add_parser("parse", help="Parse notes/JSON into a structured spec.")
-    p_parse.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
+    p_parse.add_argument("input", help="Path to .af, notes (.txt), or spec (.toml).")
     p_parse.add_argument("-o", "--output", help="Write spec JSON here instead of stdout.")
     p_parse.set_defaults(func=_cmd_parse)
 
@@ -715,7 +729,7 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_harness = sub.add_parser(
         "harness", parents=[vflags], help="Execute process functions over a flow or the dependency DAG."
     )
-    p_harness.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
+    p_harness.add_argument("input", help="Path to .af, notes (.txt), or spec (.toml).")
     p_harness.add_argument("--flow", help="Name of a single flow to run (e.g. flow_001).")
     p_harness.add_argument(
         "--dag", action="store_true", help="Run every component in dependency order."
