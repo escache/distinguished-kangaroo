@@ -1,0 +1,686 @@
+[+] Loaded 82 known solved private keys for bias modeling.
+
+[keep-trying] budget=900s workers=4
+
+[round 1] strategies=['anchor'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : anchor
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=58,422/s best_score=17.6 orbit_tail=1695
+[progress] checked=200,000 rate=58,077/s best_score=17.6 orbit_tail=1343
+[progress] checked=300,000 rate=61,110/s best_score=17.6 orbit_tail=991
+[progress] checked=400,000 rate=67,723/s best_score=17.6 orbit_tail=639
+[progress] checked=500,000 rate=70,472/s best_score=17.6 orbit_tail=287
+[progress] checked=600,000 rate=75,032/s best_score=17.6 orbit_tail=1983
+[progress] checked=700,000 rate=78,632/s best_score=17.6 orbit_tail=1631
+[progress] checked=800,000 rate=80,574/s best_score=17.6 orbit_tail=1279
+[progress] checked=900,000 rate=80,934/s best_score=17.6 orbit_tail=927
+[progress] checked=1,000,000 rate=81,739/s best_score=17.6 orbit_tail=575
+[progress] checked=1,100,000 rate=82,145/s best_score=17.6 orbit_tail=223
+[progress] checked=1,200,000 rate=82,750/s best_score=17.6 orbit_tail=1919
+[progress] checked=1,300,000 rate=82,599/s best_score=17.6 orbit_tail=1567
+[progress] checked=1,400,000 rate=81,666/s best_score=17.6 orbit_tail=1215
+[progress] checked=1,500,000 rate=79,368/s best_score=17.6 orbit_tail=863
+[progress] checked=1,600,000 rate=77,448/s best_score=17.6 orbit_tail=511
+[progress] checked=1,700,000 rate=77,145/s best_score=17.6 orbit_tail=159
+[progress] checked=1,800,000 rate=76,127/s best_score=17.6 orbit_tail=1855
+[progress] checked=1,900,000 rate=77,165/s best_score=17.6 orbit_tail=1503
+[progress] checked=2,000,000 rate=77,463/s best_score=17.6 orbit_tail=1151
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~250
+Elapsed           : 25.90s (77,234 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 17.6
+Best candidate    : 0x79ee88686c3e086628
+Best address      : 1P2CkCHp5PpzTTbm2ZPBPNyL6TqVus67L3
+
+[round 2] strategies=['xor_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : xor_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,681/s best_score=18.6 orbit_tail=119945
+[progress] checked=200,000 rate=14,438/s best_score=18.6 orbit_tail=219945
+[progress] checked=300,000 rate=14,436/s best_score=18.6 orbit_tail=319945
+[progress] checked=400,000 rate=14,408/s best_score=18.6 orbit_tail=419945
+[progress] checked=500,000 rate=14,385/s best_score=18.6 orbit_tail=519945
+[progress] checked=600,000 rate=14,380/s best_score=18.6 orbit_tail=619945
+[progress] checked=700,000 rate=14,386/s best_score=18.6 orbit_tail=719945
+[progress] checked=800,000 rate=14,417/s best_score=18.6 orbit_tail=819945
+[progress] checked=900,000 rate=14,419/s best_score=18.6 orbit_tail=919945
+[progress] checked=1,000,000 rate=14,375/s best_score=18.6 orbit_tail=1019945
+[progress] checked=1,100,000 rate=14,381/s best_score=18.6 orbit_tail=1119945
+[progress] checked=1,200,000 rate=14,364/s best_score=18.6 orbit_tail=1219945
+[progress] checked=1,300,000 rate=14,379/s best_score=18.6 orbit_tail=1319945
+[progress] checked=1,400,000 rate=14,386/s best_score=18.6 orbit_tail=1419945
+[progress] checked=1,500,000 rate=14,382/s best_score=18.6 orbit_tail=1519945
+[progress] checked=1,600,000 rate=14,369/s best_score=18.6 orbit_tail=1619945
+[progress] checked=1,700,000 rate=14,363/s best_score=18.6 orbit_tail=1719945
+[progress] checked=1,800,000 rate=14,363/s best_score=18.6 orbit_tail=1819945
+[progress] checked=1,900,000 rate=14,367/s best_score=18.6 orbit_tail=1919945
+[progress] checked=2,000,000 rate=14,366/s best_score=18.6 orbit_tail=2019945
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~3,998,080
+Elapsed           : 139.32s (14,355 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x50b658ec16d8372df8
+Best address      : 1Q81GKqa7gtTCNT5eQ9p4gMh7v4ajSu8nz
+
+[round 3] strategies=['known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=62,624/s best_score=18.6 orbit_tail=129918
+[progress] checked=200,000 rate=70,811/s best_score=18.6 orbit_tail=229918
+[progress] checked=300,000 rate=76,530/s best_score=18.6 orbit_tail=329918
+[progress] checked=400,000 rate=70,618/s best_score=18.6 orbit_tail=429918
+[progress] checked=500,000 rate=67,529/s best_score=18.6 orbit_tail=529918
+[progress] checked=600,000 rate=65,379/s best_score=18.6 orbit_tail=629918
+[progress] checked=700,000 rate=64,881/s best_score=18.6 orbit_tail=729918
+[progress] checked=800,000 rate=65,716/s best_score=18.6 orbit_tail=829918
+[progress] checked=900,000 rate=67,250/s best_score=18.6 orbit_tail=929918
+[progress] checked=1,000,000 rate=68,975/s best_score=18.6 orbit_tail=1029918
+[progress] checked=1,100,000 rate=70,231/s best_score=18.6 orbit_tail=1129918
+[progress] checked=1,200,000 rate=71,343/s best_score=18.6 orbit_tail=1229918
+[progress] checked=1,300,000 rate=72,691/s best_score=18.6 orbit_tail=1329918
+[progress] checked=1,400,000 rate=72,506/s best_score=18.6 orbit_tail=1429918
+[progress] checked=1,500,000 rate=71,283/s best_score=18.6 orbit_tail=1529918
+[progress] checked=1,600,000 rate=72,102/s best_score=18.6 orbit_tail=1629918
+[progress] checked=1,700,000 rate=72,945/s best_score=18.6 orbit_tail=1729918
+[progress] checked=1,800,000 rate=73,922/s best_score=18.6 orbit_tail=1829918
+[progress] checked=1,900,000 rate=74,324/s best_score=18.6 orbit_tail=1929918
+[progress] checked=2,000,000 rate=75,142/s best_score=18.6 orbit_tail=2029918
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~11,613
+Elapsed           : 26.64s (75,075 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x372a06e93af49f7540
+Best address      : 157Ud8riFtBgMo43P3ERon8LcEHkoYTavB
+
+[round 4] strategies=['orbit', 'anchor', 'xor_mix', 'known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit, anchor, xor_mix, known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=53,313/s best_score=18.6 orbit_tail=40311
+[progress] checked=200,000 rate=49,544/s best_score=18.6 orbit_tail=40731
+[progress] checked=300,000 rate=48,173/s best_score=18.6 orbit_tail=41150
+[progress] checked=400,000 rate=48,421/s best_score=18.6 orbit_tail=41569
+[progress] checked=500,000 rate=52,019/s best_score=18.6 orbit_tail=1534
+[progress] checked=600,000 rate=55,729/s best_score=18.6 orbit_tail=1182
+[progress] checked=700,000 rate=57,696/s best_score=18.6 orbit_tail=830
+[progress] checked=800,000 rate=57,640/s best_score=18.6 orbit_tail=478
+[progress] checked=900,000 rate=57,522/s best_score=18.6 orbit_tail=126
+[progress] checked=1,000,000 rate=57,441/s best_score=18.6 orbit_tail=1822
+[progress] checked=1,100,000 rate=57,422/s best_score=18.6 orbit_tail=1470
+[progress] checked=1,200,000 rate=57,445/s best_score=18.6 orbit_tail=1118
+[progress] checked=1,300,000 rate=57,483/s best_score=18.6 orbit_tail=766
+[progress] checked=1,400,000 rate=58,482/s best_score=18.6 orbit_tail=414
+[progress] checked=1,500,000 rate=59,836/s best_score=18.6 orbit_tail=62
+[progress] checked=1,600,000 rate=60,581/s best_score=18.6 orbit_tail=1758
+[progress] checked=1,700,000 rate=61,886/s best_score=18.6 orbit_tail=1406
+[progress] checked=1,800,000 rate=62,719/s best_score=18.6 orbit_tail=1054
+[progress] checked=1,900,000 rate=63,699/s best_score=18.6 orbit_tail=702
+[progress] checked=2,000,000 rate=64,374/s best_score=18.6 orbit_tail=350
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~7,049
+Elapsed           : 31.09s (64,339 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x7e3f79b77b0b175324
+Best address      : 13Uq7Sr4r555QQ2nZMEiHqKFpi3cdoBsSD
+
+[round 5] strategies=['orbit'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,273/s best_score=18.6 orbit_tail=50284
+[progress] checked=200,000 rate=14,299/s best_score=18.6 orbit_tail=50703
+[progress] checked=300,000 rate=14,198/s best_score=18.6 orbit_tail=51123
+[progress] checked=400,000 rate=14,212/s best_score=18.6 orbit_tail=51542
+
+Not solved.
+Checked keys      : 488,256
+Address verifies  : ~974,656
+Elapsed           : 34.59s (14,115 keys/s)
+Space coverage    : 4.136e-16 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x7d669a5a445e6baa98
+Best address      : 1EW2F9Dah4fbCnttRQAExWd2eS9r7Hsz9F
+
+[round 6] strategies=['anchor'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : anchor
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=56,453/s best_score=17.6 orbit_tail=1695
+[progress] checked=200,000 rate=56,858/s best_score=17.6 orbit_tail=1343
+[progress] checked=300,000 rate=57,276/s best_score=17.6 orbit_tail=991
+[progress] checked=400,000 rate=57,079/s best_score=17.6 orbit_tail=639
+[progress] checked=500,000 rate=57,100/s best_score=17.6 orbit_tail=287
+[progress] checked=600,000 rate=56,886/s best_score=17.6 orbit_tail=1983
+[progress] checked=700,000 rate=56,868/s best_score=17.6 orbit_tail=1631
+[progress] checked=800,000 rate=56,927/s best_score=17.6 orbit_tail=1279
+[progress] checked=900,000 rate=57,935/s best_score=17.6 orbit_tail=927
+[progress] checked=1,000,000 rate=59,854/s best_score=17.6 orbit_tail=575
+[progress] checked=1,100,000 rate=62,151/s best_score=17.6 orbit_tail=223
+[progress] checked=1,200,000 rate=63,454/s best_score=17.6 orbit_tail=1919
+[progress] checked=1,300,000 rate=64,923/s best_score=17.6 orbit_tail=1567
+[progress] checked=1,400,000 rate=66,313/s best_score=17.6 orbit_tail=1215
+[progress] checked=1,500,000 rate=67,583/s best_score=17.6 orbit_tail=863
+[progress] checked=1,600,000 rate=68,910/s best_score=17.6 orbit_tail=511
+[progress] checked=1,700,000 rate=69,676/s best_score=17.6 orbit_tail=159
+[progress] checked=1,800,000 rate=70,354/s best_score=17.6 orbit_tail=1855
+[progress] checked=1,900,000 rate=71,313/s best_score=17.6 orbit_tail=1503
+[progress] checked=2,000,000 rate=72,153/s best_score=17.6 orbit_tail=1151
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~250
+Elapsed           : 27.75s (72,060 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 17.6
+Best candidate    : 0x79ee88686c3ed73af0
+Best address      : 1PXR78S2Gj3q68rMn2zakF32r65Y1mBJMr
+
+[round 7] strategies=['xor_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : xor_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=70,909/s best_score=18.6 orbit_tail=169810
+[progress] checked=200,000 rate=75,901/s best_score=18.6 orbit_tail=269810
+[progress] checked=300,000 rate=77,496/s best_score=18.6 orbit_tail=369810
+[progress] checked=400,000 rate=80,647/s best_score=18.6 orbit_tail=469810
+[progress] checked=500,000 rate=80,423/s best_score=18.6 orbit_tail=569810
+[progress] checked=600,000 rate=80,378/s best_score=18.6 orbit_tail=669810
+[progress] checked=700,000 rate=80,082/s best_score=18.6 orbit_tail=769810
+[progress] checked=800,000 rate=77,471/s best_score=18.6 orbit_tail=869810
+[progress] checked=900,000 rate=77,329/s best_score=18.6 orbit_tail=969810
+[progress] checked=1,000,000 rate=77,681/s best_score=18.6 orbit_tail=1069810
+[progress] checked=1,100,000 rate=77,415/s best_score=18.6 orbit_tail=1169810
+[progress] checked=1,200,000 rate=74,707/s best_score=18.6 orbit_tail=1269810
+[progress] checked=1,300,000 rate=72,534/s best_score=18.6 orbit_tail=1369810
+[progress] checked=1,400,000 rate=70,604/s best_score=18.6 orbit_tail=1469810
+[progress] checked=1,500,000 rate=69,577/s best_score=18.6 orbit_tail=1569810
+[progress] checked=1,600,000 rate=70,178/s best_score=18.6 orbit_tail=1669810
+[progress] checked=1,700,000 rate=70,912/s best_score=18.6 orbit_tail=1769810
+[progress] checked=1,800,000 rate=71,148/s best_score=18.6 orbit_tail=1869810
+[progress] checked=1,900,000 rate=72,023/s best_score=18.6 orbit_tail=1969810
+[progress] checked=2,000,000 rate=71,983/s best_score=18.6 orbit_tail=2069810
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~34,687
+Elapsed           : 27.80s (71,943 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x7c7ea0980545e34f2a
+Best address      : 1BwefizxQ5FCtA36hAwr8hxbPT3QPPEqAD
+
+[round 8] strategies=['known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,231/s best_score=18.6 orbit_tail=179783
+[progress] checked=200,000 rate=14,279/s best_score=18.6 orbit_tail=279783
+[progress] checked=300,000 rate=14,342/s best_score=18.6 orbit_tail=379783
+[progress] checked=400,000 rate=14,335/s best_score=18.6 orbit_tail=479783
+[progress] checked=500,000 rate=14,401/s best_score=18.6 orbit_tail=579783
+[progress] checked=600,000 rate=14,401/s best_score=18.6 orbit_tail=679783
+[progress] checked=700,000 rate=14,374/s best_score=18.6 orbit_tail=779783
+[progress] checked=800,000 rate=14,390/s best_score=18.6 orbit_tail=879783
+[progress] checked=900,000 rate=14,407/s best_score=18.6 orbit_tail=979783
+[progress] checked=1,000,000 rate=14,404/s best_score=18.6 orbit_tail=1079783
+[progress] checked=1,100,000 rate=14,421/s best_score=18.6 orbit_tail=1179783
+[progress] checked=1,200,000 rate=14,408/s best_score=18.6 orbit_tail=1279783
+[progress] checked=1,300,000 rate=14,419/s best_score=18.6 orbit_tail=1379783
+[progress] checked=1,400,000 rate=14,415/s best_score=18.6 orbit_tail=1479783
+[progress] checked=1,500,000 rate=14,423/s best_score=18.6 orbit_tail=1579783
+[progress] checked=1,600,000 rate=14,421/s best_score=18.6 orbit_tail=1679783
+[progress] checked=1,700,000 rate=14,414/s best_score=18.6 orbit_tail=1779783
+[progress] checked=1,800,000 rate=14,402/s best_score=18.6 orbit_tail=1879783
+[progress] checked=1,900,000 rate=14,393/s best_score=18.6 orbit_tail=1979783
+[progress] checked=2,000,000 rate=14,386/s best_score=18.6 orbit_tail=2079783
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~3,998,080
+Elapsed           : 139.12s (14,376 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x414e10b51d18165d62
+Best address      : 1MdNK3HsuRkyMyWvaqaR1Zi8ainbxAFKJ1
+
+[round 9] strategies=['orbit', 'anchor', 'xor_mix', 'known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit, anchor, xor_mix, known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=58,559/s best_score=18.6 orbit_tail=90176
+[progress] checked=200,000 rate=63,053/s best_score=18.6 orbit_tail=90595
+[progress] checked=300,000 rate=64,391/s best_score=18.6 orbit_tail=91015
+[progress] checked=400,000 rate=66,112/s best_score=18.6 orbit_tail=91434
+[progress] checked=500,000 rate=67,103/s best_score=18.6 orbit_tail=1523
+[progress] checked=600,000 rate=67,490/s best_score=18.6 orbit_tail=1171
+[progress] checked=700,000 rate=69,100/s best_score=18.6 orbit_tail=819
+[progress] checked=800,000 rate=70,800/s best_score=18.6 orbit_tail=467
+[progress] checked=900,000 rate=71,940/s best_score=18.6 orbit_tail=115
+[progress] checked=1,000,000 rate=73,625/s best_score=18.6 orbit_tail=1811
+[progress] checked=1,100,000 rate=75,467/s best_score=18.6 orbit_tail=1459
+[progress] checked=1,200,000 rate=76,924/s best_score=18.6 orbit_tail=1107
+[progress] checked=1,300,000 rate=74,880/s best_score=18.6 orbit_tail=755
+[progress] checked=1,400,000 rate=73,235/s best_score=18.6 orbit_tail=403
+[progress] checked=1,500,000 rate=71,806/s best_score=18.6 orbit_tail=51
+[progress] checked=1,600,000 rate=72,629/s best_score=18.6 orbit_tail=1747
+[progress] checked=1,700,000 rate=72,999/s best_score=18.6 orbit_tail=1395
+[progress] checked=1,800,000 rate=74,152/s best_score=18.6 orbit_tail=1043
+[progress] checked=1,900,000 rate=74,690/s best_score=18.6 orbit_tail=691
+[progress] checked=2,000,000 rate=75,218/s best_score=18.6 orbit_tail=339
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~7,026
+Elapsed           : 26.60s (75,178 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x58c94b4ead283dd33a
+Best address      : 12vZXQ28W9mukd5wPA5DLVetgnPz7RCfKA
+
+[round 10] strategies=['orbit'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=50,609/s best_score=18.6 orbit_tail=100149
+[progress] checked=200,000 rate=48,443/s best_score=18.6 orbit_tail=100569
+[progress] checked=300,000 rate=49,122/s best_score=18.6 orbit_tail=100988
+[progress] checked=400,000 rate=50,050/s best_score=18.6 orbit_tail=101408
+
+Not solved.
+Checked keys      : 488,220
+Address verifies  : ~6,487
+Elapsed           : 9.30s (52,480 keys/s)
+Space coverage    : 4.135e-16 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x3cc6bdd4a8232b868
+Best address      : 1CXSun5V1R8drMMwd8Q16up2rUxka37efd
+
+[round 11] strategies=['anchor'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : anchor
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,239/s best_score=17.6 orbit_tail=1695
+[progress] checked=200,000 rate=14,427/s best_score=17.6 orbit_tail=1343
+[progress] checked=300,000 rate=14,514/s best_score=17.6 orbit_tail=991
+[progress] checked=400,000 rate=14,565/s best_score=17.6 orbit_tail=639
+[progress] checked=500,000 rate=14,582/s best_score=17.6 orbit_tail=287
+[progress] checked=600,000 rate=14,557/s best_score=17.6 orbit_tail=1983
+[progress] checked=700,000 rate=14,549/s best_score=17.6 orbit_tail=1631
+[progress] checked=800,000 rate=14,545/s best_score=17.6 orbit_tail=1279
+[progress] checked=900,000 rate=14,510/s best_score=17.6 orbit_tail=927
+[progress] checked=1,000,000 rate=14,522/s best_score=17.6 orbit_tail=575
+[progress] checked=1,100,000 rate=14,521/s best_score=17.6 orbit_tail=223
+[progress] checked=1,200,000 rate=14,517/s best_score=17.6 orbit_tail=1919
+[progress] checked=1,300,000 rate=14,506/s best_score=17.6 orbit_tail=1567
+[progress] checked=1,400,000 rate=14,524/s best_score=17.6 orbit_tail=1215
+[progress] checked=1,500,000 rate=14,520/s best_score=17.6 orbit_tail=863
+[progress] checked=1,600,000 rate=14,508/s best_score=17.6 orbit_tail=511
+[progress] checked=1,700,000 rate=14,512/s best_score=17.6 orbit_tail=159
+[progress] checked=1,800,000 rate=14,506/s best_score=17.6 orbit_tail=1855
+[progress] checked=1,900,000 rate=14,507/s best_score=17.6 orbit_tail=1503
+[progress] checked=2,000,000 rate=14,503/s best_score=17.6 orbit_tail=1151
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~3,998,080
+Elapsed           : 138.03s (14,489 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 17.6
+Best candidate    : 0x68ee8869beea8f88f0
+Best address      : 1DXo4UFXNMvqTzFaxqmXzvMLiitGiW3kxj
+
+[round 12] strategies=['xor_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : xor_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=71,117/s best_score=18.6 orbit_tail=219675
+[progress] checked=200,000 rate=76,084/s best_score=18.6 orbit_tail=319675
+[progress] checked=300,000 rate=79,106/s best_score=18.6 orbit_tail=419675
+[progress] checked=400,000 rate=76,184/s best_score=18.6 orbit_tail=519675
+[progress] checked=500,000 rate=73,736/s best_score=18.6 orbit_tail=619675
+[progress] checked=600,000 rate=71,317/s best_score=18.6 orbit_tail=719675
+[progress] checked=700,000 rate=70,503/s best_score=18.6 orbit_tail=819675
+[progress] checked=800,000 rate=71,331/s best_score=18.6 orbit_tail=919675
+[progress] checked=900,000 rate=71,436/s best_score=18.6 orbit_tail=1019675
+[progress] checked=1,000,000 rate=73,425/s best_score=18.6 orbit_tail=1119675
+[progress] checked=1,100,000 rate=75,143/s best_score=18.6 orbit_tail=1219675
+[progress] checked=1,200,000 rate=76,011/s best_score=18.6 orbit_tail=1319675
+[progress] checked=1,300,000 rate=76,376/s best_score=18.6 orbit_tail=1419675
+[progress] checked=1,400,000 rate=76,486/s best_score=18.6 orbit_tail=1519675
+[progress] checked=1,500,000 rate=75,696/s best_score=18.6 orbit_tail=1619675
+[progress] checked=1,600,000 rate=75,626/s best_score=18.6 orbit_tail=1719675
+[progress] checked=1,700,000 rate=75,787/s best_score=18.6 orbit_tail=1819675
+[progress] checked=1,800,000 rate=75,922/s best_score=18.6 orbit_tail=1919675
+[progress] checked=1,900,000 rate=76,139/s best_score=18.6 orbit_tail=2019675
+[progress] checked=2,000,000 rate=76,359/s best_score=18.6 orbit_tail=2119675
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~34,652
+Elapsed           : 26.20s (76,325 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x53a9a15611c04a8188
+Best address      : 15Wdo6srNGaJR5c13V6AFdxdXw9kaWdD5y
+
+[round 13] strategies=['known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=93,246/s best_score=18.6 orbit_tail=229648
+[progress] checked=200,000 rate=77,325/s best_score=18.6 orbit_tail=329648
+[progress] checked=300,000 rate=74,829/s best_score=18.6 orbit_tail=429648
+[progress] checked=400,000 rate=78,366/s best_score=18.6 orbit_tail=529648
+[progress] checked=500,000 rate=79,836/s best_score=18.6 orbit_tail=629648
+[progress] checked=600,000 rate=81,098/s best_score=18.6 orbit_tail=729648
+[progress] checked=700,000 rate=80,671/s best_score=18.6 orbit_tail=829648
+[progress] checked=800,000 rate=76,750/s best_score=18.6 orbit_tail=929648
+[progress] checked=900,000 rate=74,109/s best_score=18.6 orbit_tail=1029648
+[progress] checked=1,000,000 rate=75,505/s best_score=18.6 orbit_tail=1129648
+[progress] checked=1,100,000 rate=75,593/s best_score=18.6 orbit_tail=1229648
+[progress] checked=1,200,000 rate=76,800/s best_score=18.6 orbit_tail=1329648
+[progress] checked=1,300,000 rate=78,002/s best_score=18.6 orbit_tail=1429648
+[progress] checked=1,400,000 rate=78,527/s best_score=18.6 orbit_tail=1529648
+[progress] checked=1,500,000 rate=78,696/s best_score=18.6 orbit_tail=1629648
+[progress] checked=1,600,000 rate=78,963/s best_score=18.6 orbit_tail=1729648
+[progress] checked=1,700,000 rate=79,407/s best_score=18.6 orbit_tail=1829648
+[progress] checked=1,800,000 rate=79,900/s best_score=18.6 orbit_tail=1929648
+[progress] checked=1,900,000 rate=80,345/s best_score=18.6 orbit_tail=2029648
+[progress] checked=2,000,000 rate=80,633/s best_score=18.6 orbit_tail=2129648
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~11,604
+Elapsed           : 24.81s (80,598 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x37dfa6cb47e62a0700
+Best address      : 1D1YeC8pjnG3SLXw68uQf5Ddkz22gszm8M
+
+[round 14] strategies=['orbit', 'anchor', 'xor_mix', 'known_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit, anchor, xor_mix, known_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,362/s best_score=18.6 orbit_tail=140041
+[progress] checked=200,000 rate=14,337/s best_score=18.6 orbit_tail=140460
+[progress] checked=300,000 rate=14,294/s best_score=18.6 orbit_tail=140880
+[progress] checked=400,000 rate=14,310/s best_score=18.6 orbit_tail=141299
+[progress] checked=500,000 rate=14,315/s best_score=18.6 orbit_tail=1491
+[progress] checked=600,000 rate=14,389/s best_score=18.6 orbit_tail=1139
+[progress] checked=700,000 rate=14,374/s best_score=18.6 orbit_tail=787
+[progress] checked=800,000 rate=14,383/s best_score=18.6 orbit_tail=435
+[progress] checked=900,000 rate=14,418/s best_score=18.6 orbit_tail=83
+[progress] checked=1,000,000 rate=14,432/s best_score=18.6 orbit_tail=1779
+[progress] checked=1,100,000 rate=14,446/s best_score=18.6 orbit_tail=1427
+[progress] checked=1,200,000 rate=14,449/s best_score=18.6 orbit_tail=1075
+[progress] checked=1,300,000 rate=14,455/s best_score=18.6 orbit_tail=723
+[progress] checked=1,400,000 rate=14,468/s best_score=18.6 orbit_tail=371
+[progress] checked=1,500,000 rate=14,452/s best_score=18.6 orbit_tail=19
+[progress] checked=1,600,000 rate=14,447/s best_score=18.6 orbit_tail=1715
+[progress] checked=1,700,000 rate=14,448/s best_score=18.6 orbit_tail=1363
+[progress] checked=1,800,000 rate=14,449/s best_score=18.6 orbit_tail=1011
+[progress] checked=1,900,000 rate=14,452/s best_score=18.6 orbit_tail=659
+[progress] checked=2,000,000 rate=14,460/s best_score=18.6 orbit_tail=307
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~3,998,080
+Elapsed           : 138.43s (14,448 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x36975109cf7f4eda84
+Best address      : 1H7nDhSZEWYEX9TNzVrDJAyMLePgTLCwKM
+
+[round 15] strategies=['orbit'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : orbit
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=57,310/s best_score=18.6 orbit_tail=150014
+[progress] checked=200,000 rate=64,001/s best_score=18.6 orbit_tail=150434
+[progress] checked=300,000 rate=61,656/s best_score=18.6 orbit_tail=150853
+[progress] checked=400,000 rate=58,970/s best_score=18.6 orbit_tail=151272
+
+Not solved.
+Checked keys      : 488,220
+Address verifies  : ~6,465
+Elapsed           : 8.00s (61,037 keys/s)
+Space coverage    : 4.135e-16 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x4873973cc2cb2c5188
+Best address      : 1PTwL2jnsGs81N7vnrRxEHcNwQKndB8gSt
+
+[round 16] strategies=['anchor'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : anchor
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=84,820/s best_score=17.6 orbit_tail=1695
+[progress] checked=200,000 rate=85,940/s best_score=17.6 orbit_tail=1343
+[progress] checked=300,000 rate=87,695/s best_score=17.6 orbit_tail=991
+[progress] checked=400,000 rate=88,630/s best_score=17.6 orbit_tail=639
+[progress] checked=500,000 rate=87,912/s best_score=17.6 orbit_tail=287
+[progress] checked=600,000 rate=86,328/s best_score=17.6 orbit_tail=1983
+[progress] checked=700,000 rate=85,819/s best_score=17.6 orbit_tail=1631
+[progress] checked=800,000 rate=85,990/s best_score=17.6 orbit_tail=1279
+[progress] checked=900,000 rate=86,883/s best_score=17.6 orbit_tail=927
+[progress] checked=1,000,000 rate=87,559/s best_score=17.6 orbit_tail=575
+[progress] checked=1,100,000 rate=87,515/s best_score=17.6 orbit_tail=223
+[progress] checked=1,200,000 rate=87,340/s best_score=17.6 orbit_tail=1919
+[progress] checked=1,300,000 rate=87,743/s best_score=17.6 orbit_tail=1567
+[progress] checked=1,400,000 rate=87,453/s best_score=17.6 orbit_tail=1215
+[progress] checked=1,500,000 rate=87,247/s best_score=17.6 orbit_tail=863
+[progress] checked=1,600,000 rate=88,051/s best_score=17.6 orbit_tail=511
+[progress] checked=1,700,000 rate=87,773/s best_score=17.6 orbit_tail=159
+[progress] checked=1,800,000 rate=87,323/s best_score=17.6 orbit_tail=1855
+[progress] checked=1,900,000 rate=86,950/s best_score=17.6 orbit_tail=1503
+[progress] checked=2,000,000 rate=86,928/s best_score=17.6 orbit_tail=1151
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~250
+Elapsed           : 23.08s (86,672 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 17.6
+Best candidate    : 0x25ee8869711671db98
+Best address      : 15atZQpsWPmo2pXn2hFUT9PNN1bnYG6pDq
+
+[round 17] strategies=['xor_mix'] samples=2,000,000
+[+] Built unused-byte lists per position (avg 209.2 unused bytes/pos).
+
+======================================================================
+FULL SYNTHESIS TRANSFORMATION SOLVER — BITCOIN PUZZLE #71
+======================================================================
+Target address : 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range          : 0x400000000000000000 – 0x7fffffffffffffffff  (71 bits)
+LOW71 anchor   : 0x51bba21a2db1a8eb95
+Strategies     : xor_mix
+Workers        : 4  batch=256
+Sample cap     : 2,000,000
+----------------------------------------------------------------------
+[progress] checked=100,000 rate=14,063/s best_score=18.6 orbit_tail=269540
+[progress] checked=200,000 rate=14,219/s best_score=18.6 orbit_tail=369540
+[progress] checked=300,000 rate=14,303/s best_score=18.6 orbit_tail=469540
+[progress] checked=400,000 rate=14,300/s best_score=18.6 orbit_tail=569540
+[progress] checked=500,000 rate=14,303/s best_score=18.6 orbit_tail=669540
+[progress] checked=600,000 rate=14,201/s best_score=18.6 orbit_tail=769540
+[progress] checked=700,000 rate=14,004/s best_score=18.6 orbit_tail=869540
+[progress] checked=800,000 rate=13,857/s best_score=18.6 orbit_tail=969540
+[progress] checked=900,000 rate=13,724/s best_score=18.6 orbit_tail=1069540
+[progress] checked=1,000,000 rate=13,649/s best_score=18.6 orbit_tail=1169540
+[progress] checked=1,100,000 rate=13,588/s best_score=18.6 orbit_tail=1269540
+[progress] checked=1,200,000 rate=13,586/s best_score=18.6 orbit_tail=1369540
+[progress] checked=1,300,000 rate=13,559/s best_score=18.6 orbit_tail=1469540
+[progress] checked=1,400,000 rate=13,494/s best_score=18.6 orbit_tail=1569540
+[progress] checked=1,500,000 rate=13,487/s best_score=18.6 orbit_tail=1669540
+[progress] checked=1,600,000 rate=13,492/s best_score=18.6 orbit_tail=1769540
+[progress] checked=1,700,000 rate=13,462/s best_score=18.6 orbit_tail=1869540
+[progress] checked=1,800,000 rate=13,431/s best_score=18.6 orbit_tail=1969540
+[progress] checked=1,900,000 rate=13,413/s best_score=18.6 orbit_tail=2069540
+[progress] checked=2,000,000 rate=13,397/s best_score=18.6 orbit_tail=2169540
+
+Not solved.
+Checked keys      : 2,000,000
+Address verifies  : ~3,998,080
+Elapsed           : 149.43s (13,384 keys/s)
+Space coverage    : 1.694e-15 of 2^71 (0.00000000%)
+Best score        : 18.6
+Best candidate    : 0x53d6d3f3b52aaaa74e
+Best address      : 1GeDeFZiBsVSgbL9YzcvKq7CtYAKGh7c7
