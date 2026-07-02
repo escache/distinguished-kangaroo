@@ -39,6 +39,8 @@ class AfComponent:
     produces: list[str] = field(default_factory=list)
     policies: list[str] = field(default_factory=list)
     approve: str = ""
+    relay: str = ""  # check | balance | verification | verification_relay
+    section: str = ""
     do: str | None = None
     span: SourceSpan = field(default_factory=lambda: SourceSpan(0))
 

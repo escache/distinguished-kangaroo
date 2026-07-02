@@ -161,6 +161,8 @@ def compile_program(program: AfProgram, *, source: str = "", flow_name: str | No
                 produces=list(comp.produces),
                 policies=list(comp.policies),
                 approve=comp.approve,
+                relay=comp.relay,
+                section=comp.section,
                 source_lines=[comp.span.line] if comp.span.line else [],
             )
         )

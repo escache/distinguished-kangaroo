@@ -225,6 +225,10 @@ def parse_text(
             current_comp.policies.extend(_split_list(_strip_quotes(value)))
         elif key == "approve":
             current_comp.approve = _strip_quotes(value)
+        elif key == "relay":
+            current_comp.relay = _strip_quotes(value)
+        elif key == "section":
+            current_comp.section = _strip_quotes(value)
         else:
             raise ValueError(f"{source}:{lineno}: unknown component field {key!r}")
 

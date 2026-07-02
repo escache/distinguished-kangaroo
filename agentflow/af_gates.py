@@ -80,17 +80,19 @@ def _resolve_gate_ref(ref: str, action: str, result: ProcessResult, ctx: RunCont
         return result.ok
     if ref.startswith("output.") and isinstance(result.output, dict):
         return resolve_ref(ctx, ref.replace("output.", f"{action}."))
-    if "." not in ref:
-        # Bare field on current output (e.g. shell exit/status) before context.
-        if isinstance(result.output, dict) and ref in result.output:
-            return result.output[ref]
-        resolved = resolve_ref(ctx, ref)
-        if resolved is not None:
-            return resolved
-        if isinstance(result.output, dict) and ref in result.output:
-            return result.output[ref]
+    if "." in ref:
+        root, field = ref.split(".", 1)
+        if root == action and isinstance(result.output, dict) and field in result.output:
+            return result.output[field]
+        return resolve_ref(ctx, ref)
+    if isinstance(result.output, dict) and ref in result.output:
+        return result.output[ref]
+    resolved = resolve_ref(ctx, ref)
+    if resolved is not None:
         return resolved
-    return resolve_ref(ctx, ref)
+    if isinstance(result.output, dict) and ref in result.output:
+        return result.output[ref]
+    return resolved
 
 
 def evaluate_gate(
@@ -124,7 +126,13 @@ def evaluate_gate(
 
     ref = match.group("ref")
     op = match.group("op")
-    expected = _parse_literal(match.group("expected"))
+    expected_raw = match.group("expected").strip()
+    if "." in expected_raw and re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*", expected_raw
+    ):
+        expected = _resolve_gate_ref(expected_raw, action, result, ctx)
+    else:
+        expected = _parse_literal(expected_raw)
     actual = _resolve_gate_ref(ref, action, result, ctx)
 
     try:

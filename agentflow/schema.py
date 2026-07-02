@@ -50,6 +50,8 @@ class Component:
     produces: list[str] = field(default_factory=list)
     policies: list[str] = field(default_factory=list)
     approve: str = ""
+    relay: str = ""
+    section: str = ""
     source_lines: list[int] = field(default_factory=list)
 
     def merge(self, other: "Component") -> None:
@@ -67,6 +69,10 @@ class Component:
         self.policies = _dedupe(self.policies + other.policies)
         if not self.approve and other.approve:
             self.approve = other.approve
+        if not self.relay and other.relay:
+            self.relay = other.relay
+        if not self.section and other.section:
+            self.section = other.section
         self.gate_lines = self.gate_lines + other.gate_lines
         self.source_lines = sorted(set(self.source_lines + other.source_lines))
 

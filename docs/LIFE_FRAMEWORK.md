@@ -65,14 +65,53 @@ from agentflow.life_planner import LifeSectionPlanner, life_section_for_goal
 life_section_for_goal("scan analyze security")  # → "security"
 ```
 
+## Integrated system map (checks, balances, verification relays)
+
+The **integrated system map** is the life-framework authoring format for full
+directing definitions with explicit relay semantics. Maps use tree notation:
+
+```text
+├── BUFFER_VERIFY_SEQUENCE (Line 4)
+│   └── [Verification Relay] Relay check of sequence buffer integrity
+```
+
+### Relay kinds
+
+| Relay in map | `.af` `relay:` | Gate pattern |
+|--------------|----------------|--------------|
+| `[Check]` | `check` | `exit == 0` + stdout contains component tag |
+| `[Balance]` | `balance` | `depends_on` prev + `exit == prev.exit` |
+| `[Verification]` | `verification` | `exists` prev + `exists` self |
+| `[Verification Relay]` | `verification_relay` | same as verification |
+
+End-to-end integration chains (section 10) become `flow` blocks, e.g.
+`KEY_UNIFORM_VERIFY_642 → BUFFER_VERIFY_SEQUENCE → PROCESS_WAIT_BUFFER_ECHO`.
+
+### Compile and run
+
+```bash
+# Map → directing .af
+agentflow life compile life/map/integrated_system.map \
+  -o life/generated/integrated_system.af
+
+# Typecheck + run an integration flow
+agentflow typecheck life/generated/integrated_system.af
+agentflow life run life/map/integrated_system.map \
+  --flow flow_key_uniform_verify_642_buffer_verify_sequence_pr
+```
+
+Source map: [`life/map/integrated_system.map`](../life/map/integrated_system.map)  
+Generated: [`life/generated/integrated_system.af`](../life/generated/integrated_system.af)
+
 ## Migration roadmap
 
 1. ✅ Canonical verb composites (`life/composites/`)
 2. ✅ Named init/memory components (`life/components/init_memory.af`)
-3. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
-4. ⬜ Promote top 50 named components from stubs to `.af`
-5. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
-6. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
+3. ✅ Integrated system map → `.af` (`agentflow life compile`)
+4. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
+5. ⬜ Promote top 50 named components from stubs to `.af`
+6. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
+7. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
 
 ## Related
 

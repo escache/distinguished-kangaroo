@@ -114,6 +114,8 @@ def parse_toml(text: str) -> dict[str, Any]:
             "policies": item.get("policies", []) or [],
             "approve": item.get("approve", "") or "",
             "source_lines": item.get("source_lines", []) or [],
+            "relay": item.get("relay", "") or "",
+            "section": item.get("section", "") or "",
         }
     flows = []
     for item in flows_list:

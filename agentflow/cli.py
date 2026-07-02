@@ -483,6 +483,55 @@ def _cmd_harness(args: argparse.Namespace) -> int:
     return 0 if report.passed else 2
 
 
+def _cmd_life_compile(args: argparse.Namespace) -> int:
+    from .life_map import compile_map_file, parse_map_text
+
+    path = Path(args.input)
+    system = parse_map_text(path.read_text(encoding="utf-8"), source=str(path))
+    text = compile_map_file(path, output=args.output)
+    if args.output:
+        print(
+            f"Wrote {args.output} "
+            f"({len(system.entries)} components, {len(system.flows)} flows, "
+            f"{len(system.sections)} sections)"
+        )
+    else:
+        print(text)
+    return 0
+
+
+def _cmd_life_run(args: argparse.Namespace) -> int:
+    from .af_compile import compile_file
+    from .context import RunContext
+    from .harness import Harness
+    from .life_map import compile_map_file
+
+    path = Path(args.input)
+    if path.suffix == ".map":
+        af_path = args.af_output or path.with_suffix(".af")
+        compile_map_file(path, output=af_path)
+        source = str(af_path)
+    else:
+        source = str(path)
+
+    bundle = compile_file(source)
+    flow_name = args.flow
+    if not flow_name:
+        if not bundle.spec.flows:
+            print("no flows in spec", file=sys.stderr)
+            return 1
+        flow_name = bundle.spec.flows[0].name
+    report = Harness(bundle.spec, registry=bundle.registry, guard=bundle.guard).run_flow(
+        flow_name, RunContext()
+    )
+    print(report.summary)
+    if args.report:
+        Path(args.report).write_text(
+            json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8"
+        )
+    return 0 if report.passed else 2
+
+
 def _cmd_typecheck(args: argparse.Namespace) -> int:
     from .af_parser import parse_file, parse_text
     from .af_typecheck import typecheck_program
@@ -1027,6 +1076,30 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_typecheck.add_argument("input", help="Path to .af source.")
     p_typecheck.add_argument("--flow", help="Typecheck only this flow (default: first).")
     p_typecheck.set_defaults(func=_cmd_typecheck)
+
+    p_life = sub.add_parser("life", help="Life-framework map → .af compile and run.")
+    life_sub = p_life.add_subparsers(dest="life_command", required=True)
+
+    p_life_compile = life_sub.add_parser(
+        "compile", help="Compile an integrated system .map into directing .af source."
+    )
+    p_life_compile.add_argument("input", help="Path to integrated system .map file.")
+    p_life_compile.add_argument(
+        "-o", "--output", help="Write generated .af here (default: stdout)."
+    )
+    p_life_compile.set_defaults(func=_cmd_life_compile)
+
+    p_life_run = life_sub.add_parser(
+        "run", help="Compile a .map (or run a .af) through the harness."
+    )
+    p_life_run.add_argument("input", help="Path to .map or generated .af.")
+    p_life_run.add_argument("--flow", help="Flow name (default: first flow).")
+    p_life_run.add_argument(
+        "--af-output",
+        help="When input is .map, write intermediate .af here (default: same basename .af).",
+    )
+    p_life_run.add_argument("--report", help="Write JSON harness report to this path.")
+    p_life_run.set_defaults(func=_cmd_life_run)
 
     p_emit = sub.add_parser("emit", help="Emit a .af program from structured input (with typecheck repair).")
     p_emit.add_argument("--goal", required=True, help="Goal description for emitted components.")

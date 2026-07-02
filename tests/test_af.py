@@ -258,6 +258,28 @@ def test_gate_comparison_operators():
         assert ok is expected, expr
 
 
+def test_gate_compare_cross_ref_balance():
+    ctx = RunContext()
+    ctx.set("BUFFER_ZONE_PROTOCOL", {"exit": 0, "stdout": "ok"})
+    result = ProcessResult(action="PROCESS_X_VERIFY_28", ok=True, output={"exit": 0})
+    ok, msg = evaluate_gate(
+        "PROCESS_X_VERIFY_28.exit == BUFFER_ZONE_PROTOCOL.exit",
+        "PROCESS_X_VERIFY_28",
+        result,
+        ctx,
+    )
+    assert ok, msg
+    ctx.set("BUFFER_ZONE_PROTOCOL", {"exit": 1})
+    ok, msg = evaluate_gate(
+        "PROCESS_X_VERIFY_28.exit == BUFFER_ZONE_PROTOCOL.exit",
+        "PROCESS_X_VERIFY_28",
+        result,
+        ctx,
+    )
+    assert not ok
+    assert "== 1" in msg
+
+
 def test_gates_from_verify_lines():
     comp = Component(
         name="x",
