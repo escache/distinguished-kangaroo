@@ -1,0 +1,8 @@
+# INIT → SECURITY → MEMORY → PROCESS composite
+# Source: life_framework.txt § conceptual maintenance pipeline
+
+import "../components/verbs.af"
+
+flow init_security_memory_process {
+  INIT -> SECURITY -> MEMORY -> PROCESS
+}

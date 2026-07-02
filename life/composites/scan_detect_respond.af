@@ -1,0 +1,8 @@
+# SCAN → DETECT → RESPOND → UPDATE composite
+# Source: life_framework.txt § incident response verb chain
+
+import "../components/verbs.af"
+
+flow scan_detect_respond {
+  SCAN -> DETECT -> RESPOND -> UPDATE
+}

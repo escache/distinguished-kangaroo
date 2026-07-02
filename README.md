@@ -2,6 +2,8 @@
 
 **New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
 
+**Life framework?** → [`docs/LIFE_FRAMEWORK.md`](docs/LIFE_FRAMEWORK.md) · `python3 examples/run_life_af.py`
+
 **The governance-first agentic framework** — policy, gates, and tamper-evident
 audit for production autonomous systems. Turn architecture notes and `.af`
 programs into verified action graphs, execute them through a unified harness,

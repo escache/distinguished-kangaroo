@@ -1,0 +1,12 @@
+# INITIALIZATION → MEMORY data-flow composite
+# Source: life_framework.txt § COMPLETE DATA FLOW MAPPING section 1
+
+import "../components/init_memory.af"
+
+flow init_memory_flow {
+  BEGIN_GATEWAY_ZERO_TRANSFER -> BUFFER_VERIFY_SEQUENCE -> KEY_UNIFORM_VERIFY_642
+}
+
+flow init_crypto_memory_flow {
+  CRYPTO_UNIFORM_NET_ENABLE -> BUFFER_ZONE_PROTOCOL -> ZERO_ENCRYPT_WAIT_HASH -> BUFFER_TRANSFER_ARRAY
+}
