@@ -397,10 +397,14 @@ def _depends_for_entry(entry: MapEntry, prev: str | None) -> list[str]:
     return []
 
 
+def _shell_safe(text: str) -> str:
+    return text.replace("'", "").replace('"', "")
+
+
 def _shell_do(entry: MapEntry) -> str:
-    detail = entry.description.replace('"', '\\"')
+    detail = _shell_safe(entry.description)
     if entry.steps:
-        steps = " | ".join(s.replace('"', '\\"') for s in entry.steps[:6])
+        steps = " | ".join(_shell_safe(s) for s in entry.steps[:6])
         body = f"[{entry.name}] {detail} :: {steps}"
     else:
         body = f"[{entry.name}] {detail}"
