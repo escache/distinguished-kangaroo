@@ -1,11 +1,15 @@
 """Parse life-framework integrated system maps → `.af` directing definitions.
 
-Maps use the tree notation with per-component relay kinds:
+Supports two map dialects:
 
+**Integrated map** (relay lines):
     ├── BUFFER_VERIFY_SEQUENCE (Line 4)
     │   └── [Verification Relay] Relay check of sequence buffer integrity
 
-Relay kinds standardize checks, balances, and verification relays as gate patterns.
+**Blueprint map** (inline checks + implementation steps):
+    ├── BEGIN_GATEWAY_ZERO_TRANSFER [Check: Gateway Transfer Initiated?]
+    │   ├── Validate connectivity to primary gateway nodes
+    │   └── Log transfer initiation and success status
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ from pathlib import Path
 from .af_ast import AfComponent, AfFlow, AfProgram, GateExpr, SourceSpan
 
 _BRANCH = r"[├└]──"
+_BRANCH_CONTENT_RE = re.compile(rf"^[│├└\s]*{_BRANCH}\s+(.+?)\s*$")
 _COMPONENT_RE = re.compile(
     rf"^[│├└\s]*{_BRANCH}\s+([A-Za-z0-9_]+)\s*(?:\(Line\s*(\d+)\))?\s*$"
 )
@@ -24,11 +29,18 @@ _RELAY_RE = re.compile(
     rf"^[│├└\s]*{_BRANCH}\s+\[(Check|Balance|Verification Relay|Verification)\]\s*(.+)\s*$",
     re.IGNORECASE,
 )
-_SECTION_RE = re.compile(rf"^[│├└\s]*{_BRANCH}\s+(\d+)\.\s+(.+?)\s*$")
+_SECTION_RE = re.compile(
+    rf"^[│├└\s]*{_BRANCH}\s+(\d+)\.\s+(.+?)(?:\s+\[(?:Check|Balance|Verification Relay|Verification):[^\]]+\])?\s*$",
+    re.IGNORECASE,
+)
+_INLINE_RELAY_RE = re.compile(
+    r"^(.+?)\s+\[(Check|Balance|Verification Relay|Verification):\s*(.+?)\]\s*$",
+    re.IGNORECASE,
+)
 _FLOW_RE = re.compile(
     r"([A-Za-z0-9_]+(?:\s*(?:→|->)\s*[A-Za-z0-9_]+)+)"
 )
-_FLOW_NAME_RE = re.compile(r"^flow_([a-z0-9_]+)$")
+_CANONICAL_NAME_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*$")
 
 _RELAY_NORMALIZE = {
     "check": "check",
@@ -46,6 +58,8 @@ class MapEntry:
     section: str = ""
     source_line: int = 0
     lineno: int = 0
+    parent: str = ""
+    steps: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -63,6 +77,7 @@ class SystemMap:
     sections: list[str] = field(default_factory=list)
     entries: list[MapEntry] = field(default_factory=list)
     flows: list[MapFlow] = field(default_factory=list)
+    dialect: str = "integrated"
 
 
 def _normalize_relay(raw: str) -> str:
@@ -74,9 +89,52 @@ def _slug(text: str) -> str:
     return text or "section"
 
 
+def _tree_depth(line: str) -> int:
+    match = re.search(r"[├└]──", line)
+    if not match:
+        return 0
+    return match.start() // 4
+
+
+def _component_name(label: str, seen: set[str]) -> str:
+    label = label.strip()
+    section_num = re.match(r"^(\d+)\.\s+(.+)$", label)
+    if section_num:
+        name = f"SECTION_{section_num.group(1)}_{_slug(section_num.group(2)).upper()}"
+    elif _CANONICAL_NAME_RE.match(label) and "_" in label:
+        name = label
+    else:
+        name = _slug(label).upper()
+    base = name
+    n = 2
+    while name in seen:
+        name = f"{base}_{n}"
+        n += 1
+    seen.add(name)
+    return name
+
+
+def _detect_dialect(text: str) -> str:
+    if re.search(
+        r"\[(?:Check|Balance|Verification Relay|Verification):",
+        text,
+        re.IGNORECASE,
+    ):
+        return "blueprint"
+    return "integrated"
+
+
 def parse_map_text(text: str, *, source: str = "") -> SystemMap:
-    """Parse an integrated system map document."""
-    system = SystemMap()
+    """Parse an integrated system map or comprehensive blueprint document."""
+    dialect = _detect_dialect(text)
+    if dialect == "blueprint":
+        return _parse_blueprint_map(text, source=source)
+    return _parse_integrated_map(text, source=source)
+
+
+def _parse_integrated_map(text: str, *, source: str = "") -> SystemMap:
+    """Parse relay-line integrated system maps."""
+    system = SystemMap(dialect="integrated")
     current_section = ""
     pending: MapEntry | None = None
 
@@ -142,9 +200,8 @@ def parse_map_text(text: str, *, source: str = "") -> SystemMap:
                             lineno=lineno,
                         )
                     )
-            # Standalone integration nodes on same section
             solo_match = re.search(
-                r"├──\s+(SYSTEM_VERIFY_COMPLETE|INTEGRATION_MASTER_CONTROL)\b",
+                rf"{_BRANCH}\s+(SYSTEM_VERIFY_COMPLETE|INTEGRATION_MASTER_CONTROL)\b",
                 line,
             )
             if solo_match:
@@ -166,6 +223,158 @@ def parse_map_text(text: str, *, source: str = "") -> SystemMap:
     return system
 
 
+def _parse_blueprint_map(text: str, *, source: str = "") -> SystemMap:
+    """Parse comprehensive blueprint maps with inline [Check: ...] tags."""
+    system = SystemMap(dialect="blueprint")
+    current_section = ""
+    seen_names: set[str] = set()
+    check_stack: list[tuple[int, str]] = []
+    entries_by_name: dict[str, MapEntry] = {}
+
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        line = raw.rstrip()
+        if not line.strip():
+            continue
+        if lineno == 1 and not line.startswith(("│", "├", "└")):
+            system.title = line.strip()
+            continue
+
+        branch = _BRANCH_CONTENT_RE.match(line)
+        if not branch:
+            continue
+        content = branch.group(1).strip()
+        depth = _tree_depth(line)
+
+        section_match = re.match(
+            r"^(\d+)\.\s+(.+?)(?:\s+\[(?:Check|Balance|Verification Relay|Verification):[^\]]+\])?\s*$",
+            content,
+            re.IGNORECASE,
+        )
+        if section_match:
+            num, title = section_match.group(1), section_match.group(2).strip()
+            current_section = f"{num}. {title}"
+            if current_section not in system.sections:
+                system.sections.append(current_section)
+            check_stack = []
+            inline = _INLINE_RELAY_RE.match(content)
+            if inline:
+                _append_blueprint_entry(
+                    system,
+                    entries_by_name,
+                    seen_names,
+                    check_stack,
+                    depth,
+                    inline.group(1).strip(),
+                    _normalize_relay(inline.group(2)),
+                    inline.group(3).strip(),
+                    current_section,
+                    lineno,
+                )
+            continue
+
+        inline = _INLINE_RELAY_RE.match(content)
+        if inline:
+            _append_blueprint_entry(
+                system,
+                entries_by_name,
+                seen_names,
+                check_stack,
+                depth,
+                inline.group(1).strip(),
+                _normalize_relay(inline.group(2)),
+                inline.group(3).strip(),
+                current_section,
+                lineno,
+            )
+            continue
+
+        # Implementation sub-step under nearest check ancestor
+        while check_stack and check_stack[-1][0] >= depth:
+            check_stack.pop()
+        if check_stack:
+            parent_name = check_stack[-1][1]
+            parent = entries_by_name.get(parent_name)
+            if parent is not None:
+                parent.steps.append(content)
+
+    _build_blueprint_flows(system)
+    return system
+
+
+def _append_blueprint_entry(
+    system: SystemMap,
+    entries_by_name: dict[str, MapEntry],
+    seen_names: set[str],
+    check_stack: list[tuple[int, str]],
+    depth: int,
+    label: str,
+    relay: str,
+    description: str,
+    section: str,
+    lineno: int,
+) -> None:
+    while check_stack and check_stack[-1][0] >= depth:
+        check_stack.pop()
+    parent = check_stack[-1][1] if check_stack else ""
+    name = _component_name(label, seen_names)
+    entry = MapEntry(
+        name=name,
+        relay=relay,
+        description=description,
+        section=section,
+        lineno=lineno,
+        parent=parent,
+    )
+    system.entries.append(entry)
+    entries_by_name[name] = entry
+    check_stack.append((depth, name))
+
+
+def _build_blueprint_flows(system: SystemMap) -> None:
+    """Emit one ordered flow per numbered section from its check nodes."""
+    by_section: dict[str, list[str]] = {}
+    for entry in system.entries:
+        if entry.section:
+            by_section.setdefault(entry.section, []).append(entry.name)
+
+    for section, stages in by_section.items():
+        if len(stages) < 2:
+            continue
+        flow_name = "flow_" + _slug(section)[:48]
+        system.flows.append(
+            MapFlow(
+                name=flow_name,
+                stages=stages,
+                relay_note=f"Section flow for {section}",
+                section=section,
+                lineno=0,
+            )
+        )
+
+    # Cross-framework path linking canonical init components when present
+    cross = [
+        name
+        for name in (
+            "BEGIN_GATEWAY_ZERO_TRANSFER",
+            "CRYPTO_UNIFORM_NET_ENABLE",
+            "ZERO_ENCRYPT_WAIT_HASH",
+            "INIT_87_SECURE_FORWARD",
+            "INIT_8Z_MEMORY_BUFFER",
+        )
+        if any(e.name == name for e in system.entries)
+    ]
+    if len(cross) >= 2:
+        system.flows.append(
+            MapFlow(
+                name="flow_init_security_memory_bootstrap",
+                stages=cross,
+                relay_note="Bootstrap path across initialization checkpoints",
+                section="1. Initialization Framework",
+                lineno=0,
+            )
+        )
+
+
 def _gates_for_entry(entry: MapEntry, prev: str | None) -> list[str]:
     gates = [f"{entry.name}.exit == 0"]
     if entry.relay == "check":
@@ -181,9 +390,21 @@ def _gates_for_entry(entry: MapEntry, prev: str | None) -> list[str]:
 
 
 def _depends_for_entry(entry: MapEntry, prev: str | None) -> list[str]:
+    if entry.parent:
+        return [entry.parent]
     if entry.relay in ("balance", "verification", "verification_relay") and prev:
         return [prev]
     return []
+
+
+def _shell_do(entry: MapEntry) -> str:
+    detail = entry.description.replace('"', '\\"')
+    if entry.steps:
+        steps = " | ".join(s.replace('"', '\\"') for s in entry.steps[:6])
+        body = f"[{entry.name}] {detail} :: {steps}"
+    else:
+        body = f"[{entry.name}] {detail}"
+    return f'shell("echo \'{body}\' && true")'
 
 
 def emit_af_program(system: SystemMap) -> AfProgram:
@@ -198,12 +419,11 @@ def emit_af_program(system: SystemMap) -> AfProgram:
             relay=entry.relay,
             section=entry.section,
             span=SourceSpan(entry.lineno),
-            do=f'shell("echo \'[{entry.name}] {entry.description}\' && true")',
+            do=_shell_do(entry),
             produces=["exit", "stdout", "stderr"],
         )
         program.components[entry.name] = comp
 
-    # Wire gates per integration flow order; also set depends_on within flows
     stage_deps: dict[str, str | None] = {}
     for flow in system.flows:
         prev: str | None = None
@@ -212,9 +432,11 @@ def emit_af_program(system: SystemMap) -> AfProgram:
             prev = stage
 
     for entry in system.entries:
-        prev = stage_deps.get(entry.name)
+        flow_prev = stage_deps.get(entry.name)
+        parent_prev = entry.parent or None
+        prev = parent_prev or flow_prev
         comp = program.components[entry.name]
-        comp.depends_on = _depends_for_entry(entry, prev)
+        comp.depends_on = _depends_for_entry(entry, flow_prev)
         for expr in _gates_for_entry(entry, prev):
             comp.gates.append(GateExpr(expr=expr, span=comp.span))
 
@@ -237,7 +459,7 @@ def emit_af_text(system: SystemMap) -> str:
     """Render `.af` source from a parsed system map."""
     program = emit_af_program(system)
     lines: list[str] = [
-        "# Generated from integrated system map",
+        f"# Generated from {system.dialect} system map",
         f"# {system.title or 'Life Framework Integrated System'}",
         "",
     ]

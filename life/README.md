@@ -30,12 +30,14 @@ life_framework.txt          Raw directing architecture (structure only)
 | `composites/scan_detect_respond.af` | SCAN → DETECT → RESPOND → UPDATE |
 | `composites/init_memory_flow.af` | BEGIN_GATEWAY → BUFFER_VERIFY → KEY_UNIFORM_VERIFY |
 | `map/integrated_system.map` | Full 10-section integrated system map (checks, balances, relays) |
+| `map/comprehensive_blueprint.map` | 24-section architecture blueprint with inline checks and sub-steps |
 
 ## Integrated system map
 
 ```bash
 agentflow life compile life/map/integrated_system.map -o /tmp/integrated_system.af
-agentflow life run life/map/integrated_system.map --flow flow_key_uniform_verify_642_buffer_verify_sequence_pr
+agentflow life compile life/map/comprehensive_blueprint.map -o /tmp/comprehensive_blueprint.af
+agentflow life run life/map/comprehensive_blueprint.map --flow flow_init_security_memory_bootstrap
 ```
 
 ## Run

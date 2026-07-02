@@ -67,41 +67,49 @@ life_section_for_goal("scan analyze security")  # → "security"
 
 ## Integrated system map (checks, balances, verification relays)
 
-The **integrated system map** is the life-framework authoring format for full
-directing definitions with explicit relay semantics. Maps use tree notation:
+The life framework supports **two map dialects** that compile to directing `.af`:
 
-```text
-├── BUFFER_VERIFY_SEQUENCE (Line 4)
-│   └── [Verification Relay] Relay check of sequence buffer integrity
-```
+| Dialect | Source example | Check syntax |
+|---------|----------------|--------------|
+| **Integrated** | `life/map/integrated_system.map` | Relay line: `└── [Verification Relay] …` |
+| **Blueprint** | `life/map/comprehensive_blueprint.map` | Inline: `[Check: Gateway Transfer Initiated?]` |
+
+Blueprint maps also capture **implementation sub-steps** under each checkpoint;
+these are embedded in the component `do` shell and responsibility chain.
 
 ### Relay kinds
 
 | Relay in map | `.af` `relay:` | Gate pattern |
 |--------------|----------------|--------------|
-| `[Check]` | `check` | `exit == 0` + stdout contains component tag |
-| `[Balance]` | `balance` | `depends_on` prev + `exit == prev.exit` |
+| `[Check]` / `[Check: …]` | `check` | `exit == 0` + stdout contains component tag |
+| `[Balance]` / `[Balance: …]` | `balance` | `depends_on` prev + `exit == prev.exit` |
 | `[Verification]` | `verification` | `exists` prev + `exists` self |
 | `[Verification Relay]` | `verification_relay` | same as verification |
 
-End-to-end integration chains (section 10) become `flow` blocks, e.g.
-`KEY_UNIFORM_VERIFY_642 → BUFFER_VERIFY_SEQUENCE → PROCESS_WAIT_BUFFER_ECHO`.
+Hierarchy in blueprint maps becomes `depends_on` edges (parent checkpoint → child).
+
+End-to-end integration chains become `flow` blocks — one per numbered section,
+plus bootstrap paths across canonical init components.
 
 ### Compile and run
 
 ```bash
-# Map → directing .af
+# Integrated map (59 components, 10 sections)
 agentflow life compile life/map/integrated_system.map \
-  -o life/generated/integrated_system.af
+  -o /tmp/integrated_system.af
 
-# Typecheck + run an integration flow
-agentflow typecheck life/generated/integrated_system.af
-agentflow life run life/map/integrated_system.map \
-  --flow flow_key_uniform_verify_642_buffer_verify_sequence_pr
+# Comprehensive blueprint (104 checkpoints, 24 sections)
+agentflow life compile life/map/comprehensive_blueprint.map \
+  -o /tmp/comprehensive_blueprint.af
+
+agentflow typecheck /tmp/comprehensive_blueprint.af
+agentflow life run life/map/comprehensive_blueprint.map \
+  --flow flow_init_security_memory_bootstrap
 ```
 
-Source map: [`life/map/integrated_system.map`](../life/map/integrated_system.map)  
-Generated: [`life/generated/integrated_system.af`](../life/generated/integrated_system.af)
+Source maps:
+- [`life/map/integrated_system.map`](../life/map/integrated_system.map)
+- [`life/map/comprehensive_blueprint.map`](../life/map/comprehensive_blueprint.map)
 
 ## Migration roadmap
 

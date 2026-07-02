@@ -13,6 +13,7 @@ from agentflow.life_map import compile_map_file, parse_map_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "life" / "map" / "integrated_system.map"
+BLUEPRINT = ROOT / "life" / "map" / "comprehensive_blueprint.map"
 GENERATED = ROOT / "life" / "generated" / "integrated_system.af"
 
 
@@ -51,3 +52,28 @@ def test_integration_flows_run():
             flow.name, RunContext()
         )
         assert report.passed, f"{flow.name}: {report.summary}"
+
+
+def test_parse_comprehensive_blueprint():
+    system = parse_map_text(BLUEPRINT.read_text(encoding="utf-8"), source=str(BLUEPRINT))
+    assert system.dialect == "blueprint"
+    assert len(system.sections) == 24
+    assert len(system.entries) == 104
+    assert len(system.flows) == 25
+    by_name = {e.name: e for e in system.entries}
+    assert "BEGIN_GATEWAY_ZERO_TRANSFER" in by_name
+    assert by_name["ZERO_ENCRYPT_WAIT_HASH"].steps
+    assert by_name["PRIMARY_INITIALIZATION"].parent.startswith("SECTION_1_")
+
+
+def test_comprehensive_blueprint_compiles_and_runs(tmp_path):
+    out = tmp_path / "blueprint.af"
+    compile_map_file(BLUEPRINT, output=out)
+    program = parse_file(str(out))
+    assert len(program.components) == 104
+    assert not typecheck_program(program)
+    bundle = compile_file(str(out))
+    report = Harness(bundle.spec, registry=bundle.registry, guard=bundle.guard).run_flow(
+        "flow_init_security_memory_bootstrap", RunContext()
+    )
+    assert report.passed
