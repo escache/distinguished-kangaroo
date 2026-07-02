@@ -76,8 +76,20 @@ pip install -e ".[dev]"
 # Run a 6-stage .af deploy pipeline (policy + gates + persistence)
 python3 -m agentflow harness examples/deploy.af
 
+# Compile-time gate validation
+python3 -m agentflow typecheck examples/deploy.af
+
+# Full governance walkthrough (deploy, fail, verify, anchor, evidence)
+bash examples/governance_demo.sh
+
 # Query the audit ledger
 python3 -m agentflow runs --limit 5
+
+# Resume a run paused for human approval
+python3 -m agentflow resume <run_id> --by oncall
+
+# Anchor chain head externally (file or HTTP POST)
+python3 -m agentflow anchor <run_id> /tmp/anchor.json
 
 # Export signed evidence (set AGENTFLOW_SIGNING_KEY for HMAC)
 python3 -m agentflow runs --id <run_id> --export reports/evidence.zip --bundle
@@ -112,11 +124,13 @@ Both compile to the same harness runtime.
 
 ## Roadmap (framework)
 
-1. **Human-in-the-loop approval gates** — pause run, record signer, resume
-2. **External ledger anchor** — S3 / transparency log for non-repudiation
-3. **Policy in `.af`** — `policy: production` on components
-4. **MCP / tool adapter** — wrap external tools with policy + ledger
-5. **Distributed workers** — harness activities on Temporal-style backends
+1. ~~**Human-in-the-loop approval gates**~~ — pause run, record signer, `agentflow resume` (v1.1)
+2. ~~**External ledger anchor**~~ — `agentflow anchor` to file or HTTP endpoint (v1.1)
+3. ~~**Policy in `.af`**~~ — `policy:` on components
+4. ~~**Agent emission**~~ — `agentflow emit` with typecheck repair loop (v1.1)
+5. **MCP / tool adapter** — `PolicyWrappedTool` (initial); full MCP server next
+6. **Distributed workers** — harness activities on Temporal-style backends
+7. **Conditional gates** — branching workflows in `.af`
 
 ## Reference: autonomous dev agent patterns
 
@@ -128,6 +142,7 @@ the same orchestration ideas applied to a TypeScript codebase:
 - Git branch safety net
 - `CycleEngine` with structured JSON reports
 - Pluggable external implementer via `DEV_AGENT_SPAWN_CMD` (no vendor lock-in)
+- **`--persist`** / `AGENTFLOW_PERSIST_DEV_AGENT` writes each cycle to the RunStore
 
 ## Positioning
 

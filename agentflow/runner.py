@@ -40,12 +40,13 @@ class RunRecord:
 
     @property
     def summary(self) -> str:
-        counts = {"passed": 0, "failed": 0, "skipped": 0}
+        counts = {"passed": 0, "failed": 0, "skipped": 0, "pending": 0}
         for outcome in self.outcomes:
             counts[outcome.status] = counts.get(outcome.status, 0) + 1
         return (
             f"run {self.run_id} [{self.status}]: {counts['passed']} passed, "
-            f"{counts['failed']} failed, {counts['skipped']} skipped"
+            f"{counts['failed']} failed, {counts['skipped']} skipped, "
+            f"{counts['pending']} pending"
         )
 
 
@@ -153,10 +154,8 @@ class HarnessRunner:
         if self.policy is not None:
             harness.policy = self.policy
         ctx = ctx if ctx is not None else RunContext()
-        if params:
-            for key, value in params.items():
-                ctx.set(key, value)
         flow_obj = harness._resolve_flow(flow)
+        harness._apply_flow_params(flow_obj, ctx, params)
         label = name or flow_obj.name
         run_id = self.store.start_run(
             label,
@@ -198,6 +197,29 @@ class HarnessRunner:
             )
             self._record_policy_for_action(run_id, seq, stage, harness)
 
+            if outcome.status == "pending":
+                token = comp.approve if comp else ""
+                self.store.save_checkpoint(
+                    run_id,
+                    flow_name=flow_obj.name,
+                    source=source,
+                    seq=seq,
+                    pending_action=stage,
+                    approval_token=token,
+                    ctx_state=dict(ctx.state),
+                    remaining_stages=flow_obj.stages[seq + 1 :],
+                    params=params,
+                )
+                self.store.finish_run(run_id, "pending_approval")
+                tracer.emit("run_pause", label, status="pending", detail=stage)
+                return RunRecord(
+                    run_id=run_id,
+                    runbook=label,
+                    status="pending_approval",
+                    outcomes=outcomes,
+                    ctx=ctx,
+                )
+
             if outcome.status == "failed" and self.stop_on_failure:
                 halted = True
 
@@ -209,6 +231,140 @@ class HarnessRunner:
         )
         self.store.finish_run(run_id, status)
         tracer.emit("run_end", label, status=status)
+        return RunRecord(run_id=run_id, runbook=label, status=status, outcomes=outcomes, ctx=ctx)
+
+    def resume_flow(
+        self,
+        harness: Harness,
+        run_id: str,
+        *,
+        approved_by: str = "",
+    ) -> RunRecord:
+        """Resume a run paused for human approval."""
+        if self.policy is not None:
+            harness.policy = self.policy
+        checkpoint = self.store.get_checkpoint(run_id)
+        if checkpoint is None:
+            raise ValueError(f"no checkpoint for run {run_id!r}")
+
+        self.store.grant_approval(run_id, checkpoint["seq"], approved_by=approved_by)
+        ctx = RunContext()
+        for key, value in checkpoint["ctx_state"].items():
+            ctx.set(key, value)
+        approvals = ctx.get("_approvals") if isinstance(ctx.get("_approvals"), dict) else {}
+        token = checkpoint.get("approval_token") or ""
+        if token:
+            approvals[token] = {"by": approved_by, "at": time.time()}
+        ctx.set("_approvals", approvals)
+
+        label = checkpoint["flow_name"]
+        ctx.set(
+            "_run",
+            {
+                "id": run_id,
+                "runbook": label,
+                "run_type": "harness",
+                "resumed": True,
+            },
+        )
+        self.store._conn.execute(
+            "UPDATE runs SET status='running', finished_at=NULL WHERE id=?",
+            (run_id,),
+        )
+        self.store._conn.commit()
+
+        outcomes: list[ActionOutcome] = []
+        seq = checkpoint["seq"]
+        stage = checkpoint["pending_action"]
+        started = time.time()
+        outcome = harness.run_action(stage, ctx)
+        finished = time.time()
+        outcomes.append(outcome)
+        comp = harness.spec.components.get(stage)
+        result = outcome.result
+        self.store.record_step(
+            run_id,
+            seq,
+            stage,
+            outcome.status,
+            type=comp.kind if comp else None,
+            attempts=outcome.attempts,
+            started_at=started,
+            finished_at=finished,
+            output=result.output if result else None,
+            error=(result.error if result else None) or outcome.reason or None,
+        )
+        self._record_policy_for_action(run_id, seq, stage, harness)
+
+        halted = outcome.status != "passed"
+        for offset, next_stage in enumerate(checkpoint["remaining_stages"], start=1):
+            if halted:
+                outcomes.append(
+                    ActionOutcome(next_stage, "skipped", 0, reason="upstream stage failed")
+                )
+                self.store.record_step(run_id, seq + offset, next_stage, "skipped")
+                continue
+            started = time.time()
+            outcome = harness.run_action(next_stage, ctx)
+            finished = time.time()
+            outcomes.append(outcome)
+            comp = harness.spec.components.get(next_stage)
+            result = outcome.result
+            self.store.record_step(
+                run_id,
+                seq + offset,
+                next_stage,
+                outcome.status,
+                type=comp.kind if comp else None,
+                attempts=outcome.attempts,
+                started_at=started,
+                finished_at=finished,
+                output=result.output if result else None,
+                error=(result.error if result else None) or outcome.reason or None,
+            )
+            self._record_policy_for_action(run_id, seq + offset, next_stage, harness)
+            if outcome.status in ("failed", "pending") and self.stop_on_failure:
+                halted = True
+
+        if any(o.status == "pending" for o in outcomes):
+            pending_idx = next(i for i, o in enumerate(outcomes) if o.status == "pending")
+            pending = outcomes[pending_idx]
+            comp = harness.spec.components.get(pending.action)
+            abs_seq = seq + pending_idx
+            remaining = (
+                list(checkpoint["remaining_stages"])
+                if pending_idx == 0
+                else checkpoint["remaining_stages"][pending_idx - 1 :]
+            )
+            self.store.save_checkpoint(
+                run_id,
+                flow_name=label,
+                source=checkpoint.get("source") or "",
+                seq=abs_seq,
+                pending_action=pending.action,
+                approval_token=comp.approve if comp else "",
+                ctx_state=dict(ctx.state),
+                remaining_stages=remaining,
+                params=checkpoint.get("params"),
+            )
+            self.store.finish_run(run_id, "pending_approval")
+            return RunRecord(
+                run_id=run_id,
+                runbook=label,
+                status="pending_approval",
+                outcomes=outcomes,
+                ctx=ctx,
+            )
+
+        status = (
+            "passed"
+            if all(o.status == "passed" for o in outcomes if o.status != "skipped")
+            and any(o.status == "passed" for o in outcomes)
+            else "failed"
+        )
+        self.store.finish_run(run_id, status)
+        self.store.clear_checkpoint(run_id)
+        harness.tracer.emit("run_end", label, status=status)
         return RunRecord(run_id=run_id, runbook=label, status=status, outcomes=outcomes, ctx=ctx)
 
     def _record_policy_for_action(

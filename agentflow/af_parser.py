@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from .af_ast import AfComponent, AfFlow, AfProgram, FlowParam, GateExpr, SourceSpan
 
@@ -15,7 +16,10 @@ _INLINE_BLOCK = re.compile(
 _BLOCK_END = re.compile(r"^\}\s*$")
 _FLOW_ARROW = re.compile(r"\s*->\s*")
 _KEY_VALUE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$")
-_PARAM_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*$")
+_PARAM_RE = re.compile(
+    r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s*=\s*(.+))?\s*$"
+)
+_IMPORT_RE = re.compile(r'^import\s+"([^"]+)"\s*$')
 
 
 def _split_list(value: str) -> list[str]:
@@ -45,19 +49,49 @@ def _parse_flow_params(raw: str | None, lineno: int) -> list[FlowParam]:
             continue
         match = _PARAM_RE.match(part)
         if not match:
-            raise ValueError(f"invalid flow parameter {part!r} (use name: type)")
+            raise ValueError(f"invalid flow parameter {part!r} (use name: type or name: type = default)")
+        default_raw = match.group(3)
+        default_value = _strip_quotes(default_raw.strip()) if default_raw else None
         params.append(
             FlowParam(
                 name=match.group(1),
                 type_name=match.group(2),
+                default_value=default_value,
                 span=SourceSpan(lineno),
             )
         )
     return params
 
 
-def parse_text(text: str, *, source: str = "") -> AfProgram:
+def _merge_program(base: AfProgram, imported: AfProgram) -> None:
+    for name, comp in imported.components.items():
+        if name in base.components:
+            raise ValueError(f"duplicate component {name!r} from import")
+        base.components[name] = comp
+    for flow in imported.flows:
+        base.add_flow(flow)
+
+
+def _load_import(path: Path, seen: set[str]) -> AfProgram:
+    resolved = str(path.resolve())
+    if resolved in seen:
+        raise ValueError(f"import cycle at {path}")
+    seen.add(resolved)
+    imports: list[str] = []
+    with open(path, "r", encoding="utf-8") as handle:
+        program = parse_text(handle.read(), source=str(path), _imports=imports)
+    base_dir = path.parent
+    for rel in imports:
+        child = _load_import((base_dir / rel).resolve(), seen)
+        _merge_program(program, child)
+    return program
+
+
+def parse_text(
+    text: str, *, source: str = "", _imports: list[str] | None = None
+) -> AfProgram:
     program = AfProgram(source=source)
+    imports = _imports if _imports is not None else []
     block_kind: str | None = None
     block_name: str | None = None
     block_start = 0
@@ -67,6 +101,11 @@ def parse_text(text: str, *, source: str = "") -> AfProgram:
     for lineno, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
         if not line or line.startswith("#"):
+            continue
+
+        imp = _IMPORT_RE.match(line)
+        if imp:
+            imports.append(imp.group(1))
             continue
 
         inline = _INLINE_BLOCK.match(line)
@@ -195,8 +234,7 @@ def parse_text(text: str, *, source: str = "") -> AfProgram:
 
 
 def parse_file(path: str) -> AfProgram:
-    with open(path, "r", encoding="utf-8") as handle:
-        program = parse_text(handle.read(), source=path)
+    program = _load_import(Path(path), set())
     problems = program.validate()
     if problems:
         raise ValueError("invalid program: " + "; ".join(problems))

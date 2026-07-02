@@ -1,0 +1,7 @@
+# Shared components for import demos
+
+component health_check {
+  responsibility: "Shared post-deploy health noop"
+  do: noop()
+  produces: noop
+}

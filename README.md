@@ -129,7 +129,13 @@ See [`docs/CLI.md`](docs/CLI.md) for the **command book** — every command with
 real, captured example outcome.
 
 **AgentFlow language (``.af``):** a small DSL for verified action graphs. See
-[`docs/LANGUAGE.md`](docs/LANGUAGE.md) and run `python3 -m agentflow harness examples/deploy.af`.
+[`docs/LANGUAGE.md`](docs/LANGUAGE.md) and run:
+
+```bash
+python3 -m agentflow harness examples/deploy.af
+python3 -m agentflow typecheck examples/deploy.af
+bash examples/governance_demo.sh
+```
 
 ```bash
 # Parse / inspect

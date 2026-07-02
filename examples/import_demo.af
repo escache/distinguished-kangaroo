@@ -1,0 +1,11 @@
+import "common.af"
+
+flow f {
+  health_check -> finish
+}
+
+component finish {
+  responsibility: "done"
+  depends_on: health_check
+  gate: exists health_check.noop
+}

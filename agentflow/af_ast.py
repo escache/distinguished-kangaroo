@@ -25,6 +25,7 @@ class GateExpr:
 class FlowParam:
     name: str
     type_name: str = "string"
+    default_value: str | None = None
     span: SourceSpan = field(default_factory=lambda: SourceSpan(0))
 
 

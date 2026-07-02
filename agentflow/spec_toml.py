@@ -23,6 +23,24 @@ def _string_list(values: list[str]) -> str:
     return "[" + ", ".join(_literal(v) for v in values) + "]"
 
 
+def _parse_flow_param(part: str) -> dict[str, str]:
+    part = part.strip()
+    default: str | None = None
+    if "=" in part:
+        left, default = part.split("=", 1)
+        default = default.strip().strip('"').strip("'")
+    else:
+        left = part
+    if ":" in left:
+        name, typ = left.split(":", 1)
+    else:
+        name, typ = left, "string"
+    out: dict[str, str] = {"name": name.strip(), "type": typ.strip()}
+    if default is not None:
+        out["default"] = default
+    return out
+
+
 def to_toml_dict(data: dict[str, Any]) -> str:
     """Serialize a spec dict (``components`` + ``flows``) to TOML."""
     lines: list[str] = []
@@ -48,9 +66,17 @@ def to_toml_dict(data: dict[str, Any]) -> str:
         params = raw.get("params", [])
         if params:
             # [[flows.params]] not used — inline as name:type strings
-            param_strs = [
-                f"{p.get('name', '')}:{p.get('type', 'string')}" for p in params if isinstance(p, dict)
-            ]
+            param_strs = []
+            for p in params:
+                if not isinstance(p, dict):
+                    continue
+                name = p.get("name", "")
+                typ = p.get("type", "string")
+                default = p.get("default")
+                if default is not None:
+                    param_strs.append(f"{name}:{typ}={default}")
+                else:
+                    param_strs.append(f"{name}:{typ}")
             if param_strs:
                 lines.append(f"params = {_string_list(param_strs)}")
         lines.append("")
@@ -99,11 +125,8 @@ def parse_toml(text: str) -> dict[str, Any]:
                 "stages": item.get("stages", []) or [],
                 "source_line": int(item.get("source_line", 0) or 0),
                 "params": [
-                    {"name": part.split(":", 1)[0], "type": part.split(":", 1)[1]}
-                    if ":" in part
-                    else {"name": part, "type": "string"}
+                    _parse_flow_param(str(part))
                     for part in (item.get("params") or [])
-                    for part in [str(part)]
                 ],
             }
         )

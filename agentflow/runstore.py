@@ -136,6 +136,37 @@ class RunStore:
             )
             """
         )
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS run_checkpoints (
+                run_id           TEXT PRIMARY KEY,
+                flow_name        TEXT NOT NULL,
+                source           TEXT,
+                seq              INTEGER NOT NULL,
+                pending_action   TEXT NOT NULL,
+                approval_token   TEXT,
+                ctx_json         TEXT NOT NULL,
+                remaining_stages TEXT NOT NULL,
+                params_json      TEXT,
+                FOREIGN KEY (run_id) REFERENCES runs(id)
+            )
+            """
+        )
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS approvals (
+                run_id       TEXT NOT NULL,
+                seq          INTEGER NOT NULL,
+                action       TEXT NOT NULL,
+                token        TEXT NOT NULL,
+                approved_by  TEXT,
+                approved_at  REAL,
+                status       TEXT NOT NULL DEFAULT 'pending',
+                PRIMARY KEY (run_id, seq),
+                FOREIGN KEY (run_id) REFERENCES runs(id)
+            )
+            """
+        )
 
     # -- writes ------------------------------------------------------------ #
     def start_run(
@@ -250,6 +281,86 @@ class RunStore:
             "UPDATE runs SET status=?, finished_at=? WHERE id=?",
             (status, time.time(), run_id),
         )
+        self._conn.commit()
+
+    def save_checkpoint(
+        self,
+        run_id: str,
+        *,
+        flow_name: str,
+        source: str,
+        seq: int,
+        pending_action: str,
+        approval_token: str,
+        ctx_state: dict[str, Any],
+        remaining_stages: list[str],
+        params: dict[str, Any] | None = None,
+    ) -> None:
+        self._conn.execute(
+            """INSERT OR REPLACE INTO run_checkpoints
+               (run_id, flow_name, source, seq, pending_action, approval_token,
+                ctx_json, remaining_stages, params_json)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+            (
+                run_id,
+                flow_name,
+                source,
+                seq,
+                pending_action,
+                approval_token,
+                json.dumps(ctx_state),
+                json.dumps(remaining_stages),
+                json.dumps(params or {}),
+            ),
+        )
+        if approval_token:
+            self._conn.execute(
+                """INSERT OR REPLACE INTO approvals
+                   (run_id, seq, action, token, status)
+                   VALUES (?,?,?,?,?)""",
+                (run_id, seq, pending_action, approval_token, "pending"),
+            )
+        self._conn.commit()
+
+    def get_checkpoint(self, run_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT * FROM run_checkpoints WHERE run_id=?", (run_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        data = dict(row)
+        data["ctx_state"] = json.loads(data.pop("ctx_json"))
+        data["remaining_stages"] = json.loads(data.pop("remaining_stages"))
+        params_raw = data.pop("params_json")
+        data["params"] = json.loads(params_raw) if params_raw else {}
+        return data
+
+    def grant_approval(
+        self, run_id: str, seq: int, *, approved_by: str = ""
+    ) -> bool:
+        cur = self._conn.execute(
+            """UPDATE approvals
+               SET status='approved', approved_by=?, approved_at=?
+               WHERE run_id=? AND seq=? AND status='pending'""",
+            (approved_by, time.time(), run_id, seq),
+        )
+        self._conn.commit()
+        return cur.rowcount > 0
+
+    def list_pending_approvals(self, run_id: str | None = None) -> list[dict]:
+        if run_id:
+            rows = self._conn.execute(
+                "SELECT * FROM approvals WHERE run_id=? AND status='pending' ORDER BY seq",
+                (run_id,),
+            ).fetchall()
+        else:
+            rows = self._conn.execute(
+                "SELECT * FROM approvals WHERE status='pending' ORDER BY approved_at"
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def clear_checkpoint(self, run_id: str) -> None:
+        self._conn.execute("DELETE FROM run_checkpoints WHERE run_id=?", (run_id,))
         self._conn.commit()
 
     # -- integrity --------------------------------------------------------- #

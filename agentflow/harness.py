@@ -41,9 +41,16 @@ class HarnessReport:
 
     @property
     def passed(self) -> bool:
-        return all(o.status == "passed" for o in self.outcomes if o.status != "skipped") and any(
-            o.status == "passed" for o in self.outcomes
+        if self.pending:
+            return False
+        return (
+            all(o.status == "passed" for o in self.outcomes if o.status not in ("skipped", "pending"))
+            and any(o.status == "passed" for o in self.outcomes)
         )
+
+    @property
+    def pending(self) -> bool:
+        return any(o.status == "pending" for o in self.outcomes)
 
     @property
     def summary(self) -> str:
@@ -109,8 +116,8 @@ class Harness:
                 line = comp.source_lines[0] if comp.source_lines else 0
                 loc = f" (.af:{line})" if line else ""
                 reason = f"approval required: {comp.approve!r}{loc}"
-                self.tracer.emit("approval_required", action, status="failed", detail=reason)
-                return ActionOutcome(action, "failed", 0, reason=reason)
+                self.tracer.emit("approval_required", action, status="pending", detail=reason)
+                return ActionOutcome(action, "pending", 0, reason=reason)
 
         if self.policy is not None and comp and comp.policies:
             if self.policy.environment not in comp.policies:
@@ -167,6 +174,22 @@ class Harness:
         return ActionOutcome(action, "failed", self.max_attempts, last_result, last_reason)
 
     # -- flow -------------------------------------------------------------- #
+    def _apply_flow_params(
+        self, flow: Flow, ctx: RunContext, params: dict | None
+    ) -> None:
+        merged: dict[str, str] = {}
+        for item in flow.params:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("name", "")
+            default = item.get("default")
+            if name and default is not None:
+                merged[name] = str(default)
+        if params:
+            merged.update({k: str(v) for k, v in params.items()})
+        for key, value in merged.items():
+            ctx.set(key, value)
+
     def run_flow(
         self,
         flow: Flow | str,
@@ -176,9 +199,7 @@ class Harness:
     ) -> HarnessReport:
         flow = self._resolve_flow(flow)
         ctx = ctx if ctx is not None else RunContext()
-        if params:
-            for key, value in params.items():
-                ctx.set(key, value)
+        self._apply_flow_params(flow, ctx, params)
         report = HarnessReport(name=flow.name)
         self.tracer.emit("flow_start", flow.name, detail=" -> ".join(flow.stages))
         halted = False
@@ -191,7 +212,7 @@ class Harness:
                 continue
             outcome = self.run_action(stage, ctx)
             report.outcomes.append(outcome)
-            if outcome.status == "failed" and self.stop_on_failure:
+            if outcome.status in ("failed", "pending") and self.stop_on_failure:
                 halted = True
         self.tracer.emit("flow_end", flow.name, status="passed" if report.passed else "failed")
         return report

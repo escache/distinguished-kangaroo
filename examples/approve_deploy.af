@@ -1,0 +1,29 @@
+# approve_deploy.af — human-in-the-loop approval demo
+#
+# Run (pauses at deploy):
+#   python3 -m agentflow harness examples/approve_deploy.af --no-persist
+#
+# With persistence + resume:
+#   python3 -m agentflow harness examples/approve_deploy.af
+#   python3 -m agentflow resume <run_id> --by oncall
+
+flow approve_deploy(version: string = "1.4.2") {
+  set_version -> deploy
+}
+
+component set_version {
+  responsibility: "Pin version"
+  do: set(version = $version)
+  produces: version
+  gate: exists version
+}
+
+component deploy {
+  responsibility: "Deploy to production"
+  depends_on: set_version
+  approve: oncall
+  policy: production
+  do: shell("echo deploying")
+  produces: exit, stdout, stderr
+  gate: deploy.exit == 0
+}

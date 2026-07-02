@@ -167,4 +167,5 @@ def test_approve_blocks_without_env():
     ctx.set("x", "1")  # satisfy any deps
     report = harness.run_flow("f", ctx)
     assert not report.passed
+    assert report.pending
     assert "approval required" in (report.outcomes[-1].reason or "")

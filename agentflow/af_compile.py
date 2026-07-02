@@ -171,7 +171,11 @@ def compile_program(program: AfProgram, *, source: str = "", flow_name: str | No
             Flow(
                 name=flow.name,
                 stages=list(flow.stages),
-                params=[{"name": p.name, "type": p.type_name} for p in flow.params],
+                params=[{
+                    "name": p.name,
+                    "type": p.type_name,
+                    **({"default": p.default_value} if p.default_value is not None else {}),
+                } for p in flow.params],
                 source_line=flow.span.line,
             )
         )

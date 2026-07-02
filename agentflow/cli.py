@@ -351,7 +351,113 @@ def _cmd_harness(args: argparse.Namespace) -> int:
     if args.trace or verbosity >= 2:
         print("\n--- trace ---")
         print(harness.tracer.timeline())
+    if persist and cfg is not None and record.status == "pending_approval":
+        print(f"  awaiting approval: run_id={record.run_id}", file=sys.stderr)
+        return 3
+    if report.pending:
+        return 3
     return 0 if report.passed else 2
+
+
+def _cmd_typecheck(args: argparse.Namespace) -> int:
+    from .af_parser import parse_file, parse_text
+    from .af_typecheck import typecheck_program
+
+    path = args.input
+    if path.endswith(".af") and Path(path).is_file():
+        program = parse_file(path)
+    else:
+        with open(path, "r", encoding="utf-8") as handle:
+            program = parse_text(handle.read(), source=path)
+    errors = typecheck_program(program, flow_name=args.flow or None)
+    if errors:
+        for err in errors:
+            print(str(err), file=sys.stderr)
+        return 1
+    print(f"ok: {path}")
+    return 0
+
+
+def _cmd_emit(args: argparse.Namespace) -> int:
+    from .af_emit import EmitRequest, emit_with_repair
+
+    req = EmitRequest(
+        goal=args.goal,
+        stages=args.stage,
+        flow_name=args.flow,
+        param_name=args.param_name or "",
+        param_type=args.param_type,
+        param_default=args.param_default or "",
+    )
+    src, notes = emit_with_repair(req, source=args.output or "emitted.af")
+    if args.output:
+        Path(args.output).write_text(src, encoding="utf-8")
+        print(f"Wrote {args.output}")
+    else:
+        print(src, end="")
+    for note in notes:
+        print(f"# emit: {note}", file=sys.stderr)
+    return 0
+
+
+def _cmd_resume(args: argparse.Namespace) -> int:
+    from .af_compile import compile_file
+    from .runner import HarnessRunner
+    from .spec_loader import load_bundle
+
+    cfg: Config = args.config
+    store = RunStore(args.store)
+    checkpoint = store.get_checkpoint(args.run_id)
+    if checkpoint is None:
+        print(f"No checkpoint for run {args.run_id!r}", file=sys.stderr)
+        store.close()
+        return 1
+    source = checkpoint.get("source") or ""
+    if source.endswith(".af") and Path(source).is_file():
+        bundle = compile_file(source)
+    elif source.endswith(".toml") and Path(source).is_file():
+        bundle = load_bundle(source)
+    else:
+        print("Cannot resume: checkpoint source is missing or unsupported", file=sys.stderr)
+        store.close()
+        return 1
+    policy = _load_policy(cfg)
+    harness = Harness(
+        bundle.spec,
+        registry=bundle.registry,
+        guard=bundle.guard,
+        policy=policy,
+        max_attempts=args.max_attempts,
+        stop_on_failure=not args.keep_going,
+    )
+    runner = HarnessRunner(
+        store=store,
+        max_attempts=args.max_attempts,
+        stop_on_failure=not args.keep_going,
+        policy=policy,
+    )
+    record = runner.resume_flow(harness, args.run_id, approved_by=args.by)
+    print(record.summary)
+    store.close()
+    if record.status == "pending_approval":
+        return 3
+    return 0 if record.passed else 2
+
+
+def _cmd_anchor(args: argparse.Namespace) -> int:
+    from .anchor import anchor_run_chain
+
+    store = RunStore(args.store)
+    try:
+        record = anchor_run_chain(store, args.run_id, args.dest)
+    finally:
+        store.close()
+    if args.json:
+        print(json.dumps(record, indent=2))
+    else:
+        print(f"anchored run {args.run_id} -> {record.get('anchor_dest')}")
+        print(f"  chain_head: {record.get('chain_head')}")
+    return 0 if record.get("ok") else 1
 
 
 def _cmd_agent(args: argparse.Namespace) -> int:
@@ -780,6 +886,45 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         "--strict", action="store_true", help="Exit non-zero if blocking issues (cycles) exist."
     )
     p_lint.set_defaults(func=_cmd_lint)
+
+    p_typecheck = sub.add_parser("typecheck", help="Compile-time gate validation for .af programs.")
+    p_typecheck.add_argument("input", help="Path to .af source.")
+    p_typecheck.add_argument("--flow", help="Typecheck only this flow (default: first).")
+    p_typecheck.set_defaults(func=_cmd_typecheck)
+
+    p_emit = sub.add_parser("emit", help="Emit a .af program from structured input (with typecheck repair).")
+    p_emit.add_argument("--goal", required=True, help="Goal description for emitted components.")
+    p_emit.add_argument(
+        "--stage",
+        action="append",
+        default=[],
+        help="Flow stage name (repeatable, at least two).",
+    )
+    p_emit.add_argument("--flow", default="main", help="Flow name (default: main).")
+    p_emit.add_argument("--param-name", help="Optional flow parameter name.")
+    p_emit.add_argument("--param-type", default="string", help="Flow parameter type.")
+    p_emit.add_argument("--param-default", help="Flow parameter default value.")
+    p_emit.add_argument("-o", "--output", help="Write emitted .af to this path.")
+    p_emit.set_defaults(func=_cmd_emit)
+
+    p_resume = sub.add_parser(
+        "resume",
+        parents=[vflags],
+        help="Resume a harness run paused for human approval.",
+    )
+    p_resume.add_argument("run_id", help="Run id with a saved checkpoint.")
+    p_resume.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
+    p_resume.add_argument("--by", default="cli", help="Approver identity recorded in the ledger.")
+    p_resume.add_argument("--max-attempts", type=int, default=3, help="Retries per action.")
+    p_resume.add_argument("--keep-going", action="store_true", help="Continue after an action fails.")
+    p_resume.set_defaults(func=_cmd_resume, config=cfg)
+
+    p_anchor = sub.add_parser("anchor", help="Anchor a run's chain head to a file or HTTP endpoint.")
+    p_anchor.add_argument("run_id", help="Run id to anchor.")
+    p_anchor.add_argument("dest", help="Destination file path or http(s) URL.")
+    p_anchor.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
+    p_anchor.add_argument("--json", action="store_true", help="JSON output.")
+    p_anchor.set_defaults(func=_cmd_anchor, config=cfg)
 
     p_export = sub.add_parser("export", help="Export the spec for agents/humans.")
     p_export.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")

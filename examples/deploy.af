@@ -2,7 +2,7 @@
 #
 # Run: python3 -m agentflow harness examples/deploy.af --param version=1.4.2
 
-flow deploy(version: string) {
+flow deploy(version: string = "1.4.2") {
   set_version -> run_tests -> tests_passed -> build -> deploy -> health
 }
 

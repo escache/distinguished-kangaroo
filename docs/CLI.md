@@ -22,6 +22,8 @@ A task-oriented reference for every `agentflow` command, each paired with its
 | `parse` | Parse notes → structured spec (TOML) |
 | `list` | List components and flows |
 | `lint` | Analyze a spec: cycles, orphans, undefined refs, stats |
+| `typecheck` | Compile-time `.af` gate validation (refs, produces, flow order) |
+| `emit` | Emit `.af` from structured input with typecheck repair |
 | `export` | Export spec as `agents-md` / `markdown` / `mermaid` |
 | `scaffold` | Generate one editable process function per stage/action |
 | `harness` | Execute process functions over a flow or the dependency DAG |
@@ -29,13 +31,15 @@ A task-oriented reference for every `agentflow` command, each paired with its
 | `run` | Code-gen layer: write+verify code per component with gates |
 | `runbook` | Execute a real runbook (shell/http/check/webhook) and persist it |
 | `runs` | Query the audit trail; verify a run's tamper-evident hash chain |
+| `resume` | Resume a harness run paused for human approval |
+| `anchor` | Anchor a run's chain head to a file or HTTP endpoint |
 | `dashboard` | Render run history as HTML (static file or live server) |
 | `admin` | List/run any registered action (parity with the `/admin` UI) |
 
 ```text
 $ python3 -m agentflow --help
 usage: agentflow [-h]
-                 {setup,env,parse,list,lint,export,scaffold,harness,agent,runbook,runs,dashboard,admin,run}
+                 {setup,env,parse,list,lint,typecheck,emit,export,scaffold,harness,agent,runbook,runs,resume,anchor,dashboard,admin,run}
                  ...
 ```
 

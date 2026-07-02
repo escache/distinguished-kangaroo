@@ -110,10 +110,17 @@ Inline form (single-line body):
 flow smoke { a -> b }
 ```
 
-Pass parameters at runtime:
+Pass parameters at runtime (defaults apply when omitted):
 
 ```bash
-python3 -m agentflow harness examples/deploy.af --param version=1.4.2
+python3 -m agentflow harness examples/deploy.af
+python3 -m agentflow harness examples/deploy.af --param version=2.0.0
+```
+
+Import shared components:
+
+```af
+import "common.af"
 ```
 
 Alternate multi-line form:
@@ -184,10 +191,10 @@ python3 -m agentflow lint examples/deploy.af
 ## What's next (not in v1)
 
 - Conditional gates and user-defined types
-- Agent emission rules (constrained IR + repair loop)
+- Full MCP server exposing `PolicyWrappedTool`
+- Approval UI in dashboard (CLI `resume` available now)
 - Stdlib beyond ``set`` / ``shell`` / ``check`` / ``noop``
-- Approval HITL UI and richer policy profiles in source syntax
-- Modules and imports
+- Distributed workers (Temporal-style)
 
 ## Relation to other formats
 

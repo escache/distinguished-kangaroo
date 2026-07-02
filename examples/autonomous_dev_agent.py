@@ -923,6 +923,59 @@ class StatePersistence:
 
 
 # -----------------------------------------------------------------------------
+# AgentFlow ledger integration
+# -----------------------------------------------------------------------------
+
+
+def persist_cycle_to_ledger(result: CycleResult) -> str:
+    """Persist a dev-agent cycle to the AgentFlow tamper-evident RunStore."""
+    try:
+        from agentflow.runstore import RunStore
+    except ImportError:
+        return ""
+    store_path = os.environ.get("AGENTFLOW_STORE", str(AGENT_DIR / "runs.db"))
+    store = RunStore(store_path)
+    run_id = store.start_run(
+        "dev_agent",
+        goal=f"cycle {result.cycle_number}",
+        run_type="dev_agent",
+    )
+    status = (
+        "passed"
+        if result.end_errors <= result.start_errors and result.build_passed
+        else "failed"
+    )
+    store.record_step(
+        run_id,
+        0,
+        "analyze",
+        "passed",
+        output={"start_errors": result.start_errors},
+    )
+    store.record_step(
+        run_id,
+        1,
+        "fix",
+        "passed" if result.fixes_applied else "skipped",
+        output={"fixes_applied": result.fixes_applied},
+    )
+    store.record_step(
+        run_id,
+        2,
+        "verify",
+        status,
+        output={
+            "end_errors": result.end_errors,
+            "build_passed": result.build_passed,
+        },
+        error=None if status == "passed" else f"errors={result.end_errors}",
+    )
+    store.finish_run(run_id, status)
+    store.close()
+    return run_id
+
+
+# -----------------------------------------------------------------------------
 # Cycle engine — the orchestration pattern
 # -----------------------------------------------------------------------------
 
@@ -1014,6 +1067,11 @@ class CycleEngine:
         )
         self.reporter.print_summary(result)
         self.reporter.write_cycle_json(result)
+
+        if os.environ.get("AGENTFLOW_PERSIST_DEV_AGENT") or getattr(self, "persist", False):
+            run_id = persist_cycle_to_ledger(result)
+            if run_id:
+                log(f"  persisted to ledger: run_id={run_id}", "INFO")
 
         if branch_ok:
             self.git.return_to_original()
@@ -1128,6 +1186,7 @@ def main() -> None:
     parser.add_argument("--status", action="store_true", help="Show persisted state")
     parser.add_argument("--errors", action="store_true", help="TS error report")
     parser.add_argument("--implement", metavar="TASK", help="Delegate to external agent")
+    parser.add_argument("--persist", action="store_true", help="Write each cycle to AgentFlow RunStore")
     parser.add_argument("-q", "--quiet", action="store_true")
     args = parser.parse_args()
 
@@ -1160,16 +1219,19 @@ def main() -> None:
         print(f"  Current TS errors: {analyzer.total_errors}")
     elif args.once:
         engine = CycleEngine()
+        engine.persist = args.persist
         if engine.initialize():
             engine.run_cycle()
     elif args.fix_only:
         engine = CycleEngine(fix_only=True)
+        engine.persist = args.persist
         if engine.initialize():
             engine.run_cycle()
     elif args.implement:
         cmd_implement(args.implement)
     else:
         engine = CycleEngine()
+        engine.persist = args.persist
         if not engine.initialize():
             sys.exit(1)
 
