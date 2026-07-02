@@ -18,8 +18,8 @@ AgentFlow is a **governance-first runtime** for autonomous systems:
 ## Step 1 — Install
 
 ```bash
-git clone <this-repo>
-cd distinguished-kangaroo
+git clone https://github.com/escache/agentflow.git
+cd agentflow
 pip install -e ".[dev]"
 ```
 
