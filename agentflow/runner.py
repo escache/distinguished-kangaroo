@@ -148,6 +148,7 @@ class HarnessRunner:
         goal: str = "",
         run_type: str = "harness",
         source: str = "",
+        source_path: str = "",
         ctx: RunContext | None = None,
         params: dict | None = None,
     ) -> RunRecord:
@@ -157,6 +158,7 @@ class HarnessRunner:
         flow_obj = harness._resolve_flow(flow)
         harness._apply_flow_params(flow_obj, ctx, params)
         label = name or flow_obj.name
+        checkpoint_source = source_path or source
         run_id = self.store.start_run(
             label,
             goal=goal,
@@ -202,7 +204,7 @@ class HarnessRunner:
                 self.store.save_checkpoint(
                     run_id,
                     flow_name=flow_obj.name,
-                    source=source,
+                    source=checkpoint_source,
                     seq=seq,
                     pending_action=stage,
                     approval_token=token,

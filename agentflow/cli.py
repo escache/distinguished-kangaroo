@@ -447,6 +447,7 @@ def _cmd_harness(args: argparse.Namespace) -> int:
                 flow_name,
                 run_type=run_type,
                 source=source_text,
+                source_path=args.input,
                 ctx=ctx,
                 params=flow_params or None,
             )
@@ -536,8 +537,13 @@ def _cmd_resume(args: argparse.Namespace) -> int:
         store.close()
         return 1
     source = checkpoint.get("source") or ""
-    if source.endswith(".af") and Path(source).is_file():
-        bundle = compile_file(source)
+    source_path = Path(source)
+    if not source_path.is_file() and source:
+        alt = Path.cwd() / source
+        if alt.is_file():
+            source_path = alt
+    if source_path.suffix == ".af" and source_path.is_file():
+        bundle = compile_file(str(source_path))
     elif source.endswith(".toml") and Path(source).is_file():
         bundle = load_bundle(source)
     else:
