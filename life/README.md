@@ -32,12 +32,14 @@ life_framework.txt          Raw directing architecture (structure only)
 | `map/integrated_system.map` | Full 10-section integrated system map (checks, balances, relays) |
 | `map/comprehensive_blueprint.map` | 24-section architecture blueprint with inline checks and sub-steps |
 | `operational/init_framework.af` | §1 Initialization with real `life()` adapters (not echo stubs) |
+| `operational/security_matrix.af` | §2 Security Matrix with promoted sub-step checkpoints |
+| `operational/init_security.af` | Combined §1 → §2 operational flow |
 
-## Maps and operational §1
+## Maps and operational runs
 
 ```bash
-agentflow life compile life/map/comprehensive_blueprint.map -o /tmp/comprehensive_blueprint.af
-agentflow life run life/operational/init_framework.af --flow init_framework_operational
+agentflow life run life/operational/init_security.af --flow init_then_security_operational
+agentflow life run life/operational/security_matrix.af --flow security_matrix_operational
 ```
 
 ## Run

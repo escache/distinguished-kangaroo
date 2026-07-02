@@ -138,17 +138,30 @@ Operational §1 adapters perform real (local, self-contained) work:
 
 Workdir: `AGENTFLOW_LIFE_WORKDIR` (default `/tmp/agentflow-life`).
 
+### §2 Security Matrix (operational)
+
+Promoted sub-steps as first-class gated components (key generation → distribution → rotation, encrypt/decrypt, hash compute/verify).
+
+```bash
+# Full §1 → §2 chain (26 stages)
+agentflow life run life/operational/init_security.af --flow init_then_security_operational
+
+# §2 alone (requires §1 crypto in workdir)
+agentflow life run life/operational/security_matrix.af --flow security_matrix_operational
+```
+
 ## Migration roadmap
 
 1. ✅ Canonical verb composites (`life/composites/`)
 2. ✅ Named init/memory components (`life/components/init_memory.af`)
 3. ✅ Integrated system map → `.af` (`agentflow life compile`)
 4. ✅ §1 operational adapters (`life()` do + `life/operational/init_framework.af`)
-5. ⬜ Operational adapters for §2–§24
-6. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
-7. ⬜ Promote top 50 named components from stubs to `.af`
-8. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
-9. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
+5. ✅ §2 operational adapters with promoted sub-steps (`life/operational/security_matrix.af`)
+6. ⬜ Operational adapters for §3–§24
+7. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
+8. ⬜ Promote top 50 named components from stubs to `.af`
+9. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
+10. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
 
 ## Related
 

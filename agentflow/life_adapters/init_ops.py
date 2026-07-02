@@ -11,21 +11,6 @@ from ..context import RunContext, ProcessResult
 from ..registry import ProcessFn
 from ._util import fail_result, ok_result, require_children, workdir
 
-# Sub-step labels echoed in stdout for blueprint gate tag matching.
-_INIT_CANONICAL = frozenset(
-    {
-        "BEGIN_GATEWAY_ZERO_TRANSFER",
-        "CRYPTO_UNIFORM_NET_ENABLE",
-        "ZERO_ENCRYPT_WAIT_HASH",
-        "INIT_87_SECURE_FORWARD",
-        "INIT_6j_VERIFY_7_CHAIN",
-        "INIT_8Z_MEMORY_BUFFER",
-        "INIT_9v_KEY_INIT_ECHO",
-        "INIT_82_4Z_JOIN_QUERY",
-        "INIT_6R_GATEWAY_FORWARD",
-    }
-)
-
 
 def _gateway_transfer(ctx: RunContext) -> ProcessResult:
     action = "BEGIN_GATEWAY_ZERO_TRANSFER"
