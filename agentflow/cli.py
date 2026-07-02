@@ -170,6 +170,129 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_welcome(args: argparse.Namespace) -> int:
+    """First-run tour for new users — hello.af → deploy → fail → ledger."""
+    cfg: Config = args.config
+    verbosity = effective_verbosity(args, base=1)
+    root = Path(__file__).resolve().parents[1]
+    examples = root / "examples"
+    hello = examples / "hello.af"
+    deploy = examples / "deploy.af"
+    deploy_fail = examples / "deploy_fail.af"
+
+    if not hello.is_file():
+        print(f"Missing {hello}", file=sys.stderr)
+        return 1
+
+    print("=" * 60)
+    print("  Welcome to AgentFlow")
+    print("  Governance-first verified execution for autonomous systems")
+    print("=" * 60)
+    print()
+    print("New here? Read docs/NEW_USER.md for the full guide.")
+    print()
+
+    cfg.ensure_dirs()
+    store_path = cfg.store_abs()
+    store = RunStore(store_path)
+    policy = _load_policy(cfg)
+
+    def _run_af(label: str, path: Path, *, expect_pass: bool = True, quiet: bool = False) -> str | None:
+        from .af_compile import compile_file
+        from .runner import HarnessRunner
+
+        if not quiet:
+            print(f"── {label} ──")
+            print(f"  $ python3 -m agentflow harness {path.relative_to(root)}")
+        bundle = compile_file(str(path))
+        harness = Harness(
+            bundle.spec,
+            registry=bundle.registry,
+            guard=bundle.guard,
+            policy=policy,
+            stop_on_failure=True,
+        )
+        runner = HarnessRunner(store=store, policy=policy)
+        record = runner.run_flow(
+            harness,
+            bundle.spec.flows[0].name,
+            run_type="af",
+            source=str(path),
+        )
+        print(f"  {record.summary}")
+        if verbosity >= 1:
+            print_action_outcomes(record.outcomes, verbosity=verbosity)
+        ok = record.passed if expect_pass else not record.passed
+        if not ok:
+            print(f"  unexpected result for {path.name}", file=sys.stderr)
+            store.close()
+            return None
+        print()
+        return record.run_id
+
+    # 1. Hello
+    run_id = _run_af("1/5  Hello world (your first .af program)", hello)
+    if not run_id:
+        return 1
+
+    # 2. Typecheck
+    print("── 2/5  Compile-time typecheck ──")
+    print("  $ python3 -m agentflow typecheck examples/deploy.af")
+    from .af_parser import parse_file as parse_af
+    from .af_typecheck import typecheck_program
+
+    program = parse_af(str(deploy))
+    errors = typecheck_program(program)
+    if errors:
+        for err in errors:
+            print(f"  ! {err}", file=sys.stderr)
+        store.close()
+        return 1
+    print("  ok: examples/deploy.af")
+    print()
+
+    # 3. Deploy
+    run_id = _run_af("3/5  Governed deploy pipeline (6 stages)", deploy)
+    if not run_id:
+        return 1
+
+    # 4. Intentional failure
+    print("── 4/5  Gate failure demo (expected) ──")
+    print("  $ python3 -m agentflow harness examples/deploy_fail.af")
+    _run_af("", deploy_fail, expect_pass=False, quiet=True)
+
+    # 5. Ledger
+    print("── 5/5  Audit ledger ──")
+    print(f"  store: {store_path}")
+    integrity = store.verify_chain(run_id)
+    if integrity and integrity.get("ok"):
+        print(f"  VERIFIED run {run_id} ({integrity['steps']} steps)")
+        print(f"  chain head: {integrity['head'][:16]}…")
+    else:
+        print(f"  run {run_id} recorded (verify manually with --verify)")
+
+    html_path = cfg.dashboard_html_abs()
+    write_html(store, html_path, title=cfg.dashboard_title)
+    stats = store.stats()
+    store.close()
+
+    print()
+    print("=" * 60)
+    print("  You're set up.")
+    print("=" * 60)
+    print(f"  runs in store : {stats.get('total_runs', 0)}")
+    print(f"  dashboard     : {html_path}")
+    print()
+    print("Next steps:")
+    print("  docs/NEW_USER.md          full new-user guide")
+    print("  docs/LANGUAGE.md          .af language reference")
+    print("  bash examples/governance_demo.sh   compliance walkthrough")
+    print(f"  python3 -m agentflow runs --id {run_id} --verify")
+    print(f"  python3 -m agentflow dashboard --serve   # http://127.0.0.1:{cfg.dashboard_port}")
+    print()
+    return 0
+
+
 def _cmd_setup(args: argparse.Namespace) -> int:
     cfg: Config = args.config
     verbosity = effective_verbosity(args, base=1)
@@ -858,6 +981,13 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         help="One-time setup: create dirs, seed runbooks, write dashboard (reads agentflow.toml).",
     )
     p_setup.set_defaults(func=_cmd_setup, config=cfg)
+
+    p_welcome = sub.add_parser(
+        "welcome",
+        parents=[vflags],
+        help="First-run tour for new users (hello.af → deploy → ledger).",
+    )
+    p_welcome.set_defaults(func=_cmd_welcome, config=cfg)
 
     p_env = sub.add_parser(
         "env",

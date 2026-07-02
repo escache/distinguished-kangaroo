@@ -18,6 +18,7 @@ A task-oriented reference for every `agentflow` command, each paired with its
 | Command | Purpose |
 | --- | --- |
 | `setup` | One-time bootstrap: dirs, seed runbooks, write `dashboard.html` |
+| `welcome` | **New users:** guided tour (`hello.af` → deploy → ledger) |
 | `env` | Show integration env vars (masked) and their source |
 | `parse` | Parse notes → structured spec (TOML) |
 | `list` | List components and flows |

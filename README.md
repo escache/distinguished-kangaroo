@@ -1,5 +1,7 @@
 # agentflow
 
+**New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
+
 **The governance-first agentic framework** — policy, gates, and tamper-evident
 audit for production autonomous systems. Turn architecture notes and `.af`
 programs into verified action graphs, execute them through a unified harness,
@@ -69,6 +71,7 @@ Or step by step:
 
 ```bash
 pip install -e ".[dev]"
+python3 -m agentflow welcome              # first-run tour (recommended for new users)
 python -m agentflow setup
 python -m agentflow dashboard --serve    # http://127.0.0.1:8000
 open dashboard.html                      # static preview

@@ -1,10 +1,15 @@
-.PHONY: install setup dashboard demo test run report
+.PHONY: install setup welcome new-user dashboard demo test run report
 
 install:
 	pip install -e ".[dev]"
 
 setup: install
 	python -m agentflow setup
+
+welcome: install
+	python3 -m agentflow welcome
+
+new-user: welcome
 
 dashboard:
 	python -m agentflow dashboard --serve
