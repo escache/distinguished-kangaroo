@@ -1,0 +1,595 @@
+{
+  "techniques": [
+    {
+      "technique": "Linear w\u2194d binding (Aranyn)",
+      "space_factor": "2 unknowns \u2192 1 ECDLP",
+      "speed_factor": "1\u00d7",
+      "status": "implemented",
+      "module": "kangaroo_solver/block1.py"
+    },
+    {
+      "technique": "Trailing metadata window",
+      "space_factor": "2^256 \u2192 2^66 (heuristic)",
+      "speed_factor": "2^95 fewer ops vs full",
+      "status": "implemented; CPU miss",
+      "module": "trailing_bit_range()"
+    },
+    {
+      "technique": "Cached jump table (precomputed j\u00b7G)",
+      "space_factor": "1\u00d7",
+      "speed_factor": "~2\u20134\u00d7 CPU",
+      "status": "implemented",
+      "module": "kangaroo_solver/kangaroo.py pollard_kangaroo_fast"
+    },
+    {
+      "technique": "Scaled tame herd (\u221d W^\u00bc)",
+      "space_factor": "more memory",
+      "speed_factor": "~1.5\u20132\u00d7 collision rate",
+      "status": "implemented",
+      "module": "pollard_kangaroo_fast"
+    },
+    {
+      "technique": "Adaptive DP bit mask",
+      "space_factor": "tunable memory",
+      "speed_factor": "optimal \u221aW collision",
+      "status": "implemented",
+      "module": "optimal_dp_bits()"
+    },
+    {
+      "technique": "BSGS for \u226440-bit sub-windows",
+      "space_factor": "\u221aW memory",
+      "speed_factor": "O(\u221aW) deterministic",
+      "status": "implemented",
+      "module": "hunt_block1.py bsgs()"
+    },
+    {
+      "technique": "GLV endomorphism (half-scalar mul)",
+      "space_factor": "128+128 bit decomposition",
+      "speed_factor": "~2\u00d7 scalar mul",
+      "status": "implemented (analysis)",
+      "module": "kangaroo_solver/glv.py"
+    },
+    {
+      "technique": "GLV 2D kangaroo (full 256-bit)",
+      "space_factor": "2^128 \u2192 2^64 per dim",
+      "speed_factor": "~2^32 vs naive",
+      "status": "not_implemented",
+      "module": "\u2014"
+    },
+    {
+      "technique": "GPU RCKangaroo / JeanLucPons",
+      "space_factor": "1\u00d7",
+      "speed_factor": "100\u20131000\u00d7 vs CPU",
+      "status": "export only",
+      "module": "export.py, run_forward.py"
+    },
+    {
+      "technique": "DP workfile merge (11 binary DPs)",
+      "space_factor": "instant if collision exists",
+      "speed_factor": "skip search",
+      "status": "partial (no GPU merge)",
+      "module": "collision.py"
+    },
+    {
+      "technique": "Puzzle-tier range overlap (#135)",
+      "space_factor": "2^256 \u2192 2^134",
+      "speed_factor": "2^61 vs full",
+      "status": "documented",
+      "module": "puzzle_unlock_relationships"
+    }
+  ],
+  "glv": {
+    "trailing_glv_k1_bits": 256,
+    "trailing_glv_k2_bits": 256,
+    "note": "GLV splits any scalar into ~128+128; does not alone narrow interval"
+  },
+  "complexity": {
+    "full_256bit_ops": 7.07787323195552e+38,
+    "trailing_66bit_ops": 17867063951.36,
+    "puzzle135_134bit_ops": 3.0695382138652695e+20,
+    "speedup_trailing_vs_full": 3.961408125713217e+28,
+    "speedup_135_vs_full": 2.305843009213694e+18
+  },
+  "trailing_66": {
+    "lo": "0x677c41c59a3736384fbba21a2db1a8eb95",
+    "hi": "0x677c41c59a37363853bba21a2db1a8eb94",
+    "dp_bits": 22
+  },
+  "top_windows": [
+    {
+      "label": "XOR_distances\u00b140b",
+      "bits": 39.0,
+      "ops_2sqrt": "1.54e+06",
+      "dp_bits": 16,
+      "center": "0x55536fb",
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "source": "XOR_distances",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "TRAILING_138\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "lo": "0x677c41c59a37363851bba219adb1a8eb95",
+      "hi": "0x677c41c59a37363851bba21aadb1a8eb94",
+      "source": "TRAILING_138",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c59a37363851bba219adb1a8eb95",
+        "overlap_hi": "0x677c41c59a37363851bba21aadb1a8eb94",
+        "overlap_bits": 40.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "rest106\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0x19a37363851bba21a2db1a8eb95",
+      "lo": "0x19a37363851bba219adb1a8eb95",
+      "hi": "0x19a37363851bba21aadb1a8eb94",
+      "source": "rest106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "dist32<<106\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0x677c41c400000000000000000000000000",
+      "lo": "0x677c41c3ffffffffffffffff8000000000",
+      "hi": "0x677c41c400000000000000007fffffffff",
+      "source": "dist32<<106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c3ffffffffffffffff8000000000",
+        "overlap_hi": "0x677c41c400000000000000007fffffffff",
+        "overlap_bits": 40.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "LOW71\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0x51bba21a2db1a8eb95",
+      "lo": "0x51bba219adb1a8eb95",
+      "hi": "0x51bba21aadb1a8eb94",
+      "source": "LOW71",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": true,
+        "overlap_lo": "0x51bba219adb1a8eb95",
+        "overlap_hi": "0x51bba21aadb1a8eb94",
+        "overlap_bits": 40.0,
+        "solved": false
+      }
+    },
+    {
+      "label": "A_z/s\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+      "lo": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d94687657ff823c",
+      "hi": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d94697657ff823b",
+      "source": "A_z/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "B_r/s\u00b140b",
+      "bits": 40.0,
+      "ops_2sqrt": "2.18e+06",
+      "dp_bits": 17,
+      "center": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94",
+      "lo": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e597bd76f4a94",
+      "hi": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e5a7bd76f4a93",
+      "source": "B_r/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "XOR_distances\u00b148b",
+      "bits": 47.0,
+      "ops_2sqrt": "2.47e+07",
+      "dp_bits": 20,
+      "center": "0x55536fb",
+      "lo": "0x1",
+      "hi": "0x8000055536fa",
+      "source": "XOR_distances",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "TRAILING_138\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "lo": "0x677c41c59a37363851bba19a2db1a8eb95",
+      "hi": "0x677c41c59a37363851bba29a2db1a8eb94",
+      "source": "TRAILING_138",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c59a37363851bba19a2db1a8eb95",
+        "overlap_hi": "0x677c41c59a37363851bba29a2db1a8eb94",
+        "overlap_bits": 48.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "rest106\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0x19a37363851bba21a2db1a8eb95",
+      "lo": "0x19a37363851bba19a2db1a8eb95",
+      "hi": "0x19a37363851bba29a2db1a8eb94",
+      "source": "rest106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "dist32<<106\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0x677c41c400000000000000000000000000",
+      "lo": "0x677c41c3ffffffffffffff800000000000",
+      "hi": "0x677c41c4000000000000007fffffffffff",
+      "source": "dist32<<106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c3ffffffffffffff800000000000",
+        "overlap_hi": "0x677c41c4000000000000007fffffffffff",
+        "overlap_bits": 48.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "LOW71\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0x51bba21a2db1a8eb95",
+      "lo": "0x51bba19a2db1a8eb95",
+      "hi": "0x51bba29a2db1a8eb94",
+      "source": "LOW71",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": true,
+        "overlap_lo": "0x51bba19a2db1a8eb95",
+        "overlap_hi": "0x51bba29a2db1a8eb94",
+        "overlap_bits": 48.0,
+        "solved": false
+      }
+    },
+    {
+      "label": "A_z/s\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+      "lo": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d93e8f657ff823c",
+      "hi": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d94e8f657ff823b",
+      "source": "A_z/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "B_r/s\u00b148b",
+      "bits": 48.0,
+      "ops_2sqrt": "3.49e+07",
+      "dp_bits": 21,
+      "center": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94",
+      "lo": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47dd9fbd76f4a94",
+      "hi": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47ed9fbd76f4a93",
+      "source": "B_r/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "XOR_distances\u00b152b",
+      "bits": 51.0,
+      "ops_2sqrt": "9.87e+07",
+      "dp_bits": 22,
+      "center": "0x55536fb",
+      "lo": "0x1",
+      "hi": "0x80000055536fa",
+      "source": "XOR_distances",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "TRAILING_138\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "lo": "0x677c41c59a37363851bb9a1a2db1a8eb95",
+      "hi": "0x677c41c59a37363851bbaa1a2db1a8eb94",
+      "source": "TRAILING_138",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c59a37363851bb9a1a2db1a8eb95",
+        "overlap_hi": "0x677c41c59a37363851bbaa1a2db1a8eb94",
+        "overlap_bits": 52.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "rest106\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0x19a37363851bba21a2db1a8eb95",
+      "lo": "0x19a37363851bb9a1a2db1a8eb95",
+      "hi": "0x19a37363851bbaa1a2db1a8eb94",
+      "source": "rest106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "dist32<<106\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0x677c41c400000000000000000000000000",
+      "lo": "0x677c41c3fffffffffffff8000000000000",
+      "hi": "0x677c41c400000000000007ffffffffffff",
+      "source": "dist32<<106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c3fffffffffffff8000000000000",
+        "overlap_hi": "0x677c41c400000000000007ffffffffffff",
+        "overlap_bits": 52.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "LOW71\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0x51bba21a2db1a8eb95",
+      "lo": "0x51bb9a1a2db1a8eb95",
+      "hi": "0x51bbaa1a2db1a8eb94",
+      "source": "LOW71",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": true,
+        "overlap_lo": "0x51bb9a1a2db1a8eb95",
+        "overlap_hi": "0x51bbaa1a2db1a8eb94",
+        "overlap_bits": 52.0,
+        "solved": false
+      }
+    },
+    {
+      "label": "A_z/s\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+      "lo": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d8c68f657ff823c",
+      "hi": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9c68f657ff823b",
+      "source": "A_z/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "B_r/s\u00b152b",
+      "bits": 52.0,
+      "ops_2sqrt": "1.40e+08",
+      "dp_bits": 22,
+      "center": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94",
+      "lo": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47659fbd76f4a94",
+      "hi": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b48659fbd76f4a93",
+      "source": "B_r/s",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "XOR_distances\u00b158b",
+      "bits": 57.0,
+      "ops_2sqrt": "7.90e+08",
+      "dp_bits": 22,
+      "center": "0x55536fb",
+      "lo": "0x1",
+      "hi": "0x2000000055536fa",
+      "source": "XOR_distances",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "TRAILING_138\u00b158b",
+      "bits": 58.0,
+      "ops_2sqrt": "1.12e+09",
+      "dp_bits": 22,
+      "center": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "lo": "0x677c41c59a37363851b9a21a2db1a8eb95",
+      "hi": "0x677c41c59a37363851bda21a2db1a8eb94",
+      "source": "TRAILING_138",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c59a37363851b9a21a2db1a8eb95",
+        "overlap_hi": "0x677c41c59a37363851bda21a2db1a8eb94",
+        "overlap_bits": 58.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "rest106\u00b158b",
+      "bits": 58.0,
+      "ops_2sqrt": "1.12e+09",
+      "dp_bits": 22,
+      "center": "0x19a37363851bba21a2db1a8eb95",
+      "lo": "0x19a37363851b9a21a2db1a8eb95",
+      "hi": "0x19a37363851bda21a2db1a8eb94",
+      "source": "rest106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    },
+    {
+      "label": "dist32<<106\u00b158b",
+      "bits": 58.0,
+      "ops_2sqrt": "1.12e+09",
+      "dp_bits": 22,
+      "center": "0x677c41c400000000000000000000000000",
+      "lo": "0x677c41c3fffffffffffe00000000000000",
+      "hi": "0x677c41c4000000000001ffffffffffffff",
+      "source": "dist32<<106",
+      "puzzle135": {
+        "puzzle": 135,
+        "overlaps": true,
+        "overlap_lo": "0x677c41c3fffffffffffe00000000000000",
+        "overlap_hi": "0x677c41c4000000000001ffffffffffffff",
+        "overlap_bits": 58.0,
+        "solved": false
+      },
+      "puzzle71": {
+        "puzzle": 71,
+        "overlaps": false
+      }
+    }
+  ],
+  "total_windows": 79
+}
