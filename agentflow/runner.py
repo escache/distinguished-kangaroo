@@ -148,10 +148,14 @@ class HarnessRunner:
         run_type: str = "harness",
         source: str = "",
         ctx: RunContext | None = None,
+        params: dict | None = None,
     ) -> RunRecord:
         if self.policy is not None:
             harness.policy = self.policy
         ctx = ctx if ctx is not None else RunContext()
+        if params:
+            for key, value in params.items():
+                ctx.set(key, value)
         flow_obj = harness._resolve_flow(flow)
         label = name or flow_obj.name
         run_id = self.store.start_run(

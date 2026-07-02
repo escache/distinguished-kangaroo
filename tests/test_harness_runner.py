@@ -22,6 +22,7 @@ def test_harness_runner_persists_af_run(tmp_path):
         "deploy",
         run_type="af",
         source="examples/deploy.af",
+        params={"version": "1.4.2"},
     )
     assert record.passed
     run = store.get_run(record.run_id)

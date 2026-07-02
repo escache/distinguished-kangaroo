@@ -269,6 +269,13 @@ def _cmd_harness(args: argparse.Namespace) -> int:
         stop_on_failure=not args.keep_going,
     )
     ctx = RunContext()
+    flow_params: dict[str, str] = {}
+    for pair in getattr(args, "param", []) or []:
+        if "=" not in pair:
+            print(f"invalid --param {pair!r}, expected key=value", file=sys.stderr)
+            return 1
+        key, value = pair.split("=", 1)
+        flow_params[key] = value
     persist = (
         cfg is not None
         and cfg.persist_harness
@@ -318,6 +325,7 @@ def _cmd_harness(args: argparse.Namespace) -> int:
                 run_type=run_type,
                 source=source_text,
                 ctx=ctx,
+                params=flow_params or None,
             )
             report = HarnessReport(name=flow_name, outcomes=record.outcomes)
         print(record.summary)
@@ -329,12 +337,12 @@ def _cmd_harness(args: argparse.Namespace) -> int:
             print(f"Cannot run DAG: {exc}", file=sys.stderr)
             return 1
     elif args.flow:
-        report = harness.run_flow(args.flow, ctx)
+        report = harness.run_flow(args.flow, ctx, params=flow_params or None)
     else:
         if not bundle.spec.flows:
             print("No flows found in spec.", file=sys.stderr)
             return 1
-        report = harness.run_flow(bundle.spec.flows[0], ctx)
+        report = harness.run_flow(bundle.spec.flows[0], ctx, params=flow_params or None)
 
     assert report is not None
     if not persist:
@@ -822,6 +830,13 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
         "--no-persist",
         action="store_true",
         help="Do not write harness/.af runs to the audit store.",
+    )
+    p_harness.add_argument(
+        "--param",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Flow parameter (repeatable), e.g. --param version=1.4.2",
     )
     p_harness.set_defaults(func=_cmd_harness, config=cfg)
 

@@ -45,7 +45,11 @@ class Component:
     depends_on: list[str] = field(default_factory=list)
     verify: list[str] = field(default_factory=list)
     gates: list[str] = field(default_factory=list)
+    gate_lines: list[dict[str, Any]] = field(default_factory=list)
     impl: str = ""  # compiled ``do`` expression (shell/set/check/noop) for TOML round-trip
+    produces: list[str] = field(default_factory=list)
+    policies: list[str] = field(default_factory=list)
+    approve: str = ""
     source_lines: list[int] = field(default_factory=list)
 
     def merge(self, other: "Component") -> None:
@@ -59,6 +63,11 @@ class Component:
         self.gates = _dedupe(self.gates + other.gates)
         if not self.impl and other.impl:
             self.impl = other.impl
+        self.produces = _dedupe(self.produces + other.produces)
+        self.policies = _dedupe(self.policies + other.policies)
+        if not self.approve and other.approve:
+            self.approve = other.approve
+        self.gate_lines = self.gate_lines + other.gate_lines
         self.source_lines = sorted(set(self.source_lines + other.source_lines))
 
 
@@ -72,6 +81,7 @@ class Flow:
 
     name: str
     stages: list[str]
+    params: list[dict[str, str]] = field(default_factory=list)
     source_line: int = 0
 
     @property

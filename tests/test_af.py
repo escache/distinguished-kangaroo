@@ -25,6 +25,7 @@ DEPLOY_AF = """
 component set_version {
   responsibility: "Pin version"
   do: set(version = "1.4.2")
+  produces: version
   gate: exists version
   gate: version == "1.4.2"
 }
@@ -33,7 +34,8 @@ component run_tests {
   responsibility: "Run tests"
   depends_on: set_version
   do: shell("true")
-  gate: exit == 0
+  produces: exit, stdout, stderr
+  gate: run_tests.exit == 0
 }
 
 component tests_passed {
@@ -59,7 +61,7 @@ flow deploy {
 def test_parse_deploy_program():
     program = parse_text(DEPLOY_AF, source="test.af")
     assert len(program.components) == 4
-    assert program.components["run_tests"].gates == ["exit == 0"]
+    assert program.components["run_tests"].gate_exprs == ["run_tests.exit == 0"]
     assert len(program.components["tests_passed"].gates) == 2
     assert program.flows[0].stages == [
         "set_version",
@@ -121,6 +123,7 @@ def test_gate_fails_when_process_succeeds():
 component set_version {
   responsibility: "bad pin"
   do: set(version = "1.4.2")
+  produces: version
   gate: version == "9.9.9"
 }
 
@@ -148,6 +151,7 @@ def test_gate_only_component_fails_in_flow():
 component run_tests {
   responsibility: "fake tests"
   do: shell("true")
+  produces: exit
 }
 
 component tests_passed {
@@ -304,7 +308,7 @@ def test_toml_roundtrip_via_file(tmp_path):
 def test_examples_deploy_af_from_disk():
     bundle = compile_file(str(EXAMPLES / "deploy.af"))
     report = Harness(bundle.spec, registry=bundle.registry, guard=bundle.guard).run_flow(
-        "deploy", RunContext()
+        "deploy", RunContext(), params={"version": "1.4.2"}
     )
     assert report.passed
     assert len(report.outcomes) == 6
@@ -362,7 +366,16 @@ def test_unsupported_do_raises():
 
 def test_cli_harness_deploy_af():
     proc = subprocess.run(
-        [sys.executable, "-m", "agentflow", "harness", str(EXAMPLES / "deploy.af")],
+        [
+            sys.executable,
+            "-m",
+            "agentflow",
+            "harness",
+            str(EXAMPLES / "deploy.af"),
+            "--param",
+            "version=1.4.2",
+            "--no-persist",
+        ],
         capture_output=True,
         text=True,
         cwd=str(ROOT),
@@ -388,7 +401,15 @@ def test_cli_harness_toml_roundtrip(tmp_path):
     path = tmp_path / "deploy.toml"
     path.write_text(bundle.spec.to_toml(), encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, "-m", "agentflow", "harness", str(path)],
+        [
+            sys.executable,
+            "-m",
+            "agentflow",
+            "harness",
+            str(path),
+            "--param",
+            "version=1.4.2",
+        ],
         capture_output=True,
         text=True,
         cwd=str(ROOT),

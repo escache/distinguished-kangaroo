@@ -9,6 +9,7 @@ and recording everything to a :class:`Tracer`.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -99,6 +100,27 @@ class Harness:
 
     # -- single action ----------------------------------------------------- #
     def run_action(self, action: str, ctx: RunContext) -> ActionOutcome:
+        comp = self.spec.components.get(action)
+
+        if comp and comp.approve:
+            approvals = ctx.get("_approvals") if isinstance(ctx.get("_approvals"), dict) else {}
+            env_ok = os.environ.get("AGENTFLOW_APPROVE") == comp.approve
+            if comp.approve not in approvals and not env_ok:
+                line = comp.source_lines[0] if comp.source_lines else 0
+                loc = f" (.af:{line})" if line else ""
+                reason = f"approval required: {comp.approve!r}{loc}"
+                self.tracer.emit("approval_required", action, status="failed", detail=reason)
+                return ActionOutcome(action, "failed", 0, reason=reason)
+
+        if self.policy is not None and comp and comp.policies:
+            if self.policy.environment not in comp.policies:
+                reason = (
+                    f"policy mismatch: component requires one of {comp.policies!r}, "
+                    f"active environment is {self.policy.environment!r}"
+                )
+                self.tracer.emit("policy_denied", action, status="failed", detail=reason)
+                return ActionOutcome(action, "failed", 0, reason=reason)
+
         if self.policy is not None:
             decision = evaluate_pre_action(action, self.spec, self.policy)
             self.policy_decisions.append((action, decision))
@@ -145,9 +167,18 @@ class Harness:
         return ActionOutcome(action, "failed", self.max_attempts, last_result, last_reason)
 
     # -- flow -------------------------------------------------------------- #
-    def run_flow(self, flow: Flow | str, ctx: RunContext | None = None) -> HarnessReport:
+    def run_flow(
+        self,
+        flow: Flow | str,
+        ctx: RunContext | None = None,
+        *,
+        params: dict | None = None,
+    ) -> HarnessReport:
         flow = self._resolve_flow(flow)
         ctx = ctx if ctx is not None else RunContext()
+        if params:
+            for key, value in params.items():
+                ctx.set(key, value)
         report = HarnessReport(name=flow.name)
         self.tracer.emit("flow_start", flow.name, detail=" -> ".join(flow.stages))
         halted = False

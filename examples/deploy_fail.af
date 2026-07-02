@@ -6,6 +6,7 @@
 component set_version {
   responsibility: "Pin the wrong version on purpose"
   do: set(version = "9.9.9")
+  produces: version
   gate: version == "1.4.2"
 }
 

@@ -45,6 +45,14 @@ def to_toml_dict(data: dict[str, Any]) -> str:
             lines.append(f"stages = {_string_list(stages)}")
         if raw.get("source_line"):
             lines.append(f"source_line = {int(raw['source_line'])}")
+        params = raw.get("params", [])
+        if params:
+            # [[flows.params]] not used — inline as name:type strings
+            param_strs = [
+                f"{p.get('name', '')}:{p.get('type', 'string')}" for p in params if isinstance(p, dict)
+            ]
+            if param_strs:
+                lines.append(f"params = {_string_list(param_strs)}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -74,7 +82,11 @@ def parse_toml(text: str) -> dict[str, Any]:
             "depends_on": item.get("depends_on", []) or [],
             "verify": item.get("verify", []) or [],
             "gates": item.get("gates", []) or [],
+            "gate_lines": item.get("gate_lines", []) or [],
             "impl": item.get("impl", "") or "",
+            "produces": item.get("produces", []) or [],
+            "policies": item.get("policies", []) or [],
+            "approve": item.get("approve", "") or "",
             "source_lines": item.get("source_lines", []) or [],
         }
     flows = []
@@ -86,6 +98,13 @@ def parse_toml(text: str) -> dict[str, Any]:
                 "name": item.get("name", ""),
                 "stages": item.get("stages", []) or [],
                 "source_line": int(item.get("source_line", 0) or 0),
+                "params": [
+                    {"name": part.split(":", 1)[0], "type": part.split(":", 1)[1]}
+                    if ":" in part
+                    else {"name": part, "type": "string"}
+                    for part in (item.get("params") or [])
+                    for part in [str(part)]
+                ],
             }
         )
     return {"components": components, "flows": flows}

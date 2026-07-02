@@ -267,10 +267,11 @@ def build_set(step) -> ProcessFn:
     def process(ctx: RunContext) -> ProcessResult:
         if not values:
             return ProcessResult(step.id, ok=False, error="set step requires 'values' or 'key'")
-        for key, value in values.items():
-            ctx.set(key, resolve_value(ctx, value))
-        ctx.set(step.id, dict(values))
-        return ProcessResult(step.id, ok=True, output=dict(values))
+        resolved = {key: resolve_value(ctx, value) for key, value in values.items()}
+        for key, value in resolved.items():
+            ctx.set(key, value)
+        ctx.set(step.id, dict(resolved))
+        return ProcessResult(step.id, ok=True, output=dict(resolved))
 
     return process
 

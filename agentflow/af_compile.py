@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .af_parser import AfComponent, AfProgram, parse_file, parse_text
+from .af_ast import AfProgram
+from .af_parser import parse_file as _parse_af_file, parse_text
+from .af_typecheck import assert_typecheck
 from .gates import guard_from_spec
 from .harness import Guard
 from .registry import ProcessFn, ProcessRegistry
@@ -39,7 +41,7 @@ class AfBundle:
         return compile_program(parse_file(path), source=path)
 
 
-def _kind_for(comp: AfComponent) -> str:
+def _kind_for(comp) -> str:
     do = (comp.do or "").strip()
     if do.startswith("shell"):
         return "shell"
@@ -73,7 +75,7 @@ def _coerce_check_value(value: str):
             return value
 
 
-def _build_do(comp: AfComponent) -> ProcessFn:
+def _build_do(comp) -> ProcessFn:
     """Build the process function for a component's ``do`` (gates are separate)."""
     return build_process_fn(comp.name, comp.do)
 
@@ -131,15 +133,19 @@ def registry_from_spec(spec: Spec) -> ProcessRegistry:
     return registry
 
 
-def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
+def compile_program(program: AfProgram, *, source: str = "", flow_name: str | None = None) -> AfBundle:
     problems = program.validate()
     if problems:
         raise ValueError("invalid program: " + "; ".join(problems))
+
+    program.source = source or program.source
+    assert_typecheck(program, flow_name=flow_name)
 
     spec = Spec()
     registry = ProcessRegistry()
 
     for comp in program.components.values():
+        gate_exprs = comp.gate_exprs
         spec.add_component(
             Component(
                 name=comp.name,
@@ -147,15 +153,28 @@ def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
                 responsibility=comp.responsibility or comp.name,
                 depends_on=list(comp.depends_on),
                 verify=list(comp.verify),
-                gates=list(comp.gates),
+                gates=gate_exprs,
+                gate_lines=[
+                    {"expr": g.expr, "line": g.span.line} for g in comp.gates
+                ],
                 impl=(comp.do or "").strip(),
-                source_lines=[comp.source_line] if comp.source_line else [],
+                produces=list(comp.produces),
+                policies=list(comp.policies),
+                approve=comp.approve,
+                source_lines=[comp.span.line] if comp.span.line else [],
             )
         )
         registry.register(comp.name, _build_do(comp))
 
     for flow in program.flows:
-        spec.add_flow(Flow(name=flow.name, stages=list(flow.stages), source_line=flow.source_line))
+        spec.add_flow(
+            Flow(
+                name=flow.name,
+                stages=list(flow.stages),
+                params=[{"name": p.name, "type": p.type_name} for p in flow.params],
+                source_line=flow.span.line,
+            )
+        )
 
     return AfBundle(
         spec=spec,
@@ -165,13 +184,14 @@ def compile_program(program: AfProgram, *, source: str = "") -> AfBundle:
     )
 
 
-def compile_file(path: str) -> AfBundle:
-    return compile_program(parse_file(path), source=path)
+def compile_file(path: str, *, flow_name: str | None = None) -> AfBundle:
+    program = _parse_af_file(path)
+    return compile_program(program, source=path, flow_name=flow_name)
 
 
-def compile_text(text: str, *, source: str = "") -> AfBundle:
+def compile_text(text: str, *, source: str = "", flow_name: str | None = None) -> AfBundle:
     program = parse_text(text, source=source)
     problems = program.validate()
     if problems:
         raise ValueError("invalid program: " + "; ".join(problems))
-    return compile_program(program, source=source)
+    return compile_program(program, source=source, flow_name=flow_name)

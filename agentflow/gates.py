@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .af_gates import evaluate_gates
+from .af_gates import evaluate_gate, evaluate_gates
 from .context import ProcessResult, RunContext
 from .harness import Guard
 from .schema import Component, Spec
@@ -28,8 +28,14 @@ def gates_for_component(comp: Component) -> list[str]:
     return out
 
 
+def gate_line_for(comp: Component, expr: str) -> int | None:
+    for item in comp.gate_lines:
+        if item.get("expr") == expr and item.get("line"):
+            return int(item["line"])
+    return comp.source_lines[0] if comp.source_lines else None
+
+
 def gates_by_action(spec: Spec) -> dict[str, list[str]]:
-    """Map each component name to its gate expressions."""
     mapping: dict[str, list[str]] = {}
     for name, comp in spec.components.items():
         gates = gates_for_component(comp)
@@ -38,8 +44,7 @@ def gates_by_action(spec: Spec) -> dict[str, list[str]]:
     return mapping
 
 
-def make_guard(gates: dict[str, list[str]]) -> Guard | None:
-    """Build a harness guard that enforces all gates (AND semantics per action)."""
+def make_guard(gates: dict[str, list[str]], spec: Spec | None = None) -> Guard | None:
     if not gates:
         return None
 
@@ -47,11 +52,19 @@ def make_guard(gates: dict[str, list[str]]) -> Guard | None:
         exprs = gates.get(action)
         if not exprs:
             return True, ""
-        return evaluate_gates(exprs, action, result, ctx)
+        comp = spec.components.get(action) if spec else None
+        for expr in exprs:
+            ok, msg = evaluate_gate(expr, action, result, ctx)
+            if not ok:
+                if comp:
+                    line = gate_line_for(comp, expr)
+                    if line:
+                        msg = f"{msg} (.af:{line})"
+                return False, msg
+        return True, ""
 
     return guard
 
 
 def guard_from_spec(spec: Spec) -> Guard | None:
-    """Build a guard from gate expressions stored on the spec's components."""
-    return make_guard(gates_by_action(spec))
+    return make_guard(gates_by_action(spec), spec=spec)

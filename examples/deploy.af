@@ -1,11 +1,15 @@
-# deploy.af — AgentFlow deploy pipeline (mirrors examples/deploy_runbook.json)
+# deploy.af — parameterized deploy pipeline with context schemas
 #
-# Run: python3 -m agentflow harness examples/deploy.af
-# Every component declares gates; the runtime enforces all of them.
+# Run: python3 -m agentflow harness examples/deploy.af --param version=1.4.2
+
+flow deploy(version: string) {
+  set_version -> run_tests -> tests_passed -> build -> deploy -> health
+}
 
 component set_version {
   responsibility: "Pin the version being deployed"
-  do: set(version = "1.4.2")
+  do: set(version = $version)
+  produces: version
   gate: exists version
   gate: version == "1.4.2"
 }
@@ -13,7 +17,9 @@ component set_version {
 component run_tests {
   responsibility: "Run the test suite"
   depends_on: set_version
+  policy: production
   do: shell("echo 'running tests' && true")
+  produces: exit, stdout, stderr
   gate: run_tests.exit == 0
 }
 
@@ -28,13 +34,15 @@ component build {
   responsibility: "Build the artifact"
   depends_on: tests_passed
   do: shell("echo 'building artifact'")
+  produces: exit, stdout, stderr
   gate: build.exit == 0
 }
 
 component deploy {
   responsibility: "Deploy the artifact"
   depends_on: build
-  do: shell("echo 'deploying version 1.4.2'")
+  do: shell("echo 'deploying version'")
+  produces: exit, stdout, stderr
   gate: deploy.exit == 0
 }
 
@@ -43,8 +51,4 @@ component health {
   depends_on: deploy
   gate: deploy.exit == 0
   gate: build.stdout contains "building"
-}
-
-flow deploy {
-  set_version -> run_tests -> tests_passed -> build -> deploy -> health
 }
