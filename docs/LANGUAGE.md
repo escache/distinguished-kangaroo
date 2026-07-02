@@ -82,6 +82,7 @@ gate-only components (which execute ``noop()`` then have their gates checked).
 | `set(key = "value")` | Write a value into the shared runtime context |
 | `set(key = $param)` | Resolve a flow parameter or context ref at runtime |
 | `shell("cmd")` | Run a shell command; records ``exit``, ``stdout``, ``stderr`` |
+| `life("COMPONENT")` | Run a life-framework operational adapter (real I/O, not echo stub) |
 | `check(ref == value)` | Assert a condition against context (no side effects) |
 | `noop()` | Record execution only |
 

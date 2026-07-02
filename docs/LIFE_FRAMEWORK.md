@@ -111,15 +111,44 @@ Source maps:
 - [`life/map/integrated_system.map`](../life/map/integrated_system.map)
 - [`life/map/comprehensive_blueprint.map`](../life/map/comprehensive_blueprint.map)
 
+## Operational adapters (§1 Initialization)
+
+Maps compile to **directing definitions** (structure + gates). For **real execution**
+of §1 Initialization, use operational adapters via `life("COMPONENT")` do blocks:
+
+| Layer | What runs | Example |
+|-------|-----------|---------|
+| Directing | `shell("echo …")` stubs | `agentflow life compile …` |
+| Operational | Python adapters (crypto, memory, gateway markers) | `life/operational/init_framework.af` |
+
+```bash
+agentflow life run life/operational/init_framework.af --flow init_framework_operational
+agentflow life run life/operational/init_framework.af --flow init_bootstrap_operational
+```
+
+Operational §1 adapters perform real (local, self-contained) work:
+- Gateway markers + connectivity probe
+- `secrets` key material + SSL availability check
+- SHA-256 hash verification
+- Secure channel file with permissions
+- Hash-chain integrity across nodes
+- 256 KiB memory buffer pattern test
+- Key echo + join-query consistency checks
+- Secondary gateway failover marker
+
+Workdir: `AGENTFLOW_LIFE_WORKDIR` (default `/tmp/agentflow-life`).
+
 ## Migration roadmap
 
 1. ✅ Canonical verb composites (`life/composites/`)
 2. ✅ Named init/memory components (`life/components/init_memory.af`)
 3. ✅ Integrated system map → `.af` (`agentflow life compile`)
-4. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
-5. ⬜ Promote top 50 named components from stubs to `.af`
-6. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
-7. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
+4. ✅ §1 operational adapters (`life()` do + `life/operational/init_framework.af`)
+5. ⬜ Operational adapters for §2–§24
+6. ⬜ Auto-extract remaining verb chains from `life_framework.txt` → `.af`
+7. ⬜ Promote top 50 named components from stubs to `.af`
+8. ⬜ Unify bare verbs (`SCAN`) and UPPER_SNAKE names in one catalog
+9. ⬜ Replace heuristic `.txt` import with `.af` as primary authoring format
 
 ## Related
 

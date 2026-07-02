@@ -17,6 +17,7 @@ from .schema import Component, Flow, Spec
 from .steptypes import build_check, build_noop, build_set, build_shell
 
 _SHELL_RE = re.compile(r"""^shell\s*\(\s*(?:"([^"]*)"|'([^']*)'|cmd\s*=\s*"([^"]*)")\s*\)\s*$""")
+_LIFE_RE = re.compile(r"""^life\s*\(\s*(?:"([^"]*)"|'([^']*)'|([A-Za-z_][A-Za-z0-9_]*))\s*\)\s*$""")
 _SET_RE = re.compile(
     r"""^set\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^)]+))\s*\)\s*$"""
 )
@@ -43,6 +44,8 @@ class AfBundle:
 
 def _kind_for(comp) -> str:
     do = (comp.do or "").strip()
+    if do.startswith("life"):
+        return "life"
     if do.startswith("shell"):
         return "shell"
     if do.startswith("set"):
@@ -92,6 +95,13 @@ def build_process_fn(name: str, do: str | None) -> ProcessFn:
         cmd = shell.group(1) or shell.group(2) or shell.group(3)
         step = Step(id=name, type="shell", params={"cmd": cmd})
         return build_shell(step)
+
+    life = _LIFE_RE.match(do)
+    if life:
+        adapter = life.group(1) or life.group(2) or life.group(3)
+        from .life_adapters import build_life_adapter
+
+        return build_life_adapter(adapter)
 
     set_match = _SET_RE.match(do)
     if set_match:
