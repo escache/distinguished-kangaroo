@@ -1,9 +1,20 @@
-# Repository layout
+# Repository
 
-**`main` is AgentFlow** — the governance-first agentic framework. This branch
-contains only AgentFlow product code, docs, and tests.
+**Canonical home:** [github.com/escache/agentflow](https://github.com/escache/agentflow)
 
-## What lives on `main`
+This repository contains **AgentFlow only** — the governance-first agentic
+framework for verifiable autonomous execution.
+
+## Clone
+
+```bash
+git clone https://github.com/escache/agentflow.git
+cd agentflow
+pip install -e ".[dev,docs,graph]"
+python3 -m agentflow welcome
+```
+
+## What's in this repo
 
 | Path | Purpose |
 | --- | --- |
@@ -13,49 +24,23 @@ contains only AgentFlow product code, docs, and tests.
 | `examples/` | Runnable `.af` programs and runbooks |
 | `tests/` | Pytest suite (201+ tests) |
 
-## What does **not** belong on `main`
+## Related repositories
 
-Crypto research, Bitcoin puzzle solvers, and chat apps were developed on
-**separate branches** in this repository historically. They are **not** part of
-AgentFlow and must not be merged to `main`.
-
-| Topic | Correct home | Distinguished-kangaroo branches (archived) |
-| --- | --- | --- |
-| **Corgi Cafe chat** | [github.com/escache/corgi-chat](https://github.com/escache/corgi-chat) | `cursor/corgi-cafe-chat-room-138a`, `cursor/fix-chat-persistence-138a`, `cursor/migrate-to-corgi-chat-138a` |
-| **Pollard kangaroo / ECDLP** | `crypto-research` topic branches (do not merge to main) | `cursor/kangaroo-solve-pipeline-bc2c`, `cursor/ecdlp-reduction-research-0faf`, `cursor/run-forward-0faf`, `cursor/aranyn-solve-0faf` |
-| **Puzzle / synthesis research** | `crypto-research` topic branches | `cursor/synthesis-puzzle71-0faf`, `cursor/bit-length-sequence-refs-0faf`, `cursor/continue-traces-0faf` |
-| **OSINT / other experiments** | Separate branches or repos | `cursor/osint-workflow-dashboard-ffc7`, `cursor/deobfuscate-nevercast-404-loader-3e26`, etc. |
-
-## AgentFlow pull requests (merged to `main`)
-
-| PR | Content |
+| Repo | Purpose |
 | --- | --- |
-| #14–#21 | `.af` language, governance, life framework, CLI |
-| #25 | MkDocs documentation site |
-| #28 | Executable graph / execution architecture |
+| [escache/agentflow](https://github.com/escache/agentflow) | **This project** (you are here) |
+| [escache/corgi-chat](https://github.com/escache/corgi-chat) | Chat application (separate product) |
+| [escache/distinguished-kangaroo](https://github.com/escache/distinguished-kangaroo) | Archived crypto-research branches only — **do not use for AgentFlow** |
 
-## Clone AgentFlow
+## Documentation
 
-```bash
-git clone https://github.com/escache/distinguished-kangaroo.git
-cd distinguished-kangaroo
-# main is AgentFlow — no branch switch needed
-pip install -e ".[dev,docs,graph]"
-python3 -m agentflow welcome
-```
+- [Getting started](NEW_USER.md)
+- [Technical guide](TECHNICAL_GUIDE.md)
+- [Execution architecture](EXECUTION_ARCHITECTURE.md)
+- [Executable graph spec](EXECUTABLE_SPEC.md)
+- Build docs: `pip install -e ".[docs]" && mkdocs serve`
 
-## Rename recommendation
+## Contributing
 
-This repository is named `distinguished-kangaroo` (historical crypto origin) but
-`main` is now **AgentFlow**. Consider renaming the GitHub repository to
-`agentflow` under Settings → General → Repository name.
-
-## Crypto branch workflow (if you need that work)
-
-```bash
-git fetch origin cursor/kangaroo-solve-pipeline-bc2c
-git checkout cursor/kangaroo-solve-pipeline-bc2c
-# work on crypto — never merge to main
-```
-
-Chat work should be done in **escache/corgi-chat**, not here.
+All AgentFlow development happens on `main` in **escache/agentflow**. Crypto,
+puzzle, and chat work belong in their respective repositories — not here.

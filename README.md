@@ -1,12 +1,14 @@
 # agentflow
 
+**Repository:** [github.com/escache/agentflow](https://github.com/escache/agentflow)
+
 **New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
 
 **Technical reference?** → `mkdocs serve` or [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md) · [`docs/README.md`](docs/README.md)
 
 **API docs (auto-generated)?** → `pip install -e ".[docs]" && mkdocs serve` → `/reference/agentflow/`
 
-**Repository layout?** → [`docs/REPOSITORY.md`](docs/REPOSITORY.md) — AgentFlow on `main`; crypto/chat elsewhere
+**Repository layout?** → [`docs/REPOSITORY.md`](docs/REPOSITORY.md)
 
 **The governance-first agentic framework** — policy, gates, and tamper-evident
 audit for production autonomous systems. Turn architecture notes and `.af`
