@@ -545,11 +545,16 @@ def _cmd_graph_validate(args: argparse.Namespace) -> int:
 
 
 def _cmd_graph_run(args: argparse.Namespace) -> int:
-    from .graph_compile import GraphExecutor, compile_graph
-    from .graph_parser import parse_graph_file
+    from .graph_compile import GraphExecutor, compile_graph, compile_system
+    from .graph_parser import parse_graph_file, parse_system_file
 
-    graph = parse_graph_file(args.input)
-    bundle = compile_graph(graph, flow_name=args.flow or "execution_graph")
+    path = Path(args.input)
+    try:
+        system = parse_system_file(path)
+        bundle = compile_system(system, flow_name=args.flow or "execution_graph")
+    except Exception:
+        graph = parse_graph_file(path)
+        bundle = compile_graph(graph, flow_name=args.flow or "execution_graph")
     result = GraphExecutor(bundle).run()
     print(result["summary"])
     if args.report:

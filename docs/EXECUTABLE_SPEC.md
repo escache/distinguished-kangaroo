@@ -208,6 +208,7 @@ Roadmap: `graph compile → .af` and `map import → graph` in one pipeline.
 
 ## See also
 
+- [EXECUTION_ARCHITECTURE.md](EXECUTION_ARCHITECTURE.md) — complete execution model (governance, lifecycle, recovery, audit)
 - [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) — system architecture
 - [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) — life maps and operational adapters
 - `agentflow/graph_schema.py` — datamodel source of truth

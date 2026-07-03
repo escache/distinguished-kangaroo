@@ -116,6 +116,7 @@ nav:
       - .af language: LANGUAGE.md
       - Life framework: LIFE_FRAMEWORK.md
       - Executable graph spec: EXECUTABLE_SPEC.md
+      - Execution architecture: EXECUTION_ARCHITECTURE.md
       - CLI command book: CLI.md
   - API reference: reference/
 

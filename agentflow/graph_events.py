@@ -1,7 +1,31 @@
-"""Standard node lifecycle events — every transition is recorded."""
+"""Lifecycle and audit events for the execution architecture."""
 
 from __future__ import annotations
 
+# Node lifecycle (maps to NodeLifecycleState)
+LIFECYCLE_EVENT_KINDS: tuple[str, ...] = (
+    "created",
+    "registered",
+    "validated",
+    "authorized",
+    "allocated",
+    "started",
+    "checkpoint",
+    "verification_started",
+    "verification_passed",
+    "consensus_achieved",
+    "completed",
+    "sealed",
+    "archived",
+    "failed",
+    "retry_scheduled",
+    "rollback",
+    "recovery_started",
+    "recovered",
+    "continued",
+)
+
+# Operational events (v1 graph executor)
 NODE_EVENT_KINDS: tuple[str, ...] = (
     "node_started",
     "node_validated",
@@ -18,10 +42,33 @@ NODE_EVENT_KINDS: tuple[str, ...] = (
     "relay_stage",
     "policy_checked",
     "edge_satisfied",
+    "governance_applied",
+    "check_executed",
+    "balance_evaluated",
+    "audit_recorded",
+    "recovery_invoked",
 )
 
-# Human-readable labels for dashboards and audit export.
 EVENT_LABELS: dict[str, str] = {
+    "created": "Created",
+    "registered": "Registered",
+    "validated": "Validated",
+    "authorized": "Authorized",
+    "allocated": "Allocated",
+    "started": "Started",
+    "checkpoint": "Checkpoint",
+    "verification_started": "VerificationStarted",
+    "verification_passed": "VerificationPassed",
+    "consensus_achieved": "ConsensusAchieved",
+    "completed": "Completed",
+    "sealed": "Sealed",
+    "archived": "Archived",
+    "failed": "Failed",
+    "retry_scheduled": "RetryScheduled",
+    "rollback": "Rollback",
+    "recovery_started": "RecoveryStarted",
+    "recovered": "Recovered",
+    "continued": "Continued",
     "node_started": "Started",
     "node_validated": "Validated",
     "node_executing": "Executing",
@@ -37,4 +84,9 @@ EVENT_LABELS: dict[str, str] = {
     "relay_stage": "RelayStage",
     "policy_checked": "PolicyChecked",
     "edge_satisfied": "EdgeSatisfied",
+    "governance_applied": "GovernanceApplied",
+    "check_executed": "CheckExecuted",
+    "balance_evaluated": "BalanceEvaluated",
+    "audit_recorded": "AuditRecorded",
+    "recovery_invoked": "RecoveryInvoked",
 }
