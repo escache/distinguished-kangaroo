@@ -1,4 +1,4 @@
-.PHONY: install setup welcome new-user dashboard demo test run report
+.PHONY: install setup welcome new-user dashboard demo test run report docs docs-serve
 
 install:
 	pip install -e ".[dev]"
@@ -29,3 +29,11 @@ report:
 
 test:
 	python -m pytest -q
+
+docs:
+	pip install -e ".[docs]" -q
+	mkdocs build
+
+docs-serve:
+	pip install -e ".[docs]" -q
+	mkdocs serve -a 127.0.0.1:8000

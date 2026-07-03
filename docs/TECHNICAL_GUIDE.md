@@ -28,8 +28,8 @@ For a five-minute hands-on introduction, see [NEW_USER.md](NEW_USER.md). For
 13. [Extension points](#13-extension-points)
 14. [Security considerations](#14-security-considerations)
 15. [Limitations and roadmap](#15-limitations-and-roadmap)
-16. [Appendix A — Repository map](#appendix-a--repository-map)
-17. [Appendix B — Glossary](#appendix-b--glossary)
+16. [Appendix A — Repository map](#appendix-a-repository-map)
+17. [Appendix B — Glossary](#appendix-b-glossary)
 
 ---
 
@@ -910,7 +910,7 @@ See [FRAMEWORK.md](FRAMEWORK.md) for product positioning updates.
 
 ---
 
-## Appendix A — Repository map
+## Appendix A — Repository map { #appendix-a-repository-map }
 
 | Path | Responsibility |
 | --- | --- |
@@ -931,7 +931,7 @@ See [FRAMEWORK.md](FRAMEWORK.md) for product positioning updates.
 
 ---
 
-## Appendix B — Glossary
+## Appendix B — Glossary { #appendix-b-glossary }
 
 | Term | Definition |
 | --- | --- |

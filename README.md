@@ -2,7 +2,9 @@
 
 **New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
 
-**Technical reference?** → [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md) · [`docs/README.md`](docs/README.md)
+**Technical reference?** → `mkdocs serve` or [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md) · [`docs/README.md`](docs/README.md)
+
+**API docs (auto-generated)?** → `pip install -e ".[docs]" && mkdocs serve` → `/reference/agentflow/`
 
 **Life framework?** → [`docs/LIFE_FRAMEWORK.md`](docs/LIFE_FRAMEWORK.md) · `python3 examples/run_life_af.py`
 

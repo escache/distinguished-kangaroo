@@ -15,6 +15,6 @@ spec.toml
 generated/
 reports/
 data/
-dashboard.html
+site/
 *.db
 runs.db
