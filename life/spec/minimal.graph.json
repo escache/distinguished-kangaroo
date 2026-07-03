@@ -1,0 +1,30 @@
+{
+  "title": "Minimal graph test",
+  "policies": {
+    "ReadyPolicy": {
+      "conditions": ["exists upstream.state"]
+    }
+  },
+  "nodes": {
+    "upstream": {
+      "id": "upstream",
+      "phase": "Init",
+      "executes": ["echo"],
+      "outputs": ["READY"],
+      "verifies": ["state"]
+    },
+    "downstream": {
+      "id": "downstream",
+      "phase": "Process",
+      "requires": ["upstream"],
+      "requires_policies": ["ReadyPolicy"],
+      "executes": ["wait", "echo"],
+      "outputs": ["DONE"],
+      "verifies": ["state"]
+    }
+  },
+  "edges": [
+    {"from": "upstream", "to": "downstream", "relation": "provides_state"}
+  ],
+  "execution_flow": ["upstream", "downstream"]
+}

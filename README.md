@@ -6,7 +6,7 @@
 
 **API docs (auto-generated)?** → `pip install -e ".[docs]" && mkdocs serve` → `/reference/agentflow/`
 
-**Life framework?** → [`docs/LIFE_FRAMEWORK.md`](docs/LIFE_FRAMEWORK.md) · `python3 examples/run_life_af.py`
+**Life framework?** → [`docs/LIFE_FRAMEWORK.md`](docs/LIFE_FRAMEWORK.md) · **Executable spec?** → [`docs/EXECUTABLE_SPEC.md`](docs/EXECUTABLE_SPEC.md)
 
 **The governance-first agentic framework** — policy, gates, and tamper-evident
 audit for production autonomous systems. Turn architecture notes and `.af`

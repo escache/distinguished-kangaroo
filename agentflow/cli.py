@@ -532,6 +532,34 @@ def _cmd_life_run(args: argparse.Namespace) -> int:
     return 0 if report.passed else 2
 
 
+def _cmd_graph_validate(args: argparse.Namespace) -> int:
+    from .graph_parser import parse_graph_file
+
+    graph = parse_graph_file(args.input)
+    order = graph.ordered_nodes()
+    print(
+        f"valid graph: {len(graph.nodes)} nodes, {len(graph.edges)} typed edges, "
+        f"{len(graph.policies)} policies, execution order: {' -> '.join(order)}"
+    )
+    return 0
+
+
+def _cmd_graph_run(args: argparse.Namespace) -> int:
+    from .graph_compile import GraphExecutor, compile_graph
+    from .graph_parser import parse_graph_file
+
+    graph = parse_graph_file(args.input)
+    bundle = compile_graph(graph, flow_name=args.flow or "execution_graph")
+    result = GraphExecutor(bundle).run()
+    print(result["summary"])
+    if args.report:
+        Path(args.report).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if args.verbose:
+        for event in result["events"]:
+            print(f"  {event['kind']}: {event.get('action', '')} {event.get('detail', '')}")
+    return 0 if result["passed"] else 2
+
+
 def _cmd_typecheck(args: argparse.Namespace) -> int:
     from .af_parser import parse_file, parse_text
     from .af_typecheck import typecheck_program
@@ -1100,6 +1128,27 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     )
     p_life_run.add_argument("--report", help="Write JSON harness report to this path.")
     p_life_run.set_defaults(func=_cmd_life_run)
+
+    p_graph = sub.add_parser(
+        "graph",
+        help="Executable graph specs — knowledge graph → verification relay → harness.",
+    )
+    graph_sub = p_graph.add_subparsers(dest="graph_command", required=True)
+
+    p_graph_validate = graph_sub.add_parser(
+        "validate", help="Parse and validate a .graph.json/.toml/.yaml specification."
+    )
+    p_graph_validate.add_argument("input", help="Path to graph spec file.")
+    p_graph_validate.set_defaults(func=_cmd_graph_validate)
+
+    p_graph_run = graph_sub.add_parser(
+        "run", help="Compile and execute an executable graph specification."
+    )
+    p_graph_run.add_argument("input", help="Path to graph spec file.")
+    p_graph_run.add_argument("--flow", help="Flow name (default: execution_graph).")
+    p_graph_run.add_argument("--report", help="Write JSON execution report.")
+    p_graph_run.add_argument("-v", "--verbose", action="store_true", help="Print node events.")
+    p_graph_run.set_defaults(func=_cmd_graph_run)
 
     p_emit = sub.add_parser("emit", help="Emit a .af program from structured input (with typecheck repair).")
     p_emit.add_argument("--goal", required=True, help="Goal description for emitted components.")

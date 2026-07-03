@@ -21,7 +21,9 @@ docs = [
   "mkdocs-literate-nav>=0.6",
   "mkdocs-section-index>=0.3",
   "ruff>=0.8",
+  "pyyaml>=6",
 ]
+graph = ["pyyaml>=6"]
 
 [project.scripts]
 agentflow = "agentflow.cli:main"
