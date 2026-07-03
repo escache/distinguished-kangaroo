@@ -1,9 +1,11 @@
 name: Sync main to agentflow
 
-# After adding repo secret AGENTFLOW_SYNC_TOKEN (classic PAT with repo scope):
-#   gh workflow run sync-to-agentflow.yml --repo escache/distinguished-kangaroo
+# Requires repo secret AGENTFLOW_SYNC_TOKEN (classic PAT with repo scope on escache/agentflow).
+# Runs on every push to main, or manually from Actions tab.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
