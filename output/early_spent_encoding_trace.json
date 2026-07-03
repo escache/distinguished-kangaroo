@@ -1,0 +1,602 @@
+{
+  "correct_spent_blocks": [
+    9,
+    78,
+    235,
+    268,
+    286,
+    309,
+    317,
+    320,
+    329,
+    357,
+    360,
+    361,
+    372,
+    394,
+    407,
+    413,
+    417,
+    419,
+    431,
+    433,
+    439,
+    442,
+    450,
+    461,
+    463,
+    465,
+    473,
+    490,
+    493
+  ],
+  "user_list_from_chat": [
+    9,
+    78,
+    235,
+    268,
+    286,
+    300,
+    318,
+    323,
+    352,
+    353,
+    373,
+    374,
+    375,
+    399,
+    400,
+    406,
+    407,
+    420,
+    421,
+    422,
+    423,
+    446,
+    447,
+    448,
+    449,
+    472,
+    473,
+    474,
+    475
+  ],
+  "user_vs_correct": {
+    "shared": [
+      9,
+      78,
+      235,
+      268,
+      286,
+      407,
+      473
+    ],
+    "only_in_user": [
+      300,
+      318,
+      323,
+      352,
+      353,
+      373,
+      374,
+      375,
+      399,
+      400,
+      406,
+      420,
+      421,
+      422,
+      423,
+      446,
+      447,
+      448,
+      449,
+      472,
+      474,
+      475
+    ],
+    "only_in_correct": [
+      309,
+      317,
+      320,
+      329,
+      357,
+      360,
+      361,
+      372,
+      394,
+      413,
+      417,
+      419,
+      431,
+      433,
+      439,
+      442,
+      450,
+      461,
+      463,
+      465,
+      490,
+      493
+    ]
+  },
+  "encoding": {
+    "correct": {
+      "label": "correct",
+      "blocks": [
+        9,
+        78,
+        235,
+        268,
+        286,
+        309,
+        317,
+        320,
+        329,
+        357,
+        360,
+        361,
+        372,
+        394,
+        407,
+        413,
+        417,
+        419,
+        431,
+        433,
+        439,
+        442,
+        450,
+        461,
+        463,
+        465,
+        473,
+        490,
+        493
+      ],
+      "diffs": [
+        69,
+        157,
+        33,
+        18,
+        23,
+        8,
+        3,
+        9,
+        28,
+        3,
+        1,
+        11,
+        22,
+        13,
+        6,
+        4,
+        2,
+        12,
+        2,
+        6,
+        3,
+        8,
+        11,
+        2,
+        2,
+        8,
+        17,
+        3
+      ],
+      "diff_gcd": 1,
+      "sum": 10691,
+      "xor": 241,
+      "ascii_printable": "N",
+      "low_byte_ascii": ".N...5=@Iehit................",
+      "packed_be_sha256": "27225b6283f198a5238620deacd0a336adcccf4a21f2e68c492e35f21e694862",
+      "concat_hex": "94eeb10c11e13513d14014916516816917418a19719d1a11a31af1b11b71ba1c21cd1cf1d11d91ea1ed",
+      "trail_substr": false,
+      "r_substr": false,
+      "consecutive_runs": [
+        {
+          "start": 360,
+          "end": 361,
+          "len": 2
+        }
+      ],
+      "bit_hits_in_r": [
+        78,
+        235
+      ],
+      "bit_hits_in_trailing": [
+        9
+      ],
+      "sum_mod135": 26,
+      "sum_mod138": 65,
+      "sum_mod71": 41
+    },
+    "user_list": {
+      "label": "user_chat",
+      "blocks": [
+        9,
+        78,
+        235,
+        268,
+        286,
+        300,
+        318,
+        323,
+        352,
+        353,
+        373,
+        374,
+        375,
+        399,
+        400,
+        406,
+        407,
+        420,
+        421,
+        422,
+        423,
+        446,
+        447,
+        448,
+        449,
+        472,
+        473,
+        474,
+        475
+      ],
+      "diffs": [
+        69,
+        157,
+        33,
+        18,
+        14,
+        18,
+        5,
+        29,
+        1,
+        20,
+        1,
+        1,
+        24,
+        1,
+        6,
+        1,
+        13,
+        1,
+        1,
+        1,
+        23,
+        1,
+        1,
+        1,
+        23,
+        1,
+        1,
+        1
+      ],
+      "diff_gcd": 1,
+      "sum": 10626,
+      "xor": 132,
+      "ascii_printable": "N",
+      "low_byte_ascii": ".N...,>C`auvw................",
+      "packed_be_sha256": "18431432b3408f6e0b779a0b410490fd69646543f4f9db67a18c1340d082486a",
+      "concat_hex": "94eeb10c11e12c13e14316016117517617718f1901961971a41a51a61a71be1bf1c01c11d81d91da1db",
+      "trail_substr": false,
+      "r_substr": false,
+      "consecutive_runs": [
+        {
+          "start": 352,
+          "end": 353,
+          "len": 2
+        },
+        {
+          "start": 373,
+          "end": 375,
+          "len": 3
+        },
+        {
+          "start": 399,
+          "end": 400,
+          "len": 2
+        },
+        {
+          "start": 406,
+          "end": 407,
+          "len": 2
+        },
+        {
+          "start": 420,
+          "end": 423,
+          "len": 4
+        },
+        {
+          "start": 446,
+          "end": 449,
+          "len": 4
+        },
+        {
+          "start": 472,
+          "end": 475,
+          "len": 4
+        }
+      ],
+      "bit_hits_in_r": [
+        78,
+        235
+      ],
+      "bit_hits_in_trailing": [
+        9
+      ],
+      "sum_mod135": 96,
+      "sum_mod138": 0,
+      "sum_mod71": 47
+    }
+  },
+  "early_spent_deep_trace": {
+    "block9_bfs": [],
+    "block9_root": {
+      "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+      "block": 170,
+      "needle_hits": [],
+      "puzzle_addrs": [],
+      "op_return": [],
+      "vout_addrs": [
+        null,
+        null
+      ]
+    },
+    "direct_spends": []
+  },
+  "block9_spend_chain": [
+    {
+      "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+      "depth": 0,
+      "block": 170,
+      "vouts": [
+        {
+          "value": 10.0,
+          "type": "p2pk",
+          "address": "12Pg8yQNFrCoXU4hvcFUCsre9SqX9vbP9d",
+          "pubkey": "02ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414"
+        },
+        {
+          "value": 40.0,
+          "type": "p2pk",
+          "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+          "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "ea44e97271691990157559d0bdd9959e02790c34db6c006d779e82fa5aee708e",
+      "depth": 1,
+      "block": 92240,
+      "vouts": [
+        {
+          "value": 10.0,
+          "type": "p2pkh",
+          "address": "15kDhRAcpgsugmh6mQsTcCHdvbsuYncEEV",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "dd11322ddb4487a0a7a597838df02fbfd2070870721cd648f3b37f0a164efed9",
+      "depth": 2,
+      "block": 92241,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pkh",
+          "address": "1PC45AXE2W9UxyJNbEPU9RiYMNiuZck8Nh",
+          "pubkey": null
+        },
+        {
+          "value": 9.0,
+          "type": "p2pkh",
+          "address": "1NybTkjpRBUgFfPRKUD4abm2MCWC3LL6Qa",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "8aab0beac1b5c76e59e9dc52acd1164a15a2a4694f64d9d028429ddf77202797",
+      "depth": 3,
+      "block": 92640,
+      "vouts": [
+        {
+          "value": 0.01,
+          "type": "p2pkh",
+          "address": "18cHSRrfb7MRD9aS82mshR8mcr19TrbVbC",
+          "pubkey": null
+        },
+        {
+          "value": 0.99,
+          "type": "p2pkh",
+          "address": "1FvShfQrGmaFnGa8CAUrnZjcrgmY78u7Zv",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "c7bcf51790cd0330cf465a4064f877f8cd45897cbaa0acfd199e0a8ef7d3aa49",
+      "depth": 4,
+      "block": 93003,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pkh",
+          "address": "1591NgftHiewU4HaSbFaVeEYgEkXbZ91gZ",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "c7bcf51790cd0330cf465a4064f877f8cd45897cbaa0acfd199e0a8ef7d3aa49",
+      "depth": 4,
+      "block": 93003,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pkh",
+          "address": "1591NgftHiewU4HaSbFaVeEYgEkXbZ91gZ",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "73d6acba92d6dfaf204c0b4dd7cc561a96f55c03e9bc151d9f6e2a0d7b943fcd",
+      "depth": 3,
+      "block": 92469,
+      "vouts": [
+        {
+          "value": 8.0,
+          "type": "p2pkh",
+          "address": "1LZ2RvV5jWJ9NV4M3sxHszxd4WZ4iyXTwm",
+          "pubkey": null
+        },
+        {
+          "value": 1.0,
+          "type": "p2pkh",
+          "address": "142SuQBUHiBAmcQgNL9Dbhj1aEYuCRmtSv",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "87434ea8012c266fbeed552642acb451f18127e1ac2967eb3cd60ac6a4871dc0",
+      "depth": 4,
+      "block": 92524,
+      "vouts": [
+        {
+          "value": 7.31,
+          "type": "p2pkh",
+          "address": "1NSdB3AxQf812uNzw2Tx3Zw93Lzefm6S6W",
+          "pubkey": null
+        },
+        {
+          "value": 0.69,
+          "type": "p2pkh",
+          "address": "142SuQBUHiBAmcQgNL9Dbhj1aEYuCRmtSv",
+          "pubkey": null
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "a16f3ce4dd5deb92d98ef5cf8afeaf0775ebca408f708b2146c4fb42b41e14be",
+      "depth": 1,
+      "block": 181,
+      "vouts": [
+        {
+          "value": 10.0,
+          "type": "p2pk",
+          "address": "1ECiJEX6ckbZwEQCy45ezJC29CRkTnG8U5",
+          "pubkey": "03b5abd412d4341b45056d3e376cd446eca43fa871b51961330deebd84423e740d"
+        },
+        {
+          "value": 30.0,
+          "type": "p2pk",
+          "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+          "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "591e91f809d716912ca1d4a9295e70c3e78bab077683f79350f101da64588073",
+      "depth": 2,
+      "block": 182,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pk",
+          "address": "1BfogMVsW8swwdqj3FDPbzaYSPAPk8Qp5g",
+          "pubkey": "0301518fa1d1e1e3e162852d68d9be1c0abad5e3d6297ec95f1f91b909dc1afe61"
+        },
+        {
+          "value": 29.0,
+          "type": "p2pk",
+          "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+          "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "298ca2045d174f8a158961806ffc4ef96fad02d71a6b84d9fa0491813a776160",
+      "depth": 3,
+      "block": 221,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pk",
+          "address": "1A9LtRp9hsm7wXacouFuLcnNgPmGMton2w",
+          "pubkey": "03ea0d6650c8305f1213a89c65fc8f4343a5dac8e985c869e51d3aa02879b57c60"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "12b5633bad1f9c167d523ad1aa1947b2732a865bf5414eab2f9e5ae5d5c191ba",
+      "depth": 3,
+      "block": 183,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pk",
+          "address": "1Lx4ENezHQ8QEqdgffihXfTY7EFHpbwLRW",
+          "pubkey": "03baa9d36653155627c740b3409a734d4eaf5dcca9fb4f736622ee18efcf0aec2b"
+        },
+        {
+          "value": 28.0,
+          "type": "p2pk",
+          "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+          "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "4385fcf8b14497d0659adccfe06ae7e38e0b5dc95ff8a13d7c62035994a0cd79",
+      "depth": 4,
+      "block": 187,
+      "vouts": [
+        {
+          "value": 1.0,
+          "type": "p2pk",
+          "address": "11ArQ7gDw6pENZqRcXHkTFL3hCawAZCbJKX",
+          "pubkey": "02fe1b9ccf732e1f6b760c5ed3152388eeeadd4a073e621f741eb157e6a62e3547"
+        }
+      ],
+      "pub_hits": []
+    },
+    {
+      "txid": "828ef3b079f9c23829c56fe86e85b4a69d9e06e5b54ea597eef5fb3ffef509fe",
+      "depth": 4,
+      "block": 248,
+      "vouts": [
+        {
+          "value": 10.0,
+          "type": "p2pk",
+          "address": "1MFJjgc3CmkzYsfDatXWrA2DBWPSQee8vW",
+          "pubkey": "02bed827d37474beffb37efe533701ac1f7c600957a4487be8b371346f016826ee"
+        },
+        {
+          "value": 18.0,
+          "type": "p2pk",
+          "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+          "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c"
+        }
+      ],
+      "pub_hits": []
+    }
+  ]
+}

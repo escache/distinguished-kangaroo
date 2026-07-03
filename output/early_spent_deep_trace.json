@@ -1,0 +1,15 @@
+{
+  "block9_bfs": [],
+  "block9_root": {
+    "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+    "block": 170,
+    "needle_hits": [],
+    "puzzle_addrs": [],
+    "op_return": [],
+    "vout_addrs": [
+      null,
+      null
+    ]
+  },
+  "direct_spends": []
+}
