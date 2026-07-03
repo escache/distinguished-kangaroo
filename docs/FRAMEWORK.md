@@ -150,4 +150,4 @@ the same orchestration ideas applied to a TypeScript codebase:
 > policy-checked, gate-verified, hash-chained, and exportable as compliance
 > evidence. Use any model; trust the runtime.
 
-See also: [`README.md`](../README.md) · [`docs/CLI.md`](CLI.md)
+See also: [`README.md`](../README.md) · [`docs/TECHNICAL_GUIDE.md`](TECHNICAL_GUIDE.md) · [`docs/CLI.md`](CLI.md)

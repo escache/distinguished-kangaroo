@@ -12,6 +12,9 @@ Programs compile to the existing agentflow runtime:
 
 This is the intended substrate for building a richer language — not a product UI.
 
+For full system architecture, governance, and operations, see
+[`docs/TECHNICAL_GUIDE.md`](TECHNICAL_GUIDE.md).
+
 ## Design principles
 
 1. **Every action is named and documented** — ``responsibility`` is required prose.

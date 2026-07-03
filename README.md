@@ -2,6 +2,8 @@
 
 **New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
 
+**Technical reference?** → [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md) · [`docs/README.md`](docs/README.md)
+
 **Life framework?** → [`docs/LIFE_FRAMEWORK.md`](docs/LIFE_FRAMEWORK.md) · `python3 examples/run_life_af.py`
 
 **The governance-first agentic framework** — policy, gates, and tamper-evident
@@ -11,7 +13,8 @@ and export compliance evidence.
 
 > Models are pluggable. Policy, gates, and the ledger are not.
 >
-> See [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md) for architecture and positioning.
+> See [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md) for positioning and
+> [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md) for full system architecture.
 
 An **agentic harness framework**: turn loose architecture notes into a
 machine-readable spec, generate a runnable **process function for every stage and
