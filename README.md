@@ -1,5 +1,8 @@
 # agentflow
 
+> **Canonical repository:** [github.com/escache/agentflow](https://github.com/escache/agentflow)  
+> This copy in `distinguished-kangaroo` is legacy — clone **agentflow** for development.
+
 **Repository:** [github.com/escache/agentflow](https://github.com/escache/agentflow)
 
 **New here?** → [`docs/NEW_USER.md`](docs/NEW_USER.md) · run `python3 -m agentflow welcome`
