@@ -7,7 +7,7 @@ Each file:
   d1_hi (hex)
   Q_hex (compressed)   # Q = P − (R1³ + C1·R1²)·G
 
-Priority order: TRAILING slot → FUSED center → wider window.
+Priority order from backtest: TRAILING → FUSED anchors → window band.
 """
 
 from __future__ import annotations
@@ -17,22 +17,16 @@ import json
 from pathlib import Path
 
 from kangaroo_solver.ctheory import (
-    C1_VALUES,
-    C2_VALUES,
-    decompose_level1,
-    decompose_level2,
     fused_r2,
     phase3_q_from_r1,
-    r2_search_window,
 )
 from kangaroo_solver.puzzle_db import get_puzzle
-
-TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
-
-
-def trailing_hint() -> tuple[int, int, int]:
-    r1, _, _ = decompose_level1(TRAILING_138)
-    return decompose_level2(r1)
+from kangaroo_solver.research import (
+    build_research_jobs,
+    c1_search_order,
+    delta2_candidates,
+    trailing_decomp,
+)
 
 
 def r1_feasible(r1: int, lo: int, hi: int) -> bool:
@@ -53,9 +47,7 @@ def build_candidates(
 
     lo, hi = target.range_min, target.range_max
     pub = target.public_key
-    tr2, tc2, td2 = trailing_hint()
-    fused, r2_lo, r2_hi = r2_search_window(n, r2_pct)
-    fused_i = int(fused)
+    c1_order = c1_search_order(n)
 
     slots: list[tuple[int, int, int, int, int]] = []
     seen: set[tuple[int, int, int]] = set()
@@ -70,23 +62,15 @@ def build_candidates(
         seen.add(key)
         slots.append((prio, r2, c2, delta2, c1))
 
-    if include_trailing:
-        for c1 in C1_VALUES:
-            add(0, tr2, tc2, td2, c1)
-
-    r2s = list(range(r2_lo, r2_hi + 1))
-    if include_trailing:
-        for r in range(tr2 - 200, tr2 + 201):
-            if r > 0:
-                r2s.append(r)
-    r2s = sorted(set(r2s))
-
-    for r2 in r2s:
-        dist = abs(r2 - fused_i)
-        for c2 in C2_VALUES:
-            delta2 = td2 if r2 == tr2 and c2 == tc2 else 0
-            for c1 in C1_VALUES:
-                add(10 + dist, r2, c2, delta2, c1)
+    jobs = build_research_jobs(
+        n, r2_pct,
+        include_trailing=include_trailing,
+        trailing_only=False,
+    )
+    for prio, r2, c2, hint, deep in jobs:
+        for delta2 in delta2_candidates(r2, c2, lo, hi, hint=hint, deep=deep):
+            for i, c1 in enumerate(c1_order):
+                add(prio + i, r2, c2, delta2, c1)
 
     slots.sort(key=lambda x: x[0])
     out: list[dict] = []
@@ -119,7 +103,7 @@ def write_configs(candidates: list[dict], out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths: list[Path] = []
     for i, c in enumerate(candidates):
-        name = f"puzzle135_ctheory_p3_{i:04d}_r2{c['r2']}_c{c['c1']}.txt"
+        name = f"puzzle135_ctheory_p3_{i:04d}_r{c['r2']}_c{c['c1']}.txt"
         path = out_dir / name
         path.write_text(f"{c['d1_lo']:x}\n{c['d1_hi']:x}\n{c['q']}\n")
         paths.append(path)
@@ -135,6 +119,7 @@ def main() -> int:
     ap.add_argument("-o", "--output-dir", type=Path, default=Path("output/ctheory_phase3"))
     args = ap.parse_args()
 
+    tr2, tc2, td2 = trailing_decomp()
     candidates = build_candidates(
         args.puzzle,
         args.r2_pct,
@@ -147,7 +132,7 @@ def main() -> int:
         "puzzle": args.puzzle,
         "count": len(candidates),
         "fused_r2": fused_r2(args.puzzle),
-        "trailing": dict(zip(("r2", "c2", "delta2"), trailing_hint())),
+        "trailing": {"r2": tr2, "c2": tc2, "delta2": td2},
         "configs": candidates,
         "files": [str(p) for p in paths],
     }

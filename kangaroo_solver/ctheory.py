@@ -26,6 +26,9 @@ VERIFIED: list[dict[str, int | float]] = [
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
 
+# DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
+TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
+
 
 def s3_deterministic(n: int) -> int:
     """Phase 0: S3 = floor(2^((N-1)/27))."""

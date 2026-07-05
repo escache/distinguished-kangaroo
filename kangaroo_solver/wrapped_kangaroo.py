@@ -18,6 +18,7 @@ from .ctheory import base_wrap
 from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
 from .kangaroo import _is_dp, _precompute_jumps, _step, _x_key, pollard_kangaroo, recommended_steps
 from .reduction import optimal_dp_bits
+from .research import c1_search_order
 from .secp256k1 import N, P
 
 
@@ -167,12 +168,13 @@ def phase3_search(
     seed: int = 0,
     use_wrapped: bool = True,
     window: int = 7,
+    n: int = 135,
 ) -> tuple[int, int, int] | None:
-    """Phase 3: C1=0 first; puzzle-bounded D1 or wrapped CT."""
+    """Phase 3: backtest C1 order; puzzle-bounded D1 or wrapped CT."""
     _, auto_steps = phase3_cpu_budget(r1, window)
     budget = max_wild_steps if max_wild_steps is not None else auto_steps
 
-    for c1 in (0, 1, 2):
+    for c1 in c1_search_order(n):
         d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
         if d1_lo > d1_hi:
             continue
