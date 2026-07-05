@@ -175,7 +175,30 @@ class PhaseCosts:
     note: str
 
 
-def estimate_costs(n: int, *, r2_pct: float = 0.01, r1_window: int = 7) -> PhaseCosts:
+def phase3_q_from_r1(pubkey_hex: str, r1: int, c1: int) -> str:
+    """Q = P − (R1³ + C1·R1²)·G — kangaroo target for D1 where D1·G = Q."""
+    base = r1**3 + c1 * r1 * r1
+    return phase3_q_from_base(pubkey_hex, base)
+
+
+def phase3_q_from_base(pubkey_hex: str, base: int) -> str:
+    from .secp256k1 import P, compress_pubkey, decompress_pubkey, point_add, scalar_mul
+
+    pt = decompress_pubkey(pubkey_hex)
+    off = scalar_mul(base)
+    if off is None:
+        raise ValueError("invalid base")
+    q = point_add(pt, (off[0], (-off[1]) % P))
+    if q is None:
+        raise ValueError("degenerate Q")
+    return compress_pubkey(q)
+
+
+def reconstruct_k(r1: int, c1: int, d1: int) -> int:
+    return r1**3 + c1 * r1 * r1 + d1
+
+
+def estimate_costs(n: int, *, r2_pct: float = 0.01, r1_window: int | None = None) -> PhaseCosts:
     """Cost model for C-Theory pipeline at puzzle tier N."""
     fused, r2_lo, r2_hi = r2_search_window(n, r2_pct)
     r2_count = r2_hi - r2_lo + 1
@@ -187,11 +210,16 @@ def estimate_costs(n: int, *, r2_pct: float = 0.01, r1_window: int = 7) -> Phase
     # R1 estimate: R2³ scale (rough; true R1 from hierarchy).
     r1_est = int(avg_r2**3)
 
+    # Wrapped CT window W ≈ R2 candidate count for pubkey-known tiers.
+    if r1_window is None:
+        r1_window = r2_count if n >= 100 else 7
+
     ww = wrapped_ct_window(r1_est, 1, r1_window)
     phase3_kangaroo = kangaroo_ops(math.log2(ww.span))
+    phase3_unwrapped = kangaroo_ops(math.log2(r1_est * r1_est))
     phase3_address = r1_window * ww.span
 
-    classical = kangaroo_ops(n / 2)
+    classical = kangaroo_ops(n)  # range width 2^n → ~2^(n/2) kangaroo ops
 
     has_pubkey = n >= 130 or n in {135, 140, 145, 150, 155, 160}
     if n == 71:
@@ -202,7 +230,11 @@ def estimate_costs(n: int, *, r2_pct: float = 0.01, r1_window: int = 7) -> Phase
             f"~2^{math.log2(phase3_kangaroo):.1f} kangaroo ops."
         )
     elif has_pubkey:
-        note = "Pubkey-known puzzle: full C-Theory pipeline including Wrapped CT kangaroo."
+        note = (
+            f"Pubkey-known puzzle: Wrapped CT phase 3 ≈ 2^{math.log2(phase3_kangaroo):.1f} ops "
+            f"vs classical kangaroo 2^{n/2:.1f} "
+            f"(unwrapped D1 kangaroo ≈ 2^{math.log2(phase3_unwrapped):.1f})."
+        )
     else:
         note = "Address-only tier: Phase 3 requires address verification, not EC kangaroo."
 
