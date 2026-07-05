@@ -1,83 +1,64 @@
 #!/usr/bin/env bash
-# Run C-Theory Phase-3 kangaroo configs on one GPU (RCKangaroo).
-# Usage: ./run_phase3_batch.sh [START_IDX] [END_IDX]
+# Run C-Theory Phase-3 configs on one GPU (correct RCKangaroo CLI).
+# Usage: ./run_phase3_batch.sh [START_IDX] [END_IDX] [GPU_ID]
 set -euo pipefail
 
 START="${1:-0}"
 END="${2:-49}"
+GPU_ID="${3:-0}"
 REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 CONFIG_DIR="${CONFIG_DIR:-$REPO/output/ctheory_phase3}"
-MANIFEST="${MANIFEST:-$CONFIG_DIR/manifest.json}"
 LOG="${LOG:-$REPO/output/vultr_phase3.log}"
 SOLVED="${SOLVED:-$REPO/output/SOLVED.txt}"
-RC="${RC:-rckangaroo}"
 
 mkdir -p "$(dirname "$LOG")"
 exec >>"$LOG" 2>&1
 
-echo "=== Phase-3 batch GPU=$(hostname) configs $START-$END $(date -Iseconds) ==="
+echo "=== Phase-3 batch host=$(hostname) gpu=$GPU_ID configs $START-$END $(date -Iseconds) ==="
 
-if ! command -v "$RC" &>/dev/null; then
-  echo "ERROR: $RC not in PATH — run vultr/setup_rckangaroo.sh first"
+export CUDA_VISIBLE_DEVICES="$GPU_ID"
+
+if ! command -v rckangaroo &>/dev/null; then
+  echo "ERROR: rckangaroo not in PATH — run vultr/setup_rckangaroo.sh"
   exit 1
 fi
 
-if [[ ! -f "$MANIFEST" ]]; then
-  echo "ERROR: missing $MANIFEST"
-  exit 1
-fi
-
-# Parse manifest with python (no jq dependency)
 run_config() {
   local idx="$1"
-  local cfg_file d1_lo d1_hi q_hex
-  read -r cfg_file d1_lo d1_hi q_hex < <(
-    python3 - "$MANIFEST" "$idx" <<'PY'
-import json, sys
-m = json.load(open(sys.argv[1]))
-i = int(sys.argv[2])
-c = m["configs"][i]
-files = m.get("files", [])
-path = files[i] if i < len(files) else ""
-print(path, hex(c["d1_lo"]), hex(c["d1_hi"]), c["q"])
-PY
-  )
-  if [[ -z "$cfg_file" || ! -f "$REPO/$cfg_file" ]]; then
-  cfg_file="$CONFIG_DIR/puzzle135_ctheory_p3_$(printf '%04d' "$idx")_"*
-  cfg_file=$(ls $cfg_file 2>/dev/null | head -1)
-  fi
+  local cfg_file
+  cfg_file=$(ls "$CONFIG_DIR"/puzzle135_ctheory_p3_$(printf '%04d' "$idx")_*.txt 2>/dev/null | head -1)
   if [[ ! -f "$cfg_file" ]]; then
-    echo "SKIP config $idx — file not found"
+    echo "SKIP config $idx"
     return 0
   fi
 
-  d1_lo=$(sed -n '1p' "$cfg_file")
-  d1_hi=$(sed -n '2p' "$cfg_file")
-  q_hex=$(sed -n '3p' "$cfg_file")
+  local cmd
+  cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$cfg_file" --gpu 0)
 
-  echo "--- [$idx] $(basename "$cfg_file") range=$d1_lo..$d1_hi ---"
+  echo "--- [$idx] $(basename "$cfg_file") ---"
+  echo "CMD: $cmd"
   local t0=$SECONDS
+  local out="$REPO/output/vultr_phase3_${idx}.log"
 
-  # RCKangaroo CLI (adjust flags if your build differs)
-  if "$RC" -gpu -range "$d1_lo" "$d1_hi" -pub "$q_hex" 2>&1 | tee -a "$LOG.rc.$idx"; then
-    :
-  fi
+  (cd "$REPO" && eval "$cmd") 2>&1 | tee "$out"
 
-  # Check for RCKangaroo solution output patterns
-  if grep -qiE 'privkey|private|found|solution' "$LOG.rc.$idx" 2>/dev/null; then
-    echo "POSSIBLE HIT config $idx — inspect $LOG.rc.$idx"
-    grep -iE 'privkey|private|found|solution' "$LOG.rc.$idx" | tee -a "$SOLVED"
-  fi
+  for rf in "$REPO/RESULTS.TXT" /root/RCKangaroo/RESULTS.TXT ./RESULTS.TXT; do
+    if [[ -f "$rf" ]]; then
+      echo "*** HIT in $rf ***"
+      cat "$rf" | tee "$SOLVED"
+      return 0
+    fi
+  done
 
   echo "Config $idx done in $((SECONDS - t0))s"
 }
 
 for idx in $(seq "$START" "$END"); do
-  if [[ -f "$SOLVED" ]] && grep -q "private_key" "$SOLVED" 2>/dev/null; then
-    echo "Already solved — stopping"
+  if [[ -f "$SOLVED" ]] && grep -qiE 'priv|key|found' "$SOLVED"; then
+    echo "Solved — stop"
     exit 0
   fi
-  run_config "$idx" || true
+  run_config "$idx" && [[ -f "$SOLVED" ]] && exit 0
 done
 
-echo "=== Batch $START-$END complete $(date -Iseconds) ==="
+echo "=== Batch $START-$END complete ==="

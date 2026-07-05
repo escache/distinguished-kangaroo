@@ -13,44 +13,47 @@
 
 ---
 
-## Step 1 — Create Vultr GPU instance
+## Step 1 — Create Vultr GPU instance (your Deploy Beta UI)
 
-1. [Vultr Console](https://my.vultr.com/) → **Deploy** → **Cloud GPU**
-2. Pick **NVIDIA RTX 4090** (cheapest viable for kangaroo)
-3. Region: any with 4090 availability (US/EU)
-4. OS: **Ubuntu 22.04** with CUDA drivers (or Ubuntu + install CUDA)
-5. Size: **1 GPU** first to test build (~$0.78/hr), then scale to **4 GPU** instances OR 1× multi-GPU if offered
-6. Add SSH key, deploy
+From your screenshot you have **Bare Metal** with NVIDIA options:
 
-> **Tip:** Spin up **4 separate 1×4090 instances** and split configs 0–12, 13–25, 26–37, 38–49 — easier than multi-GPU cluster setup.
+| Plan | GPUs | Best for |
+|------|------|----------|
+| **vbm-48c-1024gb-4-a100-gpu** | **4× A100** | **Recommended** — one box, run all 50 configs in parallel |
+| vbm-64c-2048gb-8-l40-gpu | 8× L40S | Faster but pricier |
+| vbm-72c-480gb-gh200-gpu | 1× GH200 | Cheapest single-GPU test |
+
+**Recommended:** deploy **one** `4× A100 PCIe` bare metal in **Los Angeles** (or nearest).
+
+1. [Deploy Beta](https://console.vultr.com/deploy-beta/) → **Bare Metal** → filter **NVIDIA**
+2. Select **vbm-48c-1024gb-4-a100-gpu** (4× A100)
+3. Image: **Ubuntu 22.04** + NVIDIA drivers
+4. Add your **SSH key**
+5. Deploy
+
+> One 4×GPU box beats 4 separate instances — use `bash vultr/run_all_gpus.sh 4`.
+
+**Budget:** 4× A100 bare metal varies; if ~$3–8/GPU/hr, a **2-hour run ≈ $24–64**. Still well under $250.
 
 ---
 
-## Step 2 — Upload project files
-
-From your laptop (or this repo):
-
-```bash
-# Pack Phase-3 configs + scripts
-cd distinguished-kangaroo
-tar czf vultr_ctheory135.tgz \
-  vultr/ \
-  output/ctheory_phase3/ \
-  output/puzzle135_kangaroo.txt \
-  kangaroo_solver/puzzle_db.py \
-  data/puzzle_targets.csv
-
-scp vultr_ctheory135.tgz root@YOUR_VULTR_IP:/root/
-```
-
-Or clone repo on the instance:
+## Step 2 — SSH in and one-shot bootstrap
 
 ```bash
 ssh root@YOUR_VULTR_IP
+curl -sL https://raw.githubusercontent.com/escache/distinguished-kangaroo/cursor/ctheory-speedup-0faf/vultr/bootstrap.sh | bash
+```
+
+Or manually:
+
+```bash
 git clone https://github.com/escache/distinguished-kangaroo.git
 cd distinguished-kangaroo
 git checkout cursor/ctheory-speedup-0faf
+bash vultr/bootstrap.sh
 ```
+
+This will: install deps → build RCKangaroo → detect GPU count → run all 50 Phase-3 configs.
 
 ---
 
@@ -65,31 +68,23 @@ This installs CUDA deps, clones [RCKangaroo](https://github.com/RetiredC/RCKanga
 
 ---
 
-## Step 4 — Run Phase-3 batch (C-Theory fast path)
-
-**Single GPU — top priority configs:**
+## Step 4 — Monitor
 
 ```bash
-cd /root/distinguished-kangaroo   # or extracted tgz
-bash vultr/run_phase3_batch.sh 0 12    # configs 0-12 (TRAILING + FUSED center)
+# Multi-GPU logs
+tail -f output/vultr_workers/gpu0.log
+
+# RCKangaroo writes here on solve
+cat RESULTS.TXT
+python3 vultr/verify_solution.py output/SOLVED.txt
 ```
 
-**4 GPUs — split work:**
-
-| Instance | Command |
-|----------|---------|
-| GPU-1 | `bash vultr/run_phase3_batch.sh 0 12` |
-| GPU-2 | `bash vultr/run_phase3_batch.sh 13 25` |
-| GPU-3 | `bash vultr/run_phase3_batch.sh 26 37` |
-| GPU-4 | `bash vultr/run_phase3_batch.sh 38 49` |
-
-Monitor:
+RCKangaroo CLI (per config):
 
 ```bash
-tail -f output/vultr_phase3.log
+python3 vultr/rckangaroo_cmd.py output/ctheory_phase3/puzzle135_ctheory_p3_0000_r232003_c0.txt --gpu 0
+# → rckangaroo -dp 22 -range 90 -start 0 -pubkey 0318a3ff... -gpu 0
 ```
-
-On hit → `output/SOLVED.txt` with private key.
 
 ---
 

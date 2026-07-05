@@ -24,16 +24,17 @@ if [[ ! -d "$RC_DIR" ]]; then
 fi
 
 cd "$RC_DIR"
-# RCKangaroo build — adjust if upstream Makefile differs
-if [[ -f Makefile ]]; then
-  make clean 2>/dev/null || true
-  make -j"$(nproc)"
-elif [[ -f build.sh ]]; then
-  bash build.sh
-else
-  echo "Check RCKangaroo repo for build instructions: $RC_DIR"
-  ls -la
+
+# Find CUDA
+if [[ -d /usr/local/cuda ]]; then
+  export CUDA_PATH=/usr/local/cuda
+elif compgen -G "/usr/local/cuda-*" >/dev/null; then
+  export CUDA_PATH=$(ls -d /usr/local/cuda-* 2>/dev/null | tail -1)
 fi
+export PATH="${CUDA_PATH:-/usr/local/cuda}/bin:$PATH"
+
+make clean 2>/dev/null || true
+make -j"$(nproc)" CUDA_PATH="${CUDA_PATH:-/usr/local/cuda}"
 
 BIN=""
 for candidate in ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do
