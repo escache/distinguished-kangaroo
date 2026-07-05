@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from . import secp256k1 as _py
 
 _BACKEND = "python"
@@ -43,6 +45,11 @@ def point_add(a: tuple[int, int] | None, b: tuple[int, int] | None) -> tuple[int
     return _py.point_add(a, b)
 
 
+@lru_cache(maxsize=32)
+def cached_pubkey_point(pubkey_hex: str) -> tuple[int, int]:
+    return decompress_pubkey(pubkey_hex)
+
+
 def verify_private_key(d: int, target_pubkey: str) -> bool:
     if _BACKEND == "coincurve":
         try:
@@ -50,4 +57,4 @@ def verify_private_key(d: int, target_pubkey: str) -> bool:
             return pk.public_key.format(compressed=True).hex() == target_pubkey.lower().removeprefix("0x")
         except Exception:
             return False
-    return _py.verify_private_key(d, target_pubkey)
+    return scalar_mul(d) == cached_pubkey_point(target_pubkey)

@@ -15,8 +15,8 @@ from .ctheory import (
     wrapped_ct_window,
 )
 from .ctheory import base_wrap
-from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
-from .kangaroo import _is_dp, _precompute_jumps, _step, _x_key, pollard_kangaroo, recommended_steps
+from .fast_ec import cached_pubkey_point, decompress_pubkey, point_add, scalar_mul, verify_private_key
+from .kangaroo import _is_dp, _kangaroo_count, _precompute_jumps, _step, _x_key, pollard_kangaroo, recommended_steps
 from .reduction import optimal_dp_bits
 from .research import c1_search_order
 from .secp256k1 import N, P
@@ -31,7 +31,7 @@ class WrappedHit:
     wild_hops: int
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=256)
 def _q_from_base_cached(pubkey_hex: str, base: int) -> tuple[int, int]:
     pt = decompress_pubkey(pubkey_hex)
     off = scalar_mul(base)
@@ -73,7 +73,9 @@ def wrapped_ct_kangaroo(
     r_lo = max(1, r1_mid - window)
     r_hi = r1_mid + window
     sqrt_span = max(1000, math.isqrt(span))
-    tame_steps = min(max_wild_steps // 4, max(50_000, sqrt_span * 6))
+    if tame_kangaroos <= 8:
+        tame_kangaroos = _kangaroo_count(span)
+    tame_steps = min(max_wild_steps // 3, max(80_000, sqrt_span * 8))
     herds_per_r = max(1, tame_kangaroos // min(r_hi - r_lo + 1, 8))
 
     tame: dict[int, tuple[int, int, int]] = {}
@@ -100,7 +102,8 @@ def wrapped_ct_kangaroo(
     if not tame:
         return None
 
-    wild_steps = min(max_wild_steps, max(100_000, sqrt_span * 10))
+    wild_steps = min(max_wild_steps, max(150_000, sqrt_span * 12))
+    target_pt = cached_pubkey_point(pubkey_hex)
     for _ in range(tame_kangaroos):
         dist_w = rng.randrange(0, span)
         pos_w = scalar_mul(dist_w)
@@ -119,7 +122,7 @@ def wrapped_ct_kangaroo(
                             continue
                         if range_max is not None and k > range_max:
                             continue
-                        if verify_private_key(k, pubkey_hex):
+                        if scalar_mul(k) == target_pt:
                             return WrappedHit(
                                 private_key=k,
                                 r1=r_hit,

@@ -3,9 +3,10 @@
 C-Theory hunt for puzzle #135 — CPU-optimized (research-backed priorities).
 
 Tiers:
-  quick  — TRAILING + FUSED ±1% (~570 slots)
-  normal — TRAILING + FUSED ±3% (~5,600 slots)  [default]
-  wide   — TRAILING + FUSED ±5% (~9,400 slots)
+  focus  — TRAILING + model anchors only (~16 slots)
+  quick  — TRAILING + FUSED ±1% (~1.9k slots)
+  normal — TRAILING + FUSED ±3% + band ±100 (~5.4k slots)  [default]
+  wide   — TRAILING + FUSED ±5% + band ±200 (~9.4k slots)
 
 Search order from distinguished-kangaroo backtest (82 keys):
   TRAILING R2 first, then FUSED / pn_weighted / linreg anchors,
@@ -28,6 +29,7 @@ from kangaroo_solver.ctheory import (
     s3_deterministic,
 )
 from kangaroo_solver.fast_ec import backend_name
+from kangaroo_solver.kangaroo import warmup_kangaroo
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
     build_research_jobs,
@@ -39,6 +41,7 @@ from kangaroo_solver.wrapped_kangaroo import phase3_search
 LOG_PATH = Path("output/ctheory135_hunt.log")
 
 TIERS = {
+    "focus": 0.0,
     "quick": 0.01,
     "normal": 0.03,
     "wide": 0.05,
@@ -55,6 +58,20 @@ def log(msg: str) -> None:
 def r1_feasible(r1: int, lo: int, hi: int) -> bool:
     r1c = r1**3
     return not (r1c + 2 * r1 * r1 + (r1 * r1 - 1) < lo or r1c > hi)
+
+
+def slot_has_feasible_delta(
+    r2: int, c2: int, hint: int | None, deep: bool, lo: int, hi: int,
+) -> bool:
+    for delta2 in delta2_candidates(r2, c2, lo, hi, hint=hint, deep=deep):
+        r1 = r2**3 + c2 * r2**2 + delta2
+        if r1_feasible(r1, lo, hi):
+            return True
+    return False
+
+
+def _worker_init() -> None:
+    warmup_kangaroo()
 
 
 def hunt_slot(args: tuple) -> dict:
@@ -116,7 +133,7 @@ def run_full_hunt(
     tr2, tc2, td2 = trailing_decomp()
 
     log("=" * 72)
-    log("C-THEORY HUNT v4 CPU — PUZZLE #135 (research priorities)")
+    log("C-THEORY HUNT v5 CPU — PUZZLE #135 (research priorities)")
     log("=" * 72)
     log(f"pubkey     : {pub}")
     log(f"EC backend : {backend_name()}")
@@ -134,15 +151,19 @@ def run_full_hunt(
     if max_slots:
         slot_jobs = slot_jobs[:max_slots]
 
-    jobs = [
-        (i, r2, c2, hint, deep, pub, lo, hi, window, max_steps, auto_steps)
-        for i, (prio, r2, c2, hint, deep) in enumerate(slot_jobs)
-    ]
-    log(f"Total slots: {len(jobs):,}  (research-ordered)")
+    jobs: list[tuple] = []
+    skipped = 0
+    for i, (prio, r2, c2, hint, deep) in enumerate(slot_jobs):
+        if not slot_has_feasible_delta(r2, c2, hint, deep, lo, hi):
+            skipped += 1
+            continue
+        jobs.append((len(jobs), r2, c2, hint, deep, pub, lo, hi, window, max_steps, auto_steps))
+
+    log(f"Total slots: {len(jobs):,}  (research-ordered, {skipped} infeasible skipped)")
 
     t0 = time.time()
     done = 0
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init) as pool:
         futures = {pool.submit(hunt_slot, j): j for j in jobs}
         for fut in as_completed(futures):
             done += 1
@@ -183,7 +204,7 @@ def main() -> int:
     ap.add_argument("--window", type=int, default=7)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--no-auto-steps", action="store_true")
-    ap.add_argument("--trailing-only", action="store_true", help="TRAILING hints only (~9 slots)")
+    ap.add_argument("--trailing-only", action="store_true", help="TRAILING hints only (~7 slots)")
     ap.add_argument("--no-trailing", action="store_true")
     ap.add_argument("--max-slots", type=int, default=None)
     args = ap.parse_args()

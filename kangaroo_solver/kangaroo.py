@@ -7,7 +7,7 @@ import random
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .fast_ec import decompress_pubkey, point_add, scalar_mul
+from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
 from .reduction import dp_storage_key, optimal_dp_bits
 from .secp256k1 import N, P
 
@@ -23,13 +23,20 @@ class KangarooResult:
 
 
 _JUMP_SIZE = 32
+_JUMP_MASK = _JUMP_SIZE - 1
 
 
 @lru_cache(maxsize=64)
 def _precompute_jumps(size: int = _JUMP_SIZE) -> tuple[tuple[int, ...], tuple[tuple[int, int] | None, ...]]:
-    jumps = tuple(1 << (i % 20) for i in range(size))
+    # Distinct power-of-two jumps for good mixing on secp256k1.
+    jumps = tuple(1 << i for i in range(size))
     points = tuple(scalar_mul(j) for j in jumps)
     return jumps, points
+
+
+def warmup_kangaroo() -> None:
+    """Precompute jump table (call in worker processes)."""
+    _precompute_jumps()
 
 
 @lru_cache(maxsize=32)
@@ -47,8 +54,9 @@ def _step(
     jumps: tuple[int, ...],
     jump_pts: tuple[tuple[int, int] | None, ...],
 ) -> tuple[tuple[int, int] | None, int]:
-    j = jumps[pos[0] % len(jumps)]
-    jp = jump_pts[pos[0] % len(jumps)]
+    idx = pos[0] & _JUMP_MASK
+    j = jumps[idx]
+    jp = jump_pts[idx]
     if jp is None:
         return None, dist
     return point_add(pos, jp), (dist + j) % N
@@ -94,6 +102,12 @@ def pollard_kangaroo(
     )
 
 
+def _kangaroo_count(width: int) -> int:
+    """Scale herd size with interval width for better DP coverage."""
+    root = max(1, int(math.isqrt(width)))
+    return min(128, max(16, root // 4096))
+
+
 def pollard_kangaroo_fast(
     pubkey_hex: str,
     range_min: int,
@@ -119,9 +133,10 @@ def pollard_kangaroo_fast(
     jumps, jump_pts = _precompute_jumps()
     rng = random.Random(seed)
 
-    tame_kangaroos = max(tame_kangaroos, min(64, max(8, int(width**0.25))))
+    if tame_kangaroos <= 8:
+        tame_kangaroos = _kangaroo_count(width)
     sqrt_w = max(1, int(math.isqrt(width)))
-    tame_steps = min(max_wild_steps // 2, max(100_000, sqrt_w * 20))
+    tame_steps = min(max_wild_steps // 2, max(100_000, sqrt_w * 24))
 
     tame: dict[int, int] = {}
     for _ in range(tame_kangaroos):
@@ -153,7 +168,7 @@ def pollard_kangaroo_fast(
                 tame_dist = tame.get(_x_key(x, use_negation))
                 if tame_dist is not None:
                     k = (range_min + tame_dist - dist_w) % N
-                    if range_min <= k <= range_max and scalar_mul(k) == q:
+                    if range_min <= k <= range_max and verify_private_key(k, pubkey_hex):
                         return KangarooResult(
                             private_key=k,
                             range_min=range_min,
@@ -200,3 +215,6 @@ def phase2_delta2_kangaroo(
             return max(0, min(limit - 1, probe))
 
     return max(0, min(limit - 1, guess))
+
+
+warmup_kangaroo()

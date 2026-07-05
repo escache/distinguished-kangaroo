@@ -41,7 +41,23 @@ def trailing_decomp() -> tuple[int, int, int]:
     return decompose_level2(r1)
 
 
-def research_r2_anchors(n: int, pct: float) -> list[tuple[int, int, str]]:
+def trailing_band_width(pct: float) -> int:
+    """±R2 band around TRAILING — skip for quick/focus to cut slot bloat."""
+    if pct <= 0:
+        return 0
+    if pct <= 0.01:
+        return 0
+    if pct <= 0.03:
+        return 100
+    return 200
+
+
+def research_r2_anchors(
+    n: int,
+    pct: float,
+    *,
+    anchors_only: bool = False,
+) -> list[tuple[int, int, str]]:
     """
     Priority-ordered R2 hypotheses from backtest models.
     Lower priority number = tried first.
@@ -68,15 +84,20 @@ def research_r2_anchors(n: int, pct: float) -> list[tuple[int, int, str]]:
             seen.add(r2)
             out.append((prio, r2, label))
 
+    if anchors_only:
+        out.sort(key=lambda x: (x[0], x[1]))
+        return out
+
     for r2 in range(lo, hi + 1):
         if r2 not in seen:
             seen.add(r2)
             dist = abs(r2 - fused_i)
             out.append((10 + dist, r2, "fused_window"))
 
-    if n == 135:
+    band = trailing_band_width(pct)
+    if n == 135 and band > 0:
         tr2, _, _ = trailing_decomp()
-        for r2 in range(tr2 - 200, tr2 + 201):
+        for r2 in range(tr2 - band, tr2 + band + 1):
             if r2 > 0 and r2 not in seen:
                 seen.add(r2)
                 out.append((8 + abs(r2 - tr2), r2, "trailing_band"))
@@ -136,7 +157,12 @@ def build_research_jobs(
     jobs: list[tuple[int, int, int, int | None, bool]] = []
     seen: set[tuple[int, int]] = set()
 
-    anchors = research_r2_anchors(n, pct) if not trailing_only else []
+    anchors_only = pct <= 0
+    anchors = (
+        research_r2_anchors(n, max(pct, 0.001), anchors_only=anchors_only)
+        if not trailing_only
+        else []
+    )
 
     if include_trailing or trailing_only:
         tr2, tc2, td2 = trailing_decomp()
