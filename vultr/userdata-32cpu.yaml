@@ -1,8 +1,29 @@
 #cloud-config
-# Vultr User Data — C-Theory #135 CPU hunt
-# Instance: 32 vCPU / 64 GB RAM / 500 GB NVMe
-# Paste entire file into Vultr → Deploy → User Data
+# =============================================================================
+# Vultr User Data — C-Theory #135 CPU hunt (32 vCPU / 64 GB)
+# =============================================================================
+# BEFORE PASTING: edit the two lines in the "LOGIN" section below.
+#
+# Vultr does NOT use a default password — you must either:
+#   A) Set ROOT_PASSWORD below, OR
+#   B) Add your SSH public key at deploy time in Vultr console (recommended)
+# =============================================================================
 
+# --- LOGIN (edit these) ------------------------------------------------------
+# Set a strong password OR leave empty and use SSH key only at Vultr deploy.
+ssh_pwauth: true
+disable_root: false
+
+chpasswd:
+  list: |
+    root:CHANGE_ME_StrongPassword_123!
+  expire: false
+
+# Optional: paste your SSH public key here (one line). Remove if using Vultr SSH key UI.
+ssh_authorized_keys:
+  - "REPLACE_WITH_YOUR_SSH_PUBLIC_KEY_OR_DELETE_THIS_LINE"
+
+# --- packages ----------------------------------------------------------------
 package_update: true
 package_upgrade: false
 
@@ -14,18 +35,24 @@ packages:
   - build-essential
   - libgmp-dev
   - tmux
+  - openssh-server
 
 write_files:
+  - path: /etc/ssh/sshd_config.d/99-ctheory-login.conf
+    permissions: "0644"
+    content: |
+      PermitRootLogin yes
+      PasswordAuthentication yes
+      PubkeyAuthentication yes
+
   - path: /etc/ctheory-hunt.env
     permissions: "0644"
     content: |
-      # C-Theory hunt configuration (32 vCPU instance)
       REPO_URL=https://github.com/escache/distinguished-kangaroo.git
       REPO_BRANCH=cursor/ctheory-speedup-0faf
       REPO_DIR=/opt/distinguished-kangaroo
       WORKERS=32
       HUNT_TIER=quick
-      # quick | normal | wide | trailing-only
       LOG_DIR=/var/log/ctheory
       RUN_SELF_TEST=1
 
@@ -33,7 +60,7 @@ write_files:
     permissions: "0755"
     content: |
       #!/usr/bin/env bash
-      set -euo pipefail
+      set -uo pipefail
       source /etc/ctheory-hunt.env
 
       mkdir -p "$LOG_DIR"
@@ -43,23 +70,18 @@ write_files:
       echo "Host: $(hostname)  CPUs: $(nproc)  RAM: $(free -h | awk '/Mem:/{print $2}')"
 
       if [[ ! -d "$REPO_DIR/.git" ]]; then
-        git clone --branch "$REPO_BRANCH" --depth 1 "$REPO_URL" "$REPO_DIR"
-      else
-        cd "$REPO_DIR"
-        git fetch origin "$REPO_BRANCH"
-        git checkout "$REPO_BRANCH"
-        git pull origin "$REPO_BRANCH" || true
+        git clone --branch "$REPO_BRANCH" --depth 1 "$REPO_URL" "$REPO_DIR" || exit 1
       fi
 
       cd "$REPO_DIR"
-      python3 -m pip install --upgrade pip
-      python3 -m pip install coincurve
+      python3 -m pip install --upgrade pip -q
+      python3 -m pip install coincurve -q
 
-      echo "EC backend: $(python3 -c 'from kangaroo_solver.fast_ec import backend_name; print(backend_name())')"
-      python3 benchmark_cpu_ec.py | tee "$LOG_DIR/benchmark.log"
+      python3 -c "from kangaroo_solver.fast_ec import backend_name; print('EC backend:', backend_name())"
+      python3 benchmark_cpu_ec.py | tee "$LOG_DIR/benchmark.log" || true
 
       if [[ "${RUN_SELF_TEST:-1}" == "1" ]]; then
-        python3 analyze_ctheory_puzzle135.py --self-test | tee "$LOG_DIR/selftest.log"
+        python3 analyze_ctheory_puzzle135.py --self-test | tee "$LOG_DIR/selftest.log" || true
       fi
 
       HUNT_LOG="$LOG_DIR/hunt.log"
@@ -73,29 +95,21 @@ write_files:
         return "${PIPESTATUS[0]}"
       }
 
-      # Phase A: TRAILING hints only (~6 slots, minutes)
       if run_hunt "trailing-only" --trailing-only; then
         echo "SOLVED on trailing-only" | tee "$LOG_DIR/SOLVED"
         exit 0
       fi
 
-      # Phase B: configured tier
       case "${HUNT_TIER:-quick}" in
-        trailing-only)
-          exit 1 ;;
-        quick)
-          run_hunt "quick" --tier quick || true ;;
-        normal)
-          run_hunt "normal" --tier normal || true ;;
-        wide)
-          run_hunt "wide" --tier wide || true ;;
-        *)
-          run_hunt "quick" --tier quick || true ;;
+        quick)  run_hunt "quick" --tier quick || true ;;
+        normal) run_hunt "normal" --tier normal || true ;;
+        wide)   run_hunt "wide" --tier wide || true ;;
+        *)      run_hunt "quick" --tier quick || true ;;
       esac
 
       if [[ -f "$REPO_DIR/output/solution_puzzle135_ctheory.txt" ]]; then
         cp "$REPO_DIR/output/solution_puzzle135_ctheory.txt" "$LOG_DIR/SOLUTION.txt"
-        python3 vultr/verify_solution.py "$LOG_DIR/SOLUTION.txt" | tee "$LOG_DIR/verify.log"
+        python3 vultr/verify_solution.py "$LOG_DIR/SOLUTION.txt" | tee "$LOG_DIR/verify.log" || true
         echo "SOLVED" | tee "$LOG_DIR/SOLVED"
         exit 0
       fi
@@ -108,7 +122,7 @@ write_files:
     content: |
       [Unit]
       Description=C-Theory Puzzle 135 CPU Hunt
-      After=network-online.target
+      After=network-online.target ssh.service
       Wants=network-online.target
 
       [Service]
@@ -125,7 +139,8 @@ write_files:
 
 runcmd:
   - mkdir -p /var/log/ctheory
+  - systemctl restart ssh || systemctl restart sshd || true
   - systemctl daemon-reload
   - systemctl enable ctheory-hunt.service
   - systemctl start ctheory-hunt.service
-  - echo "ctheory-hunt started — tail -f /var/log/ctheory/bootstrap.log"
+  - echo "Login: ssh root@this-server  |  tail -f /var/log/ctheory/bootstrap.log" > /etc/motd

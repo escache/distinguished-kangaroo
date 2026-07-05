@@ -1,5 +1,89 @@
 # Vultr User Data — 32 vCPU / 64 GB CPU Hunt
 
+## Login does NOT work by default on Vultr
+
+Vultr Ubuntu images use **SSH keys only** — there is no built-in username/password unless you set one in User Data.
+
+| What people try | Why it fails |
+|-----------------|--------------|
+| Random username/password | Vultr never created one |
+| Password from old email | Cloud-init overwrote it |
+| `ubuntu` / `admin` | Wrong user — use **`root`** |
+
+---
+
+## Fix: edit userdata BEFORE deploy
+
+Open `vultr/userdata-32cpu.yaml` and change:
+
+```yaml
+chpasswd:
+  list: |
+    root:YOUR_ACTUAL_PASSWORD_HERE
+
+ssh_authorized_keys:
+  - "ssh-ed25519 AAAA... your-key"
+```
+
+**Or** at Vultr deploy: add your **SSH Public Key** under SSH Keys (recommended).
+
+---
+
+## How to log in
+
+### Option A — SSH key (best)
+
+```bash
+ssh root@YOUR_VULTR_IP
+```
+
+Use the **private key** matching the public key you added at deploy.
+
+### Option B — Password
+
+Only works if you set `root:YourPassword` in userdata **before** deploying:
+
+```bash
+ssh root@YOUR_VULTR_IP
+# password: what you put in chpasswd
+```
+
+### Option C — Vultr web console
+
+1. Vultr panel → your instance → **View Console**
+2. Login: **`root`**
+3. Password: what you set in userdata `chpasswd` section
+4. Wait 2–5 min after deploy for cloud-init to finish
+
+---
+
+## If already deployed (password broken)
+
+1. **View Console** in Vultr panel (works without SSH)
+2. Login as root — try password from your userdata
+3. Or **reinstall** instance with fixed userdata + SSH key
+
+Reset via console:
+
+```bash
+passwd root
+sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+systemctl restart ssh
+```
+
+---
+
+## Paste into Vultr User Data
+
+**Enable cloud-init** if the deploy page has that checkbox.
+
+Copy entire file: **`vultr/userdata-32cpu.yaml`** (after editing password)
+
+Fallback: **`vultr/userdata-32cpu.sh`** (edit `ROOT_PASSWORD=` at top)
+
+---
+
 ## Your instance
 
 | Spec | Value |
