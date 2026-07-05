@@ -1,0 +1,15 @@
+========================================================================
+C-THEORY HUNT v2 — PUZZLE #135
+========================================================================
+pubkey     : 02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16
+EC backend : coincurve
+S3         : 31
+FUSED R2   : 31341.5
+TRAILING→  : R2=32003 C2=0 Δ2=55703163
+workers    : 2  max_steps=200,000  window=7
+r2_pct     : 0.03  phase2_kangaroo=True
+R2 count   : 1881  [30401..32281]
+Total slots: 3  (was ~97M in v1)
+[3/3] 0.03 slots/s  r2=32003 c2=2 Δ2=0 miss (45.6s)
+
+Hunt miss — 3 slots in 91.3s

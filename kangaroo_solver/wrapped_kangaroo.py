@@ -5,9 +5,10 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from .ctheory import base_wrap
+from .ctheory import base_wrap, phase3_q_from_r1, reconstruct_k
+from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
 from .reduction import dp_storage_key, optimal_dp_bits
-from .secp256k1 import N, P, decompress_pubkey, point_add, scalar_mul, verify_private_key
+from .secp256k1 import N, P
 
 
 @dataclass
@@ -155,7 +156,6 @@ def d1_kangaroo(
     seed: int = 0,
 ) -> int | None:
     """Direct D1 kangaroo: k = R1³ + C1·R1² + D1."""
-    from .ctheory import phase3_q_from_r1, reconstruct_k
     from .kangaroo import pollard_kangaroo
 
     if d1_lo > d1_hi:
@@ -167,4 +167,58 @@ def d1_kangaroo(
     k = reconstruct_k(r1, c1, res.private_key)
     if verify_private_key(k, pubkey_hex):
         return k
+    return None
+
+
+def phase3_search(
+    pubkey_hex: str,
+    r1: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    max_wild_steps: int = 5_000_000,
+    seed: int = 0,
+    use_wrapped: bool = True,
+    window: int = 7,
+) -> tuple[int, int, int] | None:
+    """
+    Phase 3: try C1=0 first (most common), then 1, 2.
+    Returns (k, c1, delta2_unused) on hit.
+    """
+    c1_order = (0, 1, 2)
+    for c1 in c1_order:
+        base = r1**3 + c1 * r1 * r1
+        d1_lo = max(0, k_lo - base)
+        d1_hi = min(r1 * r1 - 1, k_hi - base)
+        if d1_lo > d1_hi:
+            continue
+
+        width = d1_hi - d1_lo + 1
+        if width <= (1 << 34):
+            k = d1_kangaroo(
+                pubkey_hex,
+                r1,
+                c1,
+                d1_lo,
+                d1_hi,
+                max_wild_steps=max_wild_steps,
+                seed=seed ^ (c1 << 4),
+            )
+            if k is not None:
+                return k, c1, 0
+
+        if use_wrapped:
+            hit = wrapped_ct_kangaroo(
+                pubkey_hex,
+                r1,
+                c1,
+                window=window,
+                max_wild_steps=max_wild_steps,
+                seed=seed ^ (c1 << 6),
+                range_min=k_lo,
+                range_max=k_hi,
+            )
+            if hit:
+                return hit.private_key, hit.c1, hit.ewrap
+
     return None

@@ -104,13 +104,13 @@ git checkout cursor/ctheory-puzzle71-0faf
 
 ## Planned next iterations (not in this snapshot)
 
-- [ ] Fix hunt: Phase 2 → Phase 3 (not per-Δ2)
-- [ ] Remove ratio samples from `delta2_samples()`
-- [ ] Default `r2_pct` to 0.03–0.05
-- [ ] RCKangaroo export for Phase 3 D1 targets
-- [ ] `coincurve` backend for CPU speed
-- [ ] Kangaroo negation map + per-process caches
-- [ ] Priority queue: TRAILING → FUSED ±2% → C1=0 first
+- [x] Fix hunt: Phase 2 → Phase 3 (not per-Δ2) — see `cursor/ctheory-speedup-0faf`
+- [x] Remove ratio samples from `delta2_samples()`
+- [x] Default `r2_pct` to 0.03–0.05
+- [x] RCKangaroo export for Phase 3 D1 targets (`export_ctheory_phase3.py`)
+- [x] `coincurve` backend for CPU speed (`kangaroo_solver/fast_ec.py`)
+- [x] Kangaroo negation map + per-process caches
+- [x] Priority queue: TRAILING → FUSED ±3% → C1=0 first
 
 ---
 

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """
-Full C-Theory hunt for Bitcoin puzzle #135.
+Full C-Theory hunt for Bitcoin puzzle #135 (speed-optimized).
 
-Phases 0–2: FUSED R2 window (+ TRAILING hint) → (R2, C2, Δ2) → R1
-Phase 3: Wrapped CT multi-target kangaroo on D1 (pubkey-known)
+Pipeline:
+  Phase 1: FUSED R2 ±pct + TRAILING hint → prioritized (R2, C2) slots
+  Phase 2: one Δ2 solve per slot (hint or kangaroo)
+  Phase 3: one D1/wrapped kangaroo per slot (C1=0 first)
+
+~1,900 slots (±3%), not ~97 million.
 """
 
 from __future__ import annotations
@@ -14,7 +18,6 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 from kangaroo_solver.ctheory import (
-    C1_VALUES,
     C2_VALUES,
     decompose_level1,
     decompose_level2,
@@ -22,8 +25,10 @@ from kangaroo_solver.ctheory import (
     r2_search_window,
     s3_deterministic,
 )
+from kangaroo_solver.fast_ec import backend_name
+from kangaroo_solver.kangaroo import phase2_delta2_kangaroo
 from kangaroo_solver.puzzle_db import get_puzzle
-from kangaroo_solver.wrapped_kangaroo import d1_kangaroo, wrapped_ct_kangaroo
+from kangaroo_solver.wrapped_kangaroo import phase3_search
 
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
 LOG_PATH = Path("output/ctheory135_hunt.log")
@@ -57,105 +62,92 @@ def build_r2_list(n: int, r2_pct: float, include_trailing: bool) -> list[int]:
     return sorted(set(r2s))
 
 
-def delta2_samples(r2: int, stride: int) -> list[int]:
-    limit = r2 * r2
-    samples = list(range(0, limit, max(1, stride)))
-    for ratio in (0.09, 0.34, 0.66, 0.84, 0.93, 0.99):
-        d = int(ratio * limit)
-        if d not in samples:
-            samples.append(d)
-    return sorted(samples)
-
-
-def build_jobs(
+def build_slot_jobs(
     r2_list: list[int],
-    pub: str,
-    lo: int,
-    hi: int,
-    window: int,
-    max_steps: int,
-    try_d1: bool,
-    delta2_stride: int,
-    priority_trailing: bool,
-) -> list[tuple]:
-    jobs: list[tuple] = []
-    slot_id = 0
+    *,
+    include_trailing: bool,
+) -> list[tuple[int, int, int, int | None]]:
+    """
+    Return prioritized jobs: (prio, r2, c2, delta2_hint).
+    Lower prio = tried first.
+    """
+    jobs: list[tuple[int, int, int, int | None]] = []
+    tr2, tc2, td2 = trailing_r2_hint()
 
-    def add(r2: int, c2: int, delta2: int, prio: int) -> None:
-        nonlocal slot_id
-        jobs.append((prio, (r2, c2, delta2, pub, lo, hi, window, max_steps, try_d1, slot_id)))
-        slot_id += 1
-
-    if priority_trailing:
-        tr2, tc2, td2 = trailing_r2_hint()
-        for dc in (-5000, 0, 5000):
-            add(tr2, tc2, max(0, td2 + dc), 0)
+    if include_trailing:
+        jobs.append((0, tr2, tc2, td2))
         for c2 in C2_VALUES:
             if c2 != tc2:
-                add(tr2, c2, td2, 1)
+                jobs.append((1, tr2, c2, td2 if c2 == tc2 else None))
+        for dc in (-1000, 1000):
+            jobs.append((2, tr2, tc2, max(0, td2 + dc)))
 
-    stride = delta2_stride if delta2_stride > 0 else 0
+    fused, _, _ = r2_search_window(135, 0.03)
+    fused_i = int(fused)
+
+    seen: set[tuple[int, int]] = set()
     for r2 in r2_list:
-        s = stride if stride > 0 else r2
         for c2 in C2_VALUES:
-            for delta2 in delta2_samples(r2, s):
-                add(r2, c2, delta2, 10 + r2)
+            key = (r2, c2)
+            if key in seen:
+                continue
+            seen.add(key)
+            dist = abs(r2 - fused_i)
+            prio = 10 + dist
+            hint = td2 if r2 == tr2 and c2 == tc2 else None
+            jobs.append((prio, r2, c2, hint))
 
     jobs.sort(key=lambda x: x[0])
-    return [j[1] for j in jobs]
+    return jobs
 
 
 def hunt_slot(args: tuple) -> dict:
-    r2, c2, delta2, pub, lo, hi, window, max_steps, try_d1, slot_id = args
+    slot_id, r2, c2, delta2_hint, pub, lo, hi, window, max_steps, phase2_kangaroo = args
+    t0 = time.time()
+
+    if delta2_hint is not None:
+        delta2 = delta2_hint
+    elif phase2_kangaroo:
+        delta2 = phase2_delta2_kangaroo(
+            r2, c2, lo, hi, max_steps=max_steps // 4, seed=(r2 << 12) ^ (c2 << 4)
+        )
+    else:
+        delta2 = 0
+
     r1 = r2**3 + c2 * r2**2 + delta2
     if not r1_feasible(r1, lo, hi):
-        return {"slot": slot_id, "status": "skip_infeasible"}
+        return {
+            "slot": slot_id,
+            "status": "skip_infeasible",
+            "r2": r2,
+            "c2": c2,
+            "delta2": delta2,
+            "elapsed": time.time() - t0,
+        }
 
-    t0 = time.time()
-    for c1 in C1_VALUES:
-        hit = wrapped_ct_kangaroo(
-            pub,
-            r1,
-            c1,
-            window=window,
-            max_wild_steps=max_steps,
-            seed=(r2 << 20) ^ (c2 << 10) ^ delta2 ^ (c1 << 2),
-            range_min=lo,
-            range_max=hi,
-        )
-        if hit:
-            return {
-                "slot": slot_id,
-                "status": "SOLVED",
-                "k": hit.private_key,
-                "r2": r2,
-                "c2": c2,
-                "delta2": delta2,
-                "r1": r1,
-                "c1": hit.c1,
-                "ewrap": hit.ewrap,
-                "elapsed": time.time() - t0,
-            }
-
-        if try_d1:
-            base = r1**3 + c1 * r1 * r1
-            d1_lo = max(0, lo - base)
-            d1_hi = min(r1 * r1 - 1, hi - base)
-            if 0 < d1_hi - d1_lo + 1 <= (1 << 36):
-                k = d1_kangaroo(pub, r1, c1, d1_lo, d1_hi, max_wild_steps=max_steps)
-                if k:
-                    return {
-                        "slot": slot_id,
-                        "status": "SOLVED",
-                        "k": k,
-                        "r2": r2,
-                        "c2": c2,
-                        "delta2": delta2,
-                        "r1": r1,
-                        "c1": c1,
-                        "method": "d1_kangaroo",
-                        "elapsed": time.time() - t0,
-                    }
+    hit = phase3_search(
+        pub,
+        r1,
+        lo,
+        hi,
+        max_wild_steps=max_steps,
+        seed=(r2 << 20) ^ (c2 << 10) ^ delta2,
+        use_wrapped=True,
+        window=window,
+    )
+    if hit:
+        k, c1, _ = hit
+        return {
+            "slot": slot_id,
+            "status": "SOLVED",
+            "k": k,
+            "r2": r2,
+            "c2": c2,
+            "delta2": delta2,
+            "r1": r1,
+            "c1": c1,
+            "elapsed": time.time() - t0,
+        }
 
     return {
         "slot": slot_id,
@@ -171,12 +163,11 @@ def hunt_slot(args: tuple) -> dict:
 def run_full_hunt(
     *,
     workers: int = 4,
-    r2_pct: float = 0.02,
-    delta2_stride: int = 0,
+    r2_pct: float = 0.03,
     window: int = 7,
-    max_steps: int = 10_000_000,
+    max_steps: int = 5_000_000,
     include_trailing: bool = True,
-    try_d1: bool = False,
+    phase2_kangaroo: bool = True,
     max_slots: int | None = None,
 ) -> int | None:
     target = get_puzzle(135)
@@ -188,24 +179,28 @@ def run_full_hunt(
     tr2, tc2, td2 = trailing_r2_hint()
 
     log("=" * 72)
-    log("C-THEORY FULL HUNT — PUZZLE #135")
+    log("C-THEORY HUNT v2 — PUZZLE #135")
     log("=" * 72)
     log(f"pubkey     : {pub}")
+    log(f"EC backend : {backend_name()}")
     log(f"S3         : {s3_deterministic(135)}")
     log(f"FUSED R2   : {fused_r2(135):.1f}")
     log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2}")
     log(f"workers    : {workers}  max_steps={max_steps:,}  window={window}")
+    log(f"r2_pct     : {r2_pct}  phase2_kangaroo={phase2_kangaroo}")
 
     r2_list = build_r2_list(135, r2_pct, include_trailing)
     log(f"R2 count   : {len(r2_list)}  [{r2_list[0]}..{r2_list[-1]}]")
 
-    jobs = build_jobs(
-        r2_list, pub, lo, hi, window, max_steps, try_d1, delta2_stride, include_trailing
-    )
+    slot_jobs = build_slot_jobs(r2_list, include_trailing=include_trailing)
     if max_slots:
-        jobs = jobs[:max_slots]
+        slot_jobs = slot_jobs[:max_slots]
 
-    log(f"Total slots: {len(jobs):,}")
+    jobs = [
+        (i, r2, c2, hint, pub, lo, hi, window, max_steps, phase2_kangaroo)
+        for i, (prio, r2, c2, hint) in enumerate(slot_jobs)
+    ]
+    log(f"Total slots: {len(jobs):,}  (was ~97M in v1)")
 
     t0 = time.time()
     done = 0
@@ -229,38 +224,37 @@ def run_full_hunt(
                 pool.shutdown(wait=False, cancel_futures=True)
                 return k
 
-            if done % 25 == 0 or done == len(jobs):
+            if done % 10 == 0 or done == len(jobs):
                 elapsed = time.time() - t0
+                rate = done / elapsed if elapsed > 0 else 0
                 log(
-                    f"[{done:,}/{len(jobs):,}] {done/elapsed:.2f} slots/s  "
-                    f"r2={res.get('r2')} Δ2={res.get('delta2')} {res['status']} "
-                    f"({res.get('elapsed', 0):.1f}s)"
+                    f"[{done:,}/{len(jobs):,}] {rate:.2f} slots/s  "
+                    f"r2={res.get('r2')} c2={res.get('c2')} Δ2={res.get('delta2')} "
+                    f"{res['status']} ({res.get('elapsed', 0):.1f}s)"
                 )
 
-    log(f"\nFull hunt miss — {len(jobs):,} slots in {time.time()-t0:.1f}s")
+    log(f"\nHunt miss — {len(jobs):,} slots in {time.time()-t0:.1f}s")
     return None
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--r2-pct", type=float, default=0.02)
-    ap.add_argument("--delta2-stride", type=int, default=0)
+    ap.add_argument("--r2-pct", type=float, default=0.03, help="FUSED R2 window (default 3%%)")
     ap.add_argument("--window", type=int, default=7)
-    ap.add_argument("--max-steps", type=int, default=10_000_000)
+    ap.add_argument("--max-steps", type=int, default=5_000_000)
     ap.add_argument("--no-trailing", action="store_true")
-    ap.add_argument("--try-d1", action="store_true")
+    ap.add_argument("--no-phase2-kangaroo", action="store_true")
     ap.add_argument("--max-slots", type=int, default=None)
     args = ap.parse_args()
 
     k = run_full_hunt(
         workers=args.workers,
         r2_pct=args.r2_pct,
-        delta2_stride=args.delta2_stride,
         window=args.window,
         max_steps=args.max_steps,
         include_trailing=not args.no_trailing,
-        try_d1=args.try_d1,
+        phase2_kangaroo=not args.no_phase2_kangaroo,
         max_slots=args.max_slots,
     )
     return 0 if k else 1
