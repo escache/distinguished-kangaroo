@@ -1,0 +1,25 @@
+========================================================================
+C-THEORY #135 IMPLEMENTATION RUN
+========================================================================
+=== Step 1: self-test ===
+self-test: puzzle #130 phase-3 D1 kangaroo
+  R1=10334905252106 C1=2 D1=74330354553738428663352089
+self-test PASSED k=0x33e7665705359f04f28b88cf897c603c9
+=== Step 2: export 50 Phase-3 configs ===
+Exported 50 Phase-3 kangaroo configs → output/ctheory_phase3
+Manifest: output/ctheory_phase3/manifest.json
+
+Top 5 (run on GPU in parallel):
+  prio=0 R2=32003 C1=0 D1 width≈2^90 Q=0318a3ffee9e5fd2bade…
+  prio=0 R2=32003 C1=1 D1 width≈2^90 Q=03198350cbb9d28915c7…
+  prio=0 R2=32003 C1=2 D1 width≈2^90 Q=0359b128616d4ecd0ecc…
+  prio=10 R2=31341 C1=0 D1 width≈2^90 Q=0292144ec0da2b4d9f7f…
+  prio=10 R2=31341 C1=1 D1 width≈2^90 Q=0357633b774b296c3326…
+
+RCKangaroo example:
+  ./rckangaroo -gpu -range 0x0 0x378ae6059cc472eefc4b3e3 -pub 0318a3ffee9e5fd2bade0da3f3fe8530183ecd8dfca383238f7965e4f7defe8cdf
+=== Step 3: parallel Phase-3 (50 configs, 4 workers) ===
+EC backend: coincurve
+Configs: 50
+[5/50] R2=31341 C1=1 miss (67.5s)
+[10/50] R2=31341 C1=2 miss (67.9s)

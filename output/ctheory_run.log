@@ -1,0 +1,10 @@
+========================================================================
+C-THEORY #135 IMPLEMENTATION RUN
+========================================================================
+=== Step 1: self-test ===
+=== Step 2: export 50 Phase-3 configs ===
+=== Step 3: parallel Phase-3 (50 configs, 4 workers) ===
+EC backend: coincurve
+Configs: 50
+[5/50] R2=31341 C1=1 miss (67.5s)
+[10/50] R2=31341 C1=2 miss (67.9s)
