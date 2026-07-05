@@ -2,12 +2,22 @@
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
+from functools import lru_cache
 
-from .ctheory import base_wrap, phase3_q_from_r1, reconstruct_k
+from .ctheory import (
+    phase3_cpu_budget,
+    phase3_q_from_r1,
+    puzzle_bounded_d1,
+    reconstruct_k,
+    wrapped_ct_window,
+)
+from .ctheory import base_wrap
 from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
-from .reduction import dp_storage_key, optimal_dp_bits
+from .kangaroo import _is_dp, _precompute_jumps, _step, _x_key, pollard_kangaroo, recommended_steps
+from .reduction import optimal_dp_bits
 from .secp256k1 import N, P
 
 
@@ -20,29 +30,8 @@ class WrappedHit:
     wild_hops: int
 
 
-def _jump_table(size: int = 32) -> list[int]:
-    return [1 << (i % 20) for i in range(size)]
-
-
-def _precompute_jumps(size: int = 32) -> tuple[list[int], list[tuple[int, int] | None]]:
-    jumps = _jump_table(size)
-    return jumps, [scalar_mul(j) for j in jumps]
-
-
-def _step(
-    pos: tuple[int, int],
-    dist: int,
-    jumps: list[int],
-    jump_pts: list[tuple[int, int] | None],
-) -> tuple[tuple[int, int] | None, int]:
-    j = jumps[pos[0] % len(jumps)]
-    jp = jump_pts[pos[0] % len(jump_pts)]
-    if jp is None:
-        return None, dist
-    return point_add(pos, jp), (dist + j) % N
-
-
-def _q_from_base(pubkey_hex: str, base: int) -> tuple[int, int]:
+@lru_cache(maxsize=64)
+def _q_from_base_cached(pubkey_hex: str, base: int) -> tuple[int, int]:
     pt = decompress_pubkey(pubkey_hex)
     off = scalar_mul(base)
     if off is None:
@@ -60,22 +49,21 @@ def wrapped_ct_kangaroo(
     *,
     window: int,
     span: int | None = None,
-    max_wild_steps: int = 5_000_000,
+    max_wild_steps: int | None = None,
     tame_kangaroos: int = 8,
     seed: int = 0,
     range_min: int | None = None,
     range_max: int | None = None,
 ) -> WrappedHit | None:
-    """
-    Multi-target wrapped kangaroo (C-Theory v8.1 simplified).
-
-    Wild walks [0, span). Tame herds start from Q_wrap(r)=P−base_wrap(r)·G for r in window.
-    On collision: k = base_wrap(r) + (tame_dist − wild_dist) + m·L, m ∈ {−1,0,1}.
-    """
     if window < 1 or r1_mid < 1:
         return None
 
-    span = span if span is not None else max(1, min(3 * r1_mid * window, 1 << 28))
+    if span is None or max_wild_steps is None:
+        auto_span, auto_steps = phase3_cpu_budget(r1_mid, window)
+        span = span if span is not None else auto_span
+        max_wild_steps = max_wild_steps if max_wild_steps is not None else auto_steps
+
+    span = max(1, min(span, 1 << 30))
     L = r1_mid * r1_mid
     dp_bits = optimal_dp_bits(span)
     jumps, jump_pts = _precompute_jumps()
@@ -83,17 +71,15 @@ def wrapped_ct_kangaroo(
 
     r_lo = max(1, r1_mid - window)
     r_hi = r1_mid + window
-    r_count = r_hi - r_lo + 1
+    sqrt_span = max(1000, math.isqrt(span))
+    tame_steps = min(max_wild_steps // 4, max(50_000, sqrt_span * 6))
+    herds_per_r = max(1, tame_kangaroos // min(r_hi - r_lo + 1, 8))
 
     tame: dict[int, tuple[int, int, int]] = {}
-    sqrt_span = max(1000, int(span**0.5))
-    tame_steps = min(max_wild_steps // 4, max(50_000, sqrt_span * 8))
-    herds_per_r = max(1, tame_kangaroos // min(r_count, 16))
-
     for r in range(r_lo, r_hi + 1):
         base = base_wrap(r, c1, r1_mid)
         try:
-            q = _q_from_base(pubkey_hex, base)
+            q = _q_from_base_cached(pubkey_hex, base)
         except ValueError:
             continue
         for _ in range(herds_per_r):
@@ -103,8 +89,9 @@ def wrapped_ct_kangaroo(
             if pos is None:
                 continue
             for _ in range(tame_steps):
-                if (pos[0] >> (256 - dp_bits)) == 0:
-                    tame.setdefault(dp_storage_key(pos[0]), (dist, r, base))
+                x = pos[0]
+                if _is_dp(x, dp_bits):
+                    tame.setdefault(_x_key(x, True), (dist, r, base))
                 pos, dist = _step(pos, dist, jumps, jump_pts)
                 if pos is None:
                     break
@@ -112,15 +99,16 @@ def wrapped_ct_kangaroo(
     if not tame:
         return None
 
-    wild_steps = min(max_wild_steps, max(100_000, sqrt_span * 12))
+    wild_steps = min(max_wild_steps, max(100_000, sqrt_span * 10))
     for _ in range(tame_kangaroos):
         dist_w = rng.randrange(0, span)
         pos_w = scalar_mul(dist_w)
         if pos_w is None:
             continue
         for hop in range(1, wild_steps + 1):
-            if (pos_w[0] >> (256 - dp_bits)) == 0:
-                hit = tame.get(dp_storage_key(pos_w[0]))
+            x = pos_w[0]
+            if _is_dp(x, dp_bits):
+                hit = tame.get(_x_key(x, True))
                 if hit is not None:
                     tame_dist, r_hit, base_hit = hit
                     ewrap = (tame_dist - dist_w) % N
@@ -152,14 +140,13 @@ def d1_kangaroo(
     d1_lo: int,
     d1_hi: int,
     *,
-    max_wild_steps: int = 5_000_000,
+    max_wild_steps: int | None = None,
     seed: int = 0,
 ) -> int | None:
-    """Direct D1 kangaroo: k = R1³ + C1·R1² + D1."""
-    from .kangaroo import pollard_kangaroo
-
     if d1_lo > d1_hi:
         return None
+    if max_wild_steps is None:
+        max_wild_steps = recommended_steps(d1_lo, d1_hi)
     q = phase3_q_from_r1(pubkey_hex, r1, c1)
     res = pollard_kangaroo(q, d1_lo, d1_hi, max_wild_steps=max_wild_steps, seed=seed)
     if res is None:
@@ -176,47 +163,40 @@ def phase3_search(
     k_lo: int,
     k_hi: int,
     *,
-    max_wild_steps: int = 5_000_000,
+    max_wild_steps: int | None = None,
     seed: int = 0,
     use_wrapped: bool = True,
     window: int = 7,
 ) -> tuple[int, int, int] | None:
-    """
-    Phase 3: try C1=0 first (most common), then 1, 2.
-    Returns (k, c1, delta2_unused) on hit.
-    """
-    c1_order = (0, 1, 2)
-    for c1 in c1_order:
-        base = r1**3 + c1 * r1 * r1
-        d1_lo = max(0, k_lo - base)
-        d1_hi = min(r1 * r1 - 1, k_hi - base)
+    """Phase 3: C1=0 first; puzzle-bounded D1 or wrapped CT."""
+    _, auto_steps = phase3_cpu_budget(r1, window)
+    budget = max_wild_steps if max_wild_steps is not None else auto_steps
+
+    for c1 in (0, 1, 2):
+        d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
         if d1_lo > d1_hi:
             continue
 
         width = d1_hi - d1_lo + 1
-        if width <= (1 << 34):
+        steps = min(budget, recommended_steps(d1_lo, d1_hi))
+
+        # Narrow D1 from puzzle range — direct kangaroo when feasible on CPU
+        if width.bit_length() <= 36:
             k = d1_kangaroo(
-                pubkey_hex,
-                r1,
-                c1,
-                d1_lo,
-                d1_hi,
-                max_wild_steps=max_wild_steps,
-                seed=seed ^ (c1 << 4),
+                pubkey_hex, r1, c1, d1_lo, d1_hi,
+                max_wild_steps=steps, seed=seed ^ (c1 << 4),
             )
             if k is not None:
                 return k, c1, 0
 
         if use_wrapped:
+            span, wsteps = phase3_cpu_budget(r1, window)
             hit = wrapped_ct_kangaroo(
-                pubkey_hex,
-                r1,
-                c1,
-                window=window,
-                max_wild_steps=max_wild_steps,
+                pubkey_hex, r1, c1,
+                window=window, span=span,
+                max_wild_steps=min(budget, wsteps),
                 seed=seed ^ (c1 << 6),
-                range_min=k_lo,
-                range_max=k_hi,
+                range_min=k_lo, range_max=k_hi,
             )
             if hit:
                 return hit.private_key, hit.c1, hit.ewrap

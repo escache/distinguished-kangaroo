@@ -159,6 +159,52 @@ def kangaroo_ops(bits: float) -> float:
     return 2.08 * (2 ** (bits / 2))
 
 
+def int_cbrt(n: int) -> int:
+    if n <= 0:
+        return 0
+    x = int(n ** (1 / 3))
+    while (x + 1) ** 3 <= n:
+        x += 1
+    while x**3 > n:
+        x -= 1
+    return x
+
+
+def estimate_delta2(r2: int, c2: int, k_lo: int, k_hi: int) -> int:
+    """Best Δ2 guess from puzzle-range cube root (no EC)."""
+    base = r2**3 + c2 * r2**2
+    limit = r2 * r2
+    if limit <= 0:
+        return 0
+    r1_mid = int_cbrt((k_lo + k_hi) // 2)
+    for r1 in (r1_mid, int_cbrt(k_lo), int_cbrt(k_hi)):
+        d2 = r1 - base
+        if 0 <= d2 < limit:
+            return d2
+    return max(0, min(limit - 1, r1_mid - base))
+
+
+def puzzle_bounded_d1(r1: int, c1: int, k_lo: int, k_hi: int) -> tuple[int, int]:
+    """D1 interval from puzzle range [k_lo, k_hi]."""
+    base = r1**3 + c1 * r1 * r1
+    d1_lo = max(0, k_lo - base)
+    d1_hi = min(r1 * r1 - 1, k_hi - base)
+    return d1_lo, d1_hi
+
+
+def phase3_cpu_budget(r1: int, window: int = 7) -> tuple[int, int]:
+    """
+    Wrapped CT span + recommended kangaroo step budget for CPU.
+    Returns (span, max_wild_steps).
+    """
+    ww = wrapped_ct_window(r1, 0, window)
+    span = min(ww.span, 1 << 30)
+    ops = kangaroo_ops(math.log2(max(span, 2)))
+    steps = int(ops * 2.5)
+    steps = max(2_000_000, min(steps, 300_000_000))
+    return span, steps
+
+
 @dataclass
 class PhaseCosts:
     n: int

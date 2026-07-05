@@ -39,13 +39,7 @@ def scalar_mul(k: int, point: tuple[int, int] = _py.G) -> tuple[int, int] | None
 
 
 def point_add(a: tuple[int, int] | None, b: tuple[int, int] | None) -> tuple[int, int] | None:
-    if _BACKEND == "coincurve":
-        if a is None:
-            return b
-        if b is None:
-            return a
-        combined = _PublicKey.from_point(a[0], a[1]).combine([_PublicKey.from_point(b[0], b[1])])
-        return combined.point()
+    # Python point_add is faster than coincurve PublicKey.combine per hop.
     return _py.point_add(a, b)
 
 
