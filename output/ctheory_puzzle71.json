@@ -1,0 +1,22 @@
+{
+  "puzzle": 71,
+  "costs": {
+    "n": 71,
+    "s3": 6,
+    "r2_fused": 223,
+    "r2_candidates": 5,
+    "phase2_slots": 15,
+    "phase2_ops": 3345,
+    "r1_estimate": 11089567,
+    "wrapped_window": 7,
+    "phase3_kangaroo_ops": 31741.706886126984,
+    "phase3_address_checks": 1630166349,
+    "classical_kangaroo_ops": 458506.77575096104,
+    "note": "Puzzle #71 is address-only (no on-chain pubkey). Phases 0\u20132 apply; Phase 3 kangaroo on Q_wrap is impossible \u2014 use address checks (~1,630,166,349 per R1 window) instead of ~2^15.0 kangaroo ops."
+  },
+  "fused_r2": 223.4517864445986,
+  "s3": 6,
+  "low71": "0x51bba21a2db1a8eb95",
+  "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+  "has_pubkey": false
+}

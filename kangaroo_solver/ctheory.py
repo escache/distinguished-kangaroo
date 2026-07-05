@@ -1,0 +1,251 @@
+"""C-Theory (Hierarchical Cubic Theory) — R-hierarchy, FUSED R2, Wrapped CT."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Iterator
+
+# Verified hierarchy data from C-Theory v8.1 (puzzles with known private keys).
+VERIFIED: list[dict[str, int | float]] = [
+    {"N": 67, "R1": 5_100_076, "C1": 0, "R2": 172, "C2": 0, "S3": 5},
+    {"N": 70, "R1": 9_900_469, "C1": 0, "R2": 214, "C2": 2, "S3": 5},
+    {"N": 80, "R1": 103_400_396, "C1": 2, "R2": 469, "C2": 1, "S3": 7},
+    {"N": 85, "R1": 276_287_366, "C1": 2, "R2": 651, "C2": 0, "S3": 8},
+    {"N": 90, "R1": 953_912_650, "C1": 0, "R2": 984, "C2": 1, "S3": 9},
+    {"N": 95, "R1": 2_944_376_222, "C1": 2, "R2": 1433, "C2": 0, "S3": 11},
+    {"N": 100, "R1": 9_539_892_209, "C1": 0, "R2": 2120, "C2": 2, "S3": 12},
+    {"N": 105, "R1": 30_752_532_065, "C1": 1, "R2": 3132, "C2": 2, "S3": 14},
+    {"N": 110, "R1": 102_921_991_336, "C1": 0, "R2": 4686, "C2": 1, "S3": 16},
+    {"N": 115, "R1": 315_698_034_558, "C1": 0, "R2": 6809, "C2": 0, "S3": 18},
+    {"N": 120, "R1": 972_357_429_232, "C1": 1, "R2": 9906, "C2": 2, "S3": 21},
+    {"N": 125, "R1": 3_351_638_011_387, "C1": 0, "R2": 14965, "C2": 0, "S3": 24},
+    {"N": 130, "R1": 10_334_905_252_106, "C1": 2, "R2": 21782, "C2": 0, "S3": 27},
+]
+
+C1_VALUES = (0, 1, 2)
+C2_VALUES = (0, 1, 2)
+
+
+def s3_deterministic(n: int) -> int:
+    """Phase 0: S3 = floor(2^((N-1)/27))."""
+    return int(2 ** ((n - 1) / 27))
+
+
+def decompose_level1(k: int) -> tuple[int, int, int]:
+    """k = R1³ + C1·R1² + D1."""
+    r1 = int(k ** (1 / 3))
+    while (r1 + 1) ** 3 <= k:
+        r1 += 1
+    while r1 ** 3 > k:
+        r1 -= 1
+    c1 = (k - r1**3) // (r1 * r1) if r1 else 0
+    d1 = k - r1**3 - c1 * r1 * r1
+    return r1, c1, d1
+
+
+def decompose_level2(r1: int) -> tuple[int, int, int]:
+    """R1 = R2³ + C2·R2² + Δ2."""
+    r2 = int(r1 ** (1 / 3))
+    while (r2 + 1) ** 3 <= r1:
+        r2 += 1
+    while r2**3 > r1:
+        r2 -= 1
+    c2 = (r1 - r2**3) // (r2 * r2) if r2 else 0
+    delta2 = r1 - r2**3 - c2 * r2 * r2
+    return r2, c2, delta2
+
+
+def f_r1(r: int, c1: int) -> int:
+    return r**3 + c1 * r**2
+
+
+def r2_gap5(n: int) -> float | None:
+    ref = next((row for row in VERIFIED if row["N"] == n - 5), None)
+    base = next((row for row in VERIFIED if row["N"] == n - 10), None)
+    if not ref or not base or base["R2"] == 0:
+        return None
+    ratio = ref["R2"] / base["R2"]
+    return ref["R2"] * ratio
+
+
+def r2_gap15(n: int) -> float | None:
+    ref = next((row for row in VERIFIED if row["N"] == n - 15), None)
+    base = next((row for row in VERIFIED if row["N"] == n - 30), None)
+    if not ref or not base or base["R2"] == 0:
+        return None
+    ratio = ref["R2"] / base["R2"]
+    return ref["R2"] * ratio
+
+
+def r2_linreg(n: int) -> float:
+    return 2 ** (0.1115 * n - 0.0871)
+
+
+def r2_pn_weighted(n: int) -> float:
+    return 2 ** ((n - 1) / 9)
+
+
+def fused_r2(n: int) -> float:
+    """Phase 1: mean of available FUSED models."""
+    preds: list[float] = []
+    g5 = r2_gap5(n)
+    if g5 is not None:
+        preds.append(g5)
+    g15 = r2_gap15(n)
+    if g15 is not None:
+        preds.append(g15)
+    preds.append(r2_linreg(n))
+    preds.append(r2_pn_weighted(n))
+    return sum(preds) / len(preds)
+
+
+def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
+    """Return (fused, lo, hi) integer R2 candidates at ±pct."""
+    fused = fused_r2(n)
+    half = max(2, int(fused * pct))
+    lo = max(1, int(fused) - half)
+    hi = int(fused) + half
+    return int(fused), lo, hi
+
+
+@dataclass(frozen=True)
+class WrappedWindow:
+    r1_mid: int
+    c1: int
+    window: int
+    L: int
+    span: int
+    speedup: float
+
+
+def wrapped_ct_window(r1_mid: int, c1: int, window: int) -> WrappedWindow:
+    """
+    Wrapped CT (v8.1): cluster shifted D1 (ewrap) into span ≈ 3·R1·W.
+    Kangaroo cost ∝ sqrt(span) when pubkey Q is known.
+    """
+    L = r1_mid * r1_mid
+    span = max(1, 3 * r1_mid * window)
+    speedup = math.sqrt(L / span) if span else 1.0
+    return WrappedWindow(
+        r1_mid=r1_mid,
+        c1=c1,
+        window=window,
+        L=L,
+        span=span,
+        speedup=speedup,
+    )
+
+
+def base_wrap(r: int, c1: int, r1_mid: int) -> int:
+    """Wrapped base for multi-target kangaroo / address search."""
+    f = f_r1(r, c1)
+    L = r1_mid * r1_mid
+    c_center = f_r1(r1_mid, c1) + L // 2
+    m = round((c_center - f) / L)
+    return f + m * L
+
+
+def iter_r1_from_r2(r2: int, c2: int) -> Iterator[tuple[int, int]]:
+    """Phase 2: enumerate R1 = R2³ + C2·R2² + Δ2 for Δ2 ∈ [0, R2²)."""
+    base = r2**3 + c2 * r2**2
+    limit = r2 * r2
+    for delta2 in range(limit):
+        yield base + delta2, delta2
+
+
+def kangaroo_ops(bits: float) -> float:
+    """Expected Pollard kangaroo group ops ≈ 2.08·√W."""
+    return 2.08 * (2 ** (bits / 2))
+
+
+@dataclass
+class PhaseCosts:
+    n: int
+    s3: int
+    r2_fused: float
+    r2_candidates: int
+    phase2_slots: int
+    phase2_ops: int
+    r1_estimate: int
+    wrapped_window: int
+    phase3_kangaroo_ops: float
+    phase3_address_checks: int
+    classical_kangaroo_ops: float
+    note: str
+
+
+def estimate_costs(n: int, *, r2_pct: float = 0.01, r1_window: int = 7) -> PhaseCosts:
+    """Cost model for C-Theory pipeline at puzzle tier N."""
+    fused, r2_lo, r2_hi = r2_search_window(n, r2_pct)
+    r2_count = r2_hi - r2_lo + 1
+    phase2_slots = r2_count * len(C2_VALUES)
+    # Each slot: kangaroo on [0, R2²) costs ~R2 group ops (doc: T = R2 per slot).
+    avg_r2 = (r2_lo + r2_hi) / 2
+    phase2_ops = int(phase2_slots * avg_r2)
+
+    # R1 estimate: R2³ scale (rough; true R1 from hierarchy).
+    r1_est = int(avg_r2**3)
+
+    ww = wrapped_ct_window(r1_est, 1, r1_window)
+    phase3_kangaroo = kangaroo_ops(math.log2(ww.span))
+    phase3_address = r1_window * ww.span
+
+    classical = kangaroo_ops(n / 2)
+
+    has_pubkey = n >= 130 or n in {135, 140, 145, 150, 155, 160}
+    if n == 71:
+        note = (
+            "Puzzle #71 is address-only (no on-chain pubkey). "
+            "Phases 0–2 apply; Phase 3 kangaroo on Q_wrap is impossible — "
+            f"use address checks (~{phase3_address:,} per R1 window) instead of "
+            f"~2^{math.log2(phase3_kangaroo):.1f} kangaroo ops."
+        )
+    elif has_pubkey:
+        note = "Pubkey-known puzzle: full C-Theory pipeline including Wrapped CT kangaroo."
+    else:
+        note = "Address-only tier: Phase 3 requires address verification, not EC kangaroo."
+
+    return PhaseCosts(
+        n=n,
+        s3=s3_deterministic(n),
+        r2_fused=fused,
+        r2_candidates=r2_count,
+        phase2_slots=phase2_slots,
+        phase2_ops=phase2_ops,
+        r1_estimate=r1_est,
+        wrapped_window=r1_window,
+        phase3_kangaroo_ops=phase3_kangaroo,
+        phase3_address_checks=phase3_address,
+        classical_kangaroo_ops=classical,
+        note=note,
+    )
+
+
+def verify_table() -> list[str]:
+    """Cross-check VERIFIED rows against puzzle private keys (when available)."""
+    from .puzzle_db import load_puzzles
+
+    errors: list[str] = []
+    by_n = {p.bits: p for p in load_puzzles() if p.private_key}
+    for row in VERIFIED:
+        n = int(row["N"])
+        p = by_n.get(n)
+        if not p or not p.private_key:
+            continue
+        k = int(p.private_key, 16)
+        r1, c1, d1 = decompose_level1(k)
+        r2, c2, d2 = decompose_level2(r1)
+        if r1 != row["R1"]:
+            errors.append(f"N={n}: R1 table={row['R1']} actual={r1}")
+        if c1 != row["C1"]:
+            errors.append(f"N={n}: C1 table={row['C1']} actual={c1}")
+        if r2 != row["R2"]:
+            errors.append(f"N={n}: R2 table={row['R2']} actual={r2}")
+        if c2 != row["C2"]:
+            errors.append(f"N={n}: C2 table={row['C2']} actual={c2}")
+        if d1 >= r1 * r1:
+            errors.append(f"N={n}: D1 out of range")
+        if d2 >= r2 * r2:
+            errors.append(f"N={n}: Δ2 out of range")
+    return errors
