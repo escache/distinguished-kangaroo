@@ -22,6 +22,7 @@ from kangaroo_solver.ctheory import (
     decompose_level1,
     decompose_level2,
     decompose_level3,
+    decompose_level4,
     fused_r2,
     r2_gap5,
     r2_gap15,
@@ -29,6 +30,7 @@ from kangaroo_solver.ctheory import (
     r2_pn_weighted,
     r2_search_window,
     s3_deterministic,
+    s4_deterministic,
 )
 from kangaroo_solver.puzzle_db import PuzzleTarget, load_puzzles
 

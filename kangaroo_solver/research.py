@@ -12,16 +12,19 @@ from .ctheory import (
     C2_VALUES,
     G3_VALUES,
     TRAILING_138,
+    decompose_full,
     decompose_level1,
     decompose_level2,
     decompose_level3,
+    decompose_level4,
     estimate_delta2,
     fused_r2,
-    iter_r2_s3_band,
+    iter_r2_from_g3_band,
     r2_linreg,
     r2_pn_weighted,
     r2_search_window,
     s3_deterministic,
+    s4_deterministic,
 )
 from .phase2 import feasible_delta2_interval, phase2_stride_for_tier
 
@@ -54,6 +57,42 @@ def trailing_level3() -> tuple[int, int, int, int]:
     return s3, g3, d3, tr2
 
 
+def trailing_full_chain() -> dict[str, int]:
+    """Full 4-level decomposition chain for TRAILING_138."""
+    d = decompose_full(TRAILING_138)
+    return d.as_dict()
+
+
+def sequence_g3_bands(n: int) -> tuple[int, ...]:
+    """
+    γ3 band priorities from N=75–130 sequence.
+
+    #125→#130 stepped γ3: 1→2. For #135 prioritize γ3∈{1,2} (FUSED + TRAILING bands).
+    """
+    if n >= 130:
+        return (2, 1, 3)
+    if n >= 105:
+        return (2, 1, 0, 3)
+    return G3_VALUES
+
+
+def sequence_r2_gap5_predict(n: int) -> int | None:
+    """R2 ≈ R2(N-5) × R2(N-5)/R2(N-10) from solved neighbors."""
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    p10 = get_puzzle(n - 10)
+    if not p5 or not p10 or not p5.private_key or not p10.private_key:
+        return None
+    r1_5, _, _ = decompose_level1(int(p5.private_key, 16))
+    r1_10, _, _ = decompose_level1(int(p10.private_key, 16))
+    r2_5, _, _ = decompose_level2(r1_5)
+    r2_10, _, _ = decompose_level2(r1_10)
+    if r2_10 == 0:
+        return None
+    return int(r2_5 * r2_5 / r2_10)
+
+
 def trailing_band_width(pct: float) -> int:
     """±R2 band around TRAILING — skip for quick/focus to cut slot bloat."""
     if pct <= 0:
@@ -72,45 +111,46 @@ def research_r2_s3_anchors(
     full_bands: bool = False,
 ) -> list[tuple[int, int, str]]:
     """
-    Phase 0/1: R2 candidates from S3 level-3 hierarchy.
+    Phase 0/1: R2 candidates from S4→S3→R2 cubic lattice.
 
-    full_bands=False (focus): band centers + TRAILING exact R2.
-    full_bands=True: entire γ3 bands (961 R2 per band).
+    full_bands=False (focus): band edges/centers + sequence anchors.
+    full_bands=True: entire γ3 bands (S3² values per band).
     """
     s3 = s3_deterministic(n)
+    s4 = s4_deterministic(n)
     s3_sq = s3 * s3
     base = s3**3
     if g3_bands is None:
-        if n == 135:
-            _, tg3, _, tr2 = trailing_level3()
-            fused_g3 = (int(fused_r2(n)) - base) // s3_sq if s3_sq else 0
-            g3_bands = tuple(dict.fromkeys((tg3, fused_g3, max(0, tg3 - 1), min(6, tg3 + 1))))
-        else:
-            g3_bands = G3_VALUES
+        g3_bands = sequence_g3_bands(n) if n >= 105 else G3_VALUES
 
     out: list[tuple[int, int, str]] = []
     seen: set[int] = set()
 
     if n == 135:
-        tr2, _, _ = trailing_decomp()
-        if tr2 not in seen:
-            seen.add(tr2)
-            s3t, g3t, d3t = decompose_level3(tr2)
-            out.append((0, tr2, f"trailing_s3={s3t}_g3={g3t}_d3={d3t}"))
+        _, tg3, _, tr2 = trailing_level3()
+        gap_pred = sequence_r2_gap5_predict(n)
+        extras: list[tuple[int, int, str]] = [(0, tr2, f"trailing_g3={tg3}")]
+        if gap_pred:
+            extras.append((2, gap_pred, "gap5_predict"))
+        extras.append((4, int(fused_r2(n)), "fused"))
+        for prio, r2, label in extras:
+            if r2 > 0 and r2 not in seen:
+                seen.add(r2)
+                out.append((prio, r2, label))
 
     for g3 in g3_bands:
         band_base = base + g3 * s3_sq
         if full_bands:
-            for r2 in iter_r2_s3_band(n, g3):
+            for r2 in iter_r2_from_g3_band(n, g3, s3):
                 if r2 not in seen:
                     seen.add(r2)
-                    out.append((5 + g3, r2, f"s3_g3={g3}"))
+                    out.append((5 + g3, r2, f"s4={s4}_g3={g3}"))
         else:
             center = band_base + s3_sq // 2
             for r2 in (band_base, center, band_base + s3_sq - 1):
                 if r2 > 0 and r2 not in seen:
                     seen.add(r2)
-                    out.append((3 + g3, r2, f"s3_g3={g3}_band"))
+                    out.append((3 + g3, r2, f"s4={s4}_g3={g3}"))
 
     out.sort(key=lambda x: (x[0], x[1]))
     return out

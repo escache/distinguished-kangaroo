@@ -26,14 +26,50 @@ VERIFIED: list[dict[str, int | float]] = [
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
 G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 82-key backtest
+G4_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ4 seen on N≥75 backtest
+
+# Level divisors: S4/N uses 81, S3 uses 27 (=81/3), R2 scale ~9 (=27/3).
+S4_DIVISOR = 81
+S3_DIVISOR = 27
 
 # DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
 
 
+def s4_deterministic(n: int) -> int:
+    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S4_DIVISOR))
+
+
 def s3_deterministic(n: int) -> int:
-    """Phase 0: S3 = floor(2^((N-1)/27))."""
-    return int(2 ** ((n - 1) / 27))
+    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
+    return int(2 ** ((n - 1) / S3_DIVISOR))
+
+
+def decompose_level4(s3: int) -> tuple[int, int, int]:
+    """S3 = S4³ + γ4·S4² + δ4."""
+    s4 = int_cbrt(s3)
+    while (s4 + 1) ** 3 <= s3:
+        s4 += 1
+    while s4**3 > s3:
+        s4 -= 1
+    s4_sq = s4 * s4
+    g4 = (s3 - s4**3) // s4_sq if s4 else 0
+    d4 = s3 - s4**3 - g4 * s4_sq
+    return s4, g4, d4
+
+
+def s3_from_level4(s4: int, g4: int, d4: int) -> int:
+    return s4**3 + g4 * s4 * s4 + d4
+
+
+def iter_s3_s4_band(n: int, g4: int) -> Iterator[int]:
+    """S3 candidates: S3 = S4³ + γ4·S4² + δ4, δ4 ∈ [0, S4²)."""
+    s4 = s4_deterministic(n)
+    s4_sq = s4 * s4
+    base = s4**3 + g4 * s4_sq
+    for d4 in range(s4_sq):
+        yield base + d4
 
 
 def decompose_level3(r2: int) -> tuple[int, int, int]:
@@ -56,11 +92,7 @@ def r2_from_level3(s3: int, g3: int, d3: int) -> int:
 
 def iter_r2_s3_band(n: int, g3: int) -> Iterator[int]:
     """All R2 in S3 level-3 band: R2 = S3³ + γ3·S3² + δ3, δ3 ∈ [0, S3²)."""
-    s3 = s3_deterministic(n)
-    s3_sq = s3 * s3
-    base = s3**3 + g3 * s3_sq
-    for d3 in range(s3_sq):
-        yield base + d3
+    return iter_r2_from_g3_band(n, g3)
 
 
 def r1_puzzle_feasible(r1: int, k_lo: int, k_hi: int) -> bool:
@@ -93,6 +125,63 @@ def decompose_level2(r1: int) -> tuple[int, int, int]:
     c2 = (r1 - r2**3) // (r2 * r2) if r2 else 0
     delta2 = r1 - r2**3 - c2 * r2 * r2
     return r2, c2, delta2
+
+
+@dataclass(frozen=True)
+class FullDecomp:
+    """Full 4-level C-Theory decomposition of private key k."""
+
+    k: int
+    r1: int
+    c1: int
+    d1: int
+    r2: int
+    c2: int
+    delta2: int
+    s3: int
+    g3: int
+    delta3: int
+    s4: int
+    g4: int
+    delta4: int
+
+    def as_dict(self) -> dict[str, int]:
+        return {
+            "k": self.k,
+            "r1": self.r1, "c1": self.c1, "d1": self.d1,
+            "r2": self.r2, "c2": self.c2, "delta2": self.delta2,
+            "s3": self.s3, "g3": self.g3, "delta3": self.delta3,
+            "s4": self.s4, "g4": self.g4, "delta4": self.delta4,
+        }
+
+
+def decompose_full(k: int) -> FullDecomp:
+    """Decompose k through all four cubic levels."""
+    r1, c1, d1 = decompose_level1(k)
+    r2, c2, d2 = decompose_level2(r1)
+    s3, g3, d3 = decompose_level3(r2)
+    s4, g4, d4 = decompose_level4(s3)
+    return FullDecomp(
+        k=k, r1=r1, c1=c1, d1=d1,
+        r2=r2, c2=c2, delta2=d2,
+        s3=s3, g3=g3, delta3=d3,
+        s4=s4, g4=g4, delta4=d4,
+    )
+
+
+def reconstruct_full(d: FullDecomp) -> int:
+    """Reconstruct k from full decomposition (round-trip check)."""
+    return reconstruct_k(d.r1, d.c1, d.d1)
+
+
+def iter_r2_from_g3_band(n: int, g3: int, s3: int | None = None) -> Iterator[int]:
+    """R2 lattice at fixed γ3: R2 = S3³ + γ3·S3² + δ3."""
+    if s3 is None:
+        s3 = s3_deterministic(n)
+    s3_sq = s3 * s3
+    base = s3**3 + g3 * s3_sq
+    for d3 in range(s3_sq):
+        yield base + d3
 
 
 def f_r1(r: int, c1: int) -> int:
