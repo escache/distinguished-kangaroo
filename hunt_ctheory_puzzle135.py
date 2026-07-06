@@ -92,7 +92,7 @@ def hunt_slot(args: tuple) -> dict:
             req = d1_kangaroo_required_ops(r1)
             if (steps or 0) < req // 100:
                 phase3_runs += 1
-                break  # CPU cannot run D1; skip remaining Δ2 for this job
+                continue  # CPU cannot run D1; try next strategic Δ2 hint
 
         hit = phase3_search(
             pub, r1, lo, hi,
@@ -171,7 +171,12 @@ def run_full_hunt(
         for i, (prio, r2, c2, label) in enumerate(slot_jobs)
     ]
 
-    log(f"Phase 1 jobs: {len(jobs):,} (R2,C2) pairs — Phase 2 scans Δ2 per job")
+    log(f"Phase 1 jobs: {len(jobs):,} (R2,C2) pairs — up to {max_phase3_per_job} strategic Δ2 hints each")
+    if max_phase3_per_job and max_phase3_per_job > 1:
+        tr2, tc2, td2 = trailing_decomp()
+        th = strategic_delta2_hints(tr2, tc2, lo, hi, 135)
+        log(f"TRAILING hints ({len(th)}): Δ2={td2:,} in set={td2 in th}")
+        log("Note: N≥135 Phase 3 needs GPU D1 kangaroo (~2^47 ops/slot); CPU enumerates hints only")
 
     t0 = time.time()
     done = 0
