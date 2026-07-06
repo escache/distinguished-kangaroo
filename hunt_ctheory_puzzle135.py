@@ -27,6 +27,8 @@ from pathlib import Path
 from kangaroo_solver.ctheory import (
     fused_r2,
     phase3_cpu_budget,
+    phase3_mode,
+    d1_kangaroo_required_ops,
     s3_deterministic,
 )
 from kangaroo_solver.fast_ec import backend_name

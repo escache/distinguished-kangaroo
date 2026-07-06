@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from kangaroo_solver.ctheory import phase3_mode, s3_deterministic, fused_r2
+from kangaroo_solver.ctheory import phase3_mode, s3_deterministic, fused_r2, d1_kangaroo_required_ops
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.kangaroo import warmup_kangaroo
 from kangaroo_solver.puzzle_db import get_puzzle
@@ -70,6 +71,14 @@ def run_slot(args: tuple) -> dict:
     steps = max_steps_override or slot["max_steps"]
 
     if mode == "d1":
+        required = d1_kangaroo_required_ops(slot["r1"])
+        if steps < required // 100:
+            return {
+                "status": "skip_gpu",
+                "slot": slot,
+                "elapsed": time.time() - t0,
+                "note": f"d1 needs ~2^{math.log2(required):.0f} ops; CPU cap useless",
+            }
         for c1 in (slot["c1"],):
             full_lo, full_hi = 0, slot["r1"] * slot["r1"] - 1
             k = d1_kangaroo(
@@ -146,6 +155,13 @@ def solve(
             slot = res["slot"]
             done.add(slot["id"])
             save_checkpoint(done, tier)
+
+            if res["status"] == "skip_gpu":
+                log(
+                    f"[{completed}/{len(pending)}] id={slot['id']} "
+                    f"SKIP d1 (needs GPU) R2={slot['r2']} Δ2={slot['delta2']}"
+                )
+                continue
 
             if res["status"] == "SOLVED":
                 write_solution(slot, res["k"], res["c1"], res["ewrap"])
