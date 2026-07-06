@@ -37,6 +37,10 @@ C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
 # N≥105 tier (closest solved neighbors to #135)
 C1_ORDER_HIGH = (0, 1, 2)
 C2_ORDER_HIGH = (0, 2, 1)  # C2=0 in 3/6; C2=2 in 2/6
+C2_ORDER_130 = (0, 1, 2)  # #125, #130, TRAILING all use C2=0
+
+# Strategic Δ2 probes per (R2,C2) — not full R2² scan (infeasible at N≥130).
+DEFAULT_DELTA2_HINTS_MAX = 16
 
 
 def c1_search_order(n: int) -> tuple[int, ...]:
@@ -44,7 +48,62 @@ def c1_search_order(n: int) -> tuple[int, ...]:
 
 
 def c2_search_order(n: int) -> tuple[int, ...]:
-    return C2_ORDER_HIGH if n >= 105 else C2_ORDER_GLOBAL
+    if n >= 130:
+        return C2_ORDER_130
+    if n >= 105:
+        return C2_ORDER_HIGH
+    return C2_ORDER_GLOBAL
+
+
+def strategic_delta2_hints(
+    r2: int,
+    c2: int,
+    k_lo: int,
+    k_hi: int,
+    n: int,
+) -> tuple[int, ...]:
+    """
+    Priority-ordered Δ2 candidates for Phase 2 before any full scan.
+
+    For the correct (R2, C2), true Δ2 is a single value; this set covers
+    TRAILING metadata, range midpoint estimate, and band landmarks.
+    """
+    limit = max(1, r2 * r2)
+    raw: list[int] = []
+
+    tr2, tc2, td2 = trailing_decomp()
+    if r2 == tr2 and c2 == tc2:
+        raw.append(td2)
+
+    est = estimate_delta2(r2, c2, k_lo, k_hi)
+    raw.extend([
+        est,
+        0,
+        limit // 2,
+        limit - 1,
+        limit // 4,
+        (3 * limit) // 4,
+    ])
+    # High-N backtest Δ2/R2² clusters (N≥105): ~0.1, 0.34, 0.66, 0.93, 0.99
+    if n >= 105:
+        for num, den in ((1, 10), (1, 3), (2, 3), (9, 10), (99, 100)):
+            raw.append((limit * num) // den)
+    for off in (-10_000, 10_000, -1_000, 1_000, -100, 100):
+        raw.append(max(0, min(limit - 1, est + off)))
+
+    bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
+    if bounds is None:
+        return ()
+    d_lo, d_hi = bounds
+
+    seen: set[int] = set()
+    out: list[int] = []
+    for d in raw:
+        d = max(0, min(limit - 1, d))
+        if d_lo <= d <= d_hi and d not in seen:
+            seen.add(d)
+            out.append(d)
+    return tuple(out)
 
 
 def trailing_decomp() -> tuple[int, int, int]:

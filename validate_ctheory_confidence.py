@@ -183,7 +183,7 @@ def check_step_budgets() -> list[str]:
 def check_gpu_cost() -> list[str]:
     """Rough cost/time for focus-tier GPU sweep using typical cloud rates."""
     lines = ["## 6. GPU cost estimate (focus tier, 48 slots)", ""]
-    slots = build_wrapped_slots(135, 0.0, single_delta2=True)
+    slots = build_wrapped_slots(135, 0.0, delta2_mode="strategic", max_slots=96)
     d1_slots = [s for s in slots if s.get("phase3_mode") == "d1"]
     if not d1_slots:
         lines.append("No D1 slots.")
@@ -223,7 +223,7 @@ def check_puzzle135() -> list[str]:
     fused = fused_r2(135)
     _, qlo, qhi = r2_search_window(135, 0.01)
     _, nlo, nhi = r2_search_window(135, 0.03)
-    focus = build_wrapped_slots(135, 0.0, single_delta2=True)
+    focus = build_wrapped_slots(135, 0.0, delta2_mode="strategic", max_slots=96)
     p = get_puzzle(135)
 
     lines.append(f"- FUSED R2: **{fused:.1f}**")
@@ -242,11 +242,12 @@ def check_puzzle135() -> list[str]:
         lines.append(f"- {label}: R2={r2}")
     lines.append("")
 
-    lines.append("| id | R2 | C2 | C1 | mode | ops≈ |")
-    lines.append("|----|-----|-----|-----|------|------|")
+    lines.append("| id | R2 | C2 | Δ2 | C1 | mode | ops≈ |")
+    lines.append("|----|-----|-----|-----|-----|------|------|")
     for s in focus[:12]:
         lines.append(
-            f"| {s['id']} | {s['r2']} | {s['c2']} | {s['c1']} | {s['phase3_mode']} | 2^{s['wrapped_ops_bits']} |"
+            f"| {s['id']} | {s['r2']} | {s['c2']} | {s['delta2']:,} | {s['c1']} | "
+            f"{s['phase3_mode']} | 2^{s['wrapped_ops_bits']} |"
         )
     lines.append("")
     return lines

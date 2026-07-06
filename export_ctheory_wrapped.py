@@ -39,7 +39,6 @@ def main() -> int:
     args = ap.parse_args()
 
     r2_pct = args.r2_pct if args.r2_pct is not None else TIERS[args.tier]
-    single_delta2 = args.tier == "focus" or args.trailing_only
     slots = build_wrapped_slots(
         args.puzzle,
         r2_pct,
@@ -47,7 +46,7 @@ def main() -> int:
         trailing_only=args.trailing_only,
         window=args.window,
         max_slots=args.max_slots,
-        single_delta2=single_delta2,
+        delta2_mode="strategic" if args.tier == "focus" else "auto",
     )
     manifest = manifest_summary(args.puzzle, slots)
 

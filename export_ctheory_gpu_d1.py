@@ -23,12 +23,19 @@ from kangaroo_solver.wrapped_export import build_wrapped_slots, manifest_summary
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tier", default="focus")
-    ap.add_argument("--max-slots", type=int, default=48)
+    ap.add_argument("--max-slots", type=int, default=96)
+    ap.add_argument("--max-delta2", type=int, default=16, help="Strategic Δ2 hints per (R2,C2)")
     ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
     args = ap.parse_args()
 
     pct = {"focus": 0.0, "quick": 0.01, "normal": 0.03, "wide": 0.05}[args.tier]
-    slots = build_wrapped_slots(135, pct, single_delta2=(args.tier == "focus"), max_slots=args.max_slots)
+    slots = build_wrapped_slots(
+        135,
+        pct,
+        delta2_mode="strategic",
+        max_delta2_per_job=args.max_delta2,
+        max_slots=args.max_slots,
+    )
     d1_slots = [s for s in slots if s.get("phase3_mode") == "d1"]
 
     args.o.mkdir(parents=True, exist_ok=True)

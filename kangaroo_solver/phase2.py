@@ -72,11 +72,13 @@ def enumerate_feasible_delta2(
     stride: int = 1,
     max_results: int | None = None,
     hints: tuple[int, ...] = (),
+    hints_only: bool = False,
 ) -> Iterator[tuple[int, int]]:
     """
     Yield (Δ2, R1) pairs passing puzzle-range feasibility (Phase 2).
 
     hints are tried first (e.g. TRAILING Δ2) when they fall inside the feasible interval.
+    hints_only=True: yield only hinted Δ2 (no range scan) — focus/GPU strategic path.
     stride>1 subsamples for wider tiers; focus tier uses stride=1.
     """
     bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
@@ -99,6 +101,9 @@ def enumerate_feasible_delta2(
         count += 1
         if max_results is not None and count >= max_results:
             return
+
+    if hints_only:
+        return
 
     for delta2 in range(d_lo, d_hi + 1, stride):
         if delta2 in seen:

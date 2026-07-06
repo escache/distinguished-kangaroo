@@ -36,8 +36,10 @@ from kangaroo_solver.kangaroo import warmup_kangaroo
 from kangaroo_solver.phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
+    DEFAULT_DELTA2_HINTS_MAX,
     build_research_jobs,
     phase2_stride,
+    strategic_delta2_hints,
     trailing_decomp,
     trailing_level3,
 )
@@ -72,17 +74,25 @@ def hunt_slot(args: tuple) -> dict:
     t0 = time.time()
     stride = phase2_stride(135, r2, r2_pct)
     phase3_runs = 0
-    hints: tuple[int, ...] = ()
-    tr2, tc2, td2 = trailing_decomp()
-    if r2 == tr2 and c2 == tc2:
-        hints = (td2,)
+    hints = strategic_delta2_hints(r2, c2, lo, hi, 135)
+    hints_only = r2_pct <= 0
 
     for delta2, r1 in enumerate_feasible_delta2(
-        r2, c2, lo, hi, stride=stride, hints=hints,
+        r2, c2, lo, hi,
+        stride=stride,
+        hints=hints,
+        hints_only=hints_only,
+        max_results=max_phase3_per_job,
     ):
         steps = max_steps
         if auto_steps:
             _, steps = phase3_cpu_budget(r1, window)
+
+        if phase3_mode(r1, 135, window) == "d1":
+            req = d1_kangaroo_required_ops(r1)
+            if (steps or 0) < req // 100:
+                phase3_runs += 1
+                break  # CPU cannot run D1; skip remaining Δ2 for this job
 
         hit = phase3_search(
             pub, r1, lo, hi,
@@ -122,7 +132,7 @@ def run_full_hunt(
     include_trailing: bool = True,
     trailing_only: bool = False,
     max_slots: int | None = None,
-    max_phase3_per_job: int | None = 1,
+    max_phase3_per_job: int | None = DEFAULT_DELTA2_HINTS_MAX,
 ) -> int | None:
     target = get_puzzle(135)
     if not target or not target.public_key:
@@ -211,8 +221,8 @@ def main() -> int:
     ap.add_argument("--no-trailing", action="store_true")
     ap.add_argument("--max-slots", type=int, default=None)
     ap.add_argument(
-        "--max-phase3-per-job", type=int, default=1,
-        help="Cap Phase-3 runs per (R2,C2) after Phase-2 scan (default 1)",
+        "--max-phase3-per-job", type=int, default=DEFAULT_DELTA2_HINTS_MAX,
+        help="Strategic Δ2 hints per (R2,C2) before Phase 3 (default 12)",
     )
     args = ap.parse_args()
 

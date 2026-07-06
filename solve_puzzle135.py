@@ -128,7 +128,9 @@ def solve(
 ) -> int | None:
     r2_pct = TIERS[tier]
     slots = build_wrapped_slots(
-        135, r2_pct, single_delta2=(tier == "focus"), max_slots=max_slots,
+        135, r2_pct,
+        delta2_mode="strategic" if tier == "focus" else "auto",
+        max_slots=max_slots,
     )
     done = load_checkpoint() if resume else set()
     tr2, tc2, td2 = trailing_decomp()
