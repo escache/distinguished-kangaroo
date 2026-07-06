@@ -27,13 +27,20 @@ C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
 G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 82-key backtest
 G4_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ4 seen on N≥75 backtest
+G5_VALUES = (0, 1, 2)  # γ5 seen on 82-key backtest (S5=1 until N≥244)
 
-# Level divisors: S4/N uses 81, S3 uses 27 (=81/3), R2 scale ~9 (=27/3).
+# Level divisors: each tier divides by 3 (243=81×3, 81=27×3, 27=9×3).
+S5_DIVISOR = 243
 S4_DIVISOR = 81
 S3_DIVISOR = 27
 
 # DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
+
+
+def s5_deterministic(n: int) -> int:
+    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S5_DIVISOR))
 
 
 def s4_deterministic(n: int) -> int:
@@ -44,6 +51,23 @@ def s4_deterministic(n: int) -> int:
 def s3_deterministic(n: int) -> int:
     """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
     return int(2 ** ((n - 1) / S3_DIVISOR))
+
+
+def decompose_level5(s4: int) -> tuple[int, int, int]:
+    """S4 = S5³ + γ5·S5² + δ5."""
+    s5 = int_cbrt(s4)
+    while (s5 + 1) ** 3 <= s4:
+        s5 += 1
+    while s5**3 > s4:
+        s5 -= 1
+    s5_sq = s5 * s5
+    g5 = (s4 - s5**3) // s5_sq if s5 else 0
+    d5 = s4 - s5**3 - g5 * s5_sq
+    return s5, g5, d5
+
+
+def s4_from_level5(s5: int, g5: int, d5: int) -> int:
+    return s5**3 + g5 * s5 * s5 + d5
 
 
 def decompose_level4(s3: int) -> tuple[int, int, int]:
@@ -129,7 +153,7 @@ def decompose_level2(r1: int) -> tuple[int, int, int]:
 
 @dataclass(frozen=True)
 class FullDecomp:
-    """Full 4-level C-Theory decomposition of private key k."""
+    """Full 5-level C-Theory decomposition of private key k."""
 
     k: int
     r1: int
@@ -144,6 +168,9 @@ class FullDecomp:
     s4: int
     g4: int
     delta4: int
+    s5: int
+    g5: int
+    delta5: int
 
     def as_dict(self) -> dict[str, int]:
         return {
@@ -152,20 +179,23 @@ class FullDecomp:
             "r2": self.r2, "c2": self.c2, "delta2": self.delta2,
             "s3": self.s3, "g3": self.g3, "delta3": self.delta3,
             "s4": self.s4, "g4": self.g4, "delta4": self.delta4,
+            "s5": self.s5, "g5": self.g5, "delta5": self.delta5,
         }
 
 
 def decompose_full(k: int) -> FullDecomp:
-    """Decompose k through all four cubic levels."""
+    """Decompose k through all five cubic levels."""
     r1, c1, d1 = decompose_level1(k)
     r2, c2, d2 = decompose_level2(r1)
     s3, g3, d3 = decompose_level3(r2)
     s4, g4, d4 = decompose_level4(s3)
+    s5, g5, d5 = decompose_level5(s4)
     return FullDecomp(
         k=k, r1=r1, c1=c1, d1=d1,
         r2=r2, c2=c2, delta2=d2,
         s3=s3, g3=g3, delta3=d3,
         s4=s4, g4=g4, delta4=d4,
+        s5=s5, g5=g5, delta5=d5,
     )
 
 

@@ -11,6 +11,7 @@ from .ctheory import (
     C1_VALUES,
     C2_VALUES,
     G3_VALUES,
+    G4_VALUES,
     TRAILING_138,
     decompose_full,
     decompose_level1,
@@ -25,6 +26,7 @@ from .ctheory import (
     r2_search_window,
     s3_deterministic,
     s4_deterministic,
+    s5_deterministic,
 )
 from .phase2 import feasible_delta2_interval, phase2_stride_for_tier
 
@@ -58,9 +60,32 @@ def trailing_level3() -> tuple[int, int, int, int]:
 
 
 def trailing_full_chain() -> dict[str, int]:
-    """Full 4-level decomposition chain for TRAILING_138."""
+    """Full 5-level decomposition chain for TRAILING_138."""
     d = decompose_full(TRAILING_138)
     return d.as_dict()
+
+
+def sequence_g4_bands(n: int) -> tuple[int, ...]:
+    """
+    γ4 band priorities from N=75–130 sequence.
+
+    γ4 resets when S4 bumps (N=85: S4 1→2, g4 resets 6→0; N=130: S4 2→3, g4 resets 4→0).
+    For #135 with S4=3 and S3=31, only g4=0 (δ4=4) is valid.
+    """
+    if n >= 130:
+        return (0,)
+    if n >= 85:
+        return (0, 1, 2, 3, 4)
+    return G4_VALUES
+
+
+def sequence_g5_for_s4(n: int) -> int:
+    """Deterministic γ5 from S4 anchor: S4 = S5³ + γ5·S5² when S5=1."""
+    s4 = s4_deterministic(n)
+    s5 = s5_deterministic(n)
+    if s5 == 0:
+        return 0
+    return (s4 - s5**3) // (s5 * s5)
 
 
 def sequence_g3_bands(n: int) -> tuple[int, ...]:
