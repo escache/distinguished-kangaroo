@@ -49,13 +49,27 @@ def main() -> int:
         print(f"slot {args.slot_id} not in manifest", file=sys.stderr)
         return 1
 
+    mode = slot.get("phase3_mode", "wrapped")
     steps = args.max_steps if args.max_steps is not None else slot["max_steps"]
     t0 = time.time()
     print(
         f"slot {slot['id']}: R2={slot['r2']} C2={slot['c2']} C1={slot['c1']} "
-        f"wrapped≈2^{slot['wrapped_ops_bits']} steps={steps:,} backend={backend_name()}",
+        f"mode={mode} ops≈2^{slot['wrapped_ops_bits']} steps={steps:,} backend={backend_name()}",
         flush=True,
     )
+
+    if mode == "d1":
+        from kangaroo_solver.wrapped_kangaroo import d1_kangaroo
+        k = d1_kangaroo(
+            slot["pubkey"], slot["r1"], slot["c1"], 0, slot["r1"] * slot["r1"] - 1,
+            max_wild_steps=steps, seed=slot["seed"],
+        )
+        if k is not None:
+            print(f"SOLVED k={k:#x} in {time.time()-t0:.1f}s", flush=True)
+            write_solution(slot, k, slot["c1"], 0, time.time() - t0, args.solved)
+            return 0
+        print(f"miss in {time.time()-t0:.1f}s", flush=True)
+        return 2
 
     hit = wrapped_ct_kangaroo(
         slot["pubkey"],

@@ -57,7 +57,7 @@ def main() -> int:
 
     print(f"Exported {len(slots)} Wrapped CT slots → {args.output_dir}")
     print(f"Manifest: {manifest_path}")
-    print(f"Algorithm: wrapped_ct (~2^{slots[0]['wrapped_ops_bits'] if slots else '?'} ops/slot)")
+    print(f"Algorithm: {slots[0].get('phase3_mode', 'wrapped')} (~2^{slots[0]['wrapped_ops_bits'] if slots else '?'} ops/slot)")
     print("\nTop 5 slots:")
     for s in slots[:5]:
         print(

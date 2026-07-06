@@ -1,15 +1,22 @@
 # Vultr — Puzzle #135 C-Theory Run ($250 budget)
 
-## Important: use Wrapped CT export (not legacy D1)
+## Phase-3 paths (auto-selected per slot)
 
-| Export | Algorithm | Ops/slot | Status |
-|--------|-----------|----------|--------|
-| **`export_ctheory_wrapped.py`** | Wrapped CT multi-target | **~2^25** | **Use this** |
-| `export_ctheory_phase3.py` | Raw D1 RCKangaroo | ~2^45 | **Deprecated — wrong** |
+| Mode | When | Ops/slot | Runner |
+|------|------|----------|--------|
+| **d1_kangaroo** | **#135 (N≥130)** | **~2^46** | `export_ctheory_gpu_d1.py` + RCKangaroo |
+| **wrapped_ct** | N<130 | ~2^25 | `export_ctheory_wrapped.py` + CPU parallel |
 
-Wrapped CT cannot be expressed as a single RCKangaroo interval kangaroo. The Vultr
-runner parallelizes Python `wrapped_ct_kangaroo` (coincurve) across all CPU cores on
-the bare-metal box. GPUs are optional for future CUDA port.
+Puzzle #135 requires **GPU D1 kangaroo** on [0, R1²) — small-span Wrapped CT cannot
+cover D1 at this tier.
+
+**Solver:** `python3 solve_puzzle135.py --tier focus --workers 32`
+
+| Export | Status |
+|--------|--------|
+| `export_ctheory_gpu_d1.py` | **Use for #135** |
+| `export_ctheory_wrapped.py` | Lower-tier puzzles |
+| `export_ctheory_phase3.py` | Deprecated |
 
 ---
 
@@ -17,9 +24,8 @@ the bare-metal box. GPUs are optional for future CUDA port.
 
 | Plan | Workers | Slots | Est. wall | Cost |
 |------|---------|-------|-----------|------|
-| **Focus burst** | 32–64 CPU | 16 | ~30–90 min | **~$15–40** |
-| Quick tier | 64 CPU | ~48 slots | hours | ~$50–100 |
-| Legacy RCKangaroo D1 | 4 GPU | 50 | ~100 GPU·hr | **Don't** |
+| **Focus GPU D1** | 4× GPU | 48 slots | ~2–8 hr | **~$30–80** |
+| Focus CPU | 32–64 CPU | 48 | days | smoke only |
 
 **$250 is plenty** for multiple focus + quick Wrapped CT attempts.
 

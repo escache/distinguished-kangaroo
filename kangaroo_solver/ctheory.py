@@ -208,6 +208,32 @@ def phase3_cpu_budget(r1: int, window: int = 7) -> tuple[int, int]:
     return span, steps
 
 
+def phase3_mode(r1: int, n: int, window: int = 7) -> str:
+    """
+    Choose phase-3 strategy for fixed R1 hypothesis.
+
+    - wrapped: multi-r cluster search when span can cover D1 (lower tiers)
+    - d1: direct kangaroo on Q with interval width ~R1² (N≥130, ~2^44–46 ops)
+    """
+    span = wrapped_ct_window(r1, 0, window).span
+    l2 = r1 * r1
+    if l2.bit_length() <= 42 and span >= l2:
+        return "d1"
+    if n >= 130 or l2.bit_length() >= 50:
+        return "d1"
+    if span >= l2:
+        return "d1"
+    return "wrapped"
+
+
+def d1_kangaroo_budget(r1: int) -> tuple[int, int, int]:
+    """Return (d1_lo, d1_hi, max_steps) for full [0, R1²) search."""
+    d1_lo, d1_hi = 0, r1 * r1 - 1
+    steps = int(kangaroo_ops(math.log2(max(d1_hi - d1_lo + 1, 2))) * 2.5)
+    steps = max(2_000_000, min(steps, 500_000_000))
+    return d1_lo, d1_hi, steps
+
+
 @dataclass
 class PhaseCosts:
     n: int

@@ -9,8 +9,10 @@ from .ctheory import (
     fused_r2,
     kangaroo_ops,
     phase3_cpu_budget,
+    phase3_mode,
     puzzle_bounded_d1,
     wrapped_ct_window,
+    d1_kangaroo_budget,
 )
 from .puzzle_db import get_puzzle
 from .research import (
@@ -66,8 +68,14 @@ def build_wrapped_slots(
             if not r1_feasible(r1, lo, hi):
                 continue
             span, max_steps = phase3_cpu_budget(r1, window)
-            ww = wrapped_ct_window(r1, 0, window)
-            wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
+            mode = phase3_mode(r1, n, window)
+            if mode == "d1":
+                d1_lo, d1_hi, d1_steps = d1_kangaroo_budget(r1)
+                max_steps = d1_steps
+                wrapped_bits = math.log2(kangaroo_ops(math.log2(r1 * r1)))
+            else:
+                d1_lo, d1_hi = 0, r1 * r1 - 1
+                wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
 
             for i, c1 in enumerate(c1_order):
                 key = (r2, c2, delta2, c1)
@@ -97,7 +105,8 @@ def build_wrapped_slots(
                             "window": window,
                             "span": span,
                             "max_steps": max_steps,
-                            "algorithm": "wrapped_ct",
+                            "phase3_mode": mode,
+                            "algorithm": "wrapped_ct" if mode == "wrapped" else "d1_kangaroo",
                             "wrapped_ops_bits": round(wrapped_bits, 2),
                             "span_bits": round(math.log2(max(span, 2)), 2),
                             "d1_raw_bits": d1_bits,

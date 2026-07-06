@@ -8,7 +8,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from .ctheory import (
+    d1_kangaroo_budget,
     phase3_cpu_budget,
+    phase3_mode,
     phase3_q_from_r1,
     puzzle_bounded_d1,
     reconstruct_k,
@@ -115,9 +117,10 @@ def wrapped_ct_kangaroo(
                 hit = tame.get(_x_key(x, True))
                 if hit is not None:
                     tame_dist, r_hit, base_hit = hit
-                    ewrap = (tame_dist - dist_w) % N
-                    for m in (-1, 0, 1):
-                        k = base_hit + ewrap + m * L
+                    delta = tame_dist - dist_w
+                    m_range = max(1, window)
+                    for m in range(-m_range, m_range + 1):
+                        k = base_hit + delta + m * L
                         if range_min is not None and k < range_min:
                             continue
                         if range_max is not None and k > range_max:
@@ -127,7 +130,7 @@ def wrapped_ct_kangaroo(
                                 private_key=k,
                                 r1=r_hit,
                                 c1=c1,
-                                ewrap=ewrap + m * L,
+                                ewrap=delta + m * L,
                                 wild_hops=hop,
                             )
             pos_w, dist_w = _step(pos_w, dist_w, jumps, jump_pts)
@@ -173,7 +176,8 @@ def phase3_search(
     window: int = 7,
     n: int = 135,
 ) -> tuple[int, int, int] | None:
-    """Phase 3: backtest C1 order; puzzle-bounded D1 or wrapped CT."""
+    """Phase 3: wrapped CT (low-N) or direct D1 kangaroo (N≥130)."""
+    mode = phase3_mode(r1, n, window)
     _, auto_steps = phase3_cpu_budget(r1, window)
     budget = max_wild_steps if max_wild_steps is not None else auto_steps
 
@@ -185,7 +189,6 @@ def phase3_search(
         width = d1_hi - d1_lo + 1
         steps = min(budget, recommended_steps(d1_lo, d1_hi))
 
-        # Narrow D1 from puzzle range — direct kangaroo when feasible on CPU
         if width.bit_length() <= 36:
             k = d1_kangaroo(
                 pubkey_hex, r1, c1, d1_lo, d1_hi,
@@ -193,6 +196,17 @@ def phase3_search(
             )
             if k is not None:
                 return k, c1, 0
+
+        if mode == "d1" or not use_wrapped:
+            full_lo, full_hi, full_steps = d1_kangaroo_budget(r1)
+            k = d1_kangaroo(
+                pubkey_hex, r1, c1, full_lo, full_hi,
+                max_wild_steps=min(budget, full_steps),
+                seed=seed ^ (c1 << 4),
+            )
+            if k is not None:
+                return k, c1, 0
+            continue
 
         if use_wrapped:
             span, wsteps = phase3_cpu_budget(r1, window)
