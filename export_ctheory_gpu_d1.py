@@ -36,7 +36,7 @@ def main() -> int:
     configs: list[dict] = []
 
     for i, s in enumerate(d1_slots):
-        d1_lo, d1_hi, steps = d1_kangaroo_budget(s["r1"])
+        d1_lo, d1_hi, steps = d1_kangaroo_budget(s["r1"], for_gpu=True)
         q = phase3_q_from_r1(s["pubkey"], s["r1"], s["c1"])
         name = f"p135_d1_{i:04d}_r{s['r2']}_c{s['c1']}.txt"
         path = args.o / name
