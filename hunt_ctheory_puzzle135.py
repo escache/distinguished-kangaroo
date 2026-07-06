@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-C-Theory hunt for puzzle #135 — CPU-optimized (research-backed priorities).
+C-Theory hunt for puzzle #135 — S3 lattice + Phase 2 Δ2 scan + Phase 3.
+
+Pipeline:
+  Phase 0/1: S3 level-3 R2 = S3³ + γ3·S3² + δ3  (backtest: 81/82 exact)
+  Phase 2:   enumerate feasible Δ2 ∈ [0, R2²) per (R2, C2) — integer scan
+  Phase 3:   D1 kangaroo on validated R1 (GPU for N≥130)
 
 Tiers:
-  focus  — TRAILING + model anchors only (~16 slots)
-  quick  — TRAILING + FUSED ±1% (~1.9k slots)
-  normal — TRAILING + FUSED ±3% + band ±100 (~5.4k slots)  [default]
-  wide   — TRAILING + FUSED ±5% + band ±200 (~9.4k slots)
-
-Search order from distinguished-kangaroo backtest (82 keys):
-  TRAILING R2 first, then FUSED / pn_weighted / linreg anchors,
-  C2 order (0,2,1) for N≥105, deep Δ2 probes on top slots.
+  focus  — S3 γ3 bands + TRAILING anchors, Phase 2 stride=1
+  quick  — S3 + FUSED ±1%
+  normal — S3 + FUSED ±3%  [default]
+  wide   — S3 + FUSED ±5%
 
 Install: pip install coincurve
 """
@@ -30,11 +31,13 @@ from kangaroo_solver.ctheory import (
 )
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.kangaroo import warmup_kangaroo
+from kangaroo_solver.phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
     build_research_jobs,
-    delta2_candidates,
+    phase2_stride,
     trailing_decomp,
+    trailing_level3,
 )
 from kangaroo_solver.wrapped_kangaroo import phase3_search
 
@@ -55,36 +58,26 @@ def log(msg: str) -> None:
         f.write(msg + "\n")
 
 
-def r1_feasible(r1: int, lo: int, hi: int) -> bool:
-    r1c = r1**3
-    return not (r1c + 2 * r1 * r1 + (r1 * r1 - 1) < lo or r1c > hi)
-
-
-def slot_has_feasible_delta(
-    r2: int, c2: int, hint: int | None, deep: bool, lo: int, hi: int,
-) -> bool:
-    for delta2 in delta2_candidates(r2, c2, lo, hi, hint=hint, deep=deep):
-        r1 = r2**3 + c2 * r2**2 + delta2
-        if r1_feasible(r1, lo, hi):
-            return True
-    return False
-
-
 def _worker_init() -> None:
     warmup_kangaroo()
 
 
 def hunt_slot(args: tuple) -> dict:
-    slot_id, r2, c2, delta2_hint, deep, pub, lo, hi, window, max_steps, auto_steps = args
+    (
+        slot_id, r2, c2, label, r2_pct, pub, lo, hi, window,
+        max_steps, auto_steps, max_phase3_per_job,
+    ) = args
     t0 = time.time()
+    stride = phase2_stride(135, r2, r2_pct)
+    phase3_runs = 0
+    hints: tuple[int, ...] = ()
+    tr2, tc2, td2 = trailing_decomp()
+    if r2 == tr2 and c2 == tc2:
+        hints = (td2,)
 
-    for delta2 in delta2_candidates(
-        r2, c2, lo, hi, hint=delta2_hint, deep=deep,
+    for delta2, r1 in enumerate_feasible_delta2(
+        r2, c2, lo, hi, stride=stride, hints=hints,
     ):
-        r1 = r2**3 + c2 * r2**2 + delta2
-        if not r1_feasible(r1, lo, hi):
-            continue
-
         steps = max_steps
         if auto_steps:
             _, steps = phase3_cpu_budget(r1, window)
@@ -97,17 +90,22 @@ def hunt_slot(args: tuple) -> dict:
             window=window,
             n=135,
         )
+        phase3_runs += 1
         if hit:
             k, c1, _ = hit
             return {
                 "slot": slot_id, "status": "SOLVED", "k": k,
                 "r2": r2, "c2": c2, "delta2": delta2, "r1": r1, "c1": c1,
+                "phase3_runs": phase3_runs, "phase2_stride": stride,
                 "elapsed": time.time() - t0,
             }
+        if max_phase3_per_job and phase3_runs >= max_phase3_per_job:
+            break
 
     return {
         "slot": slot_id, "status": "miss",
-        "r2": r2, "c2": c2, "delta2": delta2_hint,
+        "r2": r2, "c2": c2, "label": label,
+        "phase3_runs": phase3_runs, "phase2_stride": stride,
         "elapsed": time.time() - t0,
     }
 
@@ -122,6 +120,7 @@ def run_full_hunt(
     include_trailing: bool = True,
     trailing_only: bool = False,
     max_slots: int | None = None,
+    max_phase3_per_job: int | None = 1,
 ) -> int | None:
     target = get_puzzle(135)
     if not target or not target.public_key:
@@ -131,17 +130,18 @@ def run_full_hunt(
     pub = target.public_key
     lo, hi = target.range_min, target.range_max
     tr2, tc2, td2 = trailing_decomp()
+    s3, tg3, td3, _ = trailing_level3()
 
     log("=" * 72)
-    log("C-THEORY HUNT v5 CPU — PUZZLE #135 (research priorities)")
+    log("C-THEORY HUNT v6 — PUZZLE #135 (S3 + Phase 2 Δ2 + Phase 3)")
     log("=" * 72)
     log(f"pubkey     : {pub}")
     log(f"EC backend : {backend_name()}")
     log(f"S3         : {s3_deterministic(135)}")
     log(f"FUSED R2   : {fused_r2(135):.1f}")
-    log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2}")
+    log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
     log(f"workers    : {workers}  window={window}")
-    log(f"r2_pct     : {r2_pct}  auto_steps={auto_steps}  max_steps={max_steps}")
+    log(f"r2_pct     : {r2_pct}  phase2_stride={phase2_stride_for_tier(tr2, r2_pct)}")
 
     slot_jobs = build_research_jobs(
         135, r2_pct,
@@ -151,15 +151,15 @@ def run_full_hunt(
     if max_slots:
         slot_jobs = slot_jobs[:max_slots]
 
-    jobs: list[tuple] = []
-    skipped = 0
-    for i, (prio, r2, c2, hint, deep) in enumerate(slot_jobs):
-        if not slot_has_feasible_delta(r2, c2, hint, deep, lo, hi):
-            skipped += 1
-            continue
-        jobs.append((len(jobs), r2, c2, hint, deep, pub, lo, hi, window, max_steps, auto_steps))
+    jobs: list[tuple] = [
+        (
+            i, r2, c2, label, r2_pct, pub, lo, hi, window,
+            max_steps, auto_steps, max_phase3_per_job,
+        )
+        for i, (prio, r2, c2, label) in enumerate(slot_jobs)
+    ]
 
-    log(f"Total slots: {len(jobs):,}  (research-ordered, {skipped} infeasible skipped)")
+    log(f"Phase 1 jobs: {len(jobs):,} (R2,C2) pairs — Phase 2 scans Δ2 per job")
 
     t0 = time.time()
     done = 0
@@ -187,12 +187,13 @@ def run_full_hunt(
                 elapsed = time.time() - t0
                 rate = done / elapsed if elapsed > 0 else 0
                 log(
-                    f"[{done:,}/{len(jobs):,}] {rate:.3f} slots/s  "
+                    f"[{done:,}/{len(jobs):,}] {rate:.3f} jobs/s  "
                     f"r2={res.get('r2')} c2={res.get('c2')} "
+                    f"p3runs={res.get('phase3_runs')} stride={res.get('phase2_stride')} "
                     f"{res['status']} ({res.get('elapsed', 0):.1f}s)"
                 )
 
-    log(f"\nHunt miss — {len(jobs):,} slots in {time.time()-t0:.1f}s")
+    log(f"\nHunt miss — {len(jobs):,} jobs in {time.time()-t0:.1f}s")
     return None
 
 
@@ -204,9 +205,13 @@ def main() -> int:
     ap.add_argument("--window", type=int, default=7)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--no-auto-steps", action="store_true")
-    ap.add_argument("--trailing-only", action="store_true", help="TRAILING hints only (~7 slots)")
+    ap.add_argument("--trailing-only", action="store_true", help="TRAILING (R2,C2) jobs only")
     ap.add_argument("--no-trailing", action="store_true")
     ap.add_argument("--max-slots", type=int, default=None)
+    ap.add_argument(
+        "--max-phase3-per-job", type=int, default=1,
+        help="Cap Phase-3 runs per (R2,C2) after Phase-2 scan (default 1)",
+    )
     args = ap.parse_args()
 
     r2_pct = args.r2_pct if args.r2_pct is not None else TIERS[args.tier]
@@ -220,6 +225,7 @@ def main() -> int:
         include_trailing=not args.no_trailing,
         trailing_only=args.trailing_only,
         max_slots=args.max_slots,
+        max_phase3_per_job=args.max_phase3_per_job,
     )
     return 0 if k else 1
 

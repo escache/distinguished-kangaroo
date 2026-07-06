@@ -21,6 +21,7 @@ from kangaroo_solver.ctheory import (
     VERIFIED,
     decompose_level1,
     decompose_level2,
+    decompose_level3,
     fused_r2,
     r2_gap5,
     r2_gap15,
@@ -33,18 +34,6 @@ from kangaroo_solver.puzzle_db import PuzzleTarget, load_puzzles
 
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
 LOW71 = TRAILING_138 & ((1 << 71) - 1)
-
-
-def decompose_level3(r2: int) -> tuple[int, int, int]:
-    """R2 = S3³ + γ3·S3² + δ3."""
-    s3 = int(r2 ** (1 / 3))
-    while (s3 + 1) ** 3 <= r2:
-        s3 += 1
-    while s3**3 > r2:
-        s3 -= 1
-    g3 = (r2 - s3**3) // (s3 * s3) if s3 else 0
-    d3 = r2 - s3**3 - g3 * s3 * s3
-    return s3, g3, d3
 
 
 @dataclass

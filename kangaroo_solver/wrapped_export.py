@@ -1,4 +1,4 @@
-"""Build Wrapped CT hunt slots for puzzle #135 (correct ~2^25 phase-3 path)."""
+"""Build C-Theory hunt slots: Phase 2 (Δ2) → Phase 3 (D1 kangaroo / Wrapped CT)."""
 
 from __future__ import annotations
 
@@ -14,18 +14,23 @@ from .ctheory import (
     wrapped_ct_window,
     d1_kangaroo_budget,
 )
+from .phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
 from .puzzle_db import get_puzzle
 from .research import (
     build_research_jobs,
     c1_search_order,
-    delta2_candidates,
+    phase2_stride,
     trailing_decomp,
 )
 
 
-def r1_feasible(r1: int, lo: int, hi: int) -> bool:
-    r1c = r1**3
-    return not (r1c + 2 * r1 * r1 + (r1 * r1 - 1) < lo or r1c > hi)
+def _delta2_hints(r2: int, c2: int, n: int) -> tuple[int, ...]:
+    hints: list[int] = []
+    if n == 135:
+        tr2, tc2, td2 = trailing_decomp()
+        if r2 == tr2 and c2 == tc2:
+            hints.append(td2)
+    return tuple(hints)
 
 
 def build_wrapped_slots(
@@ -37,10 +42,13 @@ def build_wrapped_slots(
     window: int = 7,
     max_slots: int | None = None,
     single_delta2: bool = False,
+    phase2_full: bool = True,
+    max_delta2_per_job: int | None = None,
 ) -> list[dict[str, Any]]:
     """
-    One slot = one Wrapped CT kangaroo (r2, c2, delta2, c1).
-    Each slot costs ~2^25 EC ops, not ~2^45 for raw D1 export.
+    One slot = one Phase-3 job at validated (R2, C2, Δ2, R1, C1).
+
+    Phase 2 scans Δ2 ∈ [0, R2²) (feasibility interval) before Phase 3.
     """
     target = get_puzzle(n)
     if not target or not target.public_key:
@@ -59,22 +67,27 @@ def build_wrapped_slots(
     seen: set[tuple[int, int, int, int]] = set()
     raw: list[tuple[int, dict[str, Any]]] = []
 
-    for prio, r2, c2, hint, deep in jobs:
-        deltas = delta2_candidates(r2, c2, lo, hi, hint=hint, deep=deep)
-        if single_delta2:
-            deltas = deltas[:1]
-        for delta2 in deltas:
-            r1 = r2**3 + c2 * r2**2 + delta2
-            if not r1_feasible(r1, lo, hi):
-                continue
+    for prio, r2, c2, label in jobs:
+        stride = 1 if phase2_full and (r2_pct <= 0 or single_delta2) else phase2_stride(n, r2, r2_pct)
+        if not phase2_full:
+            stride = max(stride, phase2_stride_for_tier(r2, r2_pct))
+
+        hints = _delta2_hints(r2, c2, n)
+        delta_iter = enumerate_feasible_delta2(
+            r2, c2, lo, hi,
+            stride=stride,
+            max_results=1 if single_delta2 else max_delta2_per_job,
+            hints=hints,
+        )
+
+        for delta2, r1 in delta_iter:
             span, max_steps = phase3_cpu_budget(r1, window)
             mode = phase3_mode(r1, n, window)
             if mode == "d1":
-                d1_lo, d1_hi, d1_steps = d1_kangaroo_budget(r1)
+                _, _, d1_steps = d1_kangaroo_budget(r1)
                 max_steps = d1_steps
                 wrapped_bits = math.log2(kangaroo_ops(math.log2(r1 * r1)))
             else:
-                d1_lo, d1_hi = 0, r1 * r1 - 1
                 wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
 
             for i, c1 in enumerate(c1_order):
@@ -106,6 +119,8 @@ def build_wrapped_slots(
                             "span": span,
                             "max_steps": max_steps,
                             "phase3_mode": mode,
+                            "phase2_stride": stride,
+                            "r2_label": label,
                             "algorithm": "wrapped_ct" if mode == "wrapped" else "d1_kangaroo",
                             "wrapped_ops_bits": round(wrapped_bits, 2),
                             "span_bits": round(math.log2(max(span, 2)), 2),
@@ -127,15 +142,17 @@ def build_wrapped_slots(
 
 def manifest_summary(n: int, slots: list[dict[str, Any]]) -> dict[str, Any]:
     tr2, tc2, td2 = trailing_decomp()
+    modes = {s.get("phase3_mode") for s in slots}
+    algo = "d1_kangaroo" if modes == {"d1"} else "mixed"
     return {
         "puzzle": n,
-        "algorithm": "wrapped_ct",
+        "algorithm": algo,
         "count": len(slots),
         "fused_r2": fused_r2(n),
         "trailing": {"r2": tr2, "c2": tc2, "delta2": td2},
         "note": (
-            "Wrapped CT multi-target kangaroo (~2^25 ops/slot). "
-            "Do NOT use legacy export_ctheory_phase3.py D1 configs (~2^45)."
+            "Phase 2 Δ2 scan → Phase 3 per validated R1. "
+            "N≥130 uses GPU D1 kangaroo (~2^46 ops/slot)."
         ),
         "slots": slots,
     }

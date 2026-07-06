@@ -192,29 +192,22 @@ def phase2_delta2_kangaroo(
     *,
     max_steps: int = 2_000_000,
     seed: int = 0,
+    stride: int = 1,
 ) -> int:
-    """Phase 2: Δ2 estimate from cube-root + feasibility probes."""
+    """
+    Phase 2: first feasible Δ2 from puzzle-range scan.
+
+    Full interval scan (stride=1) is cheap integer math; EC kangaroo is Phase 3.
+    """
+    from .phase2 import enumerate_feasible_delta2
+
+    for delta2, _r1 in enumerate_feasible_delta2(r2, c2, k_lo, k_hi, stride=stride, max_results=1):
+        return delta2
+
     from .ctheory import estimate_delta2
 
-    base = r2**3 + c2 * r2**2
-    limit = r2 * r2
-    if limit <= 0:
-        return 0
-
-    def feasible(d2: int) -> bool:
-        if d2 < 0 or d2 >= limit:
-            return False
-        r1 = base + d2
-        r1c = r1**3
-        max_k = r1c + 2 * r1 * r1 + (r1 * r1 - 1)
-        return not (max_k < k_lo or r1c > k_hi)
-
-    guess = estimate_delta2(r2, c2, k_lo, k_hi)
-    for probe in (guess, 0, guess // 2, guess + limit // 4):
-        if feasible(probe):
-            return max(0, min(limit - 1, probe))
-
-    return max(0, min(limit - 1, guess))
+    limit = max(1, r2 * r2)
+    return max(0, min(limit - 1, estimate_delta2(r2, c2, k_lo, k_hi)))
 
 
 warmup_kangaroo()

@@ -25,6 +25,7 @@ from kangaroo_solver.ctheory import (
     CPU_D1_STEP_CAP,
     decompose_level1,
     decompose_level2,
+    decompose_level3,
     d1_kangaroo_budget,
     d1_kangaroo_required_ops,
     estimate_delta2,
@@ -34,6 +35,7 @@ from kangaroo_solver.ctheory import (
     r2_linreg,
     r2_pn_weighted,
     r2_search_window,
+    s3_deterministic,
 )
 from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
 from kangaroo_solver.research import (
@@ -250,6 +252,32 @@ def check_puzzle135() -> list[str]:
     return lines
 
 
+def check_phase2_s3() -> list[str]:
+    lines = ["## 9. Phase 2 + S3 level-3 validation", ""]
+    from kangaroo_solver.phase2 import feasible_delta2_interval
+    from kangaroo_solver.research import trailing_level3, research_r2_s3_anchors
+
+    s3, g3, d3, tr2 = trailing_level3()
+    lines.append(f"- TRAILING level-3: S3={s3} γ3={g3} δ3={d3} → R2={tr2}")
+    lines.append(f"- S3 formula N=135: **{s3_deterministic(135)}**")
+    anchors = research_r2_s3_anchors(135, full_bands=False)
+    lines.append(f"- S3 focus anchors: **{len(anchors)}** R2 values")
+    lines.append("")
+
+    p = get_puzzle(130)
+    if p and p.private_key:
+        k = int(p.private_key, 16)
+        r1, _, _ = decompose_level1(k)
+        r2, c2, d2 = decompose_level2(r1)
+        s3t, g3t, d3t = decompose_level3(r2)
+        iv = feasible_delta2_interval(r2, c2, p.range_min, p.range_max)
+        in_iv = iv and iv[0] <= d2 <= iv[1]
+        lines.append(f"- #130 true Δ2={d2:,} in feasible interval {iv}: **{in_iv}**")
+        lines.append(f"- #130 level-3: S3={s3t} γ3={g3t} δ3={d3t} (formula S3={s3_deterministic(130)})")
+    lines.append("")
+    return lines
+
+
 def check_high_n_tiers() -> list[str]:
     lines = ["## 7. High-N tier coverage (N≥105 only)", ""]
     tiers = [
@@ -368,6 +396,7 @@ def main() -> int:
         *check_gpu_cost(),
         *check_high_n_tiers(),
         *check_live_selftest(),
+        *check_phase2_s3(),
     ]
 
     if args.live:

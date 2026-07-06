@@ -2,9 +2,7 @@
 """
 Checkpointed C-Theory solver for puzzle #135.
 
-Phase 3 strategy per slot (auto-selected):
-  - N≥130 / large R1: direct D1 kangaroo on [0, R1²) (~2^44–46 ops) — GPU path
-  - Lower tiers: Wrapped CT multi-r (~2^25 ops)
+Pipeline: S3 R2 lattice → Phase 2 Δ2 scan → Phase 3 D1 kangaroo (GPU for N≥130).
 
 Usage:
   python3 solve_puzzle135.py --tier focus --workers 32

@@ -25,6 +25,7 @@ VERIFIED: list[dict[str, int | float]] = [
 
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
+G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 82-key backtest
 
 # DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
@@ -33,6 +34,41 @@ TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
 def s3_deterministic(n: int) -> int:
     """Phase 0: S3 = floor(2^((N-1)/27))."""
     return int(2 ** ((n - 1) / 27))
+
+
+def decompose_level3(r2: int) -> tuple[int, int, int]:
+    """R2 = S3³ + γ3·S3² + δ3."""
+    s3 = int_cbrt(r2)
+    while (s3 + 1) ** 3 <= r2:
+        s3 += 1
+    while s3**3 > r2:
+        s3 -= 1
+    s3_sq = s3 * s3
+    g3 = (r2 - s3**3) // s3_sq if s3 else 0
+    d3 = r2 - s3**3 - g3 * s3_sq
+    return s3, g3, d3
+
+
+def r2_from_level3(s3: int, g3: int, d3: int) -> int:
+    """Reconstruct R2 from level-3 components."""
+    return s3**3 + g3 * s3 * s3 + d3
+
+
+def iter_r2_s3_band(n: int, g3: int) -> Iterator[int]:
+    """All R2 in S3 level-3 band: R2 = S3³ + γ3·S3² + δ3, δ3 ∈ [0, S3²)."""
+    s3 = s3_deterministic(n)
+    s3_sq = s3 * s3
+    base = s3**3 + g3 * s3_sq
+    for d3 in range(s3_sq):
+        yield base + d3
+
+
+def r1_puzzle_feasible(r1: int, k_lo: int, k_hi: int) -> bool:
+    """True if ∃(C1,D1): k = R1³ + C1·R1² + D1 lies in [k_lo, k_hi]."""
+    if r1 < 1:
+        return False
+    r1c = r1**3
+    return not (r1c + 2 * r1 * r1 + (r1 * r1 - 1) < k_lo or r1c > k_hi)
 
 
 def decompose_level1(k: int) -> tuple[int, int, int]:
