@@ -1,0 +1,4321 @@
+{
+  "summary": {
+    "puzzles_total": 160,
+    "offline_hits": 160,
+    "addresses_with_txs": 160,
+    "addresses_deep_scanned": 160,
+    "op_return_total": 24,
+    "op_return_unique_payloads": 16,
+    "puzzle_pattern_hits": 0,
+    "errors": 0
+  },
+  "offline_hits": [
+    {
+      "puzzle": 1,
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH"
+        }
+      ]
+    },
+    {
+      "puzzle": 2,
+      "address": "1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb"
+        }
+      ]
+    },
+    {
+      "puzzle": 3,
+      "address": "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA"
+        }
+      ]
+    },
+    {
+      "puzzle": 4,
+      "address": "1EhqbyUMvvs7BfL8goY6qcPbD6YKfPqb7e",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1EhqbyUMvvs7BfL8goY6qcPbD6YKfPqb7e"
+        }
+      ]
+    },
+    {
+      "puzzle": 5,
+      "address": "1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k"
+        }
+      ]
+    },
+    {
+      "puzzle": 6,
+      "address": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8"
+        }
+      ]
+    },
+    {
+      "puzzle": 7,
+      "address": "1McVt1vMtCC7yn5b9wgX1833yCcLXzueeC",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1McVt1vMtCC7yn5b9wgX1833yCcLXzueeC"
+        }
+      ]
+    },
+    {
+      "puzzle": 8,
+      "address": "1M92tSqNmQLYw33fuBvjmeadirh1ysMBxK",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1M92tSqNmQLYw33fuBvjmeadirh1ysMBxK"
+        }
+      ]
+    },
+    {
+      "puzzle": 9,
+      "address": "1CQFwcjw1dwhtkVWBttNLDtqL7ivBonGPV",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CQFwcjw1dwhtkVWBttNLDtqL7ivBonGPV"
+        }
+      ]
+    },
+    {
+      "puzzle": 10,
+      "address": "1LeBZP5QCwwgXRtmVUvTVrraqPUokyLHqe",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1LeBZP5QCwwgXRtmVUvTVrraqPUokyLHqe"
+        }
+      ]
+    },
+    {
+      "puzzle": 11,
+      "address": "1PgQVLmst3Z314JrQn5TNiys8Hc38TcXJu",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PgQVLmst3Z314JrQn5TNiys8Hc38TcXJu"
+        }
+      ]
+    },
+    {
+      "puzzle": 12,
+      "address": "1DBaumZxUkM4qMQRt2LVWyFJq5kDtSZQot",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1DBaumZxUkM4qMQRt2LVWyFJq5kDtSZQot"
+        }
+      ]
+    },
+    {
+      "puzzle": 13,
+      "address": "1Pie8JkxBT6MGPz9Nvi3fsPkr2D8q3GBc1",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Pie8JkxBT6MGPz9Nvi3fsPkr2D8q3GBc1"
+        }
+      ]
+    },
+    {
+      "puzzle": 14,
+      "address": "1ErZWg5cFCe4Vw5BzgfzB74VNLaXEiEkhk",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1ErZWg5cFCe4Vw5BzgfzB74VNLaXEiEkhk"
+        }
+      ]
+    },
+    {
+      "puzzle": 15,
+      "address": "1QCbW9HWnwQWiQqVo5exhAnmfqKRrCRsvW",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1QCbW9HWnwQWiQqVo5exhAnmfqKRrCRsvW"
+        }
+      ]
+    },
+    {
+      "puzzle": 16,
+      "address": "1BDyrQ6WoF8VN3g9SAS1iKZcPzFfnDVieY",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1BDyrQ6WoF8VN3g9SAS1iKZcPzFfnDVieY"
+        }
+      ]
+    },
+    {
+      "puzzle": 17,
+      "address": "1HduPEXZRdG26SUT5Yk83mLkPyjnZuJ7Bm",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1HduPEXZRdG26SUT5Yk83mLkPyjnZuJ7Bm"
+        }
+      ]
+    },
+    {
+      "puzzle": 18,
+      "address": "1GnNTmTVLZiqQfLbAdp9DVdicEnB5GoERE",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1GnNTmTVLZiqQfLbAdp9DVdicEnB5GoERE"
+        }
+      ]
+    },
+    {
+      "puzzle": 19,
+      "address": "1NWmZRpHH4XSPwsW6dsS3nrNWfL1yrJj4w",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NWmZRpHH4XSPwsW6dsS3nrNWfL1yrJj4w"
+        }
+      ]
+    },
+    {
+      "puzzle": 20,
+      "address": "1HsMJxNiV7TLxmoF6uJNkydxPFDog4NQum",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1HsMJxNiV7TLxmoF6uJNkydxPFDog4NQum"
+        }
+      ]
+    },
+    {
+      "puzzle": 21,
+      "address": "14oFNXucftsHiUMY8uctg6N487riuyXs4h",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "14oFNXucftsHiUMY8uctg6N487riuyXs4h"
+        }
+      ]
+    },
+    {
+      "puzzle": 22,
+      "address": "1CfZWK1QTQE3eS9qn61dQjV89KDjZzfNcv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CfZWK1QTQE3eS9qn61dQjV89KDjZzfNcv"
+        }
+      ]
+    },
+    {
+      "puzzle": 23,
+      "address": "1L2GM8eE7mJWLdo3HZS6su1832NX2txaac",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1L2GM8eE7mJWLdo3HZS6su1832NX2txaac"
+        }
+      ]
+    },
+    {
+      "puzzle": 24,
+      "address": "1rSnXMr63jdCuegJFuidJqWxUPV7AtUf7",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1rSnXMr63jdCuegJFuidJqWxUPV7AtUf7"
+        }
+      ]
+    },
+    {
+      "puzzle": 25,
+      "address": "15JhYXn6Mx3oF4Y7PcTAv2wVVAuCFFQNiP",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15JhYXn6Mx3oF4Y7PcTAv2wVVAuCFFQNiP"
+        }
+      ]
+    },
+    {
+      "puzzle": 26,
+      "address": "1JVnST957hGztonaWK6FougdtjxzHzRMMg",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1JVnST957hGztonaWK6FougdtjxzHzRMMg"
+        }
+      ]
+    },
+    {
+      "puzzle": 27,
+      "address": "128z5d7nN7PkCuX5qoA4Ys6pmxUYnEy86k",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "128z5d7nN7PkCuX5qoA4Ys6pmxUYnEy86k"
+        }
+      ]
+    },
+    {
+      "puzzle": 28,
+      "address": "12jbtzBb54r97TCwW3G1gCFoumpckRAPdY",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "12jbtzBb54r97TCwW3G1gCFoumpckRAPdY"
+        }
+      ]
+    },
+    {
+      "puzzle": 29,
+      "address": "19EEC52krRUK1RkUAEZmQdjTyHT7Gp1TYT",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19EEC52krRUK1RkUAEZmQdjTyHT7Gp1TYT"
+        }
+      ]
+    },
+    {
+      "puzzle": 30,
+      "address": "1LHtnpd8nU5VHEMkG2TMYYNUjjLc992bps",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1LHtnpd8nU5VHEMkG2TMYYNUjjLc992bps"
+        }
+      ]
+    },
+    {
+      "puzzle": 31,
+      "address": "1LhE6sCTuGae42Axu1L1ZB7L96yi9irEBE",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1LhE6sCTuGae42Axu1L1ZB7L96yi9irEBE"
+        }
+      ]
+    },
+    {
+      "puzzle": 32,
+      "address": "1FRoHA9xewq7DjrZ1psWJVeTer8gHRqEvR",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1FRoHA9xewq7DjrZ1psWJVeTer8gHRqEvR"
+        }
+      ]
+    },
+    {
+      "puzzle": 33,
+      "address": "187swFMjz1G54ycVU56B7jZFHFTNVQFDiu",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "187swFMjz1G54ycVU56B7jZFHFTNVQFDiu"
+        }
+      ]
+    },
+    {
+      "puzzle": 34,
+      "address": "1PWABE7oUahG2AFFQhhvViQovnCr4rEv7Q",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PWABE7oUahG2AFFQhhvViQovnCr4rEv7Q"
+        }
+      ]
+    },
+    {
+      "puzzle": 35,
+      "address": "1PWCx5fovoEaoBowAvF5k91m2Xat9bMgwb",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PWCx5fovoEaoBowAvF5k91m2Xat9bMgwb"
+        }
+      ]
+    },
+    {
+      "puzzle": 36,
+      "address": "1Be2UF9NLfyLFbtm3TCbmuocc9N1Kduci1",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Be2UF9NLfyLFbtm3TCbmuocc9N1Kduci1"
+        }
+      ]
+    },
+    {
+      "puzzle": 37,
+      "address": "14iXhn8bGajVWegZHJ18vJLHhntcpL4dex",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "14iXhn8bGajVWegZHJ18vJLHhntcpL4dex"
+        }
+      ]
+    },
+    {
+      "puzzle": 38,
+      "address": "1HBtApAFA9B2YZw3G2YKSMCtb3dVnjuNe2",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1HBtApAFA9B2YZw3G2YKSMCtb3dVnjuNe2"
+        }
+      ]
+    },
+    {
+      "puzzle": 39,
+      "address": "122AJhKLEfkFBaGAd84pLp1kfE7xK3GdT8",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "122AJhKLEfkFBaGAd84pLp1kfE7xK3GdT8"
+        }
+      ]
+    },
+    {
+      "puzzle": 40,
+      "address": "1EeAxcprB2PpCnr34VfZdFrkUWuxyiNEFv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1EeAxcprB2PpCnr34VfZdFrkUWuxyiNEFv"
+        }
+      ]
+    },
+    {
+      "puzzle": 41,
+      "address": "1L5sU9qvJeuwQUdt4y1eiLmquFxKjtHr3E",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1L5sU9qvJeuwQUdt4y1eiLmquFxKjtHr3E"
+        }
+      ]
+    },
+    {
+      "puzzle": 42,
+      "address": "1E32GPWgDyeyQac4aJxm9HVoLrrEYPnM4N",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1E32GPWgDyeyQac4aJxm9HVoLrrEYPnM4N"
+        }
+      ]
+    },
+    {
+      "puzzle": 43,
+      "address": "1PiFuqGpG8yGM5v6rNHWS3TjsG6awgEGA1",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PiFuqGpG8yGM5v6rNHWS3TjsG6awgEGA1"
+        }
+      ]
+    },
+    {
+      "puzzle": 44,
+      "address": "1CkR2uS7LmFwc3T2jV8C1BhWb5mQaoxedF",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CkR2uS7LmFwc3T2jV8C1BhWb5mQaoxedF"
+        }
+      ]
+    },
+    {
+      "puzzle": 45,
+      "address": "1NtiLNGegHWE3Mp9g2JPkgx6wUg4TW7bbk",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NtiLNGegHWE3Mp9g2JPkgx6wUg4TW7bbk"
+        }
+      ]
+    },
+    {
+      "puzzle": 46,
+      "address": "1F3JRMWudBaj48EhwcHDdpeuy2jwACNxjP",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1F3JRMWudBaj48EhwcHDdpeuy2jwACNxjP"
+        }
+      ]
+    },
+    {
+      "puzzle": 47,
+      "address": "1Pd8VvT49sHKsmqrQiP61RsVwmXCZ6ay7Z",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Pd8VvT49sHKsmqrQiP61RsVwmXCZ6ay7Z"
+        }
+      ]
+    },
+    {
+      "puzzle": 48,
+      "address": "1DFYhaB2J9q1LLZJWKTnscPWos9VBqDHzv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1DFYhaB2J9q1LLZJWKTnscPWos9VBqDHzv"
+        }
+      ]
+    },
+    {
+      "puzzle": 49,
+      "address": "12CiUhYVTTH33w3SPUBqcpMoqnApAV4WCF",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "12CiUhYVTTH33w3SPUBqcpMoqnApAV4WCF"
+        }
+      ]
+    },
+    {
+      "puzzle": 50,
+      "address": "1MEzite4ReNuWaL5Ds17ePKt2dCxWEofwk",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1MEzite4ReNuWaL5Ds17ePKt2dCxWEofwk"
+        }
+      ]
+    },
+    {
+      "puzzle": 51,
+      "address": "1NpnQyZ7x24ud82b7WiRNvPm6N8bqGQnaS",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NpnQyZ7x24ud82b7WiRNvPm6N8bqGQnaS"
+        }
+      ]
+    },
+    {
+      "puzzle": 52,
+      "address": "15z9c9sVpu6fwNiK7dMAFgMYSK4GqsGZim",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15z9c9sVpu6fwNiK7dMAFgMYSK4GqsGZim"
+        }
+      ]
+    },
+    {
+      "puzzle": 53,
+      "address": "15K1YKJMiJ4fpesTVUcByoz334rHmknxmT",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15K1YKJMiJ4fpesTVUcByoz334rHmknxmT"
+        }
+      ]
+    },
+    {
+      "puzzle": 54,
+      "address": "1KYUv7nSvXx4642TKeuC2SNdTk326uUpFy",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1KYUv7nSvXx4642TKeuC2SNdTk326uUpFy"
+        }
+      ]
+    },
+    {
+      "puzzle": 55,
+      "address": "1LzhS3k3e9Ub8i2W1V8xQFdB8n2MYCHPCa",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1LzhS3k3e9Ub8i2W1V8xQFdB8n2MYCHPCa"
+        }
+      ]
+    },
+    {
+      "puzzle": 56,
+      "address": "17aPYR1m6pVAacXg1PTDDU7XafvK1dxvhi",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "17aPYR1m6pVAacXg1PTDDU7XafvK1dxvhi"
+        }
+      ]
+    },
+    {
+      "puzzle": 57,
+      "address": "15c9mPGLku1HuW9LRtBf4jcHVpBUt8txKz",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15c9mPGLku1HuW9LRtBf4jcHVpBUt8txKz"
+        }
+      ]
+    },
+    {
+      "puzzle": 58,
+      "address": "1Dn8NF8qDyyfHMktmuoQLGyjWmZXgvosXf",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Dn8NF8qDyyfHMktmuoQLGyjWmZXgvosXf"
+        }
+      ]
+    },
+    {
+      "puzzle": 59,
+      "address": "1HAX2n9Uruu9YDt4cqRgYcvtGvZj1rbUyt",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1HAX2n9Uruu9YDt4cqRgYcvtGvZj1rbUyt"
+        }
+      ]
+    },
+    {
+      "puzzle": 60,
+      "address": "1Kn5h2qpgw9mWE5jKpk8PP4qvvJ1QVy8su",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Kn5h2qpgw9mWE5jKpk8PP4qvvJ1QVy8su"
+        }
+      ]
+    },
+    {
+      "puzzle": 61,
+      "address": "1AVJKwzs9AskraJLGHAZPiaZcrpDr1U6AB",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1AVJKwzs9AskraJLGHAZPiaZcrpDr1U6AB"
+        }
+      ]
+    },
+    {
+      "puzzle": 62,
+      "address": "1Me6EfpwZK5kQziBwBfvLiHjaPGxCKLoJi",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Me6EfpwZK5kQziBwBfvLiHjaPGxCKLoJi"
+        }
+      ]
+    },
+    {
+      "puzzle": 63,
+      "address": "1NpYjtLira16LfGbGwZJ5JbDPh3ai9bjf4",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NpYjtLira16LfGbGwZJ5JbDPh3ai9bjf4"
+        }
+      ]
+    },
+    {
+      "puzzle": 64,
+      "address": "16jY7qLJnxb7CHZyqBP8qca9d51gAjyXQN",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "16jY7qLJnxb7CHZyqBP8qca9d51gAjyXQN"
+        }
+      ]
+    },
+    {
+      "puzzle": 65,
+      "address": "18ZMbwUFLMHoZBbfpCjUJQTCMCbktshgpe",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18ZMbwUFLMHoZBbfpCjUJQTCMCbktshgpe"
+        }
+      ]
+    },
+    {
+      "puzzle": 66,
+      "address": "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so"
+        }
+      ]
+    },
+    {
+      "puzzle": 67,
+      "address": "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9"
+        }
+      ]
+    },
+    {
+      "puzzle": 68,
+      "address": "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ"
+        }
+      ]
+    },
+    {
+      "puzzle": 69,
+      "address": "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG"
+        }
+      ]
+    },
+    {
+      "puzzle": 70,
+      "address": "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR"
+        }
+      ]
+    },
+    {
+      "puzzle": 71,
+      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU"
+        }
+      ]
+    },
+    {
+      "puzzle": 72,
+      "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR"
+        }
+      ]
+    },
+    {
+      "puzzle": 73,
+      "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4"
+        }
+      ]
+    },
+    {
+      "puzzle": 74,
+      "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv"
+        }
+      ]
+    },
+    {
+      "puzzle": 75,
+      "address": "1J36UjUByGroXcCvmj13U6uwaVv9caEeAt",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1J36UjUByGroXcCvmj13U6uwaVv9caEeAt"
+        }
+      ]
+    },
+    {
+      "puzzle": 76,
+      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF"
+        }
+      ]
+    },
+    {
+      "puzzle": 77,
+      "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE"
+        }
+      ]
+    },
+    {
+      "puzzle": 78,
+      "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb"
+        }
+      ]
+    },
+    {
+      "puzzle": 79,
+      "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8"
+        }
+      ]
+    },
+    {
+      "puzzle": 80,
+      "address": "1BCf6rHUW6m3iH2ptsvnjgLruAiPQQepLe",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1BCf6rHUW6m3iH2ptsvnjgLruAiPQQepLe"
+        }
+      ]
+    },
+    {
+      "puzzle": 81,
+      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ"
+        }
+      ]
+    },
+    {
+      "puzzle": 82,
+      "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC"
+        }
+      ]
+    },
+    {
+      "puzzle": 83,
+      "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2"
+        }
+      ]
+    },
+    {
+      "puzzle": 84,
+      "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D"
+        }
+      ]
+    },
+    {
+      "puzzle": 85,
+      "address": "1Kh22PvXERd2xpTQk3ur6pPEqFeckCJfAr",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Kh22PvXERd2xpTQk3ur6pPEqFeckCJfAr"
+        }
+      ]
+    },
+    {
+      "puzzle": 86,
+      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK"
+        }
+      ]
+    },
+    {
+      "puzzle": 87,
+      "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq"
+        }
+      ]
+    },
+    {
+      "puzzle": 88,
+      "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf"
+        }
+      ]
+    },
+    {
+      "puzzle": 89,
+      "address": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt"
+        }
+      ]
+    },
+    {
+      "puzzle": 90,
+      "address": "1L12FHH2FHjvTviyanuiFVfmzCy46RRATU",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1L12FHH2FHjvTviyanuiFVfmzCy46RRATU"
+        }
+      ]
+    },
+    {
+      "puzzle": 91,
+      "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74"
+        }
+      ]
+    },
+    {
+      "puzzle": 92,
+      "address": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5"
+        }
+      ]
+    },
+    {
+      "puzzle": 93,
+      "address": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad"
+        }
+      ]
+    },
+    {
+      "puzzle": 94,
+      "address": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL"
+        }
+      ]
+    },
+    {
+      "puzzle": 95,
+      "address": "19eVSDuizydXxhohGh8Ki9WY9KsHdSwoQC",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19eVSDuizydXxhohGh8Ki9WY9KsHdSwoQC"
+        }
+      ]
+    },
+    {
+      "puzzle": 96,
+      "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b"
+        }
+      ]
+    },
+    {
+      "puzzle": 97,
+      "address": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8"
+        }
+      ]
+    },
+    {
+      "puzzle": 98,
+      "address": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX"
+        }
+      ]
+    },
+    {
+      "puzzle": 99,
+      "address": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL"
+        }
+      ]
+    },
+    {
+      "puzzle": 100,
+      "address": "1KCgMv8fo2TPBpddVi9jqmMmcne9uSNJ5F",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1KCgMv8fo2TPBpddVi9jqmMmcne9uSNJ5F"
+        }
+      ]
+    },
+    {
+      "puzzle": 101,
+      "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n"
+        }
+      ]
+    },
+    {
+      "puzzle": 102,
+      "address": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX"
+        }
+      ]
+    },
+    {
+      "puzzle": 103,
+      "address": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf"
+        }
+      ]
+    },
+    {
+      "puzzle": 104,
+      "address": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu"
+        }
+      ]
+    },
+    {
+      "puzzle": 105,
+      "address": "1CMjscKB3QW7SDyQ4c3C3DEUHiHRhiZVib",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CMjscKB3QW7SDyQ4c3C3DEUHiHRhiZVib"
+        }
+      ]
+    },
+    {
+      "puzzle": 106,
+      "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB"
+        }
+      ]
+    },
+    {
+      "puzzle": 107,
+      "address": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc"
+        }
+      ]
+    },
+    {
+      "puzzle": 108,
+      "address": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao"
+        }
+      ]
+    },
+    {
+      "puzzle": 109,
+      "address": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL"
+        }
+      ]
+    },
+    {
+      "puzzle": 110,
+      "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg"
+        }
+      ]
+    },
+    {
+      "puzzle": 111,
+      "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3"
+        }
+      ]
+    },
+    {
+      "puzzle": 112,
+      "address": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos"
+        }
+      ]
+    },
+    {
+      "puzzle": 113,
+      "address": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4"
+        }
+      ]
+    },
+    {
+      "puzzle": 114,
+      "address": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy"
+        }
+      ]
+    },
+    {
+      "puzzle": 115,
+      "address": "1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv"
+        }
+      ]
+    },
+    {
+      "puzzle": 116,
+      "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV"
+        }
+      ]
+    },
+    {
+      "puzzle": 117,
+      "address": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z"
+        }
+      ]
+    },
+    {
+      "puzzle": 118,
+      "address": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6"
+        }
+      ]
+    },
+    {
+      "puzzle": 119,
+      "address": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7"
+        }
+      ]
+    },
+    {
+      "puzzle": 120,
+      "address": "17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT"
+        }
+      ]
+    },
+    {
+      "puzzle": 121,
+      "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh"
+        }
+      ]
+    },
+    {
+      "puzzle": 122,
+      "address": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx"
+        }
+      ]
+    },
+    {
+      "puzzle": 123,
+      "address": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut"
+        }
+      ]
+    },
+    {
+      "puzzle": 124,
+      "address": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N"
+        }
+      ]
+    },
+    {
+      "puzzle": 125,
+      "address": "1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5"
+        }
+      ]
+    },
+    {
+      "puzzle": 126,
+      "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz"
+        }
+      ]
+    },
+    {
+      "puzzle": 127,
+      "address": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4"
+        }
+      ]
+    },
+    {
+      "puzzle": 128,
+      "address": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj"
+        }
+      ]
+    },
+    {
+      "puzzle": 129,
+      "address": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz"
+        }
+      ]
+    },
+    {
+      "puzzle": 130,
+      "address": "1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua"
+        }
+      ]
+    },
+    {
+      "puzzle": 131,
+      "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy"
+        }
+      ]
+    },
+    {
+      "puzzle": 132,
+      "address": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R"
+        }
+      ]
+    },
+    {
+      "puzzle": 133,
+      "address": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD"
+        }
+      ]
+    },
+    {
+      "puzzle": 134,
+      "address": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3"
+        }
+      ]
+    },
+    {
+      "puzzle": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v"
+        }
+      ]
+    },
+    {
+      "puzzle": 136,
+      "address": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq"
+        }
+      ]
+    },
+    {
+      "puzzle": 137,
+      "address": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA"
+        }
+      ]
+    },
+    {
+      "puzzle": 138,
+      "address": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT"
+        }
+      ]
+    },
+    {
+      "puzzle": 139,
+      "address": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt"
+        }
+      ]
+    },
+    {
+      "puzzle": 140,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo"
+        }
+      ]
+    },
+    {
+      "puzzle": 141,
+      "address": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo"
+        }
+      ]
+    },
+    {
+      "puzzle": 142,
+      "address": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD"
+        }
+      ]
+    },
+    {
+      "puzzle": 143,
+      "address": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1"
+        }
+      ]
+    },
+    {
+      "puzzle": 144,
+      "address": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux"
+        }
+      ]
+    },
+    {
+      "puzzle": 145,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg"
+        }
+      ]
+    },
+    {
+      "puzzle": 146,
+      "address": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P"
+        }
+      ]
+    },
+    {
+      "puzzle": 147,
+      "address": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL"
+        }
+      ]
+    },
+    {
+      "puzzle": 148,
+      "address": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV"
+        }
+      ]
+    },
+    {
+      "puzzle": 149,
+      "address": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2"
+        }
+      ]
+    },
+    {
+      "puzzle": 150,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy"
+        }
+      ]
+    },
+    {
+      "puzzle": 151,
+      "address": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV"
+        }
+      ]
+    },
+    {
+      "puzzle": 152,
+      "address": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN"
+        }
+      ]
+    },
+    {
+      "puzzle": 153,
+      "address": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg"
+        }
+      ]
+    },
+    {
+      "puzzle": 154,
+      "address": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN"
+        }
+      ]
+    },
+    {
+      "puzzle": 155,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ"
+        }
+      ]
+    },
+    {
+      "puzzle": 156,
+      "address": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE"
+        }
+      ]
+    },
+    {
+      "puzzle": 157,
+      "address": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9"
+        }
+      ]
+    },
+    {
+      "puzzle": 158,
+      "address": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG"
+        }
+      ]
+    },
+    {
+      "puzzle": 159,
+      "address": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5"
+        }
+      ]
+    },
+    {
+      "puzzle": 160,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "hits": [
+        {
+          "field": "address",
+          "readable_ascii": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv"
+        }
+      ]
+    }
+  ],
+  "onchain_stats": [
+    {
+      "puzzle": 1,
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "tx_count": 195,
+      "funded": 99,
+      "spent": 99,
+      "balance": 0
+    },
+    {
+      "puzzle": 2,
+      "address": "1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb",
+      "tx_count": 12,
+      "funded": 6,
+      "spent": 6,
+      "balance": 0
+    },
+    {
+      "puzzle": 3,
+      "address": "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 4,
+      "address": "1EhqbyUMvvs7BfL8goY6qcPbD6YKfPqb7e",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 5,
+      "address": "1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 6,
+      "address": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8",
+      "tx_count": 6,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 7,
+      "address": "1McVt1vMtCC7yn5b9wgX1833yCcLXzueeC",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 8,
+      "address": "1M92tSqNmQLYw33fuBvjmeadirh1ysMBxK",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 9,
+      "address": "1CQFwcjw1dwhtkVWBttNLDtqL7ivBonGPV",
+      "tx_count": 6,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 10,
+      "address": "1LeBZP5QCwwgXRtmVUvTVrraqPUokyLHqe",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 11,
+      "address": "1PgQVLmst3Z314JrQn5TNiys8Hc38TcXJu",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 12,
+      "address": "1DBaumZxUkM4qMQRt2LVWyFJq5kDtSZQot",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 13,
+      "address": "1Pie8JkxBT6MGPz9Nvi3fsPkr2D8q3GBc1",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 14,
+      "address": "1ErZWg5cFCe4Vw5BzgfzB74VNLaXEiEkhk",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 15,
+      "address": "1QCbW9HWnwQWiQqVo5exhAnmfqKRrCRsvW",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 16,
+      "address": "1BDyrQ6WoF8VN3g9SAS1iKZcPzFfnDVieY",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 17,
+      "address": "1HduPEXZRdG26SUT5Yk83mLkPyjnZuJ7Bm",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 18,
+      "address": "1GnNTmTVLZiqQfLbAdp9DVdicEnB5GoERE",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 19,
+      "address": "1NWmZRpHH4XSPwsW6dsS3nrNWfL1yrJj4w",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 20,
+      "address": "1HsMJxNiV7TLxmoF6uJNkydxPFDog4NQum",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 21,
+      "address": "14oFNXucftsHiUMY8uctg6N487riuyXs4h",
+      "tx_count": 8,
+      "funded": 4,
+      "spent": 4,
+      "balance": 0
+    },
+    {
+      "puzzle": 22,
+      "address": "1CfZWK1QTQE3eS9qn61dQjV89KDjZzfNcv",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 23,
+      "address": "1L2GM8eE7mJWLdo3HZS6su1832NX2txaac",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 24,
+      "address": "1rSnXMr63jdCuegJFuidJqWxUPV7AtUf7",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 25,
+      "address": "15JhYXn6Mx3oF4Y7PcTAv2wVVAuCFFQNiP",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 26,
+      "address": "1JVnST957hGztonaWK6FougdtjxzHzRMMg",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 27,
+      "address": "128z5d7nN7PkCuX5qoA4Ys6pmxUYnEy86k",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 28,
+      "address": "12jbtzBb54r97TCwW3G1gCFoumpckRAPdY",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 29,
+      "address": "19EEC52krRUK1RkUAEZmQdjTyHT7Gp1TYT",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 30,
+      "address": "1LHtnpd8nU5VHEMkG2TMYYNUjjLc992bps",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 31,
+      "address": "1LhE6sCTuGae42Axu1L1ZB7L96yi9irEBE",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 32,
+      "address": "1FRoHA9xewq7DjrZ1psWJVeTer8gHRqEvR",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 33,
+      "address": "187swFMjz1G54ycVU56B7jZFHFTNVQFDiu",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 34,
+      "address": "1PWABE7oUahG2AFFQhhvViQovnCr4rEv7Q",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 35,
+      "address": "1PWCx5fovoEaoBowAvF5k91m2Xat9bMgwb",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 36,
+      "address": "1Be2UF9NLfyLFbtm3TCbmuocc9N1Kduci1",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 37,
+      "address": "14iXhn8bGajVWegZHJ18vJLHhntcpL4dex",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 38,
+      "address": "1HBtApAFA9B2YZw3G2YKSMCtb3dVnjuNe2",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 39,
+      "address": "122AJhKLEfkFBaGAd84pLp1kfE7xK3GdT8",
+      "tx_count": 6,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 40,
+      "address": "1EeAxcprB2PpCnr34VfZdFrkUWuxyiNEFv",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 41,
+      "address": "1L5sU9qvJeuwQUdt4y1eiLmquFxKjtHr3E",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 42,
+      "address": "1E32GPWgDyeyQac4aJxm9HVoLrrEYPnM4N",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 43,
+      "address": "1PiFuqGpG8yGM5v6rNHWS3TjsG6awgEGA1",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 44,
+      "address": "1CkR2uS7LmFwc3T2jV8C1BhWb5mQaoxedF",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 45,
+      "address": "1NtiLNGegHWE3Mp9g2JPkgx6wUg4TW7bbk",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 46,
+      "address": "1F3JRMWudBaj48EhwcHDdpeuy2jwACNxjP",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 47,
+      "address": "1Pd8VvT49sHKsmqrQiP61RsVwmXCZ6ay7Z",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 48,
+      "address": "1DFYhaB2J9q1LLZJWKTnscPWos9VBqDHzv",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 49,
+      "address": "12CiUhYVTTH33w3SPUBqcpMoqnApAV4WCF",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 50,
+      "address": "1MEzite4ReNuWaL5Ds17ePKt2dCxWEofwk",
+      "tx_count": 4,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 51,
+      "address": "1NpnQyZ7x24ud82b7WiRNvPm6N8bqGQnaS",
+      "tx_count": 3,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 52,
+      "address": "15z9c9sVpu6fwNiK7dMAFgMYSK4GqsGZim",
+      "tx_count": 2,
+      "funded": 1,
+      "spent": 1,
+      "balance": 0
+    },
+    {
+      "puzzle": 53,
+      "address": "15K1YKJMiJ4fpesTVUcByoz334rHmknxmT",
+      "tx_count": 3,
+      "funded": 2,
+      "spent": 2,
+      "balance": 0
+    },
+    {
+      "puzzle": 54,
+      "address": "1KYUv7nSvXx4642TKeuC2SNdTk326uUpFy",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 55,
+      "address": "1LzhS3k3e9Ub8i2W1V8xQFdB8n2MYCHPCa",
+      "tx_count": 6,
+      "funded": 4,
+      "spent": 4,
+      "balance": 0
+    },
+    {
+      "puzzle": 56,
+      "address": "17aPYR1m6pVAacXg1PTDDU7XafvK1dxvhi",
+      "tx_count": 14,
+      "funded": 13,
+      "spent": 13,
+      "balance": 0
+    },
+    {
+      "puzzle": 57,
+      "address": "15c9mPGLku1HuW9LRtBf4jcHVpBUt8txKz",
+      "tx_count": 10,
+      "funded": 9,
+      "spent": 9,
+      "balance": 0
+    },
+    {
+      "puzzle": 58,
+      "address": "1Dn8NF8qDyyfHMktmuoQLGyjWmZXgvosXf",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 59,
+      "address": "1HAX2n9Uruu9YDt4cqRgYcvtGvZj1rbUyt",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 60,
+      "address": "1Kn5h2qpgw9mWE5jKpk8PP4qvvJ1QVy8su",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 61,
+      "address": "1AVJKwzs9AskraJLGHAZPiaZcrpDr1U6AB",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 62,
+      "address": "1Me6EfpwZK5kQziBwBfvLiHjaPGxCKLoJi",
+      "tx_count": 7,
+      "funded": 6,
+      "spent": 6,
+      "balance": 0
+    },
+    {
+      "puzzle": 63,
+      "address": "1NpYjtLira16LfGbGwZJ5JbDPh3ai9bjf4",
+      "tx_count": 10,
+      "funded": 7,
+      "spent": 7,
+      "balance": 0
+    },
+    {
+      "puzzle": 64,
+      "address": "16jY7qLJnxb7CHZyqBP8qca9d51gAjyXQN",
+      "tx_count": 17,
+      "funded": 15,
+      "spent": 15,
+      "balance": 0
+    },
+    {
+      "puzzle": 65,
+      "address": "18ZMbwUFLMHoZBbfpCjUJQTCMCbktshgpe",
+      "tx_count": 11,
+      "funded": 6,
+      "spent": 6,
+      "balance": 0
+    },
+    {
+      "puzzle": 66,
+      "address": "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
+      "tx_count": 50,
+      "funded": 41,
+      "spent": 41,
+      "balance": 0
+    },
+    {
+      "puzzle": 67,
+      "address": "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
+      "tx_count": 13,
+      "funded": 14,
+      "spent": 14,
+      "balance": 0
+    },
+    {
+      "puzzle": 68,
+      "address": "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ",
+      "tx_count": 27,
+      "funded": 23,
+      "spent": 23,
+      "balance": 0
+    },
+    {
+      "puzzle": 69,
+      "address": "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG",
+      "tx_count": 26,
+      "funded": 17,
+      "spent": 17,
+      "balance": 0
+    },
+    {
+      "puzzle": 70,
+      "address": "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR",
+      "tx_count": 7,
+      "funded": 4,
+      "spent": 4,
+      "balance": 0
+    },
+    {
+      "puzzle": 71,
+      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "tx_count": 34,
+      "funded": 34,
+      "spent": 0,
+      "balance": 710153872
+    },
+    {
+      "puzzle": 72,
+      "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+      "tx_count": 6,
+      "funded": 6,
+      "spent": 0,
+      "balance": 720014379
+    },
+    {
+      "puzzle": 73,
+      "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+      "tx_count": 6,
+      "funded": 6,
+      "spent": 0,
+      "balance": 730013849
+    },
+    {
+      "puzzle": 74,
+      "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+      "tx_count": 6,
+      "funded": 6,
+      "spent": 0,
+      "balance": 740004977
+    },
+    {
+      "puzzle": 75,
+      "address": "1J36UjUByGroXcCvmj13U6uwaVv9caEeAt",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 76,
+      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 760000000
+    },
+    {
+      "puzzle": 77,
+      "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+      "tx_count": 5,
+      "funded": 5,
+      "spent": 0,
+      "balance": 770002426
+    },
+    {
+      "puzzle": 78,
+      "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 780000000
+    },
+    {
+      "puzzle": 79,
+      "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 790000000
+    },
+    {
+      "puzzle": 80,
+      "address": "1BCf6rHUW6m3iH2ptsvnjgLruAiPQQepLe",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 81,
+      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 810001500
+    },
+    {
+      "puzzle": 82,
+      "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 820000000
+    },
+    {
+      "puzzle": 83,
+      "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+      "tx_count": 5,
+      "funded": 5,
+      "spent": 0,
+      "balance": 830002046
+    },
+    {
+      "puzzle": 84,
+      "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 840001500
+    },
+    {
+      "puzzle": 85,
+      "address": "1Kh22PvXERd2xpTQk3ur6pPEqFeckCJfAr",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 86,
+      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 860000000
+    },
+    {
+      "puzzle": 87,
+      "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 870000000
+    },
+    {
+      "puzzle": 88,
+      "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 880000000
+    },
+    {
+      "puzzle": 89,
+      "address": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 890000000
+    },
+    {
+      "puzzle": 90,
+      "address": "1L12FHH2FHjvTviyanuiFVfmzCy46RRATU",
+      "tx_count": 7,
+      "funded": 4,
+      "spent": 4,
+      "balance": 0
+    },
+    {
+      "puzzle": 91,
+      "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 910000000
+    },
+    {
+      "puzzle": 92,
+      "address": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 920000000
+    },
+    {
+      "puzzle": 93,
+      "address": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 930000000
+    },
+    {
+      "puzzle": 94,
+      "address": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 940000000
+    },
+    {
+      "puzzle": 95,
+      "address": "19eVSDuizydXxhohGh8Ki9WY9KsHdSwoQC",
+      "tx_count": 7,
+      "funded": 4,
+      "spent": 4,
+      "balance": 0
+    },
+    {
+      "puzzle": 96,
+      "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 960000600
+    },
+    {
+      "puzzle": 97,
+      "address": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 970002613
+    },
+    {
+      "puzzle": 98,
+      "address": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 980000000
+    },
+    {
+      "puzzle": 99,
+      "address": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL",
+      "tx_count": 7,
+      "funded": 7,
+      "spent": 0,
+      "balance": 991257338
+    },
+    {
+      "puzzle": 100,
+      "address": "1KCgMv8fo2TPBpddVi9jqmMmcne9uSNJ5F",
+      "tx_count": 9,
+      "funded": 5,
+      "spent": 5,
+      "balance": 0
+    },
+    {
+      "puzzle": 101,
+      "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1010000000
+    },
+    {
+      "puzzle": 102,
+      "address": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1020000000
+    },
+    {
+      "puzzle": 103,
+      "address": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1030000000
+    },
+    {
+      "puzzle": 104,
+      "address": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu",
+      "tx_count": 5,
+      "funded": 5,
+      "spent": 0,
+      "balance": 1040001600
+    },
+    {
+      "puzzle": 105,
+      "address": "1CMjscKB3QW7SDyQ4c3C3DEUHiHRhiZVib",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 106,
+      "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1060000000
+    },
+    {
+      "puzzle": 107,
+      "address": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1070000000
+    },
+    {
+      "puzzle": 108,
+      "address": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1080000000
+    },
+    {
+      "puzzle": 109,
+      "address": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1090010500
+    },
+    {
+      "puzzle": 110,
+      "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "tx_count": 11,
+      "funded": 8,
+      "spent": 8,
+      "balance": 0
+    },
+    {
+      "puzzle": 111,
+      "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1110010000
+    },
+    {
+      "puzzle": 112,
+      "address": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1120000000
+    },
+    {
+      "puzzle": 113,
+      "address": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1130000000
+    },
+    {
+      "puzzle": 114,
+      "address": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1140000000
+    },
+    {
+      "puzzle": 115,
+      "address": "1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv",
+      "tx_count": 9,
+      "funded": 5,
+      "spent": 5,
+      "balance": 0
+    },
+    {
+      "puzzle": 116,
+      "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1160001210
+    },
+    {
+      "puzzle": 117,
+      "address": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1170000000
+    },
+    {
+      "puzzle": 118,
+      "address": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1180000661
+    },
+    {
+      "puzzle": 119,
+      "address": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1190000000
+    },
+    {
+      "puzzle": 120,
+      "address": "17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT",
+      "tx_count": 5,
+      "funded": 3,
+      "spent": 3,
+      "balance": 0
+    },
+    {
+      "puzzle": 121,
+      "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1210000000
+    },
+    {
+      "puzzle": 122,
+      "address": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1220000000
+    },
+    {
+      "puzzle": 123,
+      "address": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1230000000
+    },
+    {
+      "puzzle": 124,
+      "address": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1240000000
+    },
+    {
+      "puzzle": 125,
+      "address": "1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5",
+      "tx_count": 8,
+      "funded": 7,
+      "spent": 7,
+      "balance": 0
+    },
+    {
+      "puzzle": 126,
+      "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1260000000
+    },
+    {
+      "puzzle": 127,
+      "address": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1270000000
+    },
+    {
+      "puzzle": 128,
+      "address": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1280000000
+    },
+    {
+      "puzzle": 129,
+      "address": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1290000000
+    },
+    {
+      "puzzle": 130,
+      "address": "1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua",
+      "tx_count": 15,
+      "funded": 11,
+      "spent": 11,
+      "balance": 0
+    },
+    {
+      "puzzle": 131,
+      "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1310000000
+    },
+    {
+      "puzzle": 132,
+      "address": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1320000000
+    },
+    {
+      "puzzle": 133,
+      "address": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1330000000
+    },
+    {
+      "puzzle": 134,
+      "address": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1340000000
+    },
+    {
+      "puzzle": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "tx_count": 8,
+      "funded": 7,
+      "spent": 1,
+      "balance": 1350003408
+    },
+    {
+      "puzzle": 136,
+      "address": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1360000000
+    },
+    {
+      "puzzle": 137,
+      "address": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1370000000
+    },
+    {
+      "puzzle": 138,
+      "address": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1380000000
+    },
+    {
+      "puzzle": 139,
+      "address": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1390000000
+    },
+    {
+      "puzzle": 140,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "tx_count": 7,
+      "funded": 6,
+      "spent": 1,
+      "balance": 1400001600
+    },
+    {
+      "puzzle": 141,
+      "address": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo",
+      "tx_count": 5,
+      "funded": 5,
+      "spent": 0,
+      "balance": 1410014846
+    },
+    {
+      "puzzle": 142,
+      "address": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1420000000
+    },
+    {
+      "puzzle": 143,
+      "address": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1430000000
+    },
+    {
+      "puzzle": 144,
+      "address": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1440000000
+    },
+    {
+      "puzzle": 145,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "tx_count": 6,
+      "funded": 5,
+      "spent": 1,
+      "balance": 1450000600
+    },
+    {
+      "puzzle": 146,
+      "address": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1460000000
+    },
+    {
+      "puzzle": 147,
+      "address": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1470000000
+    },
+    {
+      "puzzle": 148,
+      "address": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV",
+      "tx_count": 3,
+      "funded": 3,
+      "spent": 0,
+      "balance": 1480000000
+    },
+    {
+      "puzzle": 149,
+      "address": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1490001000
+    },
+    {
+      "puzzle": 150,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "tx_count": 7,
+      "funded": 6,
+      "spent": 1,
+      "balance": 1500001600
+    },
+    {
+      "puzzle": 151,
+      "address": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1510001000
+    },
+    {
+      "puzzle": 152,
+      "address": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1520001000
+    },
+    {
+      "puzzle": 153,
+      "address": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1530001000
+    },
+    {
+      "puzzle": 154,
+      "address": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1540001000
+    },
+    {
+      "puzzle": 155,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "tx_count": 8,
+      "funded": 7,
+      "spent": 1,
+      "balance": 1550011600
+    },
+    {
+      "puzzle": 156,
+      "address": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1560001000
+    },
+    {
+      "puzzle": 157,
+      "address": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1570001000
+    },
+    {
+      "puzzle": 158,
+      "address": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG",
+      "tx_count": 4,
+      "funded": 4,
+      "spent": 0,
+      "balance": 1580001000
+    },
+    {
+      "puzzle": 159,
+      "address": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5",
+      "tx_count": 6,
+      "funded": 6,
+      "spent": 0,
+      "balance": 1590002600
+    },
+    {
+      "puzzle": 160,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "tx_count": 14,
+      "funded": 13,
+      "spent": 1,
+      "balance": 1600119082
+    }
+  ],
+  "chain_scans": [
+    {
+      "puzzle": 5,
+      "address": "1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 7,
+      "address": "1McVt1vMtCC7yn5b9wgX1833yCcLXzueeC",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 8,
+      "address": "1M92tSqNmQLYw33fuBvjmeadirh1ysMBxK",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 11,
+      "address": "1PgQVLmst3Z314JrQn5TNiys8Hc38TcXJu",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 14,
+      "address": "1ErZWg5cFCe4Vw5BzgfzB74VNLaXEiEkhk",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 15,
+      "address": "1QCbW9HWnwQWiQqVo5exhAnmfqKRrCRsvW",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 17,
+      "address": "1HduPEXZRdG26SUT5Yk83mLkPyjnZuJ7Bm",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 18,
+      "address": "1GnNTmTVLZiqQfLbAdp9DVdicEnB5GoERE",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 19,
+      "address": "1NWmZRpHH4XSPwsW6dsS3nrNWfL1yrJj4w",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 22,
+      "address": "1CfZWK1QTQE3eS9qn61dQjV89KDjZzfNcv",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 23,
+      "address": "1L2GM8eE7mJWLdo3HZS6su1832NX2txaac",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 24,
+      "address": "1rSnXMr63jdCuegJFuidJqWxUPV7AtUf7",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 25,
+      "address": "15JhYXn6Mx3oF4Y7PcTAv2wVVAuCFFQNiP",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 26,
+      "address": "1JVnST957hGztonaWK6FougdtjxzHzRMMg",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 27,
+      "address": "128z5d7nN7PkCuX5qoA4Ys6pmxUYnEy86k",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 28,
+      "address": "12jbtzBb54r97TCwW3G1gCFoumpckRAPdY",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 29,
+      "address": "19EEC52krRUK1RkUAEZmQdjTyHT7Gp1TYT",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 31,
+      "address": "1LhE6sCTuGae42Axu1L1ZB7L96yi9irEBE",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 32,
+      "address": "1FRoHA9xewq7DjrZ1psWJVeTer8gHRqEvR",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 33,
+      "address": "187swFMjz1G54ycVU56B7jZFHFTNVQFDiu",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 34,
+      "address": "1PWABE7oUahG2AFFQhhvViQovnCr4rEv7Q",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 35,
+      "address": "1PWCx5fovoEaoBowAvF5k91m2Xat9bMgwb",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 36,
+      "address": "1Be2UF9NLfyLFbtm3TCbmuocc9N1Kduci1",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 37,
+      "address": "14iXhn8bGajVWegZHJ18vJLHhntcpL4dex",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 38,
+      "address": "1HBtApAFA9B2YZw3G2YKSMCtb3dVnjuNe2",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 40,
+      "address": "1EeAxcprB2PpCnr34VfZdFrkUWuxyiNEFv",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 41,
+      "address": "1L5sU9qvJeuwQUdt4y1eiLmquFxKjtHr3E",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 42,
+      "address": "1E32GPWgDyeyQac4aJxm9HVoLrrEYPnM4N",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 43,
+      "address": "1PiFuqGpG8yGM5v6rNHWS3TjsG6awgEGA1",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 44,
+      "address": "1CkR2uS7LmFwc3T2jV8C1BhWb5mQaoxedF",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 45,
+      "address": "1NtiLNGegHWE3Mp9g2JPkgx6wUg4TW7bbk",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 46,
+      "address": "1F3JRMWudBaj48EhwcHDdpeuy2jwACNxjP",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 48,
+      "address": "1DFYhaB2J9q1LLZJWKTnscPWos9VBqDHzv",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 49,
+      "address": "12CiUhYVTTH33w3SPUBqcpMoqnApAV4WCF",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 52,
+      "address": "15z9c9sVpu6fwNiK7dMAFgMYSK4GqsGZim",
+      "txs_scanned": 2,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 51,
+      "address": "1NpnQyZ7x24ud82b7WiRNvPm6N8bqGQnaS",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 53,
+      "address": "15K1YKJMiJ4fpesTVUcByoz334rHmknxmT",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 76,
+      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 78,
+      "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 79,
+      "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 82,
+      "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 86,
+      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 87,
+      "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 88,
+      "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 89,
+      "address": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 91,
+      "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 92,
+      "address": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 93,
+      "address": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 94,
+      "address": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 98,
+      "address": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 101,
+      "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 102,
+      "address": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 103,
+      "address": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 106,
+      "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 107,
+      "address": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 108,
+      "address": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 112,
+      "address": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 113,
+      "address": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 114,
+      "address": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 117,
+      "address": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 119,
+      "address": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 121,
+      "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 122,
+      "address": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 123,
+      "address": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 124,
+      "address": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 126,
+      "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 127,
+      "address": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 128,
+      "address": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 129,
+      "address": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 131,
+      "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 132,
+      "address": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 133,
+      "address": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 134,
+      "address": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 136,
+      "address": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 137,
+      "address": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 138,
+      "address": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 139,
+      "address": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 142,
+      "address": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 143,
+      "address": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 144,
+      "address": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 146,
+      "address": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 147,
+      "address": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 148,
+      "address": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV",
+      "txs_scanned": 3,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 3,
+      "address": "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 4,
+      "address": "1EhqbyUMvvs7BfL8goY6qcPbD6YKfPqb7e",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 10,
+      "address": "1LeBZP5QCwwgXRtmVUvTVrraqPUokyLHqe",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 12,
+      "address": "1DBaumZxUkM4qMQRt2LVWyFJq5kDtSZQot",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 13,
+      "address": "1Pie8JkxBT6MGPz9Nvi3fsPkr2D8q3GBc1",
+      "txs_scanned": 4,
+      "op_returns": [
+        {
+          "txid": "c0d4ea377133549103ece0b26f4e4091521e9b909c53f1367a154400dfbe12dc",
+          "vout": 0,
+          "payload_hex": "234672656553616d6f75726169",
+          "len": 13,
+          "text": "#FreeSamourai"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 16,
+      "address": "1BDyrQ6WoF8VN3g9SAS1iKZcPzFfnDVieY",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 20,
+      "address": "1HsMJxNiV7TLxmoF6uJNkydxPFDog4NQum",
+      "txs_scanned": 4,
+      "op_returns": [
+        {
+          "txid": "1516d2809ff712cd13706c218ba45d1ef4b046782db6a28d7f21426caafbca44",
+          "vout": 0,
+          "payload_hex": "234672656553616d6f75726169",
+          "len": 13,
+          "text": "#FreeSamourai"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 30,
+      "address": "1LHtnpd8nU5VHEMkG2TMYYNUjjLc992bps",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 47,
+      "address": "1Pd8VvT49sHKsmqrQiP61RsVwmXCZ6ay7Z",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 50,
+      "address": "1MEzite4ReNuWaL5Ds17ePKt2dCxWEofwk",
+      "txs_scanned": 4,
+      "op_returns": [
+        {
+          "txid": "ed53ace1d284e1b9c5b2058fd296ee7d5be43efd6ce87d0a03adfe039c171e28",
+          "vout": 0,
+          "payload_hex": "557365206274636b657967656e2e636f6d20666f72206b65792076697375616c697a6174696f6e21",
+          "len": 40,
+          "text": "Use btckeygen.com for key visualization!"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 81,
+      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 84,
+      "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 96,
+      "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 97,
+      "address": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 109,
+      "address": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 111,
+      "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 116,
+      "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 118,
+      "address": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 149,
+      "address": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 151,
+      "address": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 152,
+      "address": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 153,
+      "address": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 154,
+      "address": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 156,
+      "address": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 157,
+      "address": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 158,
+      "address": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG",
+      "txs_scanned": 4,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 54,
+      "address": "1KYUv7nSvXx4642TKeuC2SNdTk326uUpFy",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 58,
+      "address": "1Dn8NF8qDyyfHMktmuoQLGyjWmZXgvosXf",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 59,
+      "address": "1HAX2n9Uruu9YDt4cqRgYcvtGvZj1rbUyt",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 60,
+      "address": "1Kn5h2qpgw9mWE5jKpk8PP4qvvJ1QVy8su",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 61,
+      "address": "1AVJKwzs9AskraJLGHAZPiaZcrpDr1U6AB",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 75,
+      "address": "1J36UjUByGroXcCvmj13U6uwaVv9caEeAt",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 77,
+      "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 80,
+      "address": "1BCf6rHUW6m3iH2ptsvnjgLruAiPQQepLe",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 83,
+      "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 85,
+      "address": "1Kh22PvXERd2xpTQk3ur6pPEqFeckCJfAr",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 104,
+      "address": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 105,
+      "address": "1CMjscKB3QW7SDyQ4c3C3DEUHiHRhiZVib",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 120,
+      "address": "17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 141,
+      "address": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo",
+      "txs_scanned": 5,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 6,
+      "address": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8",
+      "txs_scanned": 6,
+      "op_returns": [
+        {
+          "txid": "ab571acb61ec96a4759da551ae37a1fe5accbd353dfca3e1a57cb254e5e0e790",
+          "vout": 0,
+          "payload_hex": "5b7e48617070792048616c6c6f7765656e20323031397e5d2055736520776f7264733a2068747470733a2f2f7777772e796f75747562652e636f6d2f77617463683f763d5632494d434344537a5834",
+          "len": 79,
+          "text": "[~Happy Halloween 2019~] Use words: https://www.youtube.com/watch?v=V2IMCCDSzX4"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 9,
+      "address": "1CQFwcjw1dwhtkVWBttNLDtqL7ivBonGPV",
+      "txs_scanned": 6,
+      "op_returns": [
+        {
+          "txid": "7e7103a6b2e720ed69353ca9bef3fdbfbb3218bb8c062e04ac2c356e1c99e260",
+          "vout": 0,
+          "payload_hex": "426974636f696e43617463686572",
+          "len": 14,
+          "text": "BitcoinCatcher"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 39,
+      "address": "122AJhKLEfkFBaGAd84pLp1kfE7xK3GdT8",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 55,
+      "address": "1LzhS3k3e9Ub8i2W1V8xQFdB8n2MYCHPCa",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 72,
+      "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 73,
+      "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 74,
+      "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 145,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 159,
+      "address": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5",
+      "txs_scanned": 6,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 62,
+      "address": "1Me6EfpwZK5kQziBwBfvLiHjaPGxCKLoJi",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 70,
+      "address": "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 90,
+      "address": "1L12FHH2FHjvTviyanuiFVfmzCy46RRATU",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 95,
+      "address": "19eVSDuizydXxhohGh8Ki9WY9KsHdSwoQC",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 99,
+      "address": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 140,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 150,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "txs_scanned": 7,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 21,
+      "address": "14oFNXucftsHiUMY8uctg6N487riuyXs4h",
+      "txs_scanned": 8,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 125,
+      "address": "1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5",
+      "txs_scanned": 8,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "txs_scanned": 8,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 155,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "txs_scanned": 8,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 100,
+      "address": "1KCgMv8fo2TPBpddVi9jqmMmcne9uSNJ5F",
+      "txs_scanned": 9,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 115,
+      "address": "1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv",
+      "txs_scanned": 9,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 57,
+      "address": "15c9mPGLku1HuW9LRtBf4jcHVpBUt8txKz",
+      "txs_scanned": 10,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 63,
+      "address": "1NpYjtLira16LfGbGwZJ5JbDPh3ai9bjf4",
+      "txs_scanned": 10,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 65,
+      "address": "18ZMbwUFLMHoZBbfpCjUJQTCMCbktshgpe",
+      "txs_scanned": 11,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 110,
+      "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "txs_scanned": 11,
+      "op_returns": [
+        {
+          "txid": "b0a92ea5ae2a58bdf7c6252edc10e6a5a0f1cc4a05455792e4984ca84d2607f4",
+          "vout": 0,
+          "payload_hex": "3c3c3c20476f6f64206c75636b20746f206576657279626f64792072656164696e672074686973203e3e3e",
+          "len": 43,
+          "text": "<<< Good luck to everybody reading this >>>"
+        },
+        {
+          "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+          "vout": 0,
+          "payload_hex": "5075626c6963206b65792061732070726976617465206b6579207472616365205b585d",
+          "len": 35,
+          "text": "Public key as private key trace [X]"
+        },
+        {
+          "txid": "ed53ace1d284e1b9c5b2058fd296ee7d5be43efd6ce87d0a03adfe039c171e28",
+          "vout": 0,
+          "payload_hex": "557365206274636b657967656e2e636f6d20666f72206b65792076697375616c697a6174696f6e21",
+          "len": 40,
+          "text": "Use btckeygen.com for key visualization!"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 2,
+      "address": "1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb",
+      "txs_scanned": 12,
+      "op_returns": [
+        {
+          "txid": "55571ca5e1f86c11a5ec5837aa1edf4262042b4b18379373585047ce8f8938cf",
+          "vout": 200,
+          "payload_hex": "506c6561736520646f6e61746520616e79204254432040203148454c50414b555441346e34596470595153454b3252686f74365a6e4c35503859202e202348454c50414b555441",
+          "len": 71,
+          "text": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 67,
+      "address": "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
+      "txs_scanned": 13,
+      "op_returns": [
+        {
+          "txid": "55571ca5e1f86c11a5ec5837aa1edf4262042b4b18379373585047ce8f8938cf",
+          "vout": 200,
+          "payload_hex": "506c6561736520646f6e61746520616e79204254432040203148454c50414b555441346e34596470595153454b3252686f74365a6e4c35503859202e202348454c50414b555441",
+          "len": 71,
+          "text": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 56,
+      "address": "17aPYR1m6pVAacXg1PTDDU7XafvK1dxvhi",
+      "txs_scanned": 14,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 160,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "txs_scanned": 14,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 130,
+      "address": "1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua",
+      "txs_scanned": 15,
+      "op_returns": [],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 64,
+      "address": "16jY7qLJnxb7CHZyqBP8qca9d51gAjyXQN",
+      "txs_scanned": 17,
+      "op_returns": [
+        {
+          "txid": "5ba85ff53e1c4816d96490d9b4ff06cd8b07751298a846e7579131c5973d348b",
+          "vout": 0,
+          "payload_hex": "4245503230204c474254436f696e2068747470733a2f2f6c676274636f696e2e6c69766520307865356461666537313539326537343365393335376666343337653935323430346333303037376464",
+          "len": 79,
+          "text": "BEP20 LGBTCoin https://lgbtcoin.live 0xe5dafe71592e743e9357ff437e952404c30077dd"
+        },
+        {
+          "txid": "ed53ace1d284e1b9c5b2058fd296ee7d5be43efd6ce87d0a03adfe039c171e28",
+          "vout": 0,
+          "payload_hex": "557365206274636b657967656e2e636f6d20666f72206b65792076697375616c697a6174696f6e21",
+          "len": 40,
+          "text": "Use btckeygen.com for key visualization!"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 69,
+      "address": "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG",
+      "txs_scanned": 26,
+      "op_returns": [
+        {
+          "txid": "55571ca5e1f86c11a5ec5837aa1edf4262042b4b18379373585047ce8f8938cf",
+          "vout": 200,
+          "payload_hex": "506c6561736520646f6e61746520616e79204254432040203148454c50414b555441346e34596470595153454b3252686f74365a6e4c35503859202e202348454c50414b555441",
+          "len": 71,
+          "text": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 68,
+      "address": "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ",
+      "txs_scanned": 27,
+      "op_returns": [
+        {
+          "txid": "55571ca5e1f86c11a5ec5837aa1edf4262042b4b18379373585047ce8f8938cf",
+          "vout": 200,
+          "payload_hex": "506c6561736520646f6e61746520616e79204254432040203148454c50414b555441346e34596470595153454b3252686f74365a6e4c35503859202e202348454c50414b555441",
+          "len": 71,
+          "text": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 71,
+      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "txs_scanned": 34,
+      "op_returns": [
+        {
+          "txid": "6aa21285b68b42210e97b44009429261245af4fb6054e7ffe6857d5951153699",
+          "vout": 1,
+          "payload_hex": "6a757374206e65656420312021",
+          "len": 13,
+          "text": "just need 1 !"
+        },
+        {
+          "txid": "644e73476fe7ebfe3ac95dfb7a50180943997558ec952a9849c4acfbee6def41",
+          "vout": 1,
+          "payload_hex": "3120616e2c202337312e20547520657320756e206d61697472652e204d6573203220656e66616e7473206d27617474656e64656e742e20426f6e6e65206368616e6365206120746f757321",
+          "len": 75,
+          "text": "1 an, #71. Tu es un maitre. Mes 2 enfants m'attendent. Bonne chance a tous!"
+        },
+        {
+          "txid": "dc895ad8b1eb570560326bd0f9c8504304cf03f51c0ce2a753fc4cf29108d24b",
+          "vout": 0,
+          "payload_hex": "49274d2041424f555420544f2047455420594f5521",
+          "len": 21,
+          "text": "I'M ABOUT TO GET YOU!"
+        },
+        {
+          "txid": "e29e1a2200867cbd886a42c8222f0dee1a53b83aa577df5e477d11e3fa9e90cc",
+          "vout": 0,
+          "payload_hex": "757365206274636b657967656e2e636f6d202d2066697273742076697375616c20626974636f696e2076697375616c2067656e657261746f722c2073696e63652032303139",
+          "len": 69,
+          "text": "use btckeygen.com - first visual bitcoin visual generator, since 2019"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 66,
+      "address": "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
+      "txs_scanned": 50,
+      "op_returns": [
+        {
+          "txid": "1a276731739613267fc46ce792535873049601dd1339f54d69ce537fbb6cf279",
+          "vout": 0,
+          "payload_hex": "e299a54d65727279204368726973746d61732066726f6d20436f6c6f6d626961e299a5",
+          "len": 35,
+          "text": "\u2665Merry Christmas from Colombia\u2665"
+        },
+        {
+          "txid": "18af96d6311072a86771198fe03fdf66ace2ceda8ce91eaee724a85a8aaa58ae",
+          "vout": 0,
+          "payload_hex": "",
+          "len": 0
+        },
+        {
+          "txid": "55571ca5e1f86c11a5ec5837aa1edf4262042b4b18379373585047ce8f8938cf",
+          "vout": 200,
+          "payload_hex": "506c6561736520646f6e61746520616e79204254432040203148454c50414b555441346e34596470595153454b3252686f74365a6e4c35503859202e202348454c50414b555441",
+          "len": 71,
+          "text": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA"
+        },
+        {
+          "txid": "ab571acb61ec96a4759da551ae37a1fe5accbd353dfca3e1a57cb254e5e0e790",
+          "vout": 0,
+          "payload_hex": "5b7e48617070792048616c6c6f7765656e20323031397e5d2055736520776f7264733a2068747470733a2f2f7777772e796f75747562652e636f6d2f77617463683f763d5632494d434344537a5834",
+          "len": 79,
+          "text": "[~Happy Halloween 2019~] Use words: https://www.youtube.com/watch?v=V2IMCCDSzX4"
+        }
+      ],
+      "pattern_hits": []
+    },
+    {
+      "puzzle": 1,
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "txs_scanned": 15,
+      "op_returns": [
+        {
+          "txid": "e99c1e6bf13d614c5fc9a06045c145d27aa4ed83172fe1ceaea834811cf1a83a",
+          "vout": 0,
+          "payload_hex": "00000000000000000000",
+          "len": 10
+        },
+        {
+          "txid": "1d7440e87a7fa6331b87852c5b2ad6036a5e4174d69783fc98d63333b5e05dcc",
+          "vout": 1,
+          "payload_hex": "80b882aaa2680cf680e7293dcc584495c7f011acb597b01a257ce34be9aa797c79b768eb4c945d442faecfd2c7dba8dae3dfb065226e99f229a9a424933767dfd36ff5c9aeaa3e847984d20fa82ab4e5f5afdc26412987552854a09b917092dec72c95ed",
+          "len": 100
+        }
+      ],
+      "pattern_hits": []
+    }
+  ],
+  "unique_op_return_texts": [
+    {
+      "payload": "Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA",
+      "puzzles": [
+        2,
+        67,
+        69,
+        68,
+        66
+      ],
+      "count": 5
+    },
+    {
+      "payload": "Use btckeygen.com for key visualization!",
+      "puzzles": [
+        50,
+        110,
+        64
+      ],
+      "count": 3
+    },
+    {
+      "payload": "#FreeSamourai",
+      "puzzles": [
+        13,
+        20
+      ],
+      "count": 2
+    },
+    {
+      "payload": "[~Happy Halloween 2019~] Use words: https://www.youtube.com/watch?v=V2IMCCDSzX4",
+      "puzzles": [
+        6,
+        66
+      ],
+      "count": 2
+    },
+    {
+      "payload": "BitcoinCatcher",
+      "puzzles": [
+        9
+      ],
+      "count": 1
+    },
+    {
+      "payload": "<<< Good luck to everybody reading this >>>",
+      "puzzles": [
+        110
+      ],
+      "count": 1
+    },
+    {
+      "payload": "Public key as private key trace [X]",
+      "puzzles": [
+        110
+      ],
+      "count": 1
+    },
+    {
+      "payload": "BEP20 LGBTCoin https://lgbtcoin.live 0xe5dafe71592e743e9357ff437e952404c30077dd",
+      "puzzles": [
+        64
+      ],
+      "count": 1
+    },
+    {
+      "payload": "just need 1 !",
+      "puzzles": [
+        71
+      ],
+      "count": 1
+    },
+    {
+      "payload": "1 an, #71. Tu es un maitre. Mes 2 enfants m'attendent. Bonne chance a tous!",
+      "puzzles": [
+        71
+      ],
+      "count": 1
+    },
+    {
+      "payload": "I'M ABOUT TO GET YOU!",
+      "puzzles": [
+        71
+      ],
+      "count": 1
+    },
+    {
+      "payload": "use btckeygen.com - first visual bitcoin visual generator, since 2019",
+      "puzzles": [
+        71
+      ],
+      "count": 1
+    },
+    {
+      "payload": "\u2665Merry Christmas from Colombia\u2665",
+      "puzzles": [
+        66
+      ],
+      "count": 1
+    },
+    {
+      "payload": "",
+      "puzzles": [
+        66
+      ],
+      "count": 1
+    },
+    {
+      "payload": "00000000000000000000",
+      "puzzles": [
+        1
+      ],
+      "count": 1
+    },
+    {
+      "payload": "80b882aaa2680cf680e7293dcc584495c7f011acb597b01a257ce34be9aa797c",
+      "puzzles": [
+        1
+      ],
+      "count": 1
+    }
+  ],
+  "aranyn_pattern_hits": [],
+  "errors": []
+}

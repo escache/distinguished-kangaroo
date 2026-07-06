@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+*.pyc
 *.egg-info/
 .eggs/
 build/
@@ -14,7 +15,10 @@ spec.json
 spec.toml
 generated/
 reports/
-data/
 site/
 *.db
 runs.db
+output/*.log
+output/ctheory_gpu_d1/
+output/ctheory_wrapped/
+output/solve135_checkpoint.json

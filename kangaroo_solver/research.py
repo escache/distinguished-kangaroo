@@ -1,0 +1,404 @@
+"""
+C-Theory search priorities derived from distinguished-kangaroo backtest (82 keys).
+
+Phase 0/1: S3 level-3 lattice  R2 = S3³ + γ3·S3² + δ3
+Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
+"""
+
+from __future__ import annotations
+
+from .ctheory import (
+    C1_VALUES,
+    C2_VALUES,
+    G3_VALUES,
+    G4_VALUES,
+    TRAILING_138,
+    decompose_full,
+    decompose_level1,
+    decompose_level2,
+    decompose_level3,
+    decompose_level4,
+    estimate_delta2,
+    fused_r2,
+    iter_r2_from_g3_band,
+    r2_linreg,
+    r2_pn_weighted,
+    r2_search_window,
+    s3_deterministic,
+    s4_deterministic,
+    s5_deterministic,
+)
+from .phase2 import feasible_delta2_interval, phase2_stride_for_tier
+
+# Backtest coefficient frequencies (all 82 keys)
+C1_ORDER_GLOBAL = (0, 2, 1)  # {0:28, 2:28, 1:24}
+C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
+
+# N≥105 tier (closest solved neighbors to #135)
+C1_ORDER_HIGH = (0, 1, 2)
+C2_ORDER_HIGH = (0, 2, 1)  # C2=0 in 3/6; C2=2 in 2/6
+C2_ORDER_130 = (0, 1, 2)  # #125, #130, TRAILING all use C2=0
+
+# Strategic Δ2 probes per (R2,C2) — not full R2² scan (infeasible at N≥130).
+DEFAULT_DELTA2_HINTS_MAX = 16
+
+
+def c1_search_order(n: int) -> tuple[int, ...]:
+    return C1_ORDER_HIGH if n >= 105 else C1_ORDER_GLOBAL
+
+
+def c2_search_order(n: int) -> tuple[int, ...]:
+    if n >= 130:
+        return C2_ORDER_130
+    if n >= 105:
+        return C2_ORDER_HIGH
+    return C2_ORDER_GLOBAL
+
+
+def strategic_delta2_hints(
+    r2: int,
+    c2: int,
+    k_lo: int,
+    k_hi: int,
+    n: int,
+) -> tuple[int, ...]:
+    """
+    Priority-ordered Δ2 candidates for Phase 2 before any full scan.
+
+    For the correct (R2, C2), true Δ2 is a single value; this set covers
+    TRAILING metadata, range midpoint estimate, and band landmarks.
+    """
+    limit = max(1, r2 * r2)
+    raw: list[int] = []
+
+    tr2, tc2, td2 = trailing_decomp()
+    if r2 == tr2 and c2 == tc2:
+        raw.append(td2)
+
+    est = estimate_delta2(r2, c2, k_lo, k_hi)
+    raw.extend([
+        est,
+        0,
+        limit // 2,
+        limit - 1,
+        limit // 4,
+        (3 * limit) // 4,
+    ])
+    # High-N backtest Δ2/R2² clusters (N≥105): ~0.1, 0.34, 0.66, 0.93, 0.99
+    if n >= 105:
+        for num, den in ((1, 10), (1, 3), (2, 3), (9, 10), (99, 100)):
+            raw.append((limit * num) // den)
+    for off in (-10_000, 10_000, -1_000, 1_000, -100, 100):
+        raw.append(max(0, min(limit - 1, est + off)))
+
+    bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
+    if bounds is None:
+        return ()
+    d_lo, d_hi = bounds
+
+    seen: set[int] = set()
+    out: list[int] = []
+    for d in raw:
+        d = max(0, min(limit - 1, d))
+        if d_lo <= d <= d_hi and d not in seen:
+            seen.add(d)
+            out.append(d)
+    return tuple(out)
+
+
+def trailing_decomp() -> tuple[int, int, int]:
+    r1, _, _ = decompose_level1(TRAILING_138)
+    return decompose_level2(r1)
+
+
+def trailing_level3() -> tuple[int, int, int, int]:
+    """TRAILING R2 as (S3, γ3, δ3, R2)."""
+    tr2, _, _ = trailing_decomp()
+    s3, g3, d3 = decompose_level3(tr2)
+    return s3, g3, d3, tr2
+
+
+def trailing_full_chain() -> dict[str, int]:
+    """Full 5-level decomposition chain for TRAILING_138."""
+    d = decompose_full(TRAILING_138)
+    return d.as_dict()
+
+
+def sequence_g4_bands(n: int) -> tuple[int, ...]:
+    """
+    γ4 band priorities from N=75–130 sequence.
+
+    γ4 resets when S4 bumps (N=85: S4 1→2, g4 resets 6→0; N=130: S4 2→3, g4 resets 4→0).
+    For #135 with S4=3 and S3=31, only g4=0 (δ4=4) is valid.
+    """
+    if n >= 130:
+        return (0,)
+    if n >= 85:
+        return (0, 1, 2, 3, 4)
+    return G4_VALUES
+
+
+def sequence_g5_for_s4(n: int) -> int:
+    """Deterministic γ5 from S4 anchor: S4 = S5³ + γ5·S5² when S5=1."""
+    s4 = s4_deterministic(n)
+    s5 = s5_deterministic(n)
+    if s5 == 0:
+        return 0
+    return (s4 - s5**3) // (s5 * s5)
+
+
+def sequence_g3_bands(n: int) -> tuple[int, ...]:
+    """
+    γ3 band priorities from N=75–130 sequence.
+
+    #125→#130 stepped γ3: 1→2. For #135 prioritize γ3∈{1,2} (FUSED + TRAILING bands).
+    """
+    if n >= 130:
+        return (2, 1, 3)
+    if n >= 105:
+        return (2, 1, 0, 3)
+    return G3_VALUES
+
+
+def sequence_r2_gap5_predict(n: int) -> int | None:
+    """R2 ≈ R2(N-5) × R2(N-5)/R2(N-10) from solved neighbors."""
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    p10 = get_puzzle(n - 10)
+    if not p5 or not p10 or not p5.private_key or not p10.private_key:
+        return None
+    r1_5, _, _ = decompose_level1(int(p5.private_key, 16))
+    r1_10, _, _ = decompose_level1(int(p10.private_key, 16))
+    r2_5, _, _ = decompose_level2(r1_5)
+    r2_10, _, _ = decompose_level2(r1_10)
+    if r2_10 == 0:
+        return None
+    return int(r2_5 * r2_5 / r2_10)
+
+
+def trailing_band_width(pct: float) -> int:
+    """±R2 band around TRAILING — skip for quick/focus to cut slot bloat."""
+    if pct <= 0:
+        return 0
+    if pct <= 0.01:
+        return 0
+    if pct <= 0.03:
+        return 100
+    return 200
+
+
+def research_r2_s3_anchors(
+    n: int,
+    *,
+    g3_bands: tuple[int, ...] | None = None,
+    full_bands: bool = False,
+) -> list[tuple[int, int, str]]:
+    """
+    Phase 0/1: R2 candidates from S4→S3→R2 cubic lattice.
+
+    full_bands=False (focus): band edges/centers + sequence anchors.
+    full_bands=True: entire γ3 bands (S3² values per band).
+    """
+    s3 = s3_deterministic(n)
+    s4 = s4_deterministic(n)
+    s3_sq = s3 * s3
+    base = s3**3
+    if g3_bands is None:
+        g3_bands = sequence_g3_bands(n) if n >= 105 else G3_VALUES
+
+    out: list[tuple[int, int, str]] = []
+    seen: set[int] = set()
+
+    if n == 135:
+        _, tg3, _, tr2 = trailing_level3()
+        gap_pred = sequence_r2_gap5_predict(n)
+        extras: list[tuple[int, int, str]] = [(0, tr2, f"trailing_g3={tg3}")]
+        if gap_pred:
+            extras.append((2, gap_pred, "gap5_predict"))
+        extras.append((4, int(fused_r2(n)), "fused"))
+        for prio, r2, label in extras:
+            if r2 > 0 and r2 not in seen:
+                seen.add(r2)
+                out.append((prio, r2, label))
+
+    for g3 in g3_bands:
+        band_base = base + g3 * s3_sq
+        if full_bands:
+            for r2 in iter_r2_from_g3_band(n, g3, s3):
+                if r2 not in seen:
+                    seen.add(r2)
+                    out.append((5 + g3, r2, f"s4={s4}_g3={g3}"))
+        else:
+            center = band_base + s3_sq // 2
+            for r2 in (band_base, center, band_base + s3_sq - 1):
+                if r2 > 0 and r2 not in seen:
+                    seen.add(r2)
+                    out.append((3 + g3, r2, f"s4={s4}_g3={g3}"))
+
+    out.sort(key=lambda x: (x[0], x[1]))
+    return out
+
+
+def research_r2_anchors(
+    n: int,
+    pct: float,
+    *,
+    anchors_only: bool = False,
+    use_s3: bool = True,
+) -> list[tuple[int, int, str]]:
+    """
+    Priority-ordered R2 hypotheses from S3 lattice + FUSED models.
+    Lower priority number = tried first.
+    """
+    fused, lo, hi = r2_search_window(n, pct)
+    fused_i = int(fused)
+    anchors: list[tuple[int, int, str]] = []
+
+    if use_s3:
+        anchors.extend(research_r2_s3_anchors(n, full_bands=pct > 0.01))
+
+    if n == 135:
+        for label, val in (
+            ("fused", fused_i),
+            ("pn_weighted", int(r2_pn_weighted(n))),
+            ("linreg", int(r2_linreg(n))),
+        ):
+            anchors.append((8, val, label))
+
+    seen: set[int] = set()
+    out: list[tuple[int, int, str]] = []
+    for prio, r2, label in sorted(anchors, key=lambda x: x[0]):
+        if r2 > 0 and r2 not in seen:
+            seen.add(r2)
+            out.append((prio, r2, label))
+
+    if anchors_only:
+        out.sort(key=lambda x: (x[0], x[1]))
+        return out
+
+    for r2 in range(lo, hi + 1):
+        if r2 not in seen:
+            seen.add(r2)
+            dist = abs(r2 - fused_i)
+            out.append((15 + dist, r2, "fused_window"))
+
+    band = trailing_band_width(pct)
+    if n == 135 and band > 0:
+        tr2, _, _ = trailing_decomp()
+        for r2 in range(tr2 - band, tr2 + band + 1):
+            if r2 > 0 and r2 not in seen:
+                seen.add(r2)
+                out.append((12 + abs(r2 - tr2), r2, "trailing_band"))
+
+    out.sort(key=lambda x: (x[0], x[1]))
+    return out
+
+
+def delta2_candidates(
+    r2: int,
+    c2: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    hint: int | None,
+    deep: bool,
+    stride: int = 1,
+    max_results: int | None = None,
+) -> list[int]:
+    """
+    Δ2 values for legacy probe mode.
+
+    Prefer phase2.enumerate_feasible_delta2() for the full Phase-2 path.
+    """
+    from .phase2 import enumerate_feasible_delta2
+
+    if stride == 1 and (deep or hint is None):
+        interval = feasible_delta2_interval(r2, c2, k_lo, k_hi)
+        if interval is not None:
+            out = [
+                d2
+                for d2, _ in enumerate_feasible_delta2(
+                    r2, c2, k_lo, k_hi, stride=1, max_results=max_results,
+                )
+            ]
+            if out:
+                return out
+
+    if hint is not None:
+        return [hint]
+
+    base = r2**3 + c2 * r2**2
+    limit = max(1, r2 * r2)
+    primary = estimate_delta2(r2, c2, k_lo, k_hi)
+
+    cands = [primary, 0]
+    if deep:
+        tr2, tc2, td2 = trailing_decomp()
+        if r2 == tr2 and c2 == tc2:
+            cands.insert(0, td2)
+        for off in (-2, -1, 1, 2, -1000, 1000):
+            cands.append(max(0, min(limit - 1, primary + off)))
+
+    out: list[int] = []
+    for d in cands:
+        d = max(0, min(limit - 1, d))
+        if d not in out:
+            out.append(d)
+    return out
+
+
+def build_research_jobs(
+    n: int,
+    pct: float,
+    *,
+    include_trailing: bool = True,
+    trailing_only: bool = False,
+    use_s3: bool = True,
+) -> list[tuple[int, int, int, str]]:
+    """
+    Return hunt jobs: (prio, r2, c2, label).
+
+    Phase 2 resolves Δ2 per job via kangaroo_solver.phase2 — no Δ2 guessing here.
+    """
+    c2_order = c2_search_order(n)
+    jobs: list[tuple[int, int, int, str]] = []
+    seen: set[tuple[int, int]] = set()
+
+    anchors_only = pct <= 0
+    anchors = (
+        research_r2_anchors(
+            n, max(pct, 0.001), anchors_only=anchors_only, use_s3=use_s3,
+        )
+        if not trailing_only
+        else []
+    )
+
+    if include_trailing or trailing_only:
+        tr2, _, _ = trailing_decomp()
+        for i, c2 in enumerate(c2_order):
+            key = (tr2, c2)
+            if key in seen:
+                continue
+            seen.add(key)
+            jobs.append((i, tr2, c2, "trailing"))
+
+    if trailing_only:
+        jobs.sort(key=lambda x: (x[0], c2_order.index(x[2]) if x[2] in c2_order else 9))
+        return jobs
+
+    for prio, r2, label in anchors:
+        for c2 in c2_order:
+            key = (r2, c2)
+            if key in seen:
+                continue
+            seen.add(key)
+            c2_prio = prio + c2_order.index(c2)
+            jobs.append((c2_prio, r2, c2, label))
+
+    jobs.sort(key=lambda x: (x[0], x[1], c2_order.index(x[2]) if x[2] in c2_order else 9))
+    return jobs
+
+
+def phase2_stride(n: int, r2: int, pct: float) -> int:
+    return phase2_stride_for_tier(r2, pct)

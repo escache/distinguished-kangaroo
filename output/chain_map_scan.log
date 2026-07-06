@@ -1,0 +1,9 @@
+Scanning blocks 0..200 …
+  scanned block 0 (1 txs)
+  scanned block 50 (1 txs)
+  scanned block 100 (1 txs)
+  scanned block 150 (1 txs)
+  scanned block 200 (1 txs)
+Scanning donation address graph …
+Wrote output/chain_relationship_map.json (1096 entities, 1151 relations)
+Wrote output/chain_relationship_map.md

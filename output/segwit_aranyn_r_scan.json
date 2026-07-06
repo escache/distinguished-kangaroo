@@ -1,0 +1,246 @@
+{
+  "aranyn_r": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+  "offchain_z": "0x2f05bc8b91e2074697f2a3432ea4a2687cc1943df9428caf5a12a22a85a71179",
+  "offchain_s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+  "message": "Aranyn is backed by the wallet with private key used as manual nonce in this DER signature.",
+  "derived_addresses": [
+    {
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "bc1q7nfffh4uj7vlrdhq69wdd94jql8xmu8em08l6t",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "35izUwfUZudEf8WwDoUbCKpm1gq2vd9Nmv",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "bc1qzxdsnr3wnq9z98snn20dqxjxnegcumexwg6504",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "3AfEGPLpayJsdHcHdHsRU2tAoSu46ZFqrm",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "bc1qk77td3f6rw95rtzf3p9p82c0e92wha72k4mghp",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "3CjAQvfT8kJBzrGwk2nT1xPw2hUALwkCeR",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    }
+  ],
+  "address_scans": [
+    {
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "bc1q7nfffh4uj7vlrdhq69wdd94jql8xmu8em08l6t",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "35izUwfUZudEf8WwDoUbCKpm1gq2vd9Nmv",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 227,
+        "funded_txo_sum": 135266916,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 227
+      },
+      "tx_count": 227,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "bc1qzxdsnr3wnq9z98snn20dqxjxnegcumexwg6504",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "3AfEGPLpayJsdHcHdHsRU2tAoSu46ZFqrm",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "bc1qk77td3f6rw95rtzf3p9p82c0e92wha72k4mghp",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "3CjAQvfT8kJBzrGwk2nT1xPw2hUALwkCeR",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    }
+  ],
+  "summary": {
+    "variants_checked": 9,
+    "with_any_tx_activity": 1,
+    "with_spend_activity": 0,
+    "r_hits_on_derived_addresses": 0,
+    "relay_cluster_bc1_checked": 0,
+    "r_hits_in_relay_cluster": 0
+  },
+  "relay_cluster_r_hits": [],
+  "nonce_reuse_possible": false,
+  "note": "P2WPKH and P2SH-P2WPKH spends put ECDSA (r,s) in witness[0]; Taproot (bc1p) uses Schnorr and cannot match ECDSA r. Nonce reuse needs a second signature with same r from signer P."
+}

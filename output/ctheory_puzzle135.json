@@ -1,0 +1,21 @@
+{
+  "puzzle": 135,
+  "has_pubkey": true,
+  "costs": {
+    "n": 135,
+    "s3": 31,
+    "r2_fused": 31341,
+    "r2_candidates": 627,
+    "phase2_slots": 1881,
+    "phase2_ops": 58952421,
+    "r1_estimate": 30784956784821,
+    "wrapped_window": 627,
+    "phase3_kangaroo_ops": 500526420.5420845,
+    "phase3_address_checks": 36307377827579684727,
+    "classical_kangaroo_ops": 4.34098257227075e+20,
+    "note": "Pubkey-known puzzle: Wrapped CT phase 3 \u2248 2^28.9 ops vs classical kangaroo 2^67.5 (unwrapped D1 kangaroo \u2248 2^45.9)."
+  },
+  "fused_r2": 31341.482762406293,
+  "s3": 31,
+  "trailing_138": "0x677c41c59a37363851bba21a2db1a8eb95"
+}

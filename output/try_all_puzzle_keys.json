@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "puzzles_total": 160,
+    "with_private_key": 82,
+    "with_public_key": 88,
+    "with_address_only": 72
+  },
+  "targets": {
+    "R_pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "P_pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+    "r": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "block1_addresses": [
+      "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y"
+    ],
+    "signer_address": "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E",
+    "R_hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+    "P_hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+    "A": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+    "B": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94"
+  },
+  "private_key_hits": [],
+  "private_key_linear_derived_hits": [],
+  "public_key_hits": [],
+  "address_hits": [],
+  "hash160_hits": [],
+  "summary": {
+    "any_w_or_d_found": false,
+    "any_pubkey_match": false,
+    "any_address_or_hash160_match": false
+  }
+}

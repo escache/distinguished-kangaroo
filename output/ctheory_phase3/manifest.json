@@ -1,0 +1,79 @@
+{
+  "puzzle": 135,
+  "count": 5,
+  "fused_r2": 31341.482762406293,
+  "trailing": {
+    "r2": 32003,
+    "c2": 0,
+    "delta2": 55703163
+  },
+  "configs": [
+    {
+      "priority": 0,
+      "r2": 32003,
+      "c2": 0,
+      "delta2": 55703163,
+      "r1": 32777272567190,
+      "c1": 0,
+      "d1_lo": 0,
+      "d1_hi": 1074349596943866133064496099,
+      "q": "0318a3ffee9e5fd2bade0da3f3fe8530183ecd8dfca383238f7965e4f7defe8cdf",
+      "width_bits": 90
+    },
+    {
+      "priority": 0,
+      "r2": 32003,
+      "c2": 0,
+      "delta2": 55703163,
+      "r1": 32777272567190,
+      "c1": 1,
+      "d1_lo": 0,
+      "d1_hi": 1074349596943866133064496099,
+      "q": "03198350cbb9d28915c788437f9c82b5ff440b2a3c4f5352549bd87b37b004a1fa",
+      "width_bits": 90
+    },
+    {
+      "priority": 0,
+      "r2": 32003,
+      "c2": 0,
+      "delta2": 55703163,
+      "r1": 32777272567190,
+      "c1": 2,
+      "d1_lo": 0,
+      "d1_hi": 1074349596943866133064496099,
+      "q": "0359b128616d4ecd0eccfdc5c6c7d2487bdf1b0e33b689d66a4a3e744e2075cf24",
+      "width_bits": 90
+    },
+    {
+      "priority": 10,
+      "r2": 31341,
+      "c2": 0,
+      "delta2": 0,
+      "r1": 30784956784821,
+      "c1": 0,
+      "d1_lo": 0,
+      "d1_hi": 947713564243296521696002040,
+      "q": "0292144ec0da2b4d9f7f27ba6de8ae57178b5b22aaacfa0f7d2a9b19024ecdd1a5",
+      "width_bits": 90
+    },
+    {
+      "priority": 10,
+      "r2": 31341,
+      "c2": 0,
+      "delta2": 0,
+      "r1": 30784956784821,
+      "c1": 1,
+      "d1_lo": 0,
+      "d1_hi": 947713564243296521696002040,
+      "q": "0357633b774b296c33262c0612f0c9485d19c4b96407dac9ada33cdc5c82c819f3",
+      "width_bits": 90
+    }
+  ],
+  "files": [
+    "output/ctheory_phase3/puzzle135_ctheory_p3_0000_r232003_c0.txt",
+    "output/ctheory_phase3/puzzle135_ctheory_p3_0001_r232003_c1.txt",
+    "output/ctheory_phase3/puzzle135_ctheory_p3_0002_r232003_c2.txt",
+    "output/ctheory_phase3/puzzle135_ctheory_p3_0003_r231341_c0.txt",
+    "output/ctheory_phase3/puzzle135_ctheory_p3_0004_r231341_c1.txt"
+  ]
+}

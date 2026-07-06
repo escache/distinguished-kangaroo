@@ -1,0 +1,559 @@
+{
+  "aranyn_r": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+  "offchain_z": "0x2f05bc8b91e2074697f2a3432ea4a2687cc1943df9428caf5a12a22a85a71179",
+  "offchain_s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+  "message": "Aranyn is backed by the wallet with private key used as manual nonce in this DER signature.",
+  "btc_derived": [
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26"
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca"
+    }
+  ],
+  "btc_scans": [
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 605614,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 1
+      },
+      "tx_count": 1,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 2,
+        "funded_txo_sum": 599821,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 2
+      },
+      "tx_count": 2,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_testnet",
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2pkh",
+      "address": "n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2wpkh",
+      "address": "tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_compressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "hash160": "f4d294debc9799f1b6e0d15cd696b207ce6df0f9",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2pkh",
+      "address": "mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2wpkh",
+      "address": "tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "block1_R_uncompressed",
+      "type": "p2sh-p2wpkh",
+      "address": "2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1",
+      "pubkey": "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee",
+      "hash160": "119b098e2e980a229e139a9ed01a469e518e6f26",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2pkh",
+      "address": "mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2wpkh",
+      "address": "tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    },
+    {
+      "network": "btc_signet",
+      "label": "signer_P",
+      "type": "p2sh-p2wpkh",
+      "address": "2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "hash160": "b7bcb6c53a1b8b41ac49884a13ab0fc954ebf7ca",
+      "chain_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 0,
+      "spend_txs": 0,
+      "r_hits": [],
+      "error": null
+    }
+  ],
+  "eth_addresses": {
+    "block1_R": "0xd72c34687f9e2decfd7e4ebf18bee39956d20781",
+    "signer_P": "0x84b17fc7495045d14b99d9c4e8b9eeeb8531b228"
+  },
+  "eth_scans": [
+    {
+      "network": "sepolia",
+      "label": "block1_R",
+      "address": "0xd72c34687f9e2decfd7e4ebf18bee39956d20781",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "tx_count": null,
+      "balance": null,
+      "error": null,
+      "has_activity": false
+    },
+    {
+      "network": "sepolia",
+      "label": "signer_P",
+      "address": "0x84b17fc7495045d14b99d9c4e8b9eeeb8531b228",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "tx_count": null,
+      "balance": null,
+      "error": null,
+      "has_activity": false
+    },
+    {
+      "network": "holesky",
+      "label": "block1_R",
+      "address": "0xd72c34687f9e2decfd7e4ebf18bee39956d20781",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "tx_count": null,
+      "balance": null,
+      "error": "HTTP Error 404: Not Found",
+      "has_activity": false
+    },
+    {
+      "network": "holesky",
+      "label": "signer_P",
+      "address": "0x84b17fc7495045d14b99d9c4e8b9eeeb8531b228",
+      "pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "tx_count": null,
+      "balance": null,
+      "error": "HTTP Error 404: Not Found",
+      "has_activity": false
+    }
+  ],
+  "summary": {
+    "btc_networks": [
+      "btc_testnet",
+      "btc_signet"
+    ],
+    "eth_testnets": [
+      "sepolia",
+      "holesky"
+    ],
+    "btc_variants_checked": 18,
+    "btc_with_tx_activity": 2,
+    "btc_with_spends": 0,
+    "btc_r_hits": 0,
+    "eth_with_activity": 0
+  },
+  "nonce_reuse_possible": false,
+  "note": "Testnet coins have no mainnet value. Duplicate-r on testnet would still recover the same secp256k1 private key (works on mainnet too)."
+}

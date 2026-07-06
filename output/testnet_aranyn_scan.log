@@ -1,0 +1,27 @@
+Bitcoin testnet / signet derived addresses
+  [btc_testnet] block1_R_compressed p2pkh: n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka
+  [btc_testnet] block1_R_compressed p2wpkh: tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc
+  [btc_testnet] block1_R_compressed p2sh-p2wpkh: 2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro
+  [btc_testnet] block1_R_uncompressed p2pkh: mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76
+  [btc_testnet] block1_R_uncompressed p2wpkh: tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x
+  [btc_testnet] block1_R_uncompressed p2sh-p2wpkh: 2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1
+  [btc_testnet] signer_P p2pkh: mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT
+  [btc_testnet] signer_P p2wpkh: tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj
+  [btc_testnet] signer_P p2sh-p2wpkh: 2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS
+  [btc_signet] block1_R_compressed p2pkh: n3qTSKbVqQTZUJv2ig9uPyPTDHfWv8nAka
+  [btc_signet] block1_R_compressed p2wpkh: tb1q7nfffh4uj7vlrdhq69wdd94jql8xmu8e3fuvpc
+  [btc_signet] block1_R_compressed p2sh-p2wpkh: 2MwHCYgbWBN8arv9Utw6TpGp2E33CeU8tro
+  [btc_signet] block1_R_uncompressed p2pkh: mh83WVoSsTGJAB3aiHJLpmYQCkwtnQ6o76
+  [btc_signet] block1_R_uncompressed p2wpkh: tb1qzxdsnr3wnq9z98snn20dqxjxnegcumexywp85x
+  [btc_signet] block1_R_uncompressed p2sh-p2wpkh: 2N2DSL8GrCRpDq5EqJRVJ5ysS1o7DrUfQH1
+  [btc_signet] signer_P p2pkh: mxGU2EX4jRBTEo6ussXgSzBP2XcUUJWUgT
+  [btc_signet] signer_P p2wpkh: tb1qk77td3f6rw95rtzf3p9p82c0e92wha72unqmvj
+  [btc_signet] signer_P p2sh-p2wpkh: 2N4HNUfbUkCoYCduVRAQKduPCF3gL5kivGS
+
+Ethereum testnet addresses (same as mainnet derivation)
+  block1_R: 0xd72c34687f9e2decfd7e4ebf18bee39956d20781
+  signer_P: 0x84b17fc7495045d14b99d9c4e8b9eeeb8531b228
+
+Wrote output/testnet_aranyn_scan.json and output/testnet_aranyn_scan.md
+BTC active=2 spends=0 r_hits=0
+ETH testnet active=0

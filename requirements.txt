@@ -1,0 +1,2 @@
+# Pure Python works; coincurve (libsecp256k1) speeds CPU kangaroo ~50-200x
+coincurve>=18.0.0

@@ -1,0 +1,16 @@
+# Kangaroo distinguished point parse report
+
+# 138 trailing bits after final x-coordinate
+# Extracted 11 valid x-coordinates; 4 include distance metadata
+
+DP01 x=910bf299ac0e4f4efc54180143c4458b1c6e6315a8c92c4d18c789ce82ebd5ef dist=None meta=0b @0
+DP02 x=162c05950cd182620008bb7885c592377d783d5ff3ed7e2fd92bc489f5b8898b dist=None meta=0b @256
+DP03 x=2c6eff26a85f83eef604faffc7dba2cf4f744322c31bf85832dcb0f1d2823e14 dist=None meta=0b @512
+DP04 x=30a2385f526b11131718ddf016d3a2045ba36d10c8b54703f923ea8e07dee3c8 dist=None meta=0b @768
+DP05 x=7741bf4d221e2c91b9fefd10b1728dc4cef443a2cf1aaa0d88868b8c6ebd714b dist=None meta=0b @1024
+DP06 x=c303b3f97b98f621e2cb1b9c43c59a372efaf8811658dc707dbe1d1c4245c637 dist=1896581916 meta=512b @1280
+DP07 x=c1ddaa2222cd1bcefcc8303a45e948bfe3727dd7a8d34821f1621e2d31c1eb63 dist=None meta=0b @2048
+DP08 x=5b5c4a741026dfef15fc9025b164889518195088858b747756f629b38b496bcb dist=1126844177 meta=1024b @2304
+DP09 x=ae377aa057ba52ce20e2df1a8c07910ce2045b2372c421eef502873ee9f47971 dist=None meta=0b @3584
+DP10 x=cddf14fbc43e2e11b96a0f197e6fbd0a8c9ad42fe8dae8878b6c77779358fe86 dist=783018631 meta=256b @3840
+DP11 x=e2e51a9e7ffc1ff3b9f59c44462c51a8d99d254dddfba8caba441c5b6377339b dist=434049137 meta=138b @4352
