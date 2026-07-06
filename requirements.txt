@@ -1,0 +1,1 @@
+# No external dependencies — pure Python 3 stdlib for secp256k1 + kangaroo pipeline
