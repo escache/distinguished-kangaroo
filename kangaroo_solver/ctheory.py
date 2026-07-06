@@ -201,7 +201,7 @@ def phase3_cpu_budget(r1: int, window: int = 7) -> tuple[int, int]:
     Returns (span, max_wild_steps).
     """
     ww = wrapped_ct_window(r1, 0, window)
-    span = min(ww.span, 1 << 30)
+    span = ww.span
     ops = kangaroo_ops(math.log2(max(span, 2)))
     steps = int(ops * 2.5)
     steps = max(2_000_000, min(steps, 300_000_000))

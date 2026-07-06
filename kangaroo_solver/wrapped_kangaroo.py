@@ -64,7 +64,7 @@ def wrapped_ct_kangaroo(
         span = span if span is not None else auto_span
         max_wild_steps = max_wild_steps if max_wild_steps is not None else auto_steps
 
-    span = max(1, min(span, 1 << 30))
+    span = max(1, span)
     L = r1_mid * r1_mid
     dp_bits = optimal_dp_bits(span)
     jumps, jump_pts = _precompute_jumps()

@@ -2,10 +2,10 @@
 # One-shot bootstrap for Vultr GPU Bare Metal (paste after SSH login)
 set -euo pipefail
 
-echo "=== C-Theory #135 Vultr bootstrap ==="
+echo "=== C-Theory #135 Vultr bootstrap (Wrapped CT) ==="
 
 apt-get update -qq
-apt-get install -y -qq git python3 build-essential
+apt-get install -y -qq git python3 python3-pip build-essential
 
 REPO="${REPO:-/root/distinguished-kangaroo}"
 if [[ ! -d "$REPO" ]]; then
@@ -15,17 +15,15 @@ cd "$REPO"
 git fetch origin cursor/ctheory-speedup-0faf
 git checkout cursor/ctheory-speedup-0faf
 
-nvidia-smi || { echo "No GPU driver — pick a CUDA GPU image"; exit 1; }
+pip3 install -q coincurve
 
-bash vultr/setup_rckangaroo.sh
+nvidia-smi || echo "WARN: no GPU driver (CPU-only wrapped hunt still works)"
 
-NGPU=$(nvidia-smi -L | wc -l)
-echo "Detected $NGPU GPU(s)"
+TIER="${TIER:-focus}"
+echo "Exporting Wrapped CT manifest (tier=$TIER)..."
+python3 export_ctheory_wrapped.py --tier "$TIER"
 
-if [[ "$NGPU" -ge 2 ]]; then
-  echo "Starting multi-GPU run..."
-  bash vultr/run_all_gpus.sh "$NGPU"
-else
-  echo "Starting single-GPU run (configs 0-49)..."
-  bash vultr/run_phase3_batch.sh 0 49 0
-fi
+NUM_WORKERS="${NUM_WORKERS:-$(nproc)}"
+echo "Starting Wrapped CT parallel hunt ($NUM_WORKERS CPU workers)..."
+echo "NOTE: Correct algorithm is Wrapped CT (~2^25/slot), not legacy RCKangaroo D1 (~2^45)."
+bash vultr/run_wrapped_all.sh "$NUM_WORKERS"

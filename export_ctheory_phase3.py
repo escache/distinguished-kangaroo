@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """
-Export RCKangaroo / JeanLucPons configs for C-Theory Phase 3 (D1 kangaroo).
+DEPRECATED — use export_ctheory_wrapped.py instead.
 
-Each file:
-  d1_lo (hex)
-  d1_hi (hex)
-  Q_hex (compressed)   # Q = P − (R1³ + C1·R1²)·G
+This script exports raw D1 kangaroo configs (~2^90 width → ~2^45 ops).
+The correct phase-3 path is Wrapped CT (~2^25 ops) via export_ctheory_wrapped.py.
 
-Priority order from backtest: TRAILING → FUSED anchors → window band.
+Legacy RCKangaroo export kept for reference only.
 """
 
 from __future__ import annotations
@@ -111,6 +109,14 @@ def write_configs(candidates: list[dict], out_dir: Path) -> list[Path]:
 
 
 def main() -> int:
+    import warnings
+
+    warnings.warn(
+        "export_ctheory_phase3.py is deprecated — use export_ctheory_wrapped.py "
+        "(raw D1 ~2^45 ops vs Wrapped CT ~2^25)",
+        DeprecationWarning,
+        stacklevel=1,
+    )
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--puzzle", type=int, default=135)
     ap.add_argument("--r2-pct", type=float, default=0.03)

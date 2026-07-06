@@ -4,8 +4,8 @@ Run full C-Theory #135 implementation pipeline.
 
 Steps:
   1. Self-test (puzzle #130)
-  2. Export Phase-3 GPU configs
-  3. CPU hunt (prioritized slots) OR parallel Phase-3 runner
+  2. Export Wrapped CT manifest (~2^25/slot)
+  3. Parallel Wrapped CT hunt OR full CPU hunt
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from pathlib import Path
 
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.puzzle_db import get_puzzle
-from kangaroo_solver.wrapped_kangaroo import phase3_search
 
 LOG = Path("output/ctheory_run.log")
 
@@ -41,87 +40,101 @@ def step_self_test() -> bool:
     return r.returncode == 0
 
 
-def step_export(max_configs: int) -> Path:
-    log(f"=== Step 2: export {max_configs} Phase-3 configs ===")
+def step_export(max_configs: int, tier: str = "focus") -> Path:
+    log(f"=== Step 2: export Wrapped CT manifest (tier={tier}, max={max_configs}) ===")
     subprocess.run(
         [
             sys.executable,
-            "export_ctheory_phase3.py",
-            "--max-configs",
+            "export_ctheory_wrapped.py",
+            "--tier",
+            tier,
+            "--max-slots",
             str(max_configs),
         ],
         check=True,
     )
-    return Path("output/ctheory_phase3/manifest.json")
+    return Path("output/ctheory_wrapped/manifest.json")
 
 
-def _run_phase3_config(args: tuple) -> dict:
-    idx, cfg, pub, lo, hi, max_steps = args
+def _run_wrapped_slot(args: tuple) -> dict:
+    idx, slot, solved_path = args
     t0 = time.time()
-    hit = phase3_search(
-        pub,
-        cfg["r1"],
-        lo,
-        hi,
-        max_wild_steps=max_steps,
-        seed=cfg["r2"] ^ (cfg["c1"] << 8),
-        use_wrapped=True,
-        window=7,
+    from kangaroo_solver.wrapped_kangaroo import wrapped_ct_kangaroo
+
+    hit = wrapped_ct_kangaroo(
+        slot["pubkey"],
+        slot["r1"],
+        slot["c1"],
+        window=slot["window"],
+        span=slot["span"],
+        max_wild_steps=slot["max_steps"],
+        seed=slot["seed"],
+        range_min=slot["range_min"],
+        range_max=slot["range_max"],
     )
     elapsed = time.time() - t0
     if hit:
-        k, c1, _ = hit
-        return {"idx": idx, "status": "SOLVED", "k": k, "c1": c1, "cfg": cfg, "elapsed": elapsed}
-    return {"idx": idx, "status": "miss", "cfg": cfg, "elapsed": elapsed}
+        return {
+            "idx": idx,
+            "status": "SOLVED",
+            "k": hit.private_key,
+            "c1": hit.c1,
+            "slot": slot,
+            "elapsed": elapsed,
+        }
+    return {"idx": idx, "status": "miss", "slot": slot, "elapsed": elapsed}
 
 
-def step_phase3_parallel(manifest: Path, *, workers: int, max_configs: int, max_steps: int) -> int | None:
-    log(f"=== Step 3: parallel Phase-3 ({max_configs} configs, {workers} workers) ===")
+def step_wrapped_parallel(manifest: Path, *, workers: int, max_configs: int) -> int | None:
+    log(f"=== Step 3: parallel Wrapped CT ({max_configs} slots, {workers} workers) ===")
     data = json.loads(manifest.read_text())
     target = get_puzzle(135)
-    if not target or not target.public_key:
-        raise SystemExit("puzzle #135 missing pubkey")
+    if not target:
+        raise SystemExit("puzzle #135 missing")
 
-    pub = target.public_key
-    lo, hi = target.range_min, target.range_max
-    configs = data["configs"][:max_configs]
-
+    slots = data["slots"][:max_configs]
     log(f"EC backend: {backend_name()}")
-    log(f"Configs: {len(configs)}")
+    log(f"Slots: {len(slots)}  algorithm: wrapped_ct")
 
     t0 = time.time()
-    jobs = [(i, c, pub, lo, hi, max_steps) for i, c in enumerate(configs)]
+    solved = Path("output/solution_puzzle135_ctheory.txt")
+    jobs = [(i, s, solved) for i, s in enumerate(slots)]
 
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_run_phase3_config, j): j for j in jobs}
+        futures = {pool.submit(_run_wrapped_slot, j): j for j in jobs}
         done = 0
         for fut in as_completed(futures):
             done += 1
             res = fut.result()
-            cfg = res["cfg"]
+            slot = res["slot"]
             if res["status"] == "SOLVED":
                 k = res["k"]
                 log("\n*** SOLVED puzzle #135 ***")
                 log(f"  k   = {k:#x}")
-                log(f"  R2  = {cfg['r2']}  C2={cfg['c2']}  C1={res['c1']}")
-                log(f"  R1  = {cfg['r1']}  Δ2={cfg['delta2']}")
-                sol = Path("output/solution_puzzle135_ctheory.txt")
-                sol.write_text(
+                log(f"  R2  = {slot['r2']}  C2={slot['c2']}  C1={slot['c1']}")
+                log(f"  R1  = {slot['r1']}  Δ2={slot['delta2']}")
+                solved.write_text(
                     f"puzzle=135\nprivate_key={k:064x}\naddress={target.address}\n"
-                    f"r2={cfg['r2']}\nc2={cfg['c2']}\ndelta2={cfg['delta2']}\n"
-                    f"r1={cfg['r1']}\nc1={res['c1']}\nmethod=phase3_parallel\n"
+                    f"r2={slot['r2']}\nc2={slot['c2']}\ndelta2={slot['delta2']}\n"
+                    f"r1={slot['r1']}\nc1={slot['c1']}\nmethod=wrapped_ct\n"
                 )
+                Path("output/SOLVED.txt").write_text(solved.read_text())
                 pool.shutdown(wait=False, cancel_futures=True)
                 return k
 
-            if done % 5 == 0 or done == len(configs):
+            if done % 5 == 0 or done == len(slots):
                 log(
-                    f"[{done}/{len(configs)}] R2={cfg['r2']} C1={cfg['c1']} "
+                    f"[{done}/{len(slots)}] R2={slot['r2']} C1={slot['c1']} "
                     f"miss ({res['elapsed']:.1f}s)"
                 )
 
-    log(f"Phase-3 miss — {len(configs)} configs in {time.time()-t0:.1f}s")
+    log(f"Wrapped CT miss — {len(slots)} slots in {time.time()-t0:.1f}s")
     return None
+
+
+def step_phase3_parallel(manifest: Path, *, workers: int, max_configs: int, max_steps: int) -> int | None:
+    """Legacy alias — redirects to wrapped parallel."""
+    return step_wrapped_parallel(manifest, workers=workers, max_configs=max_configs)
 
 
 def step_hunt(workers: int, r2_pct: float, max_steps: int, max_slots: int | None) -> int | None:
@@ -155,6 +168,7 @@ def main() -> int:
     ap.add_argument("--max-steps", type=int, default=5_000_000)
     ap.add_argument("--r2-pct", type=float, default=0.03)
     ap.add_argument("--max-slots", type=int, default=None)
+    ap.add_argument("--tier", choices=("focus", "quick", "normal"), default="focus")
     ap.add_argument("--export-only", action="store_true")
     args = ap.parse_args()
 
@@ -167,18 +181,17 @@ def main() -> int:
             log("Self-test FAILED — aborting")
             return 1
 
-    manifest = step_export(args.max_configs)
+    manifest = step_export(args.max_configs, tier=args.tier)
     if args.export_only:
         log("Export complete.")
         return 0
 
     k = None
     if args.mode in ("phase3", "both"):
-        k = step_phase3_parallel(
+        k = step_wrapped_parallel(
             manifest,
             workers=args.workers,
             max_configs=args.max_configs,
-            max_steps=args.max_steps,
         )
         if k:
             return 0
