@@ -19,6 +19,7 @@ from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
     build_research_jobs,
     c1_search_order,
+    c2_focus_order,
     c2_search_order,
     phase2_stride,
     strategic_delta2_hints,
@@ -212,6 +213,7 @@ def build_focus_slots(
     cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
     c1_order = c1_search_order(n)
     c2_order = c2_search_order(n)
+    c2_focus = c2_focus_order(n)
     slots: list[dict[str, Any]] = []
     seen: set[tuple[int, int, int, int]] = set()
 
@@ -271,31 +273,45 @@ def build_focus_slots(
 
     anchor_budget = min(32, max(12, max_slots // 8))
     per_r2_cap = max(4, min(cap, anchor_budget // max(len(anchor_r2s), 1)))
+    hints_per_r2 = min(cap, per_r2_cap) if n >= 130 else 1
     for prio, r2, label in anchor_r2s:
         if len(slots) >= max_slots:
             break
         hints_added = 0
-        for c2 in c2_order:
+        for c2 in c2_focus:
             if len(slots) >= max_slots or hints_added >= per_r2_cap:
                 break
             hints = strategic_delta2_hints(r2, c2, lo, hi, n)
-            for c1 in c1_order:
+            for delta2, r1 in enumerate_feasible_delta2(
+                r2, c2, lo, hi, hints=hints, hints_only=True, max_results=hints_per_r2,
+            ):
                 if len(slots) >= max_slots or hints_added >= per_r2_cap:
                     break
-                for delta2, r1 in enumerate_feasible_delta2(
-                    r2, c2, lo, hi, hints=hints, hints_only=True, max_results=1,
-                ):
+                c1_candidates = (c1_order[0],) if n >= 130 else c1_order
+                for c1 in c1_candidates:
                     if append_slot(prio, r2, c2, delta2, r1, c1, label):
                         hints_added += 1
-                    break
+                    if n >= 130:
+                        break
+                    if hints_added >= per_r2_cap:
+                        break
 
     allowed_window = {"fused_window"} if not include_trailing else {"fused_window", "trailing_band"}
+    exclude_r2: set[int] = set()
+    if not include_trailing and n == 135:
+        tr2, _, _ = trailing_decomp()
+        exclude_r2.add(tr2)
     window_jobs = [
         (prio, r2, c2, label)
         for prio, r2, c2, label in build_research_jobs(
             n, tier_r2_pct("focus"), include_trailing=include_trailing,
         )
-        if label not in PRIMARY_R2_LABELS and label in allowed_window
+        if (
+            label not in PRIMARY_R2_LABELS
+            and label in allowed_window
+            and c2 in c2_focus
+            and r2 not in exclude_r2
+        )
     ]
     window_jobs.sort(
         key=lambda x: (x[0], x[1], c2_order.index(x[2]) if x[2] in c2_order else 9),

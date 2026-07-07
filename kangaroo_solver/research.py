@@ -82,8 +82,18 @@ def c2_search_order(n: int) -> tuple[int, ...]:
     return C2_ORDER_GLOBAL
 
 
+def c2_focus_order(n: int) -> tuple[int, ...]:
+    """C2 values for focus-tier GPU export. N≥130 solved neighbors all use C2=0."""
+    if n >= 130:
+        return (0,)
+    return c2_search_order(n)
+
+
 def sequence_delta2_gap5_predict(n: int, r2: int, c2: int) -> int | None:
-    """Extrapolate Δ2 from the N−5 neighbor at the same C2 (scaled by (R2/R2₋₅)²)."""
+    """Extrapolate Δ2 from the N−5 neighbor (scaled by (R2/R2₋₅)²).
+
+    When the neighbor's C2 differs, fall back to the neighbor's Δ2/R2² ratio.
+    """
     from .puzzle_db import get_puzzle
 
     p5 = get_puzzle(n - 5)
@@ -91,10 +101,13 @@ def sequence_delta2_gap5_predict(n: int, r2: int, c2: int) -> int | None:
         return None
     r1_5, _, _ = decompose_level1(int(p5.private_key, 16))
     r2_5, c2_5, d2_5 = decompose_level2(r1_5)
-    if c2_5 != c2 or r2_5 <= 0:
+    if r2_5 <= 0:
         return None
     limit = max(1, r2 * r2)
-    scaled = int(d2_5 * (r2 / r2_5) ** 2)
+    if c2_5 == c2:
+        scaled = int(d2_5 * (r2 / r2_5) ** 2)
+    else:
+        scaled = int((d2_5 / (r2_5 * r2_5)) * limit)
     return max(0, min(limit - 1, scaled))
 
 

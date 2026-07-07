@@ -149,6 +149,26 @@ def test_no_trailing_focus_excludes_trailing_r2():
     assert any("gap5" in (lb or "") or lb == "fused" for lb in labels)
 
 
+def test_focus_135_uses_c2_zero_and_strategic_delta2():
+    """Focus tier for #135 should not burn slots on C2=1,2 with Δ2=0."""
+    slots = build_focus_slots(135, max_slots=128, include_trailing=False)
+    zeros = [s for s in slots if s["delta2"] == 0]
+    non_c2_zero = [s for s in slots if s["c2"] != 0]
+
+    assert len(non_c2_zero) == 0
+    assert len(zeros) <= 4
+    assert slots[0]["delta2"] > 0
+    assert all(s["c2"] == 0 for s in slots)
+
+
+def test_gap5_delta2_predict_fallback_when_c2_differs():
+    pred0 = sequence_delta2_gap5_predict(135, 31704, 0)
+    pred1 = sequence_delta2_gap5_predict(135, 31704, 1)
+    assert pred0 is not None
+    assert pred1 is not None
+    assert pred1 == pred0
+
+
 def test_d1_budget_for_slot_matches_full_at_135():
     slots = build_wrapped_slots(135, 0.03, delta2_mode="strategic", max_slots=1)
     s = slots[0]
