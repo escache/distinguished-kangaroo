@@ -112,13 +112,32 @@ def cap_slots_diverse(slots: list[dict[str, Any]], max_slots: int) -> list[dict[
     return out
 
 
-def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
-    """One slot: TRAILING (R2,C2,Δ2,C1) — ~$40 GPU bet."""
+def build_minimal_slots(
+    n: int,
+    *,
+    window: int = 7,
+    include_trailing: bool = True,
+) -> list[dict[str, Any]]:
+    """One slot: TRAILING prime (default) or gap-5 model prime when --no-trailing."""
     target = get_puzzle(n)
     if not target or not target.public_key:
         raise SystemExit(f"puzzle #{n} missing pubkey")
     lo, hi = target.range_min, target.range_max
-    tr2, tc2, td2, c1 = trailing_prime_hypothesis()
+    pub = target.public_key
+
+    if include_trailing:
+        tr2, tc2, td2, c1 = trailing_prime_hypothesis()
+        label = "trailing_prime"
+    else:
+        from .research import sequence_r2_gap5_predict
+
+        tr2 = sequence_r2_gap5_predict(n) or int(fused_r2(n))
+        tc2 = c2_search_order(n)[0]
+        hints = strategic_delta2_hints(tr2, tc2, lo, hi, n)
+        td2 = hints[0] if hints else 0
+        c1 = c1_search_order(n)[0]
+        label = "gap5_prime"
+
     base = tr2**3 + tc2 * tr2**2
     r1 = base + td2
     span, max_steps = phase3_cpu_budget(r1, window)
@@ -129,7 +148,7 @@ def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
         "id": 0,
         "priority": 0,
         "puzzle": n,
-        "pubkey": target.public_key,
+        "pubkey": pub,
         "address": target.address,
         "range_min": lo,
         "range_max": hi,
@@ -144,7 +163,7 @@ def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
         "phase3_mode": p3_mode,
         "phase2_stride": 1,
         "delta2_mode": "minimal",
-        "r2_label": "trailing_prime",
+        "r2_label": label,
         "algorithm": "d1_kangaroo" if p3_mode == "d1" else "wrapped_ct",
         "wrapped_ops_bits": round(math.log2(kangaroo_ops(math.log2(r1 * r1))), 2),
         "span_bits": round(math.log2(max(span, 2)), 2),
@@ -176,10 +195,11 @@ def build_focus_slots(
     max_slots: int = 128,
     max_delta2_per_job: int | None = None,
     window: int = 7,
+    include_trailing: bool = True,
 ) -> list[dict[str, Any]]:
     """
     Focus-tier GPU export with explicit budget:
-      1× minimal (TRAILING prime)
+      optional 1× minimal (TRAILING or gap-5 prime)
       primary model R2 values: strategic Δ2 × all C2 × first C1
       remainder: nearest fused-window (R2,C2) one slot each
     """
@@ -237,12 +257,14 @@ def build_focus_slots(
         })
         return True
 
-    for slot in build_minimal_slots(n, window=window):
+    for slot in build_minimal_slots(n, window=window, include_trailing=include_trailing):
         append_slot(0, slot["r2"], slot["c2"], slot["delta2"], slot["r1"], slot["c1"], slot["r2_label"])
 
     anchor_r2s: list[tuple[int, int, str]] = []
     seen_r2: set[int] = set()
-    for prio, r2, _c2, label in build_research_jobs(n, tier_r2_pct("focus")):
+    for prio, r2, _c2, label in build_research_jobs(
+        n, tier_r2_pct("focus"), include_trailing=include_trailing,
+    ):
         if label in PRIMARY_R2_LABELS and r2 not in seen_r2:
             seen_r2.add(r2)
             anchor_r2s.append((prio, r2, label))
@@ -267,10 +289,13 @@ def build_focus_slots(
                         hints_added += 1
                     break
 
+    allowed_window = {"fused_window"} if not include_trailing else {"fused_window", "trailing_band"}
     window_jobs = [
         (prio, r2, c2, label)
-        for prio, r2, c2, label in build_research_jobs(n, tier_r2_pct("focus"))
-        if label not in PRIMARY_R2_LABELS and label in {"fused_window", "trailing_band"}
+        for prio, r2, c2, label in build_research_jobs(
+            n, tier_r2_pct("focus"), include_trailing=include_trailing,
+        )
+        if label not in PRIMARY_R2_LABELS and label in allowed_window
     ]
     window_jobs.sort(
         key=lambda x: (x[0], x[1], c2_order.index(x[2]) if x[2] in c2_order else 9),

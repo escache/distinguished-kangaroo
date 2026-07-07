@@ -146,12 +146,18 @@ def run_full_hunt(
         from kangaroo_solver.gpu_cost import estimate_batch
 
         tier = "focus" if r2_pct <= 0.03 else ("quick" if r2_pct <= 0.01 else "normal")
-        slots = _build_slots(tier, max_slots or 96, max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX)
+        slots = _build_slots(
+            tier,
+            max_slots or 96,
+            max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX,
+            include_trailing=include_trailing,
+        )
         d1 = [s for s in slots if s.get("phase3_mode") == "d1"]
         cost = estimate_batch([s["r1"] for s in d1])
-        log(f"Export-only: {len(d1)} GPU D1 slots (tier={tier})")
+        log(f"Export-only: {len(d1)} GPU D1 slots (tier={tier}, trailing={'on' if include_trailing else 'off'})")
         log(f"  wall≈{cost.get('wall_hours')}h  cost≈${cost.get('cost_usd')}")
-        log("  Run: python3 export_ctheory_gpu_d1.py --tier focus && bash vultr/run_gpu_d1_batch.sh")
+        flag = "" if include_trailing else " --no-trailing"
+        log(f"  Run: python3 export_ctheory_gpu_d1.py --tier {tier}{flag} && bash vultr/run_gpu_d1_batch.sh")
         return None
 
     workers = workers or max(1, os.cpu_count() or 4)
@@ -167,7 +173,10 @@ def run_full_hunt(
     log(f"EC backend : {backend_name()}")
     log(f"S3         : {s3_deterministic(135)}")
     log(f"FUSED R2   : {fused_r2(135):.1f}")
-    log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
+    if include_trailing:
+        log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
+    else:
+        log("TRAILING   : excluded (--no-trailing)")
     log(f"workers    : {workers}  window={window}")
     log(f"r2_pct     : {r2_pct}  phase2_stride={phase2_stride_for_tier(tr2, r2_pct)}")
 

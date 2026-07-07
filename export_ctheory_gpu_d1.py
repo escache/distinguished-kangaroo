@@ -20,6 +20,7 @@ from pathlib import Path
 from kangaroo_solver.ctheory import d1_kangaroo_budget, d1_kangaroo_budget_for_slot, kangaroo_ops, phase3_q_from_r1
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.wrapped_export import (
+    build_focus_slots,
     build_minimal_slots,
     build_wrapped_slots,
     manifest_summary,
@@ -27,11 +28,22 @@ from kangaroo_solver.wrapped_export import (
 )
 
 
-def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
+def _build_slots(
+    tier: str,
+    max_slots: int,
+    max_delta2: int,
+    *,
+    include_trailing: bool = True,
+) -> list[dict]:
     if tier == "minimal":
-        return build_minimal_slots(135)
+        return build_minimal_slots(135, include_trailing=include_trailing)
     if tier == "focus":
-        return build_focus_slots(135, max_slots=max_slots, max_delta2_per_job=max_delta2)
+        return build_focus_slots(
+            135,
+            max_slots=max_slots,
+            max_delta2_per_job=max_delta2,
+            include_trailing=include_trailing,
+        )
     pct = tier_r2_pct(tier)  # type: ignore[arg-type]
     return build_wrapped_slots(
         135,
@@ -39,6 +51,7 @@ def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
         delta2_mode="strategic",
         max_delta2_per_job=max_delta2,
         max_slots=max_slots,
+        include_trailing=include_trailing,
     )
 
 
@@ -48,6 +61,7 @@ def main() -> int:
     ap.add_argument("--max-slots", type=int, default=None, help="Cap slots (default: 1 minimal, 96 focus)")
     ap.add_argument("--max-delta2", type=int, default=16, help="Strategic Δ2 hints per (R2,C2)")
     ap.add_argument("--gpus", type=int, default=4)
+    ap.add_argument("--no-trailing", action="store_true", help="Exclude TRAILING_138 from all slots")
     ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
     args = ap.parse_args()
 
@@ -55,7 +69,9 @@ def main() -> int:
     if max_slots is None:
         max_slots = 1 if args.tier == "minimal" else 128
 
-    slots = _build_slots(args.tier, max_slots, args.max_delta2)
+    slots = _build_slots(
+        args.tier, max_slots, args.max_delta2, include_trailing=not args.no_trailing,
+    )
     d1_slots = [s for s in slots if s.get("phase3_mode") == "d1"]
 
     args.o.mkdir(parents=True, exist_ok=True)
@@ -86,6 +102,7 @@ def main() -> int:
     manifest = {
         **manifest_summary(135, d1_slots),
         "tier": args.tier,
+        "include_trailing": not args.no_trailing,
         "count": len(configs),
         "cost_estimate": cost,
         "configs": configs,

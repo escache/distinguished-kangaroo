@@ -72,7 +72,7 @@ def cmd_key(k: int) -> int:
     return 0 if ok else 1
 
 
-def cmd_tier(n: int) -> int:
+def cmd_tier(n: int, *, include_trailing: bool = True) -> int:
     s5 = s5_deterministic(n)
     s4 = s4_deterministic(n)
     s3 = s3_deterministic(n)
@@ -105,7 +105,7 @@ def cmd_tier(n: int) -> int:
     print(f"  FUSED     ≈ {_fmt(int(fused_r2(n)))}")
     if gap:
         print(f"  gap-5     ≈ {_fmt(gap)}")
-    if n == 135:
+    if include_trailing and n == 135:
         chain = trailing_full_chain()
         print(f"  TRAILING  = {_fmt(chain['r2'])}  (γ3={chain['g3']} δ3={chain['delta3']:,})")
         print()
@@ -123,6 +123,8 @@ def cmd_tier(n: int) -> int:
             print(f"  TRAILING pubkey : {tr_pub}")
             print(f"  #135 target pub : {target.public_key}")
             print(f"  Match (NOT k135): {tr_pub == target.public_key}")
+    elif n == 135:
+        print("  TRAILING  : excluded (--no-trailing)")
 
     p = get_puzzle(n)
     if p and p.private_key:
@@ -199,6 +201,7 @@ def main() -> int:
 
     p_tier = sub.add_parser("tier", help="Show deterministic anchors + frontier for puzzle N")
     p_tier.add_argument("n", type=int)
+    p_tier.add_argument("--no-trailing", action="store_true")
 
     p_bands = sub.add_parser("bands", help="List γ3 bands and R2 ranges for puzzle N")
     p_bands.add_argument("n", type=int)
@@ -215,7 +218,7 @@ def main() -> int:
     if args.cmd == "key":
         return cmd_key(args.value)
     if args.cmd == "tier":
-        return cmd_tier(args.n)
+        return cmd_tier(args.n, include_trailing=not args.no_trailing)
     if args.cmd == "bands":
         return cmd_bands(args.n, limit=args.limit)
     if args.cmd == "branch":

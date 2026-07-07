@@ -261,6 +261,7 @@ def research_r2_s3_anchors(
     *,
     g3_bands: tuple[int, ...] | None = None,
     full_bands: bool = False,
+    include_trailing: bool = True,
 ) -> list[tuple[int, int, str]]:
     """
     Phase 0/1: R2 candidates from S4→S3→R2 cubic lattice.
@@ -279,12 +280,14 @@ def research_r2_s3_anchors(
     seen: set[int] = set()
 
     if n == 135:
-        _, tg3, _, tr2 = trailing_level3()
         gap_pred = sequence_r2_gap5_predict(n)
-        extras: list[tuple[int, int, str]] = [(0, tr2, f"trailing_g3={tg3}")]
+        extras: list[tuple[int, int, str]] = []
+        if include_trailing:
+            _, tg3, _, tr2 = trailing_level3()
+            extras.append((0, tr2, f"trailing_g3={tg3}"))
         if gap_pred:
-            extras.append((2, gap_pred, "gap5_predict"))
-        extras.append((4, int(fused_r2(n)), "fused"))
+            extras.append((0 if not include_trailing else 2, gap_pred, "gap5_predict"))
+        extras.append((1 if not include_trailing else 4, int(fused_r2(n)), "fused"))
         for prio, r2, label in extras:
             if r2 > 0 and r2 not in seen:
                 seen.add(r2)
@@ -314,6 +317,7 @@ def research_r2_anchors(
     *,
     anchors_only: bool = False,
     use_s3: bool = True,
+    include_trailing: bool = True,
 ) -> list[tuple[int, int, str]]:
     """
     Priority-ordered R2 hypotheses from S3 lattice + FUSED models.
@@ -335,7 +339,9 @@ def research_r2_anchors(
 
     if use_s3:
         # Full γ3 bands only at wide tier — otherwise they flood capped slot lists.
-        for prio, r2, label in research_r2_s3_anchors(n, full_bands=pct >= 0.05):
+        for prio, r2, label in research_r2_s3_anchors(
+            n, full_bands=pct >= 0.05, include_trailing=include_trailing,
+        ):
             anchors.append((prio + 10, r2, label))
 
     seen: set[int] = set()
@@ -361,7 +367,7 @@ def research_r2_anchors(
                 out.append((20 + abs(r2 - window_center), r2, "fused_window"))
 
     band = trailing_band_width(pct)
-    if n == 135 and band > 0:
+    if include_trailing and n == 135 and band > 0:
         tr2, _, _ = trailing_decomp()
         for r2 in range(tr2 - band, tr2 + band + 1):
             if r2 > 0 and r2 not in seen:
@@ -445,7 +451,11 @@ def build_research_jobs(
     anchors_only = pct <= 0
     anchors = (
         research_r2_anchors(
-            n, max(pct, 0.001), anchors_only=anchors_only, use_s3=use_s3,
+            n,
+            max(pct, 0.001),
+            anchors_only=anchors_only,
+            use_s3=use_s3,
+            include_trailing=include_trailing,
         )
         if not trailing_only
         else []

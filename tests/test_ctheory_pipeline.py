@@ -104,6 +104,40 @@ def test_gap5_delta2_predict_for_130():
     assert pred in strategic_delta2_hints(r2, c2, p.range_min, p.range_max, 130)
 
 
+def test_no_trailing_minimal_uses_gap5():
+    from kangaroo_solver.wrapped_export import build_minimal_slots
+    from kangaroo_solver.research import trailing_decomp, sequence_r2_gap5_predict
+
+    tr2, _, _, _ = __import__(
+        "kangaroo_solver.research", fromlist=["trailing_prime_hypothesis"]
+    ).trailing_prime_hypothesis()
+    gap = sequence_r2_gap5_predict(135)
+
+    with_tr = build_minimal_slots(135, include_trailing=True)[0]
+    no_tr = build_minimal_slots(135, include_trailing=False)[0]
+
+    assert with_tr["r2_label"] == "trailing_prime"
+    assert with_tr["r2"] == tr2
+    assert no_tr["r2_label"] == "gap5_prime"
+    assert no_tr["r2"] == gap
+    assert no_tr["r2"] != tr2
+
+
+def test_no_trailing_focus_excludes_trailing_r2():
+    from kangaroo_solver.wrapped_export import build_focus_slots
+    from kangaroo_solver.research import trailing_decomp
+
+    tr2, _, _ = trailing_decomp()
+    slots = build_focus_slots(135, max_slots=64, include_trailing=False)
+    labels = {s.get("r2_label") for s in slots}
+    r2s = {s["r2"] for s in slots}
+
+    assert "trailing_prime" not in labels
+    assert "trailing" not in labels
+    assert tr2 not in r2s
+    assert any("gap5" in (lb or "") or lb == "fused" for lb in labels)
+
+
 def test_d1_budget_for_slot_matches_full_at_135():
     slots = build_wrapped_slots(135, 0.03, delta2_mode="strategic", max_slots=1)
     s = slots[0]
