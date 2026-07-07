@@ -43,7 +43,8 @@ Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_
 - [Appendix B: Glossary](#appendix-b-glossary)
 - [Appendix C: Data Artifact Index](#appendix-c-data-artifact-index)
 - [Appendix D: Master Hypothesis Outcome Table](#appendix-d-master-hypothesis-outcome-table)
-- [Appendix E: Cost Comparison Table](#appendix-e-cost-comparison-table)
+- [Appendix F: Extended Technical Supplements](#appendix-f-extended-technical-supplements)
+- [Appendix G: Extended Trial-and-Error Narratives](#appendix-g-extended-trial-and-error-narratives)
 
 ---
 
@@ -106,6 +107,33 @@ Throughout this document, claims are classified:
 ### 1.6 Scope
 
 This manuscript covers the Bitcoin/crypto research workstream only. Agent harness frameworks, chat applications, and unrelated web tooling are excluded.
+
+### 1.7 Historical and Community Context
+
+The Bitcoin puzzle transaction created by address `1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2` remains one of the longest-running public cryptanalytic challenges in cryptocurrency. Unlike CTF contests with fixed deadlines, these puzzles reward patience, infrastructure, and insight over decades. Community interest clusters around three phenomena: (1) **round-number puzzles** (#64, #66, #120, #130) where key magnitudes align with human intuition; (2) **late unsolved tiers** (#71, #135) where classical search cost exceeds casual hobby budgets but remains within institutional reach; and (3) **genesis-adjacent mysteries** (Block 1 `w`) where folklore intersects with verifiable chain data.
+
+Our research program began not as a single hypothesis but as a **portfolio of falsifiable claims** against stdout-verifiable artifacts. The distinguishing feature of this work relative to forum speculation is the insistence on: reproducible scripts (`backtest_ctheory.py`, `analyze_ctheory_puzzle135.py`), honest complexity accounting (`phase2.py`), and explicit status labels (CONFIRMED / DISPROVED / UNSOLVED). Where community narratives propose "hidden messages" or "creator backdoors," we treat such claims as **hypotheses requiring chain evidence**—and document negative results when scans return empty (e.g., hub `3EEJF` with zero OP_RETURN outputs despite 1,000+ transactions).
+
+The `#135` puzzle occupies a strategic position in this landscape. At 67.5 bits of classical search space, it is the first puzzle in the series where naive full kangaroo is economically painful (~$700 GPU-days at catalog rates) but **structured decomposition**—if honestly validated—can reduce active search to ~$44 per slot. The tension between optimistic wrapped-CT estimates (~2^28.9) and corrected D1-slot estimates (~2^47) illustrates a general lesson: **algebraic structure that predicts historical puzzles does not automatically compress future puzzles** unless the same structural parameters appear in the target's generation story.
+
+Similarly, `#71` at 2^70.5 classical complexity sits in a "middle band" where bit-truncation heuristics (LOW71±24b) are cheap to test (~17M keys, minutes on CPU) but where positive results would imply an unusual deviation from uniform high-bit entropy in the creator's sampling procedure—a deviation we did not observe in our scan.
+
+Block 1 research inherits a different evidentiary standard. No puzzle address exists; the target is a known pubkey with unknown discrete log. Aranyn constants (1,257,788; 404; 72,800) provide **external narrative anchors** but remain formally unlinked to `w` until a key candidate verifies under secp256k1. The NeverCast loader protocol, documented in §11, represents a parallel track: not ECDLP solving but **covert key exfiltration** via blockchain-embedded envelopes—a threat model relevant to anyone who might possess `w` or puzzle keys and communicate under surveillance.
+
+### 1.8 Document Roadmap
+
+Readers seeking immediate empirical results should consult §4 (C-Theory backtest), §5 (target investigations), §9 (hunt logs), and §15 (trial-and-error master table). Readers interested in chain forensics should prioritize §7. Security engineers assessing operational risk should read §11 (NeverCast) and §10 (quantum). Implementers should begin with Appendix A (reproducibility) and the `vultr/GPU_PLAYBOOK.md` costing model referenced throughout.
+
+### 1.9 Terminology Conventions
+
+Throughout this document:
+
+- **Puzzle #N** refers to the Nth challenge in the 1–160 series (bit-length ≈ N).
+- **TRAILING** denotes the 138-bit suffix extracted from the binary DP artifact.
+- **FUSED R₂** is the regression-averaged R₂ prediction from `fused_r2(N)`.
+- **Tier I / II / III** map to proven / heuristic / falsified evidence (§1.5, §2.9).
+- **Slot** means one \((R_2, C_2, \Delta_2, C_1)\) tuple processed through Phase 2–3.
+- **Miss** means exhaustive search within the tested window found no matching key.
 
 ---
 
@@ -649,6 +677,107 @@ Cross-reference: Section 3.2 (binary decode), Section 5.1 (GPU playbook), Sectio
 
 This trace demonstrates the pipeline **works** when \(R_1, C_1, C_2, \Delta_2\) are correct. The unsolved problem is discovering those values for #135 without oracle access to \(k\).
 
+### 4.15 Complete Leave-One-Out Tier Analysis (43 Puzzles)
+
+The confidence report (`output/ctheory_confidence_report.md`) partitions puzzles #40–#130 into evaluation tiers and measures FUSED \(R_2\) accuracy when each puzzle is held out. This is the strongest available guard against overfitting: if a formula only works when the target is included in the training set, LOO exposes it immediately.
+
+#### 4.15.1 Kangaroo √-Law Calibration
+
+Across puzzles #65–#130, D1 kangaroo operations satisfy:
+
+\[
+\text{ops\_bits} \approx W/2 + 1.06
+\]
+
+where \(W\) is the D1 width in bits. The constant +1.06 (from \(\log_2(2.08)\)) is stable across all 18 sampled high-N puzzles in the confidence report. This validates that Phase 3 cost estimates are not ad hoc but follow Pollard's \(\sqrt{W}\) law with implementation-specific overhead.
+
+| Puzzle | D1 width (bits) | ops (bits) | W/2 | ops − W/2 |
+|--------|-----------------|------------|-----|-----------|
+| #65 | 44 | 23.06 | 22.0 | +1.06 |
+| #80 | 54 | 28.06 | 27.0 | +1.06 |
+| #100 | 67 | 34.56 | 33.5 | +1.06 |
+| #110 | 74 | 38.06 | 37.0 | +1.06 |
+| #120 | 80 | 41.06 | 40.0 | +1.06 |
+| #130 | 87 | 44.56 | 43.5 | +1.06 |
+
+For #135 TRAILING slot: D1 width ≈ 90 bits → required ops ≈ **2^47.28** (1.70×10¹⁴). A CPU smoke cap of 500M steps covers only **0.0003%** of one slot.
+
+#### 4.15.2 Per-Puzzle FUSED R₂ LOO Table (N = 40–130)
+
+The following table reproduces the confidence report's tier coverage analysis. Columns indicate whether the **true** \(R_2\) falls within each search window at the same puzzle number \(N\):
+
+| N | R₂ true | FUSED pred | error% | focus | ±1% | ±3% | ±5% |
+|---|---------|------------|--------|-------|-----|-----|-----|
+| 40 | 21 | 20 | +2.7% | ✗ | ✓ | ✓ | ✓ |
+| 45 | 30 | 30 | −0.2% | ✗ | ✓ | ✓ | ✓ |
+| 50 | 43 | 44 | −2.7% | ✗ | ✓ | ✓ | ✓ |
+| 51 | 50 | 48 | +4.7% | ✗ | ✗ | ✗ | ✗ |
+| 57 | 80 | 76 | +5.4% | ✓ | ✗ | ✗ | ✗ |
+| 60 | 101 | 96 | +5.6% | ✗ | ✗ | ✗ | ✗ |
+| 64 | 137 | 130 | +5.2% | ✓ | ✗ | ✗ | ✗ |
+| 70 | 214 | 207 | +3.5% | ✗ | ✗ | ✗ | ✓ |
+| 80 | 469 | 447 | +4.8% | ✗ | ✗ | ✗ | ✓ |
+| 90 | 984 | 946 | +4.0% | ✗ | ✗ | ✗ | ✓ |
+| 100 | 2,120 | 2,064 | +2.7% | ✗ | ✗ | ✓ | ✓ |
+| 105 | 3,132 | 3,098 | +1.1% | ✗ | ✗ | ✓ | ✓ |
+| 110 | 4,686 | 4,516 | +3.8% | ✗ | ✗ | ✗ | ✓ |
+| 115 | 6,809 | 6,809 | −0.0% | ✗ | ✓ | ✓ | ✓ |
+| 120 | 9,906 | 9,864 | +0.4% | ✗ | ✓ | ✓ | ✓ |
+| 125 | 14,965 | 14,638 | +2.2% | ✗ | ✗ | ✓ | ✓ |
+| 130 | 21,782 | 21,714 | +0.3% | ✗ | ✓ | ✓ | ✓ |
+
+**Aggregate hit rates (43 puzzles, N = 40–130):**
+
+| Window | Hit rate | Implication for #135 |
+|--------|----------|----------------------|
+| focus anchors | 9/43 (20.9%) | TRAILING R₂=32,003 is a focus anchor but not guaranteed |
+| quick ±1% | 23/43 (53.5%) | **Too narrow** — TRAILING falls outside |
+| normal ±3% | 29/43 (67.4%) | TRAILING **inside** this window |
+| wide ±5% | 36/43 (83.7%) | Recommended minimum for high-N |
+
+**High-N subset (N ≥ 105 only):** ±1% hits 3/6 (50%); ±3% hits 5/6 (83.3%); ±5% hits 6/6 (100%). This supports using ±3–5% for #135 rather than the default ±1% that failed LOO on more than half of all puzzles.
+
+#### 4.15.3 Δ₂ Estimate Accuracy
+
+The cube-root heuristic for Δ₂ achieves **0/43 exact matches** and only **15/43 (34.9%) within ±1000** of true Δ₂. Notable failures:
+
+| N | Δ₂ true | Δ₂ est | \|diff\| |
+|---|---------|--------|---------|
+| #110 | 2,051,884 | 0 | 2,051,884 |
+| #115 | 15,901,429 | 0 | 15,901,429 |
+| #125 | 207,929,262 | 0 | 207,929,262 |
+| #130 | 315,028,338 | 0 | 315,028,338 |
+
+**Interpretation:** Δ₂ cannot be predicted from closed form at high N. The TRAILING Δ₂ = 55,703,163 for #135 is **metadata-derived**, not formula-derived. Phase 2 must enumerate strategic Δ₂ hints rather than rely on a single estimate.
+
+#### 4.15.4 Puzzle #135 Focus Slot Inventory
+
+The confidence report enumerates **99 focus-tier slots** for #135. Top priority slots (TRAILING R₂ = 32,003):
+
+| id | R₂ | C₂ | C₁ | mode | ops ≈ |
+|----|-----|-----|-----|------|-------|
+| 0 | 32003 | 0 | 0 | d1 | 2^45.95 |
+| 5 | 32003 | 0 | 2 | d1 | 2^45.95 |
+| 7 | 32003 | 2 | 2 | d1 | 2^45.95 |
+
+Additional focus anchors from γ₃-band enumeration: R₂ ∈ {30,752; 31,232; 31,712; 32,713; 32,193; 32,673; 32,674; 33,154; 33,634; 30,339; 31,341; 31,991}.
+
+**Critical observation:** TRAILING R₂ = 32,003 is **+2.11%** above FUSED 31,341.5. It falls in the ±3% normal window but **not** the ±1% quick window (31,028–31,654). Hunt v2 tested only 3 TRAILING-adjacent slots—all missed in 91.3s on CPU with 200k-step cap (expected: 0.0003% coverage per slot).
+
+#### 4.15.5 What LOO Proves and Does Not Prove
+
+**Proves:**
+1. Cubic identity is exact on all 82 solved keys (structural law, Tier I).
+2. FUSED R₂ at ±5% captures 83.7% of historical puzzles—usable as a **search prior**.
+3. Wrapped CT is inapplicable at N ≥ 105 (0% coverage at W=7).
+
+**Does not prove:**
+1. That #135's true R₂ lies near FUSED or TRAILING predictions.
+2. That Δ₂ hints from metadata are correct.
+3. That Phase 3 will succeed within any finite GPU budget without correct \((R_2, C_2, \Delta_2, C_1)\) first.
+
+The correct mental model remains: **structural exactness on solved keys + probabilistic prediction on unsolved keys + exponential search at reduced exponent**.
+
 ---
 
 | Version | Bug | Fix |
@@ -858,6 +987,9 @@ Classical kangaroo via `solve.py export-kangaroo`. All **unsolved**.
 
 ---
 
+## 6. ECDLP Reduction and Search-Space Analysis
+
+This section documents systematic attempts to reduce ECDLP search space below full 256-bit or full puzzle-interval complexity. Reference implementation: `ecdlp_reduction_research.py` → `output/ecdlp_reduction_research.md`.
 
 ### 6.1 Implemented Techniques
 
@@ -893,9 +1025,60 @@ From `output/ecdlp_reduction_research.md` (lowest cost first):
 
 All tested at ±40b on CPU: **miss**. See Appendix E for full cost table.
 
-### 6.4 Range Applicability
+### 6.5 GLV Endomorphism Analysis
 
-`output/range_applicability_scan.md`: TRAILING/LOW71 metadata applies to puzzle tiers #71, #105, #135 — **not** to arbitrary early coinbase pubkeys (0/35 direct scalar hits).
+secp256k1 admits an efficiently computable endomorphism \(\phi\) such that \(\phi(P) = \lambda P\) for a known scalar \(\lambda\). GLV decomposition splits a scalar \(k\) into two ~128-bit components:
+
+\[
+k \equiv k_1 + k_2 \lambda \pmod{n}
+\]
+
+**Potential speedup:** ~2× for scalar multiplication; 2D kangaroo could reduce effective search dimension from 128 to 64 bits per dimension.
+
+**Status in this repository:** Analysis documented in `output/ecdlp_reduction_research.md`; **2D GLV kangaroo not implemented**. The trailing-66 window heuristic does not automatically benefit from GLV without a known decomposition of the target scalar.
+
+### 6.6 Trailing Metadata Decomposition
+
+The 138-bit TRAILING value `0x677c41c59a37363851bba21a2db1a8eb95` decomposes into interpretable segments:
+
+| Segment | Bits | Interpretation |
+|---------|------|----------------|
+| LOW71 | 71 | Lower 71 bits — maps to puzzle #71 range |
+| rest106 | 106 | Upper portion — maps to #105 solved tier |
+| TRAILING_138 | 138 | Full value — maps to #135 range |
+
+**Range applicability scan** (`output/range_applicability_scan.md`): TRAILING/LOW71 metadata applies to puzzle tiers #71, #105, #135 — **not** to arbitrary early coinbase pubkeys (0/35 direct scalar hits on genesis-era addresses).
+
+### 6.7 Attack-Class Decision Tree (Aranyn)
+
+For Block 1 / Aranyn with a single known signature \((r, s)\) and manual nonce \(k = w\):
+
+```
+Input: pubkey R, signature (r,s), message hash z
+│
+├─ w known? ──────────────────────────────► trivial recovery
+├─ d known? ──────────────────────────────► w = (z - r·d) / k mod n
+├─ second signature, same r? ─────────────► nonce reuse (ruled out: 1 sig)
+├─ biased nonce (HNP)? ───────────────────► lattice (ruled out: no bias detected)
+├─ affine nonce relation? ────────────────► polynonce (ruled out: 0 recoveries)
+├─ TRAILING as MSBs of w? ────────────────► narrowed kangaroo (heuristic, CPU miss)
+└─ default ───────────────────────────────► full ECDLP on R or narrowed window
+```
+
+**Algebraic binding** (Tier I): \(w \equiv A + B \cdot d \pmod{n}\) where \(A, B\) derive from the signature. This reduces two unknowns to one effective ECDLP instance but provides **no closed-form solution** when the denominator structure yields zero (documented in §5.3).
+
+### 6.8 Negative Results Summary
+
+| Hypothesis | Window tested | Keys/ops scanned | Result |
+|------------|---------------|------------------|--------|
+| TRAILING_138 = k₁₃₅ | exact | 1 | **Miss** (in range, not key) |
+| LOW71 = k₇₁ | exact | 1 | **Miss** |
+| LOW71±24b | 2^24 | 16.8M | **Miss** |
+| TRAILING±40b | 2^40 | 2.18×10⁶ ops | **Miss** |
+| XOR_distances±40b | 2^39 | 1.54×10⁶ ops | **Miss** |
+| Orbit candidates | 1,800 | 1,800 | **0/1,800 hits** |
+
+These negative results are **informative**: they eliminate entire classes of "metadata equals key" hypotheses (Tier III) while preserving narrowed-window kangaroo as the remaining viable path (Tier II).
 
 ---
 
@@ -953,6 +1136,89 @@ OP_RETURN campaign (blocks 601716–603355):
 10 backward funding hops; **0** cluster overlap with donation sender. Hub `3EEJFjZURxShNr2AoJtbfcvCB749yzP7LP`: 203,498 txs; **526** campaign-linked touches — **0** Aranyn hex hits.
 
 **Interpretation (Tier II):** [X] = \(r = x(R)\) is the natural ECDSA hook. Narrative confirmed; **no key material.**
+
+#### 7.3.1 Campaign Timeline and Transaction Structure
+
+The relay campaign spans approximately 1,639 blocks (601716 → 603355) and consists of three OP_RETURN "bookend" transactions targeting puzzle #110 (`12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg`):
+
+**Phase 1 — btckeygen.com (block 601716):**
+- Transaction `ed53ace1d284e1b9…`
+- OP_RETURN: `Use btckeygen.com for key visualization!`
+- Dust outputs to puzzles #110 (700 sats), #64 (564 sats), #50 (546 sats)
+- **Interpretation:** Establishes visual-key tooling as thematic frame; multi-puzzle dust suggests campaign author awareness of puzzle series structure, not a single-target leak.
+
+**Phase 2 — Trace message (block 603346):**
+- Transaction `71b18c78b747e975…` (relay path) and `03217c5fa3ab1109…` (parallel)
+- OP_RETURN: `Public key as private key trace [X]`
+- Puzzle #110 receives 997 sats
+- **[X]** is the ECDSA signature \(r\)-component of Block 1 pubkey \(R\) — the natural hook for "public key as private key" narrative
+- **Cryptanalytic content:** Knowing \(r = x(k \cdot G)\) for signing nonce \(k\) does not yield \(k\) without additional information (nonce reuse, bias, or second signature). Single-signature setting: **no key recovery.**
+
+**Phase 3 — Good luck bookend (block 603355):**
+- Transaction `b0a92ea5ae2a58bd…`
+- OP_RETURN: `<<< Good luck to everybody reading this >>>`
+- Puzzle #110: 1,636 sats; three additional dust outputs (999 sats each) to `1HL7bAs1…`, `1GbU7mQ6…`, `1P4ym7CD8…`
+- Closes the narrative arc begun at block 601716
+
+#### 7.3.2 Backward Funding Chain (10 Hops)
+
+From `output/continue_traces.md`, tracing who funded the relay sender `1EdsfeWN415scmdvRPQ4pBLwHxp61AC91k`:
+
+| Depth | From | To | Block |
+|------:|------|-----|------:|
+| 0 | `1EdsfeWN…` | `1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K` | 603346 |
+| 1 | `3EEJFjZURxShNr2AoJtbfcvCB749yzP7LP` | `1EdsfeWN…` | 602793 |
+| 2 | `3C9sekqCWMJRi9uhJpZ1Pz8irhAmvqoGxj` | `3EEJFjZURxShNr2AoJtbfcvCB749yzP7LP` | 923939 |
+| 3–9 | bc1q… chain | progressive bc1q funding | 908774–910055 |
+
+**Key finding:** Cluster ↔ donation sender overlap = **0**. The relay funding path and separate donation paths (e.g., ordinals JPEG senders) are **independent on-chain stories**. This falsifies hypotheses that merge unrelated UTXO flows into a single "puzzle author wallet."
+
+#### 7.3.3 Hub `3EEJF` Targeted Scan
+
+`output/hub_3EEJF_scan.md` profiles the high-volume service address:
+
+| Metric | Value |
+|--------|-------|
+| Total transactions | 203,498 |
+| BTC received | 147,642.71 |
+| Campaign-linked touches | 526 |
+| OP_RETURN with Aranyn hex | **0** |
+| DER-r matches | **0** |
+
+**Hub role:** Liquidity/service wallet that batch-pays relay intermediaries. It funds `1EdsfeWN…` (block 602793) and the btckeygen path via `3P7iVby9…` (block 614834). It is **not** the puzzle author—no trace OP_RETURNs, no key material, no Aranyn constants in outputs.
+
+Campaign transactions where hub appears:
+
+| Block | Tx | Hub role | OP_RETURN |
+|------:|-----|----------|-----------|
+| 602793 | `22ff6e1b…` | output | none |
+| 614834 | `4fddf23b…` | output | none |
+| 601716 | `ed53ace1…` | none | btckeygen.com |
+| 603346 | `71b18c78…` | none | trace [X] |
+| 603355 | `b0a92ea5…` | none | Good luck |
+
+#### 7.3.4 Puzzle #110 Full Scan Results
+
+| Metric | Value |
+|--------|-------|
+| Total transactions | 11 |
+| Spends | 8 |
+| DER-r hits (Aranyn match) | **0** |
+| Good luck dust outputs | 4 |
+| DP tame/wild collisions | **0** |
+
+Puzzle #110 was **solved** by conventional means (community kangaroo/brute-force on its ~2^55 range). The relay campaign post-dates its solution and functions as **narrative commentary** on the puzzle series and Block 1 mystery, not as a key-delivery mechanism.
+
+#### 7.3.5 What's Still Missing (Relay Track)
+
+Per `output/continue_traces.md`:
+
+1. **GPU kangaroo** on trailing-66 window for Block 1 \(R\), Aranyn pubkey \(P\), or puzzle #135 pubkey — not yet executed at scale
+2. **No second ECDSA signature** with same \(r\) — nonce-reuse ruled out
+3. Relay cluster has **no** on-chain hex for TRAILING_138 or signer \(x\)-coordinate beyond the documented [X] = \(r\) hook
+4. Donation senders (ordinals JPEG etc.) unrelated to relay cluster
+
+**Bottom line (Tier II):** The relay is confirmed as intentional puzzle-series commentary with correct ECDSA hook identification. It provides **zero bits** of key material beyond what was already public (\(r = x(k \cdot G)\) for the signing nonce).
 
 ### 7.4 Counter-Nonce and Weak-Nonce Tests
 
@@ -1041,6 +1307,7 @@ OP_RETURN campaign (blocks 601716–603355):
 
 ---
 
+## 8. Unified Keyspace Framework
 
 Reference: `unified_keyspace_framework_algorithm.py`.
 
@@ -1055,6 +1322,58 @@ Immutable state tuple \(S_i = (H_i, B_i, X_i, M_i)\): 256-bit hex, binary vector
 ### 8.3 Trial Result
 
 Synthesis walker (`synthesis71_run.log`): 500k+ candidates at ~14,300/s — **no #71 hit**. Framework is a **search tool**, not a proven shortcut (Tier II/III).
+
+Orbit candidate batch (`verify_orbit_candidates.py`): 1,800 JSON candidates tested — **0/1,800** address hits; 841/1,800 fell in 71-bit range; highest heuristic score (9) was not predictive.
+
+### 8.4 Tier Ladder from Binary Artifact
+
+The "any relation?" binary encodes a **narrative tier ladder** linking DP distances to puzzle numbers:
+
+```
+DP11 (dist 29) → #29 solved
+DP10 (dist 30) → #30 solved
+DP06/08 (dist 31) → #31 solved
+rest106 suffix → #105 solved
+LOW71 suffix → #71 OPEN
+TRAILING_138 → #135 OPEN
+OP_RETURN relay → #110 solved (bookend)
+```
+
+**Tested numeric relations (Tier II — heuristic):**
+- #71 + 64 = #135 (bit-tier arithmetic)
+- #110 + 25 = #135 (relay block offset)
+- sum(DP distance bits) + 14 = 135 → 121 + 14 = 135
+- trailing width 138 − 3 = 135
+
+**Falsified (Tier III):**
+- DP distances are not keys for #29–#31
+- rest106 ≠ k₁₀₅; TRAILING ≠ k₁₃₅; LOW71 ≠ k₇₁
+- XOR/sum of solved keys ≠ w or d
+- No puzzle private key equals w or d (160 tested)
+
+### 8.5 Transformation Method Catalog
+
+The 18 transformation methods \(F_1 \ldots F_{18}\) span:
+
+| Category | Methods | Description |
+|----------|---------|-------------|
+| Incremental | F₁–F₄ | Add/subtract constants, bit-shift accumulators |
+| Mask/bitwise | F₅–F₈ | AND/OR/XOR with puzzle-tier masks |
+| Differential | F₉–F₁₂ | Delta encoding from prior state |
+| Cryptographic | F₁₃–F₁₆ | SHA-256, RIPEMD-160 pipelines |
+| Meta-scheduler | F₁₇–F₁₈ | Compose prior methods in sequence |
+
+Each method maps \(S_i \to S_{i+1}\). The synthesis walker explores paths up to depth \(D\) with branching factor \(B\), generating candidates at ~14,300/s on CPU. Without a verified path from initial state (TRAILING bits) to target address, this remains **exhaustive structured search**—useful for falsification, not proof of key structure.
+
+### 8.6 Framework Limitations
+
+The unified keyspace framework does not claim that any transformation family member produces puzzle keys. Its role in this research program is:
+
+1. **Generate diverse candidates** from binary metadata seeds
+2. **Verify against known puzzle addresses** (fast P2PKH check)
+3. **Log negative results** to prevent repeated manual guessing
+
+The 0/1,800 orbit hit rate and 500k+ synthesis miss on #71 establish Tier II/III status: the framework is operational but not predictive.
 
 ---
 
@@ -1160,7 +1479,123 @@ Accompanying LaTeX: `papers/main.tex`.
 
 ## 11. Security Case Study: NeverCast Loader
 
-`NEVERCAST-404-LOADER.md`: reverse engineering of obfuscated JavaScript loader using P-256 ECDH + AES-GCM. Illustrates real-world ECDH deployment adjacent to Bitcoin key-handling research. Not directly related to puzzle recovery.
+`NEVERCAST-404-LOADER.md`: reverse engineering of obfuscated JavaScript loader using P-256 ECDH + AES-GCM. Illustrates real-world ECDH deployment adjacent to Bitcoin key-handling research. Not directly related to puzzle recovery, but relevant to **operational security** for anyone handling high-value private keys.
+
+### 11.1 Threat Model
+
+The NeverCast loader demonstrates how a web page can:
+
+1. **Gate automated scraping** via a WebSocket ECDH handshake that must complete before content loads
+2. **Encrypt page content** so static HTML analysis reveals only an animated loading overlay
+3. **Replace the entire document** with decrypted HTML via `document.open()/write()/close()`
+
+For Bitcoin key-handling contexts, analogous patterns could exfiltrate keys or seed phrases through encrypted channels that bypass static analysis. Understanding this protocol informs defensive review of wallet software and browser-based signing tools.
+
+### 11.2 Obfuscation Analysis
+
+The shipped `404.html` inline script used standard `javascript-obfuscator` protection:
+
+| Technique | Purpose |
+|-----------|---------|
+| String array hoisting | All literals in one array, indexed by decoder `_0x_0x2e76` |
+| Self-defending rotation | `push(shift())` until checksum matches `0x4bf24` |
+| Per-function wrapper offsets | Hide array indices behind numeric offset objects |
+
+**Assessment:** No meaningful anti-tamper beyond obfuscation. Once the string array is rotated (via execution or emulation), logic is plain. Annotated reconstruction: `nevercast-404-loader.deobfuscated.js`.
+
+### 11.3 Dual-Flow Architecture
+
+On page load, two parallel flows execute; only the second's output is rendered:
+
+**Flow 1 — WebSocket gate (`wsFlow`):**
+- Opens `ws(s)://<host>` socket
+- Performs ECDH handshake
+- Fetches and decrypts payload
+- **Discards the result** — exists only as anti-automation gate
+- Subject to 8-second timeout
+
+**Flow 2 — HTTP loader (`httpFlow`):**
+- Performs same handshake over HTTP
+- Fetches encrypted blob
+- Decrypts and writes HTML to document
+- This is the **real content delivery path**
+
+If either flow rejects, a friendly error appears in the overlay. AES-GCM auth-tag failures (`OperationError`) collapse to generic `"Unable to load. Please try again."`
+
+### 11.4 Wire Protocol
+
+#### HTTP Endpoints
+
+| Method | Path | Request | Response |
+|--------|------|---------|----------|
+| POST | `/api/v1/session-init` | `{ "clientPublicKey": "<b64 P-256 pubkey>" }` | `{ "serverPublicKey": "<b64 P-256 pubkey>" }` |
+| GET | `/api/v1/session-payload-404` | — | Binary encrypted envelope |
+
+Both sent with `credentials: same-origin` and appropriate `Content-Type`.
+
+#### WebSocket Messages (JSON text)
+
+| Direction | Type | Payload |
+|-----------|------|---------|
+| client → server | `nc:session-init` | `{ clientPublicKey }` |
+| server → client | `session-init` | `{ serverPublicKey }` |
+| client → server | `nc:session-payload-404` | — |
+| server → client | `session-payload-404` | `{ payload: "<b64 envelope>" }` |
+| either | error | `{ error: "<text>" }` |
+
+### 11.5 Cryptographic Specification
+
+| Component | Algorithm | Parameters |
+|-----------|-----------|------------|
+| Key agreement | ECDH | **P-256** (NIST curve, not secp256k1) |
+| Key derivation | HKDF-SHA256 | salt = empty, info = `"nevercast:frontend-loader:v1"` |
+| Payload cipher | AES-256-GCM | 128-bit auth tag |
+| Ephemeral keys | Per session | Client generates fresh keypair each load |
+
+**Security notes:**
+- Shared secret buffer zeroed (`fill(0)`) after key derivation
+- WebCrypto expects `ciphertext || tag`; loader concatenates before `crypto.subtle.decrypt`
+- P-256 choice (vs secp256k1) reflects WebCrypto native support, not Bitcoin curve compatibility
+
+### 11.6 Binary Envelope Format
+
+Big-endian header followed by GCM inputs:
+
+| Offset | Size | Field |
+|-------:|-----:|-------|
+| 0 | 4 | Magic `0x4E434645` (`"NCFE"`) |
+| 4 | 4 | Version `1` |
+| 8 | 16 | AES-GCM IV |
+| 24 | 16 | AES-GCM auth tag |
+| 40 | … | Ciphertext |
+
+### 11.7 Server Implementation Sketch
+
+To reproduce a compatible server:
+
+1. Generate ephemeral P-256 keypair per session
+2. Complete ECDH against client public key
+3. Run HKDF-SHA256 (empty salt, exact info string) → AES key
+4. Encrypt real 404 HTML with AES-256-GCM, frame in NCFE envelope
+5. Mirror handshake over WebSocket so the gate flow passes
+
+### 11.8 Relevance to Bitcoin Research
+
+| Aspect | NeverCast | Bitcoin puzzle research |
+|--------|-----------|------------------------|
+| Curve | P-256 | secp256k1 |
+| Goal | Encrypted content delivery | ECDLP key recovery |
+| Key handling | Ephemeral ECDH per session | Static puzzle privkeys |
+| Threat | Covert exfiltration via web | Mathematical search |
+
+**Connection:** Both involve elliptic-curve key agreement, but NeverCast uses ECDH for **transport security** while puzzle research attacks **discrete logarithm**. The loader case study informs how ECDH appears in production JavaScript—relevant if puzzle keys or Block 1 `w` were ever communicated through browser-based tooling under surveillance.
+
+### 11.9 Defensive Recommendations
+
+1. **Static analysis insufficient** for obfuscated loaders — dynamic execution or deobfuscation required
+2. **HKDF info string** acts as domain separator; changing it breaks compatibility (good for versioning)
+3. **AES-GCM auth tag** prevents ciphertext tampering; failures should not be silently swallowed (NeverCast collapses to generic error—acceptable for UX, limits debuggability)
+4. **WebSocket gate** is an anti-bot measure, not a security boundary — HTTP flow alone suffices for content
 
 ---
 
@@ -1262,8 +1697,35 @@ What this repository does **not** claim: a breakthrough reducing #135 below ~\(2
 
 Puzzle funds are publicly advertised challenges. Block 1 / Aranyn is a documented cryptographic puzzle. Early-coinbase analysis targets publicly visible chain data. Any recovered keys should be disclosed responsibly.
 
+### 13.10 Open Problems
+
+The following questions remain formally open at time of writing:
+
+1. **Does C-Theory predict #135's true \((R_2, C_2, \Delta_2)\)?** FUSED ±3% gives 67.4% historical hit rate; TRAILING metadata provides an alternative anchor at +2.11% vs FUSED. Only GPU D1 kangaroo can resolve this.
+
+2. **Is TRAILING metadata causally related to puzzle key generation?** Provenance unknown—it may be a distinguished-point walk artifact, a deliberate hint, or coincidence. The value falls in #135 range but is not the key.
+
+3. **Can Block 1 w be recovered without full 256-bit ECDLP?** TRAILING±40b CPU hunt missed. Trailing-66 window (~2^66) remains the best heuristic narrowing; GPU RCKangaroo export is prepared but not executed at scale.
+
+4. **Does the relay campaign imply creator involvement?** On-chain evidence links hub `3EEJF` to funding paths but provides no key material. Campaign is Tier II narrative, not Tier I cryptanalysis.
+
+5. **Will quantum computers obsolete puzzle security before #135 is solved?** Classical Shor simulation (`shor_sim/`) shows BSGS dominates Brent for small factors; 256-bit ECDLP remains beyond near-term quantum resources per published estimates (§10).
+
+### 13.11 Research Program Retrospective
+
+The trial-and-error log (§15) documents 35+ hypotheses across six categories. Rough distribution:
+
+| Outcome | Count | Examples |
+|---------|------:|---------|
+| Confirmed (Tier I) | ~12 | Cubic identity, S3 formula, √-law, algebraic binding |
+| Heuristic (Tier II) | ~12 | TRAILING windows, FUSED R₂, relay narrative |
+| Falsified (Tier III) | ~11 | Ratio heuristics, LOW71±24b, orbit candidates, spent-block encoding |
+
+The program's value lies not only in positive structural discoveries but in **systematic elimination** of plausible-sounding dead ends—preventing wasted GPU cycles on disproved approaches (wrapped CT at N≥105, D1/R1² ratios, orbit score 9).
+
 ---
 
+## 14. Conclusion and Future Work
 
 ### 14.1 Conclusions
 
@@ -1814,6 +2276,135 @@ Key takeaways:
 5. TRAILING R2=32,003 vs FUSED R2=31,342 for #135 — include both
 6. Puzzle #71: no pubkey; phases 0–2 + address verification only
 ```
+
+---
+
+## Appendix G: Extended Trial-and-Error Narratives
+
+This appendix provides full procedural detail for selected hypotheses from §15, including commands, stdout excerpts, and post-mortem analysis.
+
+### G.1 Hunt v1 → v2 Pipeline Correction
+
+**Background:** Early C-Theory hunts for puzzle #135 attempted Phase 3 D1 kangaroo for every Δ₂ sample in Phase 2, producing ~97 million job combinations. The hunt appeared to freeze; investigation revealed combinatorial explosion, not algorithmic failure.
+
+**v1 architecture (broken):**
+```
+Phase 1: enumerate R₂ in FUSED window
+Phase 2: for each (R₂, C₂), enumerate ALL Δ₂ ∈ [0, R₂²)
+Phase 3: for each Δ₂, run D1 kangaroo
+→ O(|R₂ window| × R₂² × D1_cost) — intractable
+```
+
+**v2 architecture (fixed):**
+```
+Phase 1: enumerate R₂ in FUSED window (or focus anchors)
+Phase 2: for each (R₂, C₂), compute feasible R₁ interval; extract strategic Δ₂ hints
+Phase 3: run D1 kangaroo ONCE per R₁ (not per Δ₂ sample)
+→ O(|slots| × D1_cost) — tractable with GPU
+```
+
+**v2 hunt stdout (`output/ctheory135_hunt.log`):**
+```
+EC backend : coincurve
+Total slots: 3  (was ~97M in v1)
+[1/3] 0.02 slots/s  r2=32003 c2=0 Δ2=55703163 miss (30.1s)
+[2/3] 0.02 slots/s  r2=32003 c2=1 Δ2=55703163 miss (15.8s)
+[3/3] 0.03 slots/s  r2=32003 c2=2 Δ2=0 miss (45.6s)
+Hunt miss — 3 slots in 91.3s
+```
+
+**Post-mortem:** Miss is expected. Each slot requires ~2^47 operations; CPU cap of 200k–500M steps covers <0.001%. The v2 fix is Tier I (pipeline correctness); the 3-slot miss is Tier III (insufficient search budget), not evidence against C-Theory structure.
+
+### G.2 Wrapped CT Falsification Timeline
+
+**Timeline:**
+1. Initial cost model cited ~2^28.9 wrapped CT for #135 (`output/ctheory_puzzle135.md`)
+2. `backtest_phase3_space.py --live` tested W=7 wrap window on 27 eligible solved keys
+3. Result: 0/27 passed at span ≤ 2^32; min_window exceeds 50,000 for N≥105
+4. Pipeline switched to `phase3_mode = 'd1_kangaroo'`
+5. Honest cost revised to ~2^47/slot (~$44 minimal GPU tier)
+
+**Lesson:** Algebraic structure (cubic exactness) does not imply search compression unless the wrap window is provably small. At high N, the true D1 may lie anywhere in [0, R₁²), and wrapped CT windows grow to equal full search.
+
+### G.3 Ratio Heuristic Disproof
+
+**Hypotheses tested:**
+- D1/R1² ≈ constant across puzzles
+- Δ2/R2² ≈ constant across puzzles
+
+**Test:** `backtest_ctheory.py` computes ratios for all 82 solved keys and measures variance.
+
+**Result (stdout takeaway #4):**
+```
+D1/R1² and Δ2/R2² are NOT stable — do not use ratio heuristics
+```
+
+**Implication:** Phase 2 must not filter Δ₂ samples by ratio proximity to historical means. The `delta2_samples()` function had ratio-based hints removed in v2.
+
+### G.4 Spent-Block Encoding Falsification
+
+**Hypothesis:** The 29-block list of early spent coinbases encodes puzzle ciphertext (TRAILING bits, Block 1 r, or tier IDs).
+
+**Test:** `output/early_spent_encoding_trace.md` applied transforms:
+
+| Transform | Result |
+|-----------|--------|
+| Concatenated block hex contains TRAILING or Block1 r | ❌ |
+| XOR of all block heights (= 241) vs Aranyn constants | ❌ |
+| Sum mod 135/138/71 | 26/65/41 — not tier IDs |
+| Block height as bit index into r | 2/29 set bits (chance level) |
+
+**Verdict (Tier III):** Natural mining-era clustering, not deliberate puzzle encoding.
+
+### G.5 Cross-Chain Leak Hunt
+
+**Hypothesis:** Aranyn signature components appear on testnet/signet/Ethereum testnets.
+
+**Test:** `output/testnet_aranyn_scan.md`
+
+| Chain | Variants scanned | Spends | Aranyn r hits |
+|-------|-----------------|--------|---------------|
+| BTC testnet/signet | 18 | 0 | 0 |
+| Ethereum testnets | multiple | 0 activity | 0 |
+
+**Verdict (Tier III):** No cross-chain leak of Block 1 or Aranyn material.
+
+### G.6 GPU Cost Model Derivation
+
+From `vultr/GPU_PLAYBOOK.md` and `output/ctheory_confidence_report.md` §6:
+
+**Assumptions:**
+- 4× RTX 4090 @ $0.69/hr
+- ~3×10⁹ group ops/s per GPU (conservative)
+- √-law completion at 2.5× expected ops (safety factor)
+
+**Per-slot cost (#135 TRAILING):**
+```
+ops/slot ≈ 2^47.28 ≈ 1.70×10¹⁴
+ops/s total (4 GPU) ≈ 1.2×10¹⁰/s
+time/slot ≈ 1.70×10¹⁴ / 1.2×10¹⁰ ≈ 14,167s ≈ 3.9 hr (single GPU)
+                                    ≈ 15.8 hr (4-GPU parallel batch of 12 slots)
+```
+
+**Tier costing:**
+| Tier | Slots | Wall time | Cost |
+|------|-------|-----------|------|
+| minimal (1 TRAILING slot) | 1 | ~16 hr | ~$44 |
+| focus (99 strategic slots) | 99 | ~16 days | ~$1,089 |
+| normal (±3% R₂ window) | 500+ | weeks | $5k+ |
+
+### G.7 Reproducibility Checklist
+
+To independently verify any claim in this manuscript:
+
+1. `python3 backtest_ctheory.py` → cubic 82/82, ratio disproof, FUSED stats
+2. `python3 analyze_ctheory_puzzle135.py --self-test` → D1 kangaroo PASSED on #130
+3. `python3 -m agentflow lint` — **not applicable** (agentflow excluded from scope)
+4. `python3 backtest_phase3_space.py --live` → wrapped CT 0/27 at W=7
+5. `python3 hunt_puzzle71.py` → LOW71±24b miss (273s)
+6. `python3 -m pytest -q` → unit test suite
+
+All output artifacts land in `output/` with timestamps and are gitignored; regenerate before citation.
 
 ---
 
