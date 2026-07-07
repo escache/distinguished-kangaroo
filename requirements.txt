@@ -1,5 +1,6 @@
 # Pure Python works; coincurve (libsecp256k1) speeds CPU kangaroo ~50-200x
 coincurve>=18.0.0
-# Unified keyspace framework (numpy core; scipy optional for Wasserstein metric)
+# Unified keyspace framework + shor_sim
 numpy>=1.24
 scipy>=1.10
+sympy>=1.12

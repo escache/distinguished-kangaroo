@@ -32,3 +32,13 @@ data/
 *.tsbuildinfo
 *.log
 .DS_Store
+
+# Rust (shor_fast)
+rust/target/
+
+# LaTeX build artifacts
+papers/*.aux
+papers/*.bbl
+papers/*.blg
+papers/*.out
+papers/*.pdf

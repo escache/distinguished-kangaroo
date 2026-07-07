@@ -175,3 +175,17 @@ npm run dev        # API :3001, UI :5173
 ```
 
 Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X) is optional — guest mode works without credentials. See `.env.example` for callback URLs.
+
+---
+
+## shor-sim
+
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent period finding, quantum resource estimates, and optional Rust acceleration (`rust/shor_fast/`).
+
+```bash
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli quantum 2048
+python3 benchmarks/benchmark.py
+```
+
+See `papers/` for the accompanying LaTeX technical report.
