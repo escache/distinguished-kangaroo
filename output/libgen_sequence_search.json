@@ -1,0 +1,40 @@
+{
+  "Recurrence Sequences Everest": [
+    {"edition_id": "135788849", "title": "Recurrence sequences", "url": "https://libgen.bz/edition.php?id=135788849"}
+  ],
+  "Concrete Mathematics Knuth": [
+    {"edition_id": "135920883", "title": "Concrete Mathematics: A Foundation for Computer Science 2", "url": "https://libgen.bz/edition.php?id=135920883"},
+    {"edition_id": "135855784", "title": "Concrete Mathematics", "url": "https://libgen.bz/edition.php?id=135855784"},
+    {"edition_id": "135857855", "title": "Concrete Mathematics: A Foundation for Computer Science", "url": "https://libgen.bz/edition.php?id=135857855"}
+  ],
+  "Compared to What Rawlins": [
+    {"edition_id": "136385444", "title": "Compared to What?: An Introduction to the Analysis of Algorithms", "url": "https://libgen.bz/edition.php?id=136385444"}
+  ],
+  "Handbook of Integer Sequences Sloane": [
+    {"edition_id": "129431734", "title": "A handbook of integer sequences", "url": "https://libgen.bz/edition.php?id=129431734"},
+    {"edition_id": "135781009", "title": "A handbook of integer sequences", "url": "https://libgen.bz/edition.php?id=135781009"}
+  ],
+  "Encyclopedia of Integer Sequences Sloane": [
+    {"edition_id": "135889514", "title": "The encyclopedia of integer sequences 1st", "url": "https://libgen.bz/edition.php?id=135889514"}
+  ],
+  "On-Line Encyclopedia of Integer Sequences": [
+    {"edition_id": "153097635", "title": "The On-Line Encyclopedia of Integer Sequences", "url": "https://libgen.bz/edition.php?id=153097635"}
+  ],
+  "Allouche Shallit automatic sequences": [
+    {"edition_id": "135780783", "title": "Automatic sequences: theory, applications, generalizations", "url": "https://libgen.bz/edition.php?id=135780783"}
+  ],
+  "Kimberling fractal sequences": [
+    {"edition_id": "121307982", "title": "Acta Arithmetica vol. 73 iss. 2 (Numeration systems and fractal sequences)", "url": "https://libgen.bz/edition.php?id=121307982"}
+  ],
+  "Young Maximum Order Irreducible Covariant": [
+    {"edition_id": "27392218", "title": "Proc. Roy. Soc. 72 (1903) - Young covariant paper", "url": "https://libgen.bz/edition.php?id=27392218"}
+  ],
+  "not_on_libgen": {
+    "Stephan divide-and-conquer": "https://arxiv.org/abs/math/0307027",
+    "Levine fractal sequences": "https://arxiv.org/abs/math/0409408",
+    "Hessami Vacca-Type Series": "J. Integer Sequences 13 (2010) #10.7.3",
+    "A070939": "no direct libgen hits",
+    "A029837": "no direct libgen hits",
+    "integer-length": "noisy/unrelated journal hits only"
+  }
+}
