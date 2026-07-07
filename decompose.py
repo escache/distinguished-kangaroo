@@ -18,10 +18,12 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 
 from kangaroo_solver.ctheory import (
     TRAILING_138,
+    d1_kangaroo_budget_for_slot,
     decompose_full,
     decompose_level1,
     decompose_level2,
@@ -29,6 +31,8 @@ from kangaroo_solver.ctheory import (
     decompose_level4,
     decompose_level5,
     fused_r2,
+    kangaroo_ops,
+    phase3_q_from_r1,
     puzzle_bounded_d1,
     reconstruct_k,
     s3_deterministic,
@@ -184,11 +188,16 @@ def cmd_branch(r2: int, c2: int, delta2: int, c1: int, *, puzzle: int) -> int:
     print(f"  S4={s4} γ4={g4} δ4={d4}")
     print(f"  S5={s5} γ5={g5} δ5={d5}")
     if target.public_key:
-        k_try = base + d1_lo
-        pub = compress_pubkey(scalar_mul(k_try))
+        q = phase3_q_from_r1(target.public_key, r1, c1)
+        width = max(0, d1_hi - d1_lo + 1)
+        _, _, steps = d1_kangaroo_budget_for_slot(r1, c1, lo, hi, for_gpu=False)
         print()
-        print(f"  k at D1_lo = {k_try:#x}  in range: {lo <= k_try <= hi}")
-        print(f"  pubkey match at D1_lo: {pub == target.public_key}")
+        print("Pubkey-known phase 3 (D1 kangaroo):")
+        print(f"  target P     : {target.public_key}")
+        print(f"  wild Q = P−base·G: {q}")
+        print(f"  find D1 ∈ [{_fmt(d1_lo)}, {_fmt(d1_hi)}]  ({width.bit_length()} bits, ~{width:,} values)")
+        print(f"  verify k=base+D1 with verify_private_key(k, P)")
+        print(f"  kangaroo budget: ~2^{math.log2(kangaroo_ops(math.log2(width))):.1f} ops  ({steps:,} max steps)")
     return 0
 
 
