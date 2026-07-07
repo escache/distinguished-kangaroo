@@ -134,3 +134,13 @@ python3 -m agentflow nsv run specs/life_framework_nsv.toml BEGIN_GATEWAY_ZERO_TR
 ```
 
 See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examples/run_nsv.py`.
+
+---
+
+## Unified keyspace framework
+
+Reference implementation in `unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
+
+```bash
+python3 unified_keyspace_framework_algorithm.py
+```
