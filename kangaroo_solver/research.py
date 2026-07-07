@@ -7,6 +7,8 @@ Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
 
 from __future__ import annotations
 
+from decimal import Decimal, getcontext
+
 from .ctheory import (
     C1_VALUES,
     C2_VALUES,
@@ -28,9 +30,10 @@ from .ctheory import (
     s4_deterministic,
     s5_deterministic,
 )
-from .phase2 import feasible_delta2_interval, phase2_stride_for_tier
+from .phase2 import feasible_delta2_interval, feasible_r1_interval, phase2_stride_for_tier
 
-# Backtest coefficient frequencies (all 82 keys)
+# Strategic Δ2 probes per (R2,C2) — not full R2² scan (infeasible at N≥130).
+DEFAULT_DELTA2_HINTS_MAX = 16
 C1_ORDER_GLOBAL = (0, 2, 1)  # {0:28, 2:28, 1:24}
 C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
 
@@ -38,12 +41,36 @@ C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
 C1_ORDER_HIGH = (0, 1, 2)
 C2_ORDER_HIGH = (0, 2, 1)  # C2=0 in 3/6; C2=2 in 2/6
 C2_ORDER_130 = (0, 1, 2)  # #125, #130, TRAILING all use C2=0
+C1_ORDER_130 = (2, 0, 1)  # #130 C1=2, TRAILING C1=2
 
-# Strategic Δ2 probes per (R2,C2) — not full R2² scan (infeasible at N≥130).
-DEFAULT_DELTA2_HINTS_MAX = 16
+# Empirical Δ2/R2² ratios from solved keys N=105–130 (high precision for blind hunt).
+_DELTA2_RATIO_OFFSETS = (0, -1, 1, -2, 2, -10, 10, -100, 100, -1000, 1000)
+
+
+def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
+    """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–130."""
+    from .puzzle_db import load_puzzles
+
+    getcontext().prec = 50
+    ratios: list[Decimal] = []
+    for p in sorted(load_puzzles(), key=lambda x: x.number):
+        if not p.private_key or p.number < 105 or p.number > 130:
+            continue
+        k = int(p.private_key, 16)
+        r1, _, _ = decompose_level1(k)
+        r2, _, d2 = decompose_level2(r1)
+        lim = r2 * r2
+        if lim > 0:
+            ratios.append(Decimal(d2) / Decimal(lim))
+    return tuple(ratios)
+
+
+HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
 def c1_search_order(n: int) -> tuple[int, ...]:
+    if n >= 130:
+        return C1_ORDER_130
     return C1_ORDER_HIGH if n >= 105 else C1_ORDER_GLOBAL
 
 
@@ -66,30 +93,41 @@ def strategic_delta2_hints(
     Priority-ordered Δ2 candidates for Phase 2 before any full scan.
 
     For the correct (R2, C2), true Δ2 is a single value; this set covers
-    TRAILING metadata, range midpoint estimate, and band landmarks.
+    TRAILING metadata, neighbor ratios, range midpoint estimate, and band landmarks.
     """
     limit = max(1, r2 * r2)
-    raw: list[int] = []
+    base = r2**3 + c2 * r2**2
+    est = estimate_delta2(r2, c2, k_lo, k_hi)
+
+    # Priority tiers — earlier groups win when capped (DEFAULT_DELTA2_HINTS_MAX).
+    tiers: list[list[int]] = []
 
     tr2, tc2, td2 = trailing_decomp()
     if r2 == tr2 and c2 == tc2:
-        raw.append(td2)
+        tiers.append([td2])
 
-    est = estimate_delta2(r2, c2, k_lo, k_hi)
-    raw.extend([
-        est,
-        0,
-        limit // 2,
-        limit - 1,
-        limit // 4,
-        (3 * limit) // 4,
-    ])
-    # High-N backtest Δ2/R2² clusters (N≥105): ~0.1, 0.34, 0.66, 0.93, 0.99
+    tiers.append([est])
+
     if n >= 105:
-        for num, den in ((1, 10), (1, 3), (2, 3), (9, 10), (99, 100)):
-            raw.append((limit * num) // den)
+        lim_d = Decimal(limit)
+        centers = [int(lim_d * ratio) for ratio in HIGH_N_DELTA2_RATIOS]
+        tiers.append(centers)
+        ratio_offs: list[int] = []
+        for center in centers:
+            for off in _DELTA2_RATIO_OFFSETS:
+                if off:
+                    ratio_offs.append(center + off)
+        tiers.append(ratio_offs)
+
+    tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
+
+    r1iv = feasible_r1_interval(k_lo, k_hi)
+    if r1iv:
+        r1_lo, r1_hi = r1iv
+        tiers.append([r1 - base for r1 in (r1_lo, r1_hi, (r1_lo + r1_hi) // 2)])
+
     for off in (-10_000, 10_000, -1_000, 1_000, -100, 100):
-        raw.append(max(0, min(limit - 1, est + off)))
+        tiers.append([est + off])
 
     bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
     if bounds is None:
@@ -98,17 +136,25 @@ def strategic_delta2_hints(
 
     seen: set[int] = set()
     out: list[int] = []
-    for d in raw:
-        d = max(0, min(limit - 1, d))
-        if d_lo <= d <= d_hi and d not in seen:
-            seen.add(d)
-            out.append(d)
+    for group in tiers:
+        for d in group:
+            d = max(0, min(limit - 1, d))
+            if d_lo <= d <= d_hi and d not in seen:
+                seen.add(d)
+                out.append(d)
     return tuple(out)
 
 
 def trailing_decomp() -> tuple[int, int, int]:
     r1, _, _ = decompose_level1(TRAILING_138)
     return decompose_level2(r1)
+
+
+def trailing_prime_hypothesis() -> tuple[int, int, int, int]:
+    """Highest-confidence single slot: TRAILING (R2,C2,Δ2) + C1=2."""
+    tr2, tc2, td2 = trailing_decomp()
+    d = decompose_full(TRAILING_138)
+    return tr2, tc2, td2, d.c1
 
 
 def trailing_level3() -> tuple[int, int, int, int]:
