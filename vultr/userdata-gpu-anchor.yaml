@@ -42,7 +42,7 @@ write_files:
     permissions: "0644"
     content: |
       REPO_URL=https://github.com/escache/distinguished-kangaroo.git
-      REPO_BRANCH=main
+      REPO_BRANCH=cursor/organize-repo-files-59db
       REPO_DIR=/opt/distinguished-kangaroo
       ANCHOR_BITS=40
       LOG_DIR=/var/log/ctheory
