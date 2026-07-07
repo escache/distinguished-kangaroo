@@ -23,6 +23,7 @@ from .context import RunContext
 from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
 from .harness import Harness, HarnessReport
+from .nsv import NSVDefinitions
 from .orchestrator import Orchestrator
 from .parser import parse_file
 from .reports import run_to_json, run_to_markdown
@@ -1054,6 +1055,141 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if overall_ok else 2
 
 
+def _cmd_nsv(args: argparse.Namespace) -> int:
+    command = args.nsv_command
+
+    # `derive` reads a SPEC (notes/.toml), not an NSV definitions file.
+    if command == "derive":
+        spec = _load_spec(args.input)
+        defs = NSVDefinitions.from_spec(spec)
+        payload = defs.to_toml()
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+            print(
+                f"Derived {len(defs.primitives)} primitives and {len(defs.compounds)} "
+                f"composites from {args.input} -> {args.output}"
+            )
+        else:
+            print(payload)
+        problems = defs.validate()
+        if problems:
+            print(f"  warning: {len(problems)} validation issue(s)", file=sys.stderr)
+            for problem in problems[:10]:
+                print(f"    - {problem}", file=sys.stderr)
+        return 0
+
+    try:
+        defs = NSVDefinitions.load(args.input)
+    except (OSError, ValueError) as exc:
+        print(f"Failed to load NSV definitions from {args.input}: {exc}", file=sys.stderr)
+        return 1
+
+    if command == "list":
+        print(f"# {len(defs.primitives)} primitives, {len(defs.compounds)} compounds\n")
+        print("## Primitives")
+        for prim in defs.primitives.values():
+            print(f"  {prim.name:14s} [{prim.in_type} -> {prim.out_type}]  {prim.responsibility}")
+        print("\n## Compounds")
+        for name in sorted(defs.compounds):
+            in_t, out_t = defs.ports_of(name)
+            print(f"  {name:28s} [{in_t} -> {out_t}]  = {' -> '.join(defs.decompose(name))}")
+        return 0
+
+    if command == "validate":
+        problems = defs.validate()
+        if problems:
+            print("Invalid NSV definitions:", file=sys.stderr)
+            for problem in problems:
+                print(f"  - {problem}", file=sys.stderr)
+            return 1
+        print(f"OK: {len(defs.primitives)} primitives, {len(defs.compounds)} compounds (ports compatible)")
+        return 0
+
+    if command == "show":
+        name = args.name
+        if name not in defs.primitives and name not in defs.compounds:
+            print(f"Unknown NSV {name!r}", file=sys.stderr)
+            return 1
+        in_t, out_t = defs.ports_of(name)
+        kind = "primitive" if defs.is_primitive(name) else "compound"
+        print(f"{name} ({kind}) [{in_t} -> {out_t}]")
+        print(f"  decomposition: {' -> '.join(defs.decompose(name))}")
+        consumers = defs.compatible_consumers(name)
+        if not consumers:
+            shown = "none"
+        elif len(consumers) > 15:
+            shown = f"{', '.join(consumers[:15])} ... (+{len(consumers) - 15} more)"
+        else:
+            shown = ", ".join(consumers)
+        print(f"  accepted by ({len(consumers)} compatible consumers): {shown}")
+        return 0
+
+    if command == "export":
+        if args.format == "json":
+            payload = json.dumps(defs.reference_dict(), indent=2)
+        else:
+            payload = defs.to_reference_markdown(title=args.title)
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(payload + ("\n" if not payload.endswith("\n") else ""))
+            print(
+                f"Wrote {len(defs.primitives)} primitives and {len(defs.compounds)} "
+                f"composites to {args.output}"
+            )
+        else:
+            print(payload)
+        return 0
+
+    if command == "scaffold":
+        problems = defs.validate()
+        if problems:
+            print("Invalid NSV definitions:", file=sys.stderr)
+            for problem in problems:
+                print(f"  - {problem}", file=sys.stderr)
+            return 1
+        summary = defs.write_package(args.output, package_name=args.package)
+        print(
+            f"Wrote {summary['primitives']} primitive + {summary['composites']} composite "
+            f"patterns to {summary['package']}"
+        )
+        for fname in summary["files"]:
+            print(f"  - {fname}")
+        return 0
+
+    if command == "run":
+        name = args.name
+        if not defs.is_compound(name) and not defs.is_primitive(name):
+            print(f"Unknown NSV {name!r}", file=sys.stderr)
+            return 1
+        problems = defs.validate()
+        if problems:
+            print("Invalid NSV definitions:", file=sys.stderr)
+            for problem in problems:
+                print(f"  - {problem}", file=sys.stderr)
+            return 1
+        spec = defs.to_spec()
+        harness = Harness(spec, registry=defs.build_registry())
+        ctx = RunContext()
+        if defs.is_compound(name):
+            report = harness.run_flow(name, ctx)
+        else:
+            outcome = harness.run_action(name, ctx)
+            report = None
+            print(f"[{outcome.status}] {outcome.action}")
+        if report is not None:
+            print(report.summary)
+            for outcome in report.outcomes:
+                print(f"  [{outcome.status}] {outcome.action}")
+            if args.trace:
+                print("\n" + harness.tracer.timeline())
+            return 0 if report.passed else 2
+        return 0 if outcome.status == "passed" else 2
+
+    print(f"Unknown nsv command {command!r}", file=sys.stderr)
+    return 1
+
+
 def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     cfg = cfg or load_config()
     vflags = verbosity_parent()
@@ -1363,6 +1499,61 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_admin_run.add_argument("--store", default=cfg.store_abs(), help="SQLite run store.")
     p_admin_run.add_argument("--json", action="store_true", help="JSON result output.")
     p_admin_run.set_defaults(func=_cmd_admin, config=cfg, admin_command="run")
+
+    p_nsv = sub.add_parser(
+        "nsv",
+        help="Modular NSVs: list/validate/show/run primitives and pre-built compounds.",
+    )
+    nsv_sub = p_nsv.add_subparsers(dest="nsv_command", required=True)
+
+    p_nsv_derive = nsv_sub.add_parser(
+        "derive", help="Derive an explicit NSV definition for every name in a spec."
+    )
+    p_nsv_derive.add_argument("input", help="Path to notes (.txt) or a parsed spec (.toml).")
+    p_nsv_derive.add_argument("-o", "--output", help="Write definitions TOML here (else stdout).")
+    p_nsv_derive.set_defaults(func=_cmd_nsv, nsv_command="derive")
+
+    p_nsv_list = nsv_sub.add_parser("list", help="List primitives and compounds with ports.")
+    p_nsv_list.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_list.set_defaults(func=_cmd_nsv, nsv_command="list")
+
+    p_nsv_validate = nsv_sub.add_parser("validate", help="Validate port compatibility/refs.")
+    p_nsv_validate.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_validate.set_defaults(func=_cmd_nsv, nsv_command="validate")
+
+    p_nsv_show = nsv_sub.add_parser("show", help="Show one NSV: ports, decomposition, consumers.")
+    p_nsv_show.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_show.add_argument("name", help="Primitive or compound NSV name.")
+    p_nsv_show.set_defaults(func=_cmd_nsv, nsv_command="show")
+
+    p_nsv_export = nsv_sub.add_parser(
+        "export", help="Explicit technical reference of every NSV + composite (md/json)."
+    )
+    p_nsv_export.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_export.add_argument(
+        "-f", "--format", choices=["md", "json"], default="md", help="Output format (default md)."
+    )
+    p_nsv_export.add_argument("-o", "--output", help="Write to this path instead of stdout.")
+    p_nsv_export.add_argument("--title", default="NSV Reference", help="Reference document title.")
+    p_nsv_export.set_defaults(func=_cmd_nsv, nsv_command="export")
+
+    p_nsv_scaffold = nsv_sub.add_parser(
+        "scaffold", help="Generate editable code patterns for every NSV + composite."
+    )
+    p_nsv_scaffold.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_scaffold.add_argument(
+        "-o", "--output", default="generated", help="Output directory (default: generated)."
+    )
+    p_nsv_scaffold.add_argument(
+        "--package", default="nsv_processes", help="Package name (default: nsv_processes)."
+    )
+    p_nsv_scaffold.set_defaults(func=_cmd_nsv, nsv_command="scaffold")
+
+    p_nsv_run = nsv_sub.add_parser("run", help="Run a compound (or primitive) through the harness.")
+    p_nsv_run.add_argument("input", help="Path to NSV definitions (.toml or .json).")
+    p_nsv_run.add_argument("name", help="Compound or primitive NSV name to run.")
+    p_nsv_run.add_argument("--trace", action="store_true", help="Print the run timeline.")
+    p_nsv_run.set_defaults(func=_cmd_nsv, nsv_command="run")
 
     p_run = sub.add_parser(
         "run", parents=[vflags], help="Run code-gen agents over flows with verification gates."

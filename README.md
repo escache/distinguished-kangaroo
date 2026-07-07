@@ -124,3 +124,13 @@ pip install -e ".[dev]"   # agentflow dev deps
 ```
 
 Python 3.10+.
+
+### NSVs (modular primitives + compounds)
+
+```bash
+python3 -m agentflow nsv list examples/nsv_definitions.toml
+python3 -m agentflow nsv derive specs/life_framework.txt -o specs/life_framework_nsv.toml
+python3 -m agentflow nsv run specs/life_framework_nsv.toml BEGIN_GATEWAY_ZERO_TRANSFER --trace
+```
+
+See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examples/run_nsv.py`.
