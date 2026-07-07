@@ -15,7 +15,7 @@
 
 ## Live wrapped kangaroo (--live)
 
-- Attempted: **0** (span ≤ 2^32, coincurve optional)
+- Attempted: **27** (span ≤ 2^32, coincurve optional)
 - Passed: **0**
 
 ## Key findings
