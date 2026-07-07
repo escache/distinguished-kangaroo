@@ -9,10 +9,11 @@ Continue C-Theory decomposition — 5-level cubic hierarchy.
   S4 = S5³ + γ5·S5² + δ5
 
 Examples:
-  python3 decompose.py key 0x677c41c59a37363851bba21a2db1a8eb95   # TRAILING_138
-  python3 decompose.py tier 135                                     # anchors + frontier
-  python3 decompose.py bands 135                                    # γ3 search bands
-  python3 decompose.py branch --r2 32003 --c2 0 --delta2 55703163 --c1 2
+  python3 decompose.py tier 135 --no-trailing
+  python3 decompose.py delta2 135 --r2 31704 --c2 0
+  python3 decompose.py branch --r2 31704 --c2 0 --c1 2          # hint[0] Δ2
+  python3 decompose.py branch --r2 31704 --c2 0 --c1 2 --hint-index 1
+  python3 decompose.py key 0x677c41c59a37363851bba21a2db1a8eb95  # TRAILING (≠ k135)
 """
 
 from __future__ import annotations
@@ -25,8 +26,6 @@ from kangaroo_solver.ctheory import (
     TRAILING_138,
     d1_kangaroo_budget_for_slot,
     decompose_full,
-    decompose_level1,
-    decompose_level2,
     decompose_level3,
     decompose_level4,
     decompose_level5,
@@ -39,12 +38,18 @@ from kangaroo_solver.ctheory import (
     s4_deterministic,
     s5_deterministic,
 )
+from kangaroo_solver.phase2 import feasible_delta2_interval
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
+    DEFAULT_DELTA2_HINTS_MAX,
+    c1_search_order,
+    c2_search_order,
+    sequence_delta2_gap5_predict,
     sequence_g3_bands,
     sequence_g4_bands,
     sequence_g5_for_s4,
     sequence_r2_gap5_predict,
+    strategic_delta2_hints,
     trailing_full_chain,
 )
 from kangaroo_solver.secp256k1 import compress_pubkey, scalar_mul, verify_private_key
@@ -52,6 +57,35 @@ from kangaroo_solver.secp256k1 import compress_pubkey, scalar_mul, verify_privat
 
 def _fmt(n: int) -> str:
     return f"{n:,}"
+
+
+def _puzzle_range(puzzle: int) -> tuple[int, int]:
+    target = get_puzzle(puzzle)
+    if not target:
+        raise SystemExit(f"puzzle #{puzzle} not found")
+    return target.range_min, target.range_max
+
+
+def _resolve_delta2(
+    puzzle: int,
+    r2: int,
+    c2: int,
+    *,
+    delta2: int | None,
+    hint_index: int,
+) -> tuple[int, tuple[int, ...], bool]:
+    lo, hi = _puzzle_range(puzzle)
+    hints = strategic_delta2_hints(r2, c2, lo, hi, puzzle)
+    if delta2 is not None:
+        return delta2, hints, True
+    if not hints:
+        raise SystemExit(f"no feasible Δ2 hints for R2={r2} C2={c2} on puzzle #{puzzle}")
+    if hint_index < 0 or hint_index >= len(hints):
+        raise SystemExit(
+            f"hint-index {hint_index} out of range (0..{len(hints) - 1}); "
+            f"use `decompose.py delta2 {puzzle} --r2 {r2} --c2 {c2}`"
+        )
+    return hints[hint_index], hints, False
 
 
 def cmd_key(k: int) -> int:
@@ -81,7 +115,6 @@ def cmd_tier(n: int, *, include_trailing: bool = True) -> int:
     s4 = s4_deterministic(n)
     s3 = s3_deterministic(n)
     g5 = sequence_g5_for_s4(n)
-    g4s = sequence_g4_bands(n)
     g3s = sequence_g3_bands(n)
     gap = sequence_r2_gap5_predict(n)
 
@@ -126,17 +159,36 @@ def cmd_tier(n: int, *, include_trailing: bool = True) -> int:
             print()
             print(f"  TRAILING pubkey : {tr_pub}")
             print(f"  #135 target pub : {target.public_key}")
-            print(f"  Match (NOT k135): {tr_pub == target.public_key}")
+            print(f"  verify_private_key(TRAILING, P) = {verify_private_key(TRAILING_138, target.public_key)}")
     elif n == 135:
         print("  TRAILING  : excluded (--no-trailing)")
 
-    p = get_puzzle(n)
-    if p and p.private_key:
+    target = get_puzzle(n)
+    if target and target.public_key:
+        print()
+        print(f"Pubkey P (ground truth): {target.public_key}")
+        if n == 135 and gap and not include_trailing:
+            c2 = c2_search_order(n)[0]
+            c1 = c1_search_order(n)[0]
+            hints = strategic_delta2_hints(gap, c2, target.range_min, target.range_max, n)
+            d2 = hints[0] if hints else 0
+            pred = sequence_delta2_gap5_predict(n, gap, c2)
+            print()
+            print("Lead branch (--no-trailing):")
+            print(f"  R2={_fmt(gap)}  C2={c2}  Δ2={_fmt(d2)}  C1={c1}")
+            if pred is not None:
+                print(f"  gap-5 Δ2 predict = {_fmt(pred)}  (hint[0]{' ✓' if d2 == pred else ''})")
+            print(f"  next: decompose.py delta2 {n} --r2 {gap} --c2 {c2}")
+            print(f"        decompose.py branch --r2 {gap} --c2 {c2} --c1 {c1}")
+
+    if target and target.private_key:
         print()
         print("Known solution decomposition:")
-        return cmd_key(int(p.private_key, 16))
+        return cmd_key(int(target.private_key, 16))
     print()
-    print("Below R2: enumerate C2∈{0,1,2}, Δ2∈[0,R2²), then C1∈{0,1,2}, D1∈[0,R1²) — GPU kangaroo on D1.")
+    print(
+        "Below R2: strategic Δ2 hints → (R2,C2,Δ2,C1) branch → Phase 3 D1 kangaroo on Q = P−base·G."
+    )
     return 0
 
 
@@ -160,7 +212,66 @@ def cmd_bands(n: int, *, limit: int) -> int:
     return 0
 
 
-def cmd_branch(r2: int, c2: int, delta2: int, c1: int, *, puzzle: int) -> int:
+def cmd_delta2(puzzle: int, r2: int, c2: int, *, limit: int) -> int:
+    target = get_puzzle(puzzle)
+    if not target:
+        print(f"puzzle #{puzzle} not found", file=sys.stderr)
+        return 1
+    lo, hi = target.range_min, target.range_max
+    bounds = feasible_delta2_interval(r2, c2, lo, hi)
+    if bounds is None:
+        print(f"No feasible Δ2 for R2={_fmt(r2)} C2={c2} in puzzle #{puzzle} range.")
+        return 1
+    d_lo, d_hi = bounds
+    base = r2**3 + c2 * r2**2
+    hints = strategic_delta2_hints(r2, c2, lo, hi, puzzle)
+    pred = sequence_delta2_gap5_predict(puzzle, r2, c2)
+
+    print("=" * 72)
+    print(f"Phase 2 Δ2 hints — puzzle #{puzzle}  R2={_fmt(r2)}  C2={c2}")
+    print("=" * 72)
+    print(f"Feasible Δ2: [{_fmt(d_lo)}, {_fmt(d_hi)}]  ({d_hi - d_lo + 1:,} values)")
+    if pred is not None:
+        print(f"gap-5 Δ2 predict: {_fmt(pred)}")
+    if target.public_key:
+        print(f"Pubkey P: {target.public_key}")
+    print()
+    print(f"{'rank':>4}  {'Δ2':>14}  {'R1':>18}  {'Q (wild target)':>42}")
+    print("-" * 84)
+
+    shown = 0
+    for i, d2 in enumerate(hints):
+        if shown >= limit:
+            break
+        r1 = base + d2
+        q = phase3_q_from_r1(target.public_key, r1, c1_search_order(puzzle)[0]) if target.public_key else "—"
+        tag = ""
+        if pred is not None and d2 == pred:
+            tag = " gap5"
+        elif i == 0:
+            tag = " hint[0]"
+        print(f"{i:>4}  {d2:>14,}  {r1:>18,}  {q}{tag}")
+        shown += 1
+
+    if len(hints) > limit:
+        print(f"\n… {len(hints)} feasible hints total; showing top {limit} (export cap = {DEFAULT_DELTA2_HINTS_MAX})")
+    print()
+    print("Use `decompose.py branch --r2 … --c2 … --c1 …` (defaults to hint[0]).")
+    return 0
+
+
+def cmd_branch(
+    r2: int,
+    c2: int,
+    c1: int,
+    *,
+    puzzle: int,
+    delta2: int | None,
+    hint_index: int,
+) -> int:
+    delta2, hints, explicit = _resolve_delta2(
+        puzzle, r2, c2, delta2=delta2, hint_index=hint_index,
+    )
     r1 = r2**3 + c2 * r2**2 + delta2
     base = r1**3 + c1 * r1 * r1
     s3, g3, d3 = decompose_level3(r2)
@@ -177,7 +288,12 @@ def cmd_branch(r2: int, c2: int, delta2: int, c1: int, *, puzzle: int) -> int:
     print("=" * 72)
     print(f"Branch puzzle #{puzzle}")
     print("=" * 72)
-    print(f"R2={_fmt(r2)}  C2={c2}  Δ2={_fmt(delta2)}")
+    if explicit:
+        hint_note = f"Δ2={_fmt(delta2)} (explicit)"
+    else:
+        rank = hints.index(delta2)
+        hint_note = f"Δ2={_fmt(delta2)} (hint[{rank}] of {len(hints)})"
+    print(f"R2={_fmt(r2)}  C2={c2}  {hint_note}")
     print(f"  → R1={_fmt(r1)}  ({r1.bit_length()} bits)")
     print(f"R1={_fmt(r1)}  C1={c1}")
     print(f"  → k base = R1³ + C1·R1² = {base:#x}")
@@ -196,7 +312,7 @@ def cmd_branch(r2: int, c2: int, delta2: int, c1: int, *, puzzle: int) -> int:
         print(f"  target P     : {target.public_key}")
         print(f"  wild Q = P−base·G: {q}")
         print(f"  find D1 ∈ [{_fmt(d1_lo)}, {_fmt(d1_hi)}]  ({width.bit_length()} bits, ~{width:,} values)")
-        print(f"  verify k=base+D1 with verify_private_key(k, P)")
+        print(f"  verify: verify_private_key(base + D1, P) must be True")
         print(f"  kangaroo budget: ~2^{math.log2(kangaroo_ops(math.log2(width))):.1f} ops  ({steps:,} max steps)")
     return 0
 
@@ -216,11 +332,18 @@ def main() -> int:
     p_bands.add_argument("n", type=int)
     p_bands.add_argument("--limit", type=int, default=6)
 
+    p_delta2 = sub.add_parser("delta2", help="List strategic Phase-2 Δ2 hints for (R2,C2)")
+    p_delta2.add_argument("puzzle", type=int)
+    p_delta2.add_argument("--r2", type=int, required=True)
+    p_delta2.add_argument("--c2", type=int, required=True)
+    p_delta2.add_argument("--limit", type=int, default=DEFAULT_DELTA2_HINTS_MAX)
+
     p_branch = sub.add_parser("branch", help="Expand one (R2,C2,Δ2,C1) branch toward D1")
     p_branch.add_argument("--r2", type=int, required=True)
     p_branch.add_argument("--c2", type=int, required=True)
-    p_branch.add_argument("--delta2", type=int, required=True)
     p_branch.add_argument("--c1", type=int, required=True)
+    p_branch.add_argument("--delta2", type=int, default=None, help="Explicit Δ2 (default: hint[0])")
+    p_branch.add_argument("--hint-index", type=int, default=0, help="Pick strategic hint by rank")
     p_branch.add_argument("--puzzle", type=int, default=135)
 
     args = ap.parse_args()
@@ -230,8 +353,15 @@ def main() -> int:
         return cmd_tier(args.n, include_trailing=not args.no_trailing)
     if args.cmd == "bands":
         return cmd_bands(args.n, limit=args.limit)
+    if args.cmd == "delta2":
+        return cmd_delta2(args.puzzle, args.r2, args.c2, limit=args.limit)
     if args.cmd == "branch":
-        return cmd_branch(args.r2, args.c2, args.delta2, args.c1, puzzle=args.puzzle)
+        return cmd_branch(
+            args.r2, args.c2, args.c1,
+            puzzle=args.puzzle,
+            delta2=args.delta2,
+            hint_index=args.hint_index,
+        )
     return 1
 
 

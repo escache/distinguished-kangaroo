@@ -104,6 +104,17 @@ def test_gap5_delta2_predict_for_130():
     assert pred in strategic_delta2_hints(r2, c2, p.range_min, p.range_max, 130)
 
 
+def test_gap5_branch_deprioritizes_delta2_zero_for_135():
+    """Δ2=0 from R1_lo must not crowd out gap-5 predict in top-16 export hints."""
+    p = get_puzzle(135)
+    assert p
+    hints = strategic_delta2_hints(31704, 0, p.range_min, p.range_max, 135)
+    pred = sequence_delta2_gap5_predict(135, 31704, 0)
+    assert pred is not None
+    assert hints[0] == pred
+    assert 0 not in hints[:DEFAULT_DELTA2_HINTS_MAX]
+
+
 def test_no_trailing_minimal_uses_gap5():
     from kangaroo_solver.wrapped_export import build_minimal_slots
     from kangaroo_solver.research import trailing_decomp, sequence_r2_gap5_predict

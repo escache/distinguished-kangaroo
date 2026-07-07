@@ -141,8 +141,6 @@ def strategic_delta2_hints(
                     ratio_offs.append(center + off)
         tiers.append(ratio_offs)
 
-    tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
-
     r1iv = feasible_r1_interval(k_lo, k_hi)
     if r1iv:
         r1_lo, r1_hi = r1iv
@@ -150,6 +148,9 @@ def strategic_delta2_hints(
 
     for off in (-10_000, 10_000, -1_000, 1_000, -100, 100):
         tiers.append([est + off])
+
+    # Band landmarks last — Δ2=0 from R1_lo is a weak guess when gap-5 predict exists.
+    tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
 
     bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
     if bounds is None:
@@ -164,6 +165,12 @@ def strategic_delta2_hints(
             if d_lo <= d <= d_hi and d not in seen:
                 seen.add(d)
                 out.append(d)
+
+    if n >= 105:
+        pred = sequence_delta2_gap5_predict(n, r2, c2)
+        if pred is not None and pred in out and 0 in out and pred != 0:
+            out = [d for d in out if d != 0]
+            out.append(0)
     return tuple(out)
 
 
