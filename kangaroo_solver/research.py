@@ -68,6 +68,84 @@ def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
 HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
+def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
+    """(N, D1/R1²) from solved pubkey puzzles N=105–130."""
+    from .puzzle_db import load_puzzles
+
+    out: list[tuple[int, float]] = []
+    for p in sorted(load_puzzles(), key=lambda x: x.number):
+        if not p.private_key or p.number < 105 or p.number > 130:
+            continue
+        k = int(p.private_key, 16)
+        r1, _, d1 = decompose_level1(k)
+        lim = r1 * r1
+        if lim > 0:
+            out.append((p.number, d1 / lim))
+    return tuple(out)
+
+
+HIGH_N_D1_RATIOS: tuple[tuple[int, float], ...] = _load_high_n_d1_ratios()
+
+
+def d1_linreg_ratio(n: int) -> float | None:
+    """Linear regression of D1/R1² vs N from solved keys N=105–130."""
+    if not HIGH_N_D1_RATIOS:
+        return None
+    ns = [row[0] for row in HIGH_N_D1_RATIOS]
+    rs = [row[1] for row in HIGH_N_D1_RATIOS]
+    n_mean = sum(ns) / len(ns)
+    r_mean = sum(rs) / len(rs)
+    den = sum((ns[i] - n_mean) ** 2 for i in range(len(ns)))
+    if den == 0:
+        return r_mean
+    slope = sum((ns[i] - n_mean) * (rs[i] - r_mean) for i in range(len(ns))) / den
+    return slope * n + (r_mean - slope * n_mean)
+
+
+def sequence_d1_gap5_predict(n: int, r1: int) -> int | None:
+    """Extrapolate D1 from the N−5 neighbor scaled by (R1/R1₋₅)²."""
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    if not p5 or not p5.private_key:
+        return None
+    r1_5, _, d1_5 = decompose_level1(int(p5.private_key, 16))
+    if r1_5 <= 0:
+        return None
+    return int(d1_5 * (r1 / r1_5) ** 2)
+
+
+def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
+    """
+    Priority-ordered D1 centers for Phase-3 windowing (N≥105).
+
+    Linreg ratio hits #130 at ±5%; gap5 is secondary at ±10%.
+    """
+    r1_sq = r1 * r1
+    out: list[tuple[int, str]] = []
+    seen: set[int] = set()
+
+    def add(center: int, label: str) -> None:
+        center = max(0, min(r1_sq - 1, center))
+        if center not in seen:
+            seen.add(center)
+            out.append((center, label))
+
+    lr = d1_linreg_ratio(n)
+    if lr is not None:
+        add(int(lr * r1_sq), "d1_linreg")
+
+    g5 = sequence_d1_gap5_predict(n, r1)
+    if g5 is not None:
+        add(g5, "d1_gap5")
+
+    for _n, ratio in reversed(HIGH_N_D1_RATIOS):
+        if _n >= n - 10:
+            add(int(ratio * r1_sq), f"d1_n{_n}")
+
+    return tuple(out)
+
+
 def c1_search_order(n: int) -> tuple[int, ...]:
     if n >= 130:
         return C1_ORDER_130

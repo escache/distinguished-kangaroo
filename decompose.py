@@ -26,6 +26,7 @@ import sys
 from kangaroo_solver.ctheory import (
     TRAILING_138,
     d1_kangaroo_budget_for_slot,
+    d1_window_bounds,
     decompose_full,
     decompose_level3,
     decompose_level4,
@@ -329,6 +330,15 @@ def cmd_branch(
         return 1
     lo, hi = target.range_min, target.range_max
     d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+    d1_label = "d1_full"
+    d1_pct = 0.05 if puzzle >= 130 else 0.0
+    if d1_pct > 0:
+        from kangaroo_solver.research import strategic_d1_centers
+
+        centers = strategic_d1_centers(r1, puzzle)
+        if centers:
+            d1_lo, d1_hi = d1_window_bounds(r1, c1, lo, hi, centers[0][0], d1_pct)
+            d1_label = centers[0][1]
 
     print("=" * 72)
     print(f"Branch puzzle #{puzzle}")
@@ -351,11 +361,14 @@ def cmd_branch(
     if target.public_key:
         q = phase3_q_from_r1(target.public_key, r1, c1)
         width = max(0, d1_hi - d1_lo + 1)
-        _, _, steps = d1_kangaroo_budget_for_slot(r1, c1, lo, hi, for_gpu=False)
+        _, _, steps = d1_kangaroo_budget_for_slot(
+            r1, c1, lo, hi, n=puzzle, d1_pct=d1_pct, for_gpu=False,
+        )
         print()
         print("Pubkey-known phase 3 (D1 kangaroo):")
         print(f"  target P     : {target.public_key}")
         print(f"  wild Q = P−base·G: {q}")
+        print(f"  D1 window    : {d1_label} ±{d1_pct*100:.0f}%·R1²")
         print(f"  find D1 ∈ [{_fmt(d1_lo)}, {_fmt(d1_hi)}]  ({width.bit_length()} bits, ~{width:,} values)")
         print(f"  verify: verify_private_key(base + D1, P) must be True")
         print(f"  kangaroo budget: ~2^{math.log2(kangaroo_ops(math.log2(width))):.1f} ops  ({steps:,} max steps)")

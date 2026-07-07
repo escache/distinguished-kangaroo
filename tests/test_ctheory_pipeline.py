@@ -173,8 +173,43 @@ def test_d1_budget_for_slot_matches_full_at_135():
     slots = build_wrapped_slots(135, 0.03, delta2_mode="strategic", max_slots=1)
     s = slots[0]
     lo, d1_hi, steps = d1_kangaroo_budget_for_slot(
-        s["r1"], s["c1"], s["range_min"], s["range_max"], for_gpu=True,
+        s["r1"], s["c1"], s["range_min"], s["range_max"], n=135, d1_pct=0.0, for_gpu=True,
     )
     assert lo == 0
     assert d1_hi == s["r1"] * s["r1"] - 1
     assert steps > 0
+
+
+def test_d1_window_reduces_width_for_135():
+    from kangaroo_solver.ctheory import d1_kangaroo_budget_for_slot, puzzle_bounded_d1
+    from kangaroo_solver.research import d1_linreg_ratio
+
+    p = get_puzzle(135)
+    assert p
+    r1 = 31867740595564
+    c1 = 2
+    full_lo, full_hi = puzzle_bounded_d1(r1, c1, p.range_min, p.range_max)
+    full_w = full_hi - full_lo + 1
+    win_lo, win_hi, _ = d1_kangaroo_budget_for_slot(
+        r1, c1, p.range_min, p.range_max, n=135, d1_pct=0.05, for_gpu=True,
+    )
+    win_w = win_hi - win_lo + 1
+    assert win_w.bit_length() < full_w.bit_length()
+    assert win_w / full_w <= 0.11
+    lr = d1_linreg_ratio(135)
+    assert lr is not None
+    assert 0.6 < lr < 0.9
+
+
+def test_d1_linreg_window_hits_130():
+    from kangaroo_solver.ctheory import decompose_level1, d1_window_bounds
+
+    p = get_puzzle(130)
+    assert p and p.private_key
+    k = int(p.private_key, 16)
+    r1, c1, d1 = decompose_level1(k)
+    from kangaroo_solver.research import d1_linreg_ratio
+
+    center = int(d1_linreg_ratio(130) * r1 * r1)
+    lo, hi = d1_window_bounds(r1, c1, p.range_min, p.range_max, center, 0.05)
+    assert lo <= d1 <= hi

@@ -14,7 +14,8 @@ import math
 from dataclasses import asdict, dataclass
 from typing import Iterator
 
-from .ctheory import kangaroo_ops, phase3_q_from_r1, puzzle_bounded_d1, reconstruct_k
+from .ctheory import kangaroo_ops, phase3_q_from_r1, puzzle_bounded_d1, d1_window_bounds, reconstruct_k
+from .research import strategic_d1_centers
 from .phase2 import enumerate_feasible_delta2, feasible_delta2_interval
 from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
@@ -45,6 +46,7 @@ class Phase2Candidate:
     d1_width_bits: int
     ops_bits: float
     r2_label: str = ""
+    d1_label: str = "d1_full"
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -62,6 +64,8 @@ def build_phase2_candidates(
     c1: int | None = None,
     r2_label: str = "",
     primary_c1_only: bool | None = None,
+    d1_pct: float = 0.05,
+    d1_center: int | None = None,
 ) -> list[Phase2Candidate]:
     """
     Expand strategic Δ2 hints into Phase-3-ready candidates for pubkey-known puzzles.
@@ -89,6 +93,16 @@ def build_phase2_candidates(
             d1_lo, d1_hi = puzzle_bounded_d1(r1, c1_val, k_lo, k_hi)
             if d1_lo > d1_hi:
                 continue
+            d1_label = "d1_full"
+            if d1_pct > 0:
+                center = d1_center
+                if center is None:
+                    centers = strategic_d1_centers(r1, n)
+                    center = centers[0][0] if centers else (d1_lo + d1_hi) // 2
+                    d1_label = centers[0][1] if centers else "d1_mid"
+                else:
+                    d1_label = "d1_custom"
+                d1_lo, d1_hi = d1_window_bounds(r1, c1_val, k_lo, k_hi, center, d1_pct)
             width = d1_hi - d1_lo + 1
             q = phase3_q_from_r1(pubkey, r1, c1_val)
             out.append(
@@ -107,6 +121,7 @@ def build_phase2_candidates(
                     d1_width_bits=width.bit_length(),
                     ops_bits=round(math.log2(kangaroo_ops(math.log2(max(width, 2)))), 2),
                     r2_label=r2_label,
+                    d1_label=d1_label,
                 )
             )
     return out
