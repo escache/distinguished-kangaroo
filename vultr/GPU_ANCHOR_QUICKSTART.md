@@ -12,7 +12,17 @@ This Cursor Cloud agent **has no GPU**. Run the hunt on any NVIDIA CUDA machine.
 
 ---
 
-## Option A — Vultr auto-deploy (paste user-data)
+## Option A — Vultr API (automated)
+
+```bash
+export VULTR_API_KEY="from https://my.vultr.com/settings/#settingsapi"
+bash vultr/deploy_gpu_anchor_api.sh --list-only   # GPU plans + SSH keys
+bash vultr/deploy_gpu_anchor_api.sh               # deploy + hunt on boot
+```
+
+See [`VULTR_API_DEPLOY.md`](VULTR_API_DEPLOY.md) for manual `curl` / SSH key API.
+
+## Option A2 — Vultr console user-data (manual)
 
 1. [Vultr](https://www.vultr.com/) → **Deploy** → **Bare Metal** or **Cloud GPU**
 2. Image: **Ubuntu 22.04** with NVIDIA drivers (or CUDA template)
