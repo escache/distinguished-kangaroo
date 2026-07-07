@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from . import secp256k1 as _py
@@ -9,6 +10,10 @@ from . import secp256k1 as _py
 _BACKEND = "python"
 _PublicKey = None
 _PrivateKey = None
+
+# GLV Shamir path helps only on the pure-Python backend; coincurve/libsecp256k1
+# already uses GLV internally for k·G. Default off — enable with KANGAROO_GLV=1 to test.
+_GLV_ENABLED = os.environ.get("KANGAROO_GLV", "0") != "0"
 
 try:
     from coincurve import PrivateKey as _PrivateKey
@@ -21,6 +26,10 @@ except ImportError:
 
 def backend_name() -> str:
     return _BACKEND
+
+
+def glv_enabled() -> bool:
+    return _GLV_ENABLED
 
 
 def decompress_pubkey(pub_hex: str) -> tuple[int, int]:
@@ -36,7 +45,13 @@ def scalar_mul(k: int, point: tuple[int, int] = _py.G) -> tuple[int, int] | None
     if k == 0:
         return None
     if _BACKEND == "coincurve" and point == _py.G:
+        # libsecp256k1 already uses GLV endomorphism internally.
         return _PrivateKey(k.to_bytes(32, "big")).public_key.point()
+    if _GLV_ENABLED:
+        from .ec_decompose import glv_beneficial, glv_scalar_mul
+
+        if glv_beneficial(k):
+            return glv_scalar_mul(k, point)
     return _py.scalar_mul(k, point)
 
 

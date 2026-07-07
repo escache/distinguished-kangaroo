@@ -162,6 +162,71 @@ def ecdsa_linear_decompose(z: int, r: int, s: int, signer_key: int) -> ECDSALine
     return ECDSALinearDecomp(w=w, signer_key=signer_key % N, a_coeff=a, b_coeff=b)
 
 
+def shamir_double_scalar(
+    k1: int,
+    k2: int,
+    p1: tuple[int, int],
+    p2: tuple[int, int],
+) -> tuple[int, int] | None:
+    """
+    k1·P1 + k2·P2 in one double-and-add pass (Shamir / Straus).
+
+    Precompute: O, P2, P1, P1+P2 indexed by (b1<<1)|b2.
+    """
+    from .secp256k1 import scalar_mul as _mul
+
+    k1 %= N
+    k2 %= N
+    if k1 == 0 and k2 == 0:
+        return None
+    if k1 == 0:
+        return _mul(k2, p2)
+    if k2 == 0:
+        return _mul(k1, p1)
+
+    p1_p2 = point_add(p1, p2)
+    # index (b1<<1)|b2: 1=(0,1)->P2, 2=(1,0)->P1, 3=(1,1)->P1+P2
+    pre: tuple[tuple[int, int] | None, ...] = (None, p2, p1, p1_p2)
+
+    max_bits = max(k1.bit_length(), k2.bit_length())
+    result: tuple[int, int] | None = None
+    for i in range(max_bits - 1, -1, -1):
+        if result is not None:
+            result = point_add(result, result)
+        idx = ((k1 >> i) & 1) << 1 | ((k2 >> i) & 1)
+        if idx == 0:
+            continue
+        add = pre[idx]
+        result = point_add(result, add) if result else add
+    return result
+
+
+def glv_scalar_mul(k: int, point: tuple[int, int] = G) -> tuple[int, int] | None:
+    """
+    k·P via GLV: r1·P + r2·ψ(P) using Shamir double-scalar (one pass).
+
+    Falls back to plain scalar_mul when r2=0 or k is small.
+    """
+    from .secp256k1 import scalar_mul as _mul
+
+    k %= N
+    if k == 0:
+        return None
+    r1, r2, _, _ = glv_split_scalar(k)
+    if r2 == 0:
+        return _mul(r1, point)
+    return shamir_double_scalar(r1, r2, point, apply_beta(point))
+
+
+def glv_beneficial(k: int) -> bool:
+    """True when GLV split yields two materially smaller scalars."""
+    k %= N
+    if k.bit_length() <= 96:
+        return False
+    g = glv_decompose(k)
+    return g.r2_signed != 0 and g.r1_bits + g.r2_bits < k.bit_length() + 8
+
+
 def compare_ctheory_vs_glv(k: int) -> dict:
     """Side-by-side: C-Theory cubic vs GLV EC decomposition."""
     from .ctheory import decompose_level1, decompose_level2
