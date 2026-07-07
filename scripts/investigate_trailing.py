@@ -179,6 +179,13 @@ def cmd_r1cube() -> int:
     print(f"  k135 = R1³ + C1·R1² + D1")
     print(f"  C1 = 2 (same as solved #130)")
     print(f"  D1 ∈ [0, R1²) ≈ 2^90 → GPU D1 kangaroo (~2^47 ops)")
+    print()
+    print("TRAILING splice identity (all C1):")
+    print("  TRAILING = (R1³ + C1·R1²) with low 106b replaced by rest106")
+    base2 = r1cubed + 2 * r1 * r1
+    d1_anchor = TRAILING_138 - base2
+    print(f"  D1_anchor (C1=2) = TRAILING - base = {d1_anchor:,}")
+    print(f"  Narrow hunt: python3 scripts/export_d1_anchor.py 40  (~2^21 ops)")
     return 0
 
 

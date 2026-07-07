@@ -4,6 +4,7 @@
 # Usage:
 #   bash scripts/run_local_hunt.sh              # minimal tier (1 slot, ~4–16h GPU)
 #   bash scripts/run_local_hunt.sh focus        # focus tier (96 slots)
+#   bash scripts/run_local_hunt.sh anchor       # D1±40b around TRAILING splice (~2^21 ops)
 #   bash scripts/run_local_hunt.sh minimal 0 0 0   # tier, start_idx, end_idx, gpu_id
 #   bash scripts/run_local_hunt.sh --cpu-smoke  # CPU self-test only (won't solve)
 set -euo pipefail
@@ -21,6 +22,28 @@ fi
 START="${2:-0}"
 END="${3:-0}"
 GPU="${4:-0}"
+
+if [[ "$TIER" == "anchor" ]]; then
+  CONFIG_DIR="$REPO/output/ctheory_gpu_d1_anchor"
+  SOLVED="$REPO/output/SOLVED.txt"
+  export PATH="$REPO/bin:${PATH:-}"
+  log() { echo "[$(date +%H:%M:%S)] $*"; }
+  log "=== D1-anchor hunt (TRAILING splice, ±40b, ~2^21 ops) ==="
+  python3 "$REPO/scripts/export_d1_anchor.py" 40
+  CFG="$CONFIG_DIR/p135_d1_anchor_pm40b.txt"
+  if ! command -v nvidia-smi &>/dev/null; then
+    echo "No GPU — anchor window is CPU/GPU feasible (~minutes on GPU, ~hours CPU)"
+    python3 "$REPO/vultr/rckangaroo_cmd.py" "$CFG" --gpu 0
+    exit 1
+  fi
+  command -v rckangaroo &>/dev/null || bash "$REPO/scripts/setup_rckangaroo_local.sh"
+  export PATH="$REPO/bin:$PATH"
+  cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$CFG" --gpu 0)
+  log "CMD: $cmd"
+  RC_DIR="${RC_DIR:-$REPO/vendor/RCKangaroo}"
+  (cd "$RC_DIR" && eval "$cmd") && python3 "$REPO/vultr/verify_solution.py" "$SOLVED" 2>/dev/null || true
+  exit 0
+fi
 
 CONFIG_DIR="$REPO/output/ctheory_gpu_d1"
 SOLVED="$REPO/output/SOLVED.txt"
