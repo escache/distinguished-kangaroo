@@ -4,8 +4,8 @@ Run full C-Theory #135 implementation pipeline.
 
 Steps:
   1. Self-test (puzzle #130)
-  2. Export Wrapped CT manifest (~2^25/slot)
-  3. Parallel Wrapped CT hunt OR full CPU hunt
+  2. Export hunt manifest (GPU D1 for N≥130, Wrapped CT for lower tiers)
+  3. Parallel hunt OR full CPU hunt (smoke only at N=135 — real solve needs GPU)
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 from kangaroo_solver.fast_ec import backend_name
+from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.puzzle_db import get_puzzle
 
 LOG = Path("output/ctheory_run.log")
@@ -41,19 +42,54 @@ def step_self_test() -> bool:
 
 
 def step_export(max_configs: int, tier: str = "focus") -> Path:
-    log(f"=== Step 2: export Wrapped CT manifest (tier={tier}, max={max_configs}) ===")
-    subprocess.run(
-        [
+    """Export manifest. #135 uses GPU D1 (~2^47/slot), not Wrapped CT."""
+    if tier == "minimal":
+        log(f"=== Step 2: export GPU D1 manifest (tier=minimal, 1 slot) ===")
+        script = "export_ctheory_gpu_d1.py"
+        cmd = [sys.executable, script, "--tier", "minimal", "-o", "output/ctheory_gpu_d1"]
+    elif tier in ("focus", "quick", "normal", "wide"):
+        log(f"=== Step 2: export GPU D1 manifest (tier={tier}, max={max_configs}) ===")
+        script = "export_ctheory_gpu_d1.py"
+        cmd = [
             sys.executable,
-            "export_ctheory_wrapped.py",
+            script,
             "--tier",
             tier,
             "--max-slots",
             str(max_configs),
-        ],
-        check=True,
-    )
-    return Path("output/ctheory_wrapped/manifest.json")
+            "-o",
+            "output/ctheory_gpu_d1",
+        ]
+    else:
+        log(f"=== Step 2: export Wrapped CT manifest (tier={tier}) ===")
+        script = "export_ctheory_wrapped.py"
+        cmd = [
+            sys.executable,
+            script,
+            "--tier",
+            tier,
+            "--max-slots",
+            str(max_configs),
+        ]
+        return _run_export(cmd, Path("output/ctheory_wrapped/manifest.json"))
+
+    manifest_path = Path("output/ctheory_gpu_d1/manifest.json")
+    _run_export(cmd, manifest_path)
+    data = json.loads(manifest_path.read_text())
+    cost = data.get("cost_estimate", {})
+    if cost:
+        log(
+            f"  GPU estimate: {data.get('count', 0)} slots, "
+            f"~{cost.get('wall_hours', '?')}h wall, ~${cost.get('cost_usd', '?')} "
+            f"({cost.get('gpus', 4)}× {cost.get('gpu', 'GPU')})"
+        )
+    log("  → Deploy: bash vultr/run_gpu_d1_batch.sh")
+    return manifest_path
+
+
+def _run_export(cmd: list[str], manifest_path: Path) -> Path:
+    subprocess.run(cmd, check=True)
+    return manifest_path
 
 
 def _run_wrapped_slot(args: tuple) -> dict:
@@ -92,13 +128,22 @@ def step_wrapped_parallel(manifest: Path, *, workers: int, max_configs: int) -> 
     if not target:
         raise SystemExit("puzzle #135 missing")
 
-    slots = data["slots"][:max_configs]
+    slots = data.get("slots") or data.get("configs", [])[:max_configs]
+    if data.get("algorithm") == "d1_kangaroo":
+        log("Manifest is GPU D1 — CPU wrapped hunt cannot complete Phase 3 at N=135.")
+        r1s = [s["r1"] for s in slots[:max_configs]]
+        cost = estimate_batch(r1s)
+        log(f"  Need GPU: {len(r1s)} slots, ~2^{cost.get('ops_bits_per_slot')} ops/slot, "
+            f"~${cost.get('cost_usd')} estimated")
+        log("  Run: bash vultr/run_gpu_d1_batch.sh")
+        return None
+
     log(f"EC backend: {backend_name()}")
     log(f"Slots: {len(slots)}  algorithm: wrapped_ct")
 
     t0 = time.time()
     solved = Path("output/solution_puzzle135_ctheory.txt")
-    jobs = [(i, s, solved) for i, s in enumerate(slots)]
+    jobs = [(i, s, solved) for i, s in enumerate(slots[:max_configs])]
 
     with ProcessPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(_run_wrapped_slot, j): j for j in jobs}
@@ -132,13 +177,8 @@ def step_wrapped_parallel(manifest: Path, *, workers: int, max_configs: int) -> 
     return None
 
 
-def step_phase3_parallel(manifest: Path, *, workers: int, max_configs: int, max_steps: int) -> int | None:
-    """Legacy alias — redirects to wrapped parallel."""
-    return step_wrapped_parallel(manifest, workers=workers, max_configs=max_configs)
-
-
 def step_hunt(workers: int, r2_pct: float, max_steps: int, max_slots: int | None) -> int | None:
-    log("=== Step 3: full CPU hunt ===")
+    log("=== Step 3: full CPU hunt (smoke — D1 slots skip on CPU) ===")
     cmd = [
         sys.executable,
         "hunt_ctheory_puzzle135.py",
@@ -168,7 +208,11 @@ def main() -> int:
     ap.add_argument("--max-steps", type=int, default=5_000_000)
     ap.add_argument("--r2-pct", type=float, default=0.03)
     ap.add_argument("--max-slots", type=int, default=None)
-    ap.add_argument("--tier", choices=("focus", "quick", "normal"), default="focus")
+    ap.add_argument(
+        "--tier",
+        choices=("minimal", "focus", "quick", "normal", "wide"),
+        default="focus",
+    )
     ap.add_argument("--export-only", action="store_true")
     args = ap.parse_args()
 

@@ -1,0 +1,36 @@
+Puzzle #71 address hunt (no pubkey → NOT kangaroo)
+Address: 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range:   0x400000000000000000 .. 0x7fffffffffffffffff  (width 2^70)
+LOW71:   0x51bba21a2db1a8eb95  (in puzzle range: True)
+
+[LOW71±22b] keys=4,194,304 (~2^22)  lo=0x51bba21a2db188eb95 hi=0x51bba21a2db1c8eb94
+  ... 209,715/4,194,304 (5%) 47,050 keys/s
+  ... 419,430/4,194,304 (10%) 47,449 keys/s
+  ... 629,145/4,194,304 (15%) 48,418 keys/s
+  ... 838,860/4,194,304 (20%) 46,635 keys/s
+  ... 1,048,575/4,194,304 (25%) 46,202 keys/s
+  ... 1,258,290/4,194,304 (30%) 46,467 keys/s
+  ... 1,468,005/4,194,304 (35%) 43,996 keys/s
+  ... 1,677,720/4,194,304 (40%) 44,193 keys/s
+  ... 1,887,435/4,194,304 (45%) 44,915 keys/s
+  ... 2,097,150/4,194,304 (50%) 45,517 keys/s
+  ... 2,306,865/4,194,304 (55%) 45,906 keys/s
+  ... 2,516,580/4,194,304 (60%) 44,812 keys/s
+  ... 2,726,295/4,194,304 (65%) 45,138 keys/s
+  ... 2,936,010/4,194,304 (70%) 45,036 keys/s
+  ... 3,145,725/4,194,304 (75%) 44,314 keys/s
+  ... 3,355,440/4,194,304 (80%) 44,576 keys/s
+  ... 3,565,155/4,194,304 (85%) 44,881 keys/s
+  ... 3,774,870/4,194,304 (90%) 44,993 keys/s
+  ... 3,984,585/4,194,304 (95%) 44,856 keys/s
+  ... 4,194,300/4,194,304 (100%) 45,028 keys/s
+  miss (93.1s, 45,028 keys/s)
+
+No key in searched window.
+Full puzzle #71 needs GPU BitCrack/Keyhunt (~2^70), not CPU kangaroo.
+Puzzle #71 address hunt (no pubkey → NOT kangaroo)
+Address: 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+Range:   0x400000000000000000 .. 0x7fffffffffffffffff  (width 2^70)
+LOW71:   0x51bba21a2db1a8eb95  (in puzzle range: True)
+
+[LOW71±28b] keys=268,435,456 (~2^28)  lo=0x51bba21a2da9a8eb95 hi=0x51bba21a2db9a8eb94

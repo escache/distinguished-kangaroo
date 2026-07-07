@@ -1,0 +1,433 @@
+{
+  "summary": {
+    "signatures_harvested": 115,
+    "ecdsa_critical": 0,
+    "ecdsa_investigate": 0,
+    "puzzle_kangaroo_targets": 6,
+    "unspent_50btc_coinbases": 471,
+    "unspent_btc_estimate": 23550
+  },
+  "ecdsa_opportunities": [],
+  "puzzle_kangaroo": [
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "pubkey": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "btc": 13.5,
+      "work_bits": 67.5,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    },
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 140,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "pubkey": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "btc": 14.0,
+      "work_bits": 70.0,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    },
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 145,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "pubkey": "03afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "btc": 14.5,
+      "work_bits": 72.5,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    },
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 150,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "pubkey": "03137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "btc": 15.0,
+      "work_bits": 75.0,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    },
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 155,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "pubkey": "035cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "btc": 15.5,
+      "work_bits": 77.5,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    },
+    {
+      "type": "puzzle_kangaroo",
+      "puzzle_bits": 160,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "pubkey": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "btc": 16.0,
+      "work_bits": 80.0,
+      "recoverable_via": "Pollard kangaroo (GPU)"
+    }
+  ],
+  "unspent_early_coinbase_sample": [
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 1,
+      "coinbase_txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 2,
+      "coinbase_txid": "9b0fc92260312ce44e74ef369f5c66bbb85848f2eddd5a7a1cde251e54ccfdd5",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 3,
+      "coinbase_txid": "999e1c837c76a1b7fbb7e57baf87b309960f5ffefbf2a9b95dd890602272f644",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 4,
+      "coinbase_txid": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 5,
+      "coinbase_txid": "63522845d294ee9b0188ae5cac91bf389a0c3723f084ca1025e7d9cdfe481ce1",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 6,
+      "coinbase_txid": "20251a76e64e920e58291a30d4b212939aae976baca40e70818ceaa596fb9d37",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 7,
+      "coinbase_txid": "8aa673bc752f2851fd645d6a0a92917e967083007d9c1684f9423b100540673f",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 8,
+      "coinbase_txid": "a6f7f1c0dad0f2eb6b13c4f33de664b1b0e9f22efad5994a6d5b6086d85e85e3",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 10,
+      "coinbase_txid": "d3ad39fa52a89997ac7381c95eeffeaf40b66af7a57e9eba144be0a175a12b11",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 11,
+      "coinbase_txid": "f8325d8f7fa5d658ea143629288d0530d2710dc9193ddc067439de803c37066e",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 12,
+      "coinbase_txid": "3b96bb7e197ef276b85131afd4a09c059cc368133a26ca04ebffb0ab4f75c8b8",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 13,
+      "coinbase_txid": "9962d5c704ec27243364cbe9d384808feeac1c15c35ac790dffd1e929829b271",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 14,
+      "coinbase_txid": "e1afd89295b68bc5247fe0ca2885dd4b8818d7ce430faa615067d7bab8640156",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 15,
+      "coinbase_txid": "50748b7a193a0b23f1e9494b51131d2f954cc6cf4792bacc69d207d16002080d",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 16,
+      "coinbase_txid": "e79fc1dad370e628614702f048edc8e98829cf8ea8f6615db19f992b1be92e44",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 17,
+      "coinbase_txid": "a3e0b7558e67f5cadd4a3166912cbf6f930044124358ef3a9afd885ac391625d",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 18,
+      "coinbase_txid": "f925f26deb2dc4696be8782ab7ad9493d04721b28ee69a09d7dfca51b863ca23",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 19,
+      "coinbase_txid": "9b9e461221e5284f3bfe5656efdc8c7cc633b2f1beef54a86316bf2ae3a3e230",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 20,
+      "coinbase_txid": "ee1afca2d1130676503a6db5d6a77075b2bf71382cfdf99231f89717b5257b5b",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 21,
+      "coinbase_txid": "e0175970efb4417950921bfcba2a3a1e88c007c21232ff706009cc70b89210b4",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 22,
+      "coinbase_txid": "9e2eaf1d7e5178a2d116f331c340f1f7fd6de7540783ac36a7054fe9a4d64943",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 23,
+      "coinbase_txid": "e1cf3476234d8446653ad52a8939ed792003eefdcd0e897319ab9d2cb4c14c8c",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 24,
+      "coinbase_txid": "43c39b8b3728c6cb26fae0fc18803ca6cf43e15fde218e3dfbd54e633cf6753e",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 25,
+      "coinbase_txid": "9b0f52332d7d013b49016416c4818b5abb80b01ca526b7b813830348ad2321be",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    },
+    {
+      "type": "unspent_coinbase_50btc",
+      "block": 26,
+      "coinbase_txid": "67c1e8143bb6ad221a4ce77d6c8be68f2e25e0743f51b2db1a7b22bab59014dc",
+      "p2pkh_address": null,
+      "btc": 50.0,
+      "recoverable_via": "ECDLP / kangaroo (~2^128 per key)"
+    }
+  ],
+  "consolidations": [
+    {
+      "txid": "4d6edbeb62735d45ff1565385a8b0045f066055c9425e21540ea7a8060f08bf2",
+      "mined_blocks": [
+        268,
+        417,
+        431,
+        442,
+        450
+      ],
+      "wallet_count": 5,
+      "coinbase_inputs_matched": 5,
+      "vin_count": 5,
+      "block": 586
+    },
+    {
+      "txid": "8897ea9ceaf18a546cdc513b9179bae31a462ee5bf47818eb7ba909082d11777",
+      "mined_blocks": [
+        439,
+        465,
+        473,
+        493
+      ],
+      "wallet_count": 4,
+      "coinbase_inputs_matched": 4,
+      "vin_count": 10,
+      "block": 1055
+    },
+    {
+      "txid": "5c85ed63469aa9971b5d01063dbb8bcdafd412b2f51a3d24abf2e310c028bbf8",
+      "mined_blocks": [
+        78,
+        361
+      ],
+      "wallet_count": 2,
+      "coinbase_inputs_matched": 2,
+      "vin_count": 31,
+      "block": 130667
+    },
+    {
+      "txid": "59bf8acbc9d60dfae841abecc3882b4181f2bdd8ac6c1d94001165ab3aef50b0",
+      "mined_blocks": [
+        320,
+        461
+      ],
+      "wallet_count": 2,
+      "coinbase_inputs_matched": 2,
+      "vin_count": 10,
+      "block": 1296
+    },
+    {
+      "txid": "5644b0002fe4c18afc769826d7655f4972ec45dbd33e0afcbf75624591d345cb",
+      "mined_blocks": [
+        372,
+        413
+      ],
+      "wallet_count": 2,
+      "coinbase_inputs_matched": 2,
+      "vin_count": 41,
+      "block": 130673
+    },
+    {
+      "txid": "c445fc181b4570fa107006f31c68132df2df84160f6dc783a21e10f4497e3589",
+      "mined_blocks": [
+        394,
+        433
+      ],
+      "wallet_count": 2,
+      "coinbase_inputs_matched": 2,
+      "vin_count": 8,
+      "block": 1184
+    }
+  ],
+  "signature_stats": {
+    "total_signatures": 115,
+    "unique_pubkeys": 115,
+    "unique_r": 115,
+    "nonce_reuse": [],
+    "recovered_keys": [],
+    "block1_r_hits": [],
+    "low_bit_r_count": 0,
+    "low_bit_s_count": 0,
+    "low_bit_r_sample": [],
+    "per_wallet_counts": {
+      "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c": 1,
+      "02fd024595ebaa7a83bd672cd7d59e6eb42f0f04e7dc77a4f0634e45c2420d8a94": 1,
+      "0237949b7f3c4358c5d9c2211f7ab10d10d3a034d250d26388ad89a67709c43130": 1,
+      "03f623076844c4828d1af72e37f0142f8c00aabf070d95225493b081daec8a482f": 1,
+      "038b48e109f432a490522f8d0e9e833443809f65b8aa2558b94c1c15eb0fd3e24f": 1,
+      "03e35e21961245dff98fca4f831cb67253cc8413ca04f71366b87e7e389be0e3f6": 1,
+      "0245aa26ca9ec2c37b81699317a0ee8c160aacdf7f717b67f1ab98432de1e5a954": 1,
+      "02bb22a7645f95e06934024492c2428419b2160bb8379f2fec41bb2966be07b463": 1,
+      "0206fbce9111c572added1d16b36132b04bb5c577a1e4194815a20608d2be99b98": 1,
+      "033987a76015929873f06823f4e8d93abaaf7bcf55c6a564bed5b7f6e728e6c4cb": 1,
+      "024ca7baf6d8b658abd04223909d82f1764740bdc9317255f54e4910f888bd8295": 1,
+      "03082b3089fb89b6044d61fbfd03e041e5c102d467654f872804eb6fdea20719ef": 1,
+      "023be31de92efe9ddcc783b1ab7c5b5512c47cf55ec6b81a04dd52831eaad15803": 1,
+      "023f9a59cee0ddd3fabce2a206e10e10d7aa4b078e7d2ccef11c587bb1133e057a": 1,
+      "03d29fcb55e10798ce0ef6f027e1bacc60f6a5681126a1226fa1a17ee2c4798776": 1
+    },
+    "signatures_per_mined_block": {}
+  },
+  "top_active_pubkeys": [
+    {
+      "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "signatures": 1
+    },
+    {
+      "pubkey": "02fd024595ebaa7a83bd672cd7d59e6eb42f0f04e7dc77a4f0634e45c2420d8a94",
+      "signatures": 1
+    },
+    {
+      "pubkey": "0237949b7f3c4358c5d9c2211f7ab10d10d3a034d250d26388ad89a67709c43130",
+      "signatures": 1
+    },
+    {
+      "pubkey": "03f623076844c4828d1af72e37f0142f8c00aabf070d95225493b081daec8a482f",
+      "signatures": 1
+    },
+    {
+      "pubkey": "038b48e109f432a490522f8d0e9e833443809f65b8aa2558b94c1c15eb0fd3e24f",
+      "signatures": 1
+    },
+    {
+      "pubkey": "03e35e21961245dff98fca4f831cb67253cc8413ca04f71366b87e7e389be0e3f6",
+      "signatures": 1
+    },
+    {
+      "pubkey": "0245aa26ca9ec2c37b81699317a0ee8c160aacdf7f717b67f1ab98432de1e5a954",
+      "signatures": 1
+    },
+    {
+      "pubkey": "02bb22a7645f95e06934024492c2428419b2160bb8379f2fec41bb2966be07b463",
+      "signatures": 1
+    },
+    {
+      "pubkey": "0206fbce9111c572added1d16b36132b04bb5c577a1e4194815a20608d2be99b98",
+      "signatures": 1
+    },
+    {
+      "pubkey": "033987a76015929873f06823f4e8d93abaaf7bcf55c6a564bed5b7f6e728e6c4cb",
+      "signatures": 1
+    },
+    {
+      "pubkey": "024ca7baf6d8b658abd04223909d82f1764740bdc9317255f54e4910f888bd8295",
+      "signatures": 1
+    },
+    {
+      "pubkey": "03082b3089fb89b6044d61fbfd03e041e5c102d467654f872804eb6fdea20719ef",
+      "signatures": 1
+    },
+    {
+      "pubkey": "023be31de92efe9ddcc783b1ab7c5b5512c47cf55ec6b81a04dd52831eaad15803",
+      "signatures": 1
+    },
+    {
+      "pubkey": "023f9a59cee0ddd3fabce2a206e10e10d7aa4b078e7d2ccef11c587bb1133e057a",
+      "signatures": 1
+    },
+    {
+      "pubkey": "03d29fcb55e10798ce0ef6f027e1bacc60f6a5681126a1226fa1a17ee2c4798776",
+      "signatures": 1
+    }
+  ]
+}

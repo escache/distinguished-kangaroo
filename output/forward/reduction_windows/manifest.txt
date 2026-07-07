@@ -1,0 +1,50 @@
+# Reduction window kangaroo configs
+
+01_XOR_distancespm40b.txt
+  label=XOR_distances±40b bits=39.0 ops≈1.54e+06
+  rckangaroo -range 0x1 0x80055536fa -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+02_TRAILING_138pm40b.txt
+  label=TRAILING_138±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0x677c41c59a37363851bba219adb1a8eb95 0x677c41c59a37363851bba21aadb1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+03_rest106pm40b.txt
+  label=rest106±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0x19a37363851bba219adb1a8eb95 0x19a37363851bba21aadb1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+04_dist32<<106pm40b.txt
+  label=dist32<<106±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0x677c41c3ffffffffffffffff8000000000 0x677c41c400000000000000007fffffffff -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+05_LOW71pm40b.txt
+  label=LOW71±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0x51bba219adb1a8eb95 0x51bba21aadb1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+06_A_z_spm40b.txt
+  label=A_z/s±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d94687657ff823c 0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d94697657ff823b -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+07_B_r_spm40b.txt
+  label=B_r/s±40b bits=40.0 ops≈2.18e+06
+  rckangaroo -range 0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e597bd76f4a94 0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e5a7bd76f4a93 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+08_XOR_distancespm48b.txt
+  label=XOR_distances±48b bits=47.0 ops≈2.47e+07
+  rckangaroo -range 0x1 0x8000055536fa -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+09_TRAILING_138pm48b.txt
+  label=TRAILING_138±48b bits=48.0 ops≈3.49e+07
+  rckangaroo -range 0x677c41c59a37363851bba19a2db1a8eb95 0x677c41c59a37363851bba29a2db1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+10_rest106pm48b.txt
+  label=rest106±48b bits=48.0 ops≈3.49e+07
+  rckangaroo -range 0x19a37363851bba19a2db1a8eb95 0x19a37363851bba29a2db1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+11_dist32<<106pm48b.txt
+  label=dist32<<106±48b bits=48.0 ops≈3.49e+07
+  rckangaroo -range 0x677c41c3ffffffffffffff800000000000 0x677c41c4000000000000007fffffffffff -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+
+12_LOW71pm48b.txt
+  label=LOW71±48b bits=48.0 ops≈3.49e+07
+  rckangaroo -range 0x51bba19a2db1a8eb95 0x51bba29a2db1a8eb94 -pub 0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52
+

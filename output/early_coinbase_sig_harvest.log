@@ -1,0 +1,9 @@
+{
+  "wallets": 29,
+  "total_signatures": 51,
+  "nonce_reuse_groups": 0,
+  "cross_wallet_reuse": 0,
+  "recovered_keys": 0,
+  "block1_r_hits": 0,
+  "consolidation_txs": 6
+}

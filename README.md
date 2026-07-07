@@ -124,3 +124,68 @@ pip install -e ".[dev]"   # agentflow dev deps
 ```
 
 Python 3.10+.
+
+### NSVs (modular primitives + compounds)
+
+```bash
+python3 -m agentflow nsv list examples/nsv_definitions.toml
+python3 -m agentflow nsv derive specs/life_framework.txt -o specs/life_framework_nsv.toml
+python3 -m agentflow nsv run specs/life_framework_nsv.toml BEGIN_GATEWAY_ZERO_TRANSFER --trace
+```
+
+See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examples/run_nsv.py`.
+
+---
+
+## Unified keyspace framework
+
+Reference implementation in `unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
+
+```bash
+python3 unified_keyspace_framework_algorithm.py
+```
+
+---
+
+## OSINT-US workflow dashboard
+
+Static workflow-driven OSINT dashboard (`index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
+
+```bash
+python3 -m http.server 8080
+# visit http://localhost:8080
+```
+
+---
+
+## Corgi Cafe chat
+
+Real-time chat for [The Corgi Cafe](https://thecorgi.cafe) — Node.js + Socket.io server (`server/`) and React/Vite client (`client/`).
+
+| URL hash | Room |
+|----------|------|
+| `#host` | Host Lounge |
+| `#cafe` | Cafe Floor |
+| `#builders` | Builder Desk |
+
+```bash
+cp .env.example .env
+npm install
+npm run dev        # API :3001, UI :5173
+```
+
+Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X) is optional — guest mode works without credentials. See `.env.example` for callback URLs.
+
+---
+
+## shor-sim
+
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent period finding, quantum resource estimates, and optional Rust acceleration (`rust/shor_fast/`).
+
+```bash
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli quantum 2048
+python3 benchmarks/benchmark.py
+```
+
+See `papers/` for the accompanying LaTeX technical report.

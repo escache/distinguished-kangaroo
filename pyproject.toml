@@ -3,16 +3,22 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentflow"
+name = "distinguished-kangaroo"
 version = "0.1.0"
-description = "Turn architecture notes into agent-ready specs and run a self-verifying agent pipeline over them."
+description = "Bitcoin puzzle kangaroo pipeline, C-Theory solver, agentflow harness, and research tools."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "coincurve>=18.0.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "sympy>=1.12",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+fast = ["gmpy2>=2.1"]
 docs = [
   "mkdocs>=1.6",
   "mkdocs-material>=9.5",
@@ -27,9 +33,10 @@ graph = ["pyyaml>=6"]
 
 [project.scripts]
 agentflow = "agentflow.cli:main"
+shor-sim = "shor_sim.cli:main"
 
 [tool.setuptools]
-packages = ["agentflow"]
+packages = ["agentflow", "shor_sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -24,14 +24,14 @@ from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.kangaroo import warmup_kangaroo
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import trailing_decomp
-from kangaroo_solver.wrapped_export import build_wrapped_slots, manifest_summary
+from kangaroo_solver.wrapped_export import build_minimal_slots, build_wrapped_slots, manifest_summary
 from kangaroo_solver.wrapped_kangaroo import phase3_search, wrapped_ct_kangaroo, d1_kangaroo
 
 CHECKPOINT = Path("output/solve135_checkpoint.json")
 SOLUTION = Path("output/SOLVED.txt")
 LOG = Path("output/solve135.log")
 
-TIERS = {"focus": 0.0, "quick": 0.01, "normal": 0.03, "wide": 0.05}
+TIERS = {"minimal": -1.0, "focus": 0.0, "quick": 0.01, "normal": 0.03, "wide": 0.05}
 
 
 def log(msg: str) -> None:
@@ -126,12 +126,15 @@ def solve(
     resume: bool,
     max_steps: int | None,
 ) -> int | None:
-    r2_pct = TIERS[tier]
-    slots = build_wrapped_slots(
-        135, r2_pct,
-        delta2_mode="strategic" if tier == "focus" else "auto",
-        max_slots=max_slots,
-    )
+    if tier == "minimal":
+        slots = build_minimal_slots(135)
+    else:
+        r2_pct = TIERS[tier]
+        slots = build_wrapped_slots(
+            135, r2_pct,
+            delta2_mode="strategic" if tier in ("minimal", "focus") else "auto",
+            max_slots=max_slots,
+        )
     done = load_checkpoint() if resume else set()
     tr2, tc2, td2 = trailing_decomp()
 

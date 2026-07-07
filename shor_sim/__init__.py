@@ -1,0 +1,55 @@
+"""Autonomous self-improving classical simulation of Shor's algorithm.
+
+This package implements the framework described in the accompanying technical
+report: a closed-loop system that couples three subprocesses --
+
+* an *empirical* Monte-Carlo subprocess that runs the classical Shor procedure
+  (Brent-based period finding + classical post-processing),
+* a *mathematical analysis* subprocess that derives the optimal trial count from
+  observed per-trial success probability, and
+* an *improvement* subprocess that performs rule-based hill-climbing on the
+  primary hyperparameter (trial count),
+
+while deterministically scaling the bit length of the target integer ``N`` by
+exactly one bit per self-improvement generation.
+
+It also provides a standard quantum resource-estimation model so the exponential
+classical scaling can be contrasted with the polynomial quantum scaling.
+"""
+
+from .core import (
+    ShorResult,
+    factor_fast,
+    factor_with_shor,
+    generate_semiprime,
+    multiplicative_order,
+    rust_available,
+)
+from .empirical import EmpiricalRecord, run_empirical_subprocess
+from .analysis import AnalysisResult, analyse, optimal_trial_count
+from .improvement import ImprovementResult, improve_parameters
+from .quantum import QuantumResourceEstimate, estimate_quantum_resources
+from .loop import GenerationRecord, Parameters, self_improving_shor
+
+__all__ = [
+    "ShorResult",
+    "factor_fast",
+    "factor_with_shor",
+    "generate_semiprime",
+    "multiplicative_order",
+    "rust_available",
+    "EmpiricalRecord",
+    "run_empirical_subprocess",
+    "AnalysisResult",
+    "analyse",
+    "optimal_trial_count",
+    "ImprovementResult",
+    "improve_parameters",
+    "QuantumResourceEstimate",
+    "estimate_quantum_resources",
+    "GenerationRecord",
+    "Parameters",
+    "self_improving_shor",
+]
+
+__version__ = "0.1.0"
