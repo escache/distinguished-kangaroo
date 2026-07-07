@@ -144,3 +144,14 @@ Reference implementation in `unified_keyspace_framework_algorithm.py` — determ
 ```bash
 python3 unified_keyspace_framework_algorithm.py
 ```
+
+---
+
+## OSINT-US workflow dashboard
+
+Static workflow-driven OSINT dashboard (`index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
+
+```bash
+python3 -m http.server 8080
+# visit http://localhost:8080
+```
