@@ -49,10 +49,28 @@ See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deploymen
 | `kangaroo_solver/phase2.py` | Strategic Δ2 feasibility |
 | `kangaroo_solver/research.py` | Hunt priorities, TRAILING hints |
 | `kangaroo_solver/wrapped_export.py` | Slot builder (Phase 2 → Phase 3) |
-| `hunt_ctheory_puzzle135.py` | Local hunt (CPU enumerates hints) |
-| `solve_puzzle135.py` | Checkpointed solver |
-| `export_ctheory_gpu_d1.py` | GPU D1 kangaroo export (~2^46 ops/slot) |
+| `research/ctheory/hunt_ctheory_puzzle135.py` | Local hunt (CPU enumerates hints) |
+| `research/ctheory/solve_puzzle135.py` | Checkpointed solver |
+| `research/ctheory/export_ctheory_gpu_d1.py` | GPU D1 kangaroo export (~2^46 ops/slot) |
 | `vultr/` | RCKangaroo deployment scripts |
+
+### Research script layout
+
+Loose research CLIs live under `research/` by topic. Root-level names like
+`hunt_ctheory_puzzle135.py` are thin launchers that forward to the real files
+(so existing playbooks and `vultr/` scripts keep working).
+
+| Path | Purpose |
+|------|---------|
+| `research/ctheory/` | C-Theory analysis, export, hunt, validation |
+| `research/puzzles/` | Per-puzzle hunt utilities (#71, #135, block 1) |
+| `research/chain/` | On-chain tracing and relationship mapping |
+| `research/harvest/` | Early coinbase signature harvesting |
+| `research/scans/` | Address / UTXO / recoverability scanners |
+| `research/analysis/` | ECDLP reduction, range checks, decompositions |
+| `research/frameworks/` | Unified keyspace reference implementation |
+| `benchmarks/benchmark_cpu_ec.py` | EC backend micro-benchmark |
+| `osint/` | Static OSINT workflow dashboard + NeverCast loader notes |
 
 ### Block 1 coinbase puzzle (Aranyn)
 
@@ -139,21 +157,21 @@ See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examp
 
 ## Unified keyspace framework
 
-Reference implementation in `unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
+Reference implementation in `research/frameworks/unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
 
 ```bash
-python3 unified_keyspace_framework_algorithm.py
+python3 unified_keyspace_framework_algorithm.py   # root launcher
 ```
 
 ---
 
 ## OSINT-US workflow dashboard
 
-Static workflow-driven OSINT dashboard (`index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
+Static workflow-driven OSINT dashboard (`osint/index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
 
 ```bash
 python3 -m http.server 8080
-# visit http://localhost:8080
+# visit http://localhost:8080/osint/
 ```
 
 ---
