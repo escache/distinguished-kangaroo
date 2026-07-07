@@ -43,6 +43,7 @@ Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_
 - [Appendix B: Glossary](#appendix-b-glossary)
 - [Appendix C: Data Artifact Index](#appendix-c-data-artifact-index)
 - [Appendix D: Master Hypothesis Outcome Table](#appendix-d-master-hypothesis-outcome-table)
+- [Appendix E: Cost Comparison Table](#appendix-e-cost-comparison-table)
 - [Appendix F: Extended Technical Supplements](#appendix-f-extended-technical-supplements)
 - [Appendix G: Extended Trial-and-Error Narratives](#appendix-g-extended-trial-and-error-narratives)
 
