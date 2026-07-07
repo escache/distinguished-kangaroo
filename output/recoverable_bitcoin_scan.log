@@ -1,0 +1,39 @@
+Phase 1: deep per-wallet signature harvest...
+  wallet 1/29 block 9
+  wallet 2/29 block 78
+  wallet 3/29 block 235
+  wallet 4/29 block 268
+  wallet 5/29 block 286
+  wallet 6/29 block 309
+  wallet 7/29 block 317
+  wallet 8/29 block 320
+  wallet 9/29 block 329
+  wallet 10/29 block 357
+  wallet 11/29 block 360
+  wallet 12/29 block 361
+  wallet 13/29 block 372
+  wallet 14/29 block 394
+  wallet 15/29 block 407
+  wallet 16/29 block 413
+  wallet 17/29 block 417
+  wallet 18/29 block 419
+  wallet 19/29 block 431
+  wallet 20/29 block 433
+  wallet 21/29 block 439
+  wallet 22/29 block 442
+  wallet 23/29 block 450
+  wallet 24/29 block 461
+  wallet 25/29 block 463
+  wallet 26/29 block 465
+  wallet 27/29 block 473
+  wallet 28/29 block 490
+  wallet 29/29 block 493
+Phase 2: consolidation tx vins...
+{
+  "signatures_harvested": 115,
+  "ecdsa_critical": 0,
+  "ecdsa_investigate": 0,
+  "puzzle_kangaroo_targets": 6,
+  "unspent_50btc_coinbases": 471,
+  "unspent_btc_estimate": 23550
+}
