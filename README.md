@@ -155,3 +155,23 @@ Static workflow-driven OSINT dashboard (`index.html` + `assets/`). Type a target
 python3 -m http.server 8080
 # visit http://localhost:8080
 ```
+
+---
+
+## Corgi Cafe chat
+
+Real-time chat for [The Corgi Cafe](https://thecorgi.cafe) — Node.js + Socket.io server (`server/`) and React/Vite client (`client/`).
+
+| URL hash | Room |
+|----------|------|
+| `#host` | Host Lounge |
+| `#cafe` | Cafe Floor |
+| `#builders` | Builder Desk |
+
+```bash
+cp .env.example .env
+npm install
+npm run dev        # API :3001, UI :5173
+```
+
+Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X) is optional — guest mode works without credentials. See `.env.example` for callback URLs.

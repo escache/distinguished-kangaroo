@@ -10,6 +10,8 @@ dist/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 *.run_report.json
 run_report.json
 spec.json
@@ -23,3 +25,10 @@ output/*.log
 output/ctheory_gpu_d1/
 output/ctheory_wrapped/
 output/solve135_checkpoint.json
+node_modules/
+client/dist/
+client/node_modules/
+data/
+*.tsbuildinfo
+*.log
+.DS_Store
