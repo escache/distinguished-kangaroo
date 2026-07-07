@@ -26,14 +26,12 @@ from pathlib import Path
 
 from kangaroo_solver.ctheory import (
     fused_r2,
-    phase3_cpu_budget,
-    phase3_mode,
-    d1_kangaroo_required_ops,
     s3_deterministic,
 )
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.kangaroo import warmup_kangaroo
-from kangaroo_solver.phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
+from kangaroo_solver.phase2 import phase2_stride_for_tier
+from kangaroo_solver.phase2_search import phase2_search_job
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
     DEFAULT_DELTA2_HINTS_MAX,
@@ -43,7 +41,7 @@ from kangaroo_solver.research import (
     trailing_decomp,
     trailing_level3,
 )
-from kangaroo_solver.wrapped_kangaroo import phase3_search
+from kangaroo_solver.wrapped_kangaroo import phase3_search  # noqa: F401
 
 LOG_PATH = Path("output/ctheory135_hunt.log")
 
@@ -75,52 +73,27 @@ def hunt_slot(args: tuple) -> dict:
     ) = args
     t0 = time.time()
     stride = phase2_stride(135, r2, r2_pct)
-    phase3_runs = 0
-    hints = strategic_delta2_hints(r2, c2, lo, hi, 135)
 
-    for delta2, r1 in enumerate_feasible_delta2(
-        r2, c2, lo, hi,
-        stride=stride,
-        hints=hints,
+    res = phase2_search_job(
+        135, r2, c2,
+        pubkey=pub,
+        k_lo=lo,
+        k_hi=hi,
+        max_hints=max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX,
+        probe_steps=0,
+        full_steps=None if auto_steps else max_steps,
+        r2_label=label,
+        seed=(r2 << 20) ^ (c2 << 10),
+        window=window,
         hints_only=hints_only,
-        max_results=max_phase3_per_job,
-    ):
-        steps = max_steps
-        if auto_steps:
-            _, steps = phase3_cpu_budget(r1, window)
-
-        if phase3_mode(r1, 135, window) == "d1":
-            req = d1_kangaroo_required_ops(r1)
-            if (steps or 0) < req // 100:
-                phase3_runs += 1
-                continue  # CPU cannot run D1; try next strategic Δ2 hint
-
-        hit = phase3_search(
-            pub, r1, lo, hi,
-            max_wild_steps=steps,
-            seed=(r2 << 20) ^ (c2 << 10) ^ delta2,
-            use_wrapped=True,
-            window=window,
-            n=135,
-        )
-        phase3_runs += 1
-        if hit:
-            k, c1, _ = hit
-            return {
-                "slot": slot_id, "status": "SOLVED", "k": k,
-                "r2": r2, "c2": c2, "delta2": delta2, "r1": r1, "c1": c1,
-                "phase3_runs": phase3_runs, "phase2_stride": stride,
-                "elapsed": time.time() - t0,
-            }
-        if max_phase3_per_job and phase3_runs >= max_phase3_per_job:
-            break
-
-    return {
-        "slot": slot_id, "status": "miss",
-        "r2": r2, "c2": c2, "label": label,
-        "phase3_runs": phase3_runs, "phase2_stride": stride,
-        "elapsed": time.time() - t0,
-    }
+        stride=stride,
+    )
+    res["slot"] = slot_id
+    res["elapsed"] = time.time() - t0
+    res["phase2_stride"] = stride
+    if res.get("status") != "SOLVED":
+        res.setdefault("label", label)
+    return res
 
 
 def run_full_hunt(

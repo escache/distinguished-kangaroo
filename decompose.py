@@ -11,7 +11,8 @@ Continue C-Theory decomposition — 5-level cubic hierarchy.
 Examples:
   python3 decompose.py tier 135 --no-trailing
   python3 decompose.py delta2 135 --r2 31704 --c2 0
-  python3 decompose.py branch --r2 31704 --c2 0 --c1 2          # hint[0] Δ2
+  python3 decompose.py phase2 135 --r2 31704 --c2 0
+  python3 export_ctheory_phase2.py --r2 31704 --c2 0
   python3 decompose.py branch --r2 31704 --c2 0 --c1 2 --hint-index 1
   python3 decompose.py key 0x677c41c59a37363851bba21a2db1a8eb95  # TRAILING (≠ k135)
 """
@@ -39,6 +40,7 @@ from kangaroo_solver.ctheory import (
     s5_deterministic,
 )
 from kangaroo_solver.phase2 import feasible_delta2_interval
+from kangaroo_solver.phase2_search import build_phase2_candidates
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
     DEFAULT_DELTA2_HINTS_MAX,
@@ -260,6 +262,49 @@ def cmd_delta2(puzzle: int, r2: int, c2: int, *, limit: int) -> int:
     return 0
 
 
+def cmd_phase2(puzzle: int, r2: int, c2: int, *, limit: int, probe_steps: int) -> int:
+    target = get_puzzle(puzzle)
+    if not target or not target.public_key:
+        print(f"puzzle #{puzzle} missing pubkey", file=sys.stderr)
+        return 1
+    lo, hi = target.range_min, target.range_max
+    cands = build_phase2_candidates(
+        puzzle, r2, c2,
+        pubkey=target.public_key,
+        k_lo=lo,
+        k_hi=hi,
+        max_hints=limit,
+    )
+    if not cands:
+        print(f"No Phase-2 candidates for R2={r2} C2={c2}")
+        return 1
+
+    print("=" * 72)
+    print(f"Phase 2 → Phase 3 candidates  puzzle #{puzzle}  R2={_fmt(r2)}  C2={c2}")
+    print("=" * 72)
+    print(f"Pubkey P: {target.public_key}")
+    print(f"Candidates: {len(cands)}  (strategic Δ2 hints → Q = P−base·G)")
+    print()
+    print(f"{'rank':>4}  {'Δ2':>14}  {'R1':>18}  {'C1':>2}  {'D1 bits':>7}  {'ops≈':>6}  Q")
+    print("-" * 100)
+    for c in cands:
+        print(
+            f"{c.hint_rank:>4}  {c.delta2:>14,}  {c.r1:>18,}  {c.c1:>2}  "
+            f"{c.d1_width_bits:>7}  2^{c.ops_bits:<4.1f}  {c.q_hex}"
+        )
+
+    if probe_steps > 0:
+        from kangaroo_solver.phase2_search import phase2_probe
+
+        print(f"\nProbe ({probe_steps:,} steps per candidate)…")
+        for c in cands[: min(4, len(cands))]:
+            k = phase2_probe(c, probe_steps=probe_steps)
+            status = f"SOLVED k={k:#x}" if k else "miss"
+            print(f"  hint[{c.hint_rank}] Δ2={c.delta2:,}: {status}")
+    print("\nNext: decompose.py branch …  or  export_ctheory_gpu_d1.py")
+    return 0
+
+
 def cmd_branch(
     r2: int,
     c2: int,
@@ -338,6 +383,13 @@ def main() -> int:
     p_delta2.add_argument("--c2", type=int, required=True)
     p_delta2.add_argument("--limit", type=int, default=DEFAULT_DELTA2_HINTS_MAX)
 
+    p_phase2 = sub.add_parser("phase2", help="Phase-2 candidates (Δ2 hints → Phase-3 Q/D1)")
+    p_phase2.add_argument("puzzle", type=int)
+    p_phase2.add_argument("--r2", type=int, required=True)
+    p_phase2.add_argument("--c2", type=int, default=0)
+    p_phase2.add_argument("--limit", type=int, default=DEFAULT_DELTA2_HINTS_MAX)
+    p_phase2.add_argument("--probe-steps", type=int, default=0, help="Light D1 kangaroo probe per candidate")
+
     p_branch = sub.add_parser("branch", help="Expand one (R2,C2,Δ2,C1) branch toward D1")
     p_branch.add_argument("--r2", type=int, required=True)
     p_branch.add_argument("--c2", type=int, required=True)
@@ -355,6 +407,8 @@ def main() -> int:
         return cmd_bands(args.n, limit=args.limit)
     if args.cmd == "delta2":
         return cmd_delta2(args.puzzle, args.r2, args.c2, limit=args.limit)
+    if args.cmd == "phase2":
+        return cmd_phase2(args.puzzle, args.r2, args.c2, limit=args.limit, probe_steps=args.probe_steps)
     if args.cmd == "branch":
         return cmd_branch(
             args.r2, args.c2, args.c1,
