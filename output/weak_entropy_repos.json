@@ -1,0 +1,852 @@
+{
+  "generated_at": "2026-07-07T03:57:10.768520+00:00",
+  "summary": {
+    "curated_count": 14,
+    "hits_count": 10,
+    "critical_count": 14,
+    "search_count": 0
+  },
+  "repos": [
+    {
+      "repo": "libbitcoin/libbitcoin-explorer",
+      "url": "https://github.com/libbitcoin/libbitcoin-explorer",
+      "source": "curated",
+      "weak_methods": [
+        "bx seed: std::mt19937 seeded with 32-bit system time"
+      ],
+      "refs": [
+        "CVE-2023-39910"
+      ],
+      "hits": [
+        {
+          "pattern_id": "pseudo_random_fill",
+          "pattern_name": "pseudo_random_fill() for wallet seed bytes",
+          "severity": "critical",
+          "file": "src/utility.cpp",
+          "line": 79,
+          "snippet": "pseudo_random_fill(seed);",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "v3.6.0"
+    },
+    {
+      "repo": "libbitcoin/libbitcoin-system",
+      "url": "https://github.com/libbitcoin/libbitcoin-system",
+      "source": "curated",
+      "weak_methods": [
+        "pseudo_random.cpp \u2014 MT19937 implementation"
+      ],
+      "refs": [
+        "CVE-2023-39910"
+      ],
+      "hits": [
+        {
+          "pattern_id": "mt19937_time_seed",
+          "pattern_name": "Mersenne Twister MT19937 + time seed",
+          "severity": "critical",
+          "file": "include/bitcoin/system/crypto/pseudo_random.hpp",
+          "line": 32,
+          "snippet": "/// secure pseudo random sequence generator (mt19937). There is no source of",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "trustwallet/wallet-core",
+      "url": "https://github.com/trustwallet/wallet-core",
+      "source": "curated",
+      "weak_methods": [
+        "MT19937 with 32-bit seed in browser extension builds"
+      ],
+      "refs": [
+        "CVE-2023-31290"
+      ],
+      "hits": [
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "tests/chains/Solana/TWWalletConnectSolana.cpp",
+          "line": 19,
+          "snippet": "const auto payload = R\"({\"transaction\":\"AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDZsL1CMnFVcrMn7JtiOiN1U4hC7WovOVof2DX51xM0H/GizyJTHgrBanCf8bGbrFNTn0x",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "tests/chains/Litecoin/TWLitecoinTests.cpp",
+          "line": 69,
+          "snippet": "assertStringsEqual(zprv, \"zprvAeCuQd5okFvvK1oeAQEPtgtPd5feXtcmszyCDK8HUPob28R79tUgtpCga79KgtDkUBn72AMig5NNzUCFY1JeRsZcEitDVEYuB48uHt2YEDB\");",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "edwardstock/bip3x",
+      "url": "https://github.com/edwardstock/bip3x",
+      "source": "curated",
+      "weak_methods": [
+        "Windows/MinGW: mt19937+time; default: PCG (non-CSPRNG)"
+      ],
+      "refs": [
+        "Milk Sad update #4"
+      ],
+      "hits": [
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 11,
+          "snippet": "#ifndef BIP39_PCGRandRAND_H",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 12,
+          "snippet": "#define BIP39_PCGRandRAND_H",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 17,
+          "snippet": "class PCGRand {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 29,
+          "snippet": "PCGRand()",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 32,
+          "snippet": "explicit PCGRand(std::random_device& rd) {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 69,
+          "snippet": "//bool operator!=(PCGRand const &lhs, PCGRand const &rhs) {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 69,
+          "snippet": "//bool operator!=(PCGRand const &lhs, PCGRand const &rhs) {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 74,
+          "snippet": "#endif //BIP39_PCGRandRAND_H",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "cpp_random_device_wallet",
+          "pattern_name": "std::random_device / default_random_engine for secrets",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 32,
+          "snippet": "explicit PCGRand(std::random_device& rd) {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "cpp_random_device_wallet",
+          "pattern_name": "std::random_device / default_random_engine for secrets",
+          "severity": "high",
+          "file": "include/bip3x/details/PCGRand.hpp",
+          "line": 36,
+          "snippet": "void seed(std::random_device& rd) {",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "src/bip3x/bip3x_mnemonic.cpp",
+          "line": 8,
+          "snippet": "#include \"bip3x/details/PCGRand.hpp\"",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "pcg_non_csprng",
+          "pattern_name": "PCG family PRNG (non-CSPRNG default)",
+          "severity": "high",
+          "file": "src/bip3x/bip3x_mnemonic.cpp",
+          "line": 59,
+          "snippet": "static PCGRand rand(dev);",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "cpp_random_device_wallet",
+          "pattern_name": "std::random_device / default_random_engine for secrets",
+          "severity": "high",
+          "file": "src/bip3x/bip3x_mnemonic.cpp",
+          "line": 58,
+          "snippet": "static std::random_device dev;",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "coinhelper/PHPCoinAddress",
+      "url": "https://github.com/coinhelper/PHPCoinAddress",
+      "source": "curated",
+      "weak_methods": [
+        "mt_rand() loop fills 32-byte private key"
+      ],
+      "refs": [
+        "Milk Sad update #17"
+      ],
+      "hits": [
+        {
+          "pattern_id": "php_mt_rand_key",
+          "pattern_name": "PHP mt_rand() for private key bytes",
+          "severity": "critical",
+          "file": "PHPCoinAddress.php",
+          "line": 240,
+          "snippet": "for ($i = 0; $i < 32; $i++) { $privBin .= chr(mt_rand(0, $i ? 0xff : 0xfe)); }",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "coinables/Bitcoin-NoAPI-Shopping-Cart",
+      "url": "https://github.com/coinables/Bitcoin-NoAPI-Shopping-Cart",
+      "source": "curated",
+      "weak_methods": [
+        "Depends on vulnerable PHPCoinAddress"
+      ],
+      "refs": [
+        "Milk Sad update #17"
+      ],
+      "hits": [],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "bitcoinjs/bitcoinjs-lib",
+      "url": "https://github.com/bitcoinjs/bitcoinjs-lib",
+      "source": "curated",
+      "weak_methods": [
+        "v\u22640.1.3: JSBN SecureRandom fed by Math.random()"
+      ],
+      "refs": [
+        "Randstorm"
+      ],
+      "hits": [
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "src/jsbn/rng.js",
+          "line": 36,
+          "snippet": "while(rng_pptr < rng_psize) {  // extract some randomness from Math.random()",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "src/jsbn/rng.js",
+          "line": 37,
+          "snippet": "t = Math.floor(65536 * Math.random());",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "0.1.3"
+    },
+    {
+      "repo": "kyledrake/coinpunk",
+      "url": "https://github.com/kyledrake/coinpunk",
+      "source": "curated",
+      "weak_methods": [
+        "Embedded BitcoinJS v0.1.3 RNG"
+      ],
+      "refs": [
+        "Randstorm"
+      ],
+      "hits": [
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 2,
+          "snippet": "}}var m=this.selectBestPatterns();return qrcode.orderBestPatterns(m),new FinderPatternInfo(m)}}function AlignmentPattern(a,b,c){this.x=a,this.y=b,this.count=1,this.estimatedModuleSize=c,this.__defineG",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 2,
+          "snippet": "}}var m=this.selectBestPatterns();return qrcode.orderBestPatterns(m),new FinderPatternInfo(m)}}function AlignmentPattern(a,b,c){this.x=a,this.y=b,this.count=1,this.estimatedModuleSize=c,this.__defineG",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 2,
+          "snippet": "}}var m=this.selectBestPatterns();return qrcode.orderBestPatterns(m),new FinderPatternInfo(m)}}function AlignmentPattern(a,b,c){this.x=a,this.y=b,this.count=1,this.estimatedModuleSize=c,this.__defineG",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 5,
+          "snippet": "};if(!a.support.transition)return f.call(this);var g=a.camelCase([\"scroll\",e].join(\"-\"));this.$element.one(a.support.transition.end,a.proxy(f,this)).emulateTransitionEnd(350)[e](this.$element[0][g])}}",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 6,
+          "snippet": "var c=a[b];return x.isFunction(c)?c.call(a):c},x.mixin=function(a){y(x.functions(a),function(b){var c=x[b]=a[b];x.prototype[b]=function(){var a=[this._wrapped];return g.apply(a,arguments),L.call(this,",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 7,
+          "snippet": "},popState:function(){var a=!Path.history.initial.popped&&location.href==Path.history.initial.URL;Path.history.initial.popped=!0,a||Path.dispatch(document.location.pathname)},listen:function(a){if(Pat",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/all.js",
+          "line": 7,
+          "snippet": "},popState:function(){var a=!Path.history.initial.popped&&location.href==Path.history.initial.URL;Path.history.initial.popped=!0,a||Path.dispatch(document.location.pathname)},listen:function(a){if(Pat",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/lib/jquery.js",
+          "line": 2589,
+          "snippet": "dirrunsUnique = (dirruns += contextBackup == null ? 1 : Math.random() || 0.1);",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/lib/bitcoinjs.js",
+          "line": 1,
+          "snippet": "require=function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require==\"function\"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);throw new Error(\"Cannot find module '\"+o+\"'\")}var f=",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/lib/bitcoinjs.js",
+          "line": 2,
+          "snippet": "rr=\"0\".charCodeAt(0);for(vv=0;vv<=9;++vv)BI_RC[rr++]=vv;rr=\"a\".charCodeAt(0);for(vv=10;vv<36;++vv)BI_RC[rr++]=vv;rr=\"A\".charCodeAt(0);for(vv=10;vv<36;++vv)BI_RC[rr++]=vv;function int2char(n){return BI",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/lib/bitcoinjs.js",
+          "line": 3,
+          "snippet": "};Script.prototype.writeBytes=function(data){if(data.length<Opcode.map.OP_PUSHDATA1){this.buffer.push(data.length)}else if(data.length<=255){this.buffer.push(Opcode.map.OP_PUSHDATA1);this.buffer.push(",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "public/js/lib/sjcl.js",
+          "line": 1841,
+          "snippet": "reseedData.push(Math.random()*0x100000000|0);",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "bitwiseshiftleft/sjcl",
+      "url": "https://github.com/bitwiseshiftleft/sjcl",
+      "source": "curated",
+      "weak_methods": [
+        "Early versions used Math.random()"
+      ],
+      "refs": [
+        "Randstorm / SJCL issues"
+      ],
+      "hits": [
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sjcl.js",
+          "line": 39,
+          "snippet": "sjcl.prng.prototype={randomWords:function(a,b){var c=[],d;d=this.isReady(b);var e;if(d===this.u)throw new sjcl.exception.notReady(\"generator isn't seeded\");if(d&this.J){d=!(d&this.I);e=[];var f=0,g;th",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "core/random.js",
+          "line": 370,
+          "snippet": "reseedData.push(Math.random()*0x100000000|0);",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "blockchain/unused-My-Wallet",
+      "url": "https://github.com/blockchain/unused-My-Wallet",
+      "source": "curated",
+      "weak_methods": [
+        "Math.random() mixed into wallet RNG (legacy)"
+      ],
+      "refs": [
+        "blockchain/My-Wallet PR #96"
+      ],
+      "hits": [
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "signer.js",
+          "line": 1452,
+          "snippet": "sendTx.addOutput(new Bitcoin.Address(addresses_used[Math.floor(Math.random() * addresses_used.length)]), changeValue);",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "jquery.js",
+          "line": 2360,
+          "snippet": "dirrunsUnique = (dirruns += contextBackup == null ? 1 : Math.random() || 0.1),",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.js",
+          "line": 3103,
+          "snippet": "for (var ii = 0; ii < rng_psize/2; ++ii) {  // extract some randomness from Math.random()",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.js",
+          "line": 3104,
+          "snippet": "rng_seed_int(65536 * Math.random(), 16);",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "signer.min.js",
+          "line": 1,
+          "snippet": "function exceptionToString(b){var a=\"\";for(var c in b){a+=\"property: \"+c+\" value: [\"+b[c]+\"]\\n\"}return\"toString():  value: [\"+b.toString()+\"]\"}function generateNewMiniPrivateKey(){while(true){MyWallet",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.min.js",
+          "line": 1,
+          "snippet": "var base64map=\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";if(typeof window==\"undefined\"||!window){var _window={}}else{var _window=window}var Crypto=_window.Crypto={};var util=Cr",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.min.js",
+          "line": 5,
+          "snippet": "(function(a){var l=a.pad={};function c(r,t){var u=r._blocksize*4;var s=u-t.length%u;return s}var d=function(s,u,y,w){var v=u.pop();if(v==0){throw new Error(\"Invalid zero-length padding specified for \"",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.min.js",
+          "line": 5,
+          "snippet": "(function(a){var l=a.pad={};function c(r,t){var u=r._blocksize*4;var s=u-t.length%u;return s}var d=function(s,u,y,w){var v=u.pop();if(v==0){throw new Error(\"Invalid zero-length padding specified for \"",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "bitcoinjs.min.js",
+          "line": 5,
+          "snippet": "(function(a){var l=a.pad={};function c(r,t){var u=r._blocksize*4;var s=u-t.length%u;return s}var d=function(s,u,y,w){var v=u.pop();if(v==0){throw new Error(\"Invalid zero-length padding specified for \"",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "js_math_random_wallet",
+          "pattern_name": "JavaScript Math.random() in wallet/key path",
+          "severity": "critical",
+          "file": "sharedcoin.min.js",
+          "line": 1,
+          "snippet": "var SharedCoin=new function(){var u=this;var w=0.5;var x=1;var h=120000;var d=3;var o=0;var f=120000;var a={};var c=6;var g;var s={};var i=\"sharedcoin-seed-v2:\";var e=\"sharedcoin-seed:\";var l=7;functi",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "cake-tech/cake_wallet",
+      "url": "https://github.com/cake-tech/cake_wallet",
+      "source": "curated",
+      "weak_methods": [
+        "Dart Random() instead of Random.secure() in randomBytes()"
+      ],
+      "refs": [
+        "Cake Wallet PSA 2021, Milk Sad update #9"
+      ],
+      "hits": [
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "cw_core/lib/generate_name.dart",
+          "line": 11,
+          "snippet": "final randomThing = Random();",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "lib/bitcoin/cw_bitcoin.dart",
+          "line": 196,
+          "snippet": "final sk = ECPrivate.random();",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "lib/entities/wallet_manager.dart",
+          "line": 38,
+          "snippet": "return Random().nextInt(100000).toString();",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "lib/view_model/wallet_seed_view_model.dart",
+          "line": 100,
+          "snippet": "final random = Random();",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "lib/view_model/monero_account_list/monero_account_edit_or_create_view_model.dart",
+          "line": 59,
+          "snippet": ".withGradient(gradients[Random().nextInt(gradients.length)]))",
+          "wallet_context": true
+        },
+        {
+          "pattern_id": "dart_random_insecure",
+          "pattern_name": "Dart Random() without Random.secure()",
+          "severity": "critical",
+          "file": "cw_zcash/lib/src/pending_zcash_transaction.dart",
+          "line": 65,
+          "snippet": "id: Random().nextInt(pow(2, 32).toInt()),",
+          "wallet_context": true
+        }
+      ],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "Multibit-Legacy/multibit-hd",
+      "url": "https://github.com/Multibit-Legacy/multibit-hd",
+      "source": "curated",
+      "weak_methods": [
+        "Beta 7: 64-byte BIP39 seed passed as entropy (API misuse)"
+      ],
+      "refs": [
+        "issue #445"
+      ],
+      "hits": [],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "trezor/trezor-crypto",
+      "url": "https://github.com/trezor/trezor-crypto",
+      "source": "curated",
+      "weak_methods": [
+        "MINSTD_RAND0 when misused by consumers (Trust Wallet iOS)"
+      ],
+      "refs": [
+        "CVE-2024-23660"
+      ],
+      "hits": [],
+      "verified": true,
+      "note": "",
+      "scanned_ref": "main"
+    },
+    {
+      "repo": "bitcoin-wallet/bitcoin-wallet",
+      "url": "https://github.com/bitcoin-wallet/bitcoin-wallet",
+      "source": "curated",
+      "weak_methods": [
+        "Pre-fix: Android SecureRandom (CVE-2013-7372); patched to /dev/urandom"
+      ],
+      "refs": [
+        "CVE-2013-7372"
+      ],
+      "hits": [],
+      "verified": true,
+      "note": "Historical platform bug; wallet later fixed.",
+      "scanned_ref": "main"
+    }
+  ],
+  "search_repos": [],
+  "randstorm_products": [
+    "BitAddress",
+    "BitCore/BitPay",
+    "BitGo",
+    "Blockchain.com",
+    "Blocktrail",
+    "BrainWallet",
+    "CoinKite",
+    "CoinPunk",
+    "Dark Wallet",
+    "DecentralBank",
+    "Block.io",
+    "EI8HT",
+    "GreenAddress/Blockstream Green",
+    "QuickCoin",
+    "Robocoin",
+    "Skyhook ATM"
+  ],
+  "patterns": [
+    {
+      "id": "pseudo_random_fill",
+      "name": "pseudo_random_fill() for wallet seed bytes",
+      "severity": "critical",
+      "ref": "CVE-2023-39910 (libbitcoin bx seed)"
+    },
+    {
+      "id": "mt19937_time_seed",
+      "name": "Mersenne Twister MT19937 + time seed",
+      "severity": "critical",
+      "ref": "CVE-2023-39910 (Milk Sad), CVE-2023-31290 (Trust Wallet)"
+    },
+    {
+      "id": "php_mt_rand_key",
+      "name": "PHP mt_rand() for private key bytes",
+      "severity": "critical",
+      "ref": "Milk Sad update #17 (PHPCoinAddress)"
+    },
+    {
+      "id": "js_math_random_wallet",
+      "name": "JavaScript Math.random() in wallet/key path",
+      "severity": "critical",
+      "ref": "Randstorm (Unciphered 2023), BitcoinJS \u22640.1.3"
+    },
+    {
+      "id": "dart_random_insecure",
+      "name": "Dart Random() without Random.secure()",
+      "severity": "critical",
+      "ref": "Cake Wallet 2020-2021 (Milk Sad update #9)"
+    },
+    {
+      "id": "minstd_lcg",
+      "name": "MINSTD / linear congruential PRNG",
+      "severity": "critical",
+      "ref": "CVE-2024-23660 (Trust Wallet iOS)"
+    },
+    {
+      "id": "pcg_non_csprng",
+      "name": "PCG family PRNG (non-CSPRNG default)",
+      "severity": "high",
+      "ref": "Milk Sad update #4 (bip3x)"
+    },
+    {
+      "id": "cpp_random_device_wallet",
+      "name": "std::random_device / default_random_engine for secrets",
+      "severity": "high",
+      "ref": "libbitcoin pre-3.x, bip3x MinGW fallbacks"
+    },
+    {
+      "id": "java_securerandom_harmony",
+      "name": "Apache Harmony SHA1PRNG (Android <4.4)",
+      "severity": "critical",
+      "ref": "CVE-2013-7372"
+    },
+    {
+      "id": "c_rand_key",
+      "name": "C rand()/srand() for key material",
+      "severity": "critical",
+      "ref": "General CWE-338"
+    }
+  ]
+}
