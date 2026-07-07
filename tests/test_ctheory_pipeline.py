@@ -1,0 +1,115 @@
+"""Tests for C-Theory hunt prioritization and slot export."""
+
+from __future__ import annotations
+
+from kangaroo_solver.ctheory import (
+    decompose_level1,
+    decompose_level2,
+    d1_kangaroo_budget_for_slot,
+    reconstruct_k,
+)
+from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
+from kangaroo_solver.research import (
+    DEFAULT_DELTA2_HINTS_MAX,
+    build_research_jobs,
+    sequence_delta2_gap5_predict,
+    strategic_delta2_hints,
+)
+from kangaroo_solver.wrapped_export import build_focus_slots, build_wrapped_slots, cap_slots_diverse, tier_r2_pct
+
+
+def test_focus_tier_uses_normal_r2_window():
+    assert tier_r2_pct("focus") == 0.03
+
+
+def test_decompose_roundtrip_known_keys():
+    for p in load_puzzles():
+        if not p.private_key or p.number < 67:
+            continue
+        k = int(p.private_key, 16)
+        r1, c1, d1 = decompose_level1(k)
+        assert reconstruct_k(r1, c1, d1) == k
+
+
+def test_focus_jobs_include_fused_window_for_130():
+    jobs = build_research_jobs(130, tier_r2_pct("focus"))
+    p = get_puzzle(130)
+    assert p and p.private_key
+    k = int(p.private_key, 16)
+    r1, _, _ = decompose_level1(k)
+    r2, c2, _ = decompose_level2(r1)
+    assert (r2, c2) in {(j[1], j[2]) for j in jobs}
+
+
+def test_focus_blind_simulation_hits_105():
+    """Focus tier should include true R2 and Δ2 for N=105 (nearest neighbor tier)."""
+    from backtest_hunt_pipeline import simulate_one
+
+    p = get_puzzle(105)
+    assert p and p.private_key
+    k = int(p.private_key, 16)
+    result = simulate_one(105, k, tier="focus")
+    assert result.r2_job_hit
+    assert result.delta2_hint_hit
+    assert result.full_slot_hit
+
+
+def test_focus_slots_include_linreg_r2_for_130():
+    p = get_puzzle(130)
+    assert p and p.private_key
+    k = int(p.private_key, 16)
+    r1, _, _ = decompose_level1(k)
+    r2, _, _ = decompose_level2(r1)
+    from kangaroo_solver.ctheory import r2_linreg
+
+    linreg = int(r2_linreg(130))
+    slots = build_focus_slots(130, max_slots=128)
+    assert linreg in {s["r2"] for s in slots}
+    assert abs(linreg - r2) < abs(linreg - 20642)
+
+
+def test_cap_slots_diverse_prefers_primary():
+    slots = [
+        {"priority": 0, "r2": 100, "c2": 0, "delta2": 0, "c1": 0, "r2_label": "fused"},
+        {"priority": 1, "r2": 100, "c2": 0, "delta2": 1, "c1": 0, "r2_label": "fused"},
+    ] + [
+        {"priority": 50 + i, "r2": 200 + i, "c2": 0, "delta2": i, "c1": 0, "r2_label": "fused_window"}
+        for i in range(20)
+    ]
+    capped = cap_slots_diverse(slots, 5)
+    assert len(capped) == 5
+    assert capped[0]["r2_label"] == "fused"
+
+
+def test_strategic_delta2_includes_true_for_high_n():
+    for n in (105, 110, 125, 130):
+        p = get_puzzle(n)
+        assert p and p.private_key
+        k = int(p.private_key, 16)
+        r1, _, _ = decompose_level1(k)
+        r2, c2, delta2 = decompose_level2(r1)
+        hints = strategic_delta2_hints(r2, c2, p.range_min, p.range_max, n)
+        assert delta2 in hints
+        assert hints.index(delta2) < DEFAULT_DELTA2_HINTS_MAX
+
+
+def test_gap5_delta2_predict_for_130():
+    p = get_puzzle(130)
+    assert p and p.private_key
+    k = int(p.private_key, 16)
+    r1, _, _ = decompose_level1(k)
+    r2, c2, delta2 = decompose_level2(r1)
+    pred = sequence_delta2_gap5_predict(130, r2, c2)
+    assert pred is not None
+    assert pred in strategic_delta2_hints(r2, c2, p.range_min, p.range_max, 130)
+
+
+def test_d1_budget_for_slot_matches_full_at_135():
+    slots = build_wrapped_slots(135, 0.03, delta2_mode="strategic", max_slots=1)
+    s = slots[0]
+    lo, d1_hi, steps = d1_kangaroo_budget_for_slot(
+        s["r1"], s["c1"], s["range_min"], s["range_max"], for_gpu=True,
+    )
+    assert lo == 0
+    assert d1_hi == s["r1"] * s["r1"] - 1
+    assert steps > 0

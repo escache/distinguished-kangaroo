@@ -17,7 +17,7 @@ import json
 import math
 from pathlib import Path
 
-from kangaroo_solver.ctheory import d1_kangaroo_budget, kangaroo_ops, phase3_q_from_r1
+from kangaroo_solver.ctheory import d1_kangaroo_budget, d1_kangaroo_budget_for_slot, kangaroo_ops, phase3_q_from_r1
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.wrapped_export import (
     build_minimal_slots,
@@ -30,6 +30,8 @@ from kangaroo_solver.wrapped_export import (
 def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
     if tier == "minimal":
         return build_minimal_slots(135)
+    if tier == "focus":
+        return build_focus_slots(135, max_slots=max_slots, max_delta2_per_job=max_delta2)
     pct = tier_r2_pct(tier)  # type: ignore[arg-type]
     return build_wrapped_slots(
         135,
@@ -51,7 +53,7 @@ def main() -> int:
 
     max_slots = args.max_slots
     if max_slots is None:
-        max_slots = 1 if args.tier == "minimal" else 96
+        max_slots = 1 if args.tier == "minimal" else 128
 
     slots = _build_slots(args.tier, max_slots, args.max_delta2)
     d1_slots = [s for s in slots if s.get("phase3_mode") == "d1"]
@@ -60,7 +62,9 @@ def main() -> int:
     configs: list[dict] = []
 
     for i, s in enumerate(d1_slots):
-        d1_lo, d1_hi, steps = d1_kangaroo_budget(s["r1"], for_gpu=True)
+        d1_lo, d1_hi, steps = d1_kangaroo_budget_for_slot(
+            s["r1"], s["c1"], s["range_min"], s["range_max"], for_gpu=True,
+        )
         q = phase3_q_from_r1(s["pubkey"], s["r1"], s["c1"])
         name = f"p135_d1_{i:04d}_r{s['r2']}_c{s['c1']}.txt"
         path = args.o / name

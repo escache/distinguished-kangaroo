@@ -414,6 +414,36 @@ def d1_kangaroo_budget(r1: int, *, for_gpu: bool = False) -> tuple[int, int, int
     return d1_lo, d1_hi, steps
 
 
+def d1_kangaroo_budget_for_slot(
+    r1: int,
+    c1: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    for_gpu: bool = False,
+) -> tuple[int, int, int]:
+    """
+    D1 interval for a validated (R1, C1) hypothesis.
+
+    Uses puzzle-bounded D1 when narrower than [0, R1²); otherwise full range.
+    """
+    bounded_lo, bounded_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
+    if bounded_lo > bounded_hi:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    full_width = r1 * r1
+    bounded_width = bounded_hi - bounded_lo + 1
+    if bounded_width >= full_width:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    required = max(
+        2_000_000,
+        int(kangaroo_ops(math.log2(max(bounded_width, 2))) * 2.5),
+    )
+    steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
+    return bounded_lo, bounded_hi, steps
+
+
 @dataclass
 class PhaseCosts:
     n: int

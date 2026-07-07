@@ -8,9 +8,9 @@ Pipeline:
   Phase 3:   D1 kangaroo on validated R1 (GPU for N≥130)
 
 Tiers:
-  focus  — S3 γ3 bands + TRAILING anchors, Phase 2 stride=1
+  focus  — FUSED ±3% + S3 anchors, strategic Δ2 (GPU default, 96 slots)
   quick  — S3 + FUSED ±1%
-  normal — S3 + FUSED ±3%  [default]
+  normal — S3 + FUSED ±3%  [same window as focus; full Δ2 stride]
   wide   — S3 + FUSED ±5%
 
 Install: pip install coincurve
@@ -48,11 +48,13 @@ from kangaroo_solver.wrapped_kangaroo import phase3_search
 LOG_PATH = Path("output/ctheory135_hunt.log")
 
 TIERS = {
-    "focus": 0.0,
+    "focus": 0.03,
     "quick": 0.01,
     "normal": 0.03,
     "wide": 0.05,
 }
+
+STRATEGIC_TIERS = frozenset({"focus", "minimal"})
 
 
 def log(msg: str) -> None:
@@ -69,13 +71,12 @@ def _worker_init() -> None:
 def hunt_slot(args: tuple) -> dict:
     (
         slot_id, r2, c2, label, r2_pct, pub, lo, hi, window,
-        max_steps, auto_steps, max_phase3_per_job,
+        max_steps, auto_steps, max_phase3_per_job, hints_only,
     ) = args
     t0 = time.time()
     stride = phase2_stride(135, r2, r2_pct)
     phase3_runs = 0
     hints = strategic_delta2_hints(r2, c2, lo, hi, 135)
-    hints_only = r2_pct <= 0
 
     for delta2, r1 in enumerate_feasible_delta2(
         r2, c2, lo, hi,
@@ -133,10 +134,25 @@ def run_full_hunt(
     trailing_only: bool = False,
     max_slots: int | None = None,
     max_phase3_per_job: int | None = DEFAULT_DELTA2_HINTS_MAX,
+    hints_only: bool = True,
+    export_only: bool = False,
 ) -> int | None:
     target = get_puzzle(135)
     if not target or not target.public_key:
         raise SystemExit("puzzle #135 missing pubkey")
+
+    if export_only:
+        from export_ctheory_gpu_d1 import _build_slots
+        from kangaroo_solver.gpu_cost import estimate_batch
+
+        tier = "focus" if r2_pct <= 0.03 else ("quick" if r2_pct <= 0.01 else "normal")
+        slots = _build_slots(tier, max_slots or 96, max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX)
+        d1 = [s for s in slots if s.get("phase3_mode") == "d1"]
+        cost = estimate_batch([s["r1"] for s in d1])
+        log(f"Export-only: {len(d1)} GPU D1 slots (tier={tier})")
+        log(f"  wall≈{cost.get('wall_hours')}h  cost≈${cost.get('cost_usd')}")
+        log("  Run: python3 export_ctheory_gpu_d1.py --tier focus && bash vultr/run_gpu_d1_batch.sh")
+        return None
 
     workers = workers or max(1, os.cpu_count() or 4)
     pub = target.public_key
@@ -166,7 +182,7 @@ def run_full_hunt(
     jobs: list[tuple] = [
         (
             i, r2, c2, label, r2_pct, pub, lo, hi, window,
-            max_steps, auto_steps, max_phase3_per_job,
+            max_steps, auto_steps, max_phase3_per_job, hints_only,
         )
         for i, (prio, r2, c2, label) in enumerate(slot_jobs)
     ]
@@ -227,11 +243,16 @@ def main() -> int:
     ap.add_argument("--max-slots", type=int, default=None)
     ap.add_argument(
         "--max-phase3-per-job", type=int, default=DEFAULT_DELTA2_HINTS_MAX,
-        help="Strategic Δ2 hints per (R2,C2) before Phase 3 (default 12)",
+        help="Strategic Δ2 hints per (R2,C2) before Phase 3 (default 16)",
+    )
+    ap.add_argument(
+        "--export-only", action="store_true",
+        help="Print GPU slot plan and exit (no CPU hunt)",
     )
     args = ap.parse_args()
 
     r2_pct = args.r2_pct if args.r2_pct is not None else TIERS[args.tier]
+    hints_only = args.tier in STRATEGIC_TIERS or r2_pct <= 0.0
 
     k = run_full_hunt(
         workers=args.workers,
@@ -243,8 +264,10 @@ def main() -> int:
         trailing_only=args.trailing_only,
         max_slots=args.max_slots,
         max_phase3_per_job=args.max_phase3_per_job,
+        hints_only=hints_only,
+        export_only=args.export_only,
     )
-    return 0 if k else 1
+    return 0 if k or args.export_only else 1
 
 
 if __name__ == "__main__":

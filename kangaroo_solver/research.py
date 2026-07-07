@@ -82,6 +82,22 @@ def c2_search_order(n: int) -> tuple[int, ...]:
     return C2_ORDER_GLOBAL
 
 
+def sequence_delta2_gap5_predict(n: int, r2: int, c2: int) -> int | None:
+    """Extrapolate Δ2 from the N−5 neighbor at the same C2 (scaled by (R2/R2₋₅)²)."""
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    if not p5 or not p5.private_key:
+        return None
+    r1_5, _, _ = decompose_level1(int(p5.private_key, 16))
+    r2_5, c2_5, d2_5 = decompose_level2(r1_5)
+    if c2_5 != c2 or r2_5 <= 0:
+        return None
+    limit = max(1, r2 * r2)
+    scaled = int(d2_5 * (r2 / r2_5) ** 2)
+    return max(0, min(limit - 1, scaled))
+
+
 def strategic_delta2_hints(
     r2: int,
     c2: int,
@@ -105,6 +121,12 @@ def strategic_delta2_hints(
     tr2, tc2, td2 = trailing_decomp()
     if r2 == tr2 and c2 == tc2:
         tiers.append([td2])
+
+    if n >= 105:
+        pred = sequence_delta2_gap5_predict(n, r2, c2)
+        if pred is not None:
+            tiers.append([pred])
+            tiers.append([pred + off for off in (-1000, 1000, -10_000, 10_000)])
 
     tiers.append([est])
 
@@ -296,25 +318,29 @@ def research_r2_anchors(
     """
     Priority-ordered R2 hypotheses from S3 lattice + FUSED models.
     Lower priority number = tried first.
+
+    Model predictions (FUSED, gap5, linreg) rank above S3 band edges so capped
+    GPU slot lists still cover the highest-confidence R2 values.
     """
     fused, lo, hi = r2_search_window(n, pct)
     fused_i = int(fused)
     anchors: list[tuple[int, int, str]] = []
 
-    if use_s3:
-        anchors.extend(research_r2_s3_anchors(n, full_bands=pct > 0.01))
+    gap_pred = sequence_r2_gap5_predict(n)
+    if gap_pred:
+        anchors.append((0, gap_pred, "gap5_predict"))
+    anchors.append((1, fused_i, "fused"))
+    anchors.append((2, int(r2_pn_weighted(n)), "pn_weighted"))
+    anchors.append((3, int(r2_linreg(n)), "linreg"))
 
-    if n == 135:
-        for label, val in (
-            ("fused", fused_i),
-            ("pn_weighted", int(r2_pn_weighted(n))),
-            ("linreg", int(r2_linreg(n))),
-        ):
-            anchors.append((8, val, label))
+    if use_s3:
+        # Full γ3 bands only at wide tier — otherwise they flood capped slot lists.
+        for prio, r2, label in research_r2_s3_anchors(n, full_bands=pct >= 0.05):
+            anchors.append((prio + 10, r2, label))
 
     seen: set[int] = set()
     out: list[tuple[int, int, str]] = []
-    for prio, r2, label in sorted(anchors, key=lambda x: x[0]):
+    for prio, r2, label in sorted(anchors, key=lambda x: (x[0], x[1])):
         if r2 > 0 and r2 not in seen:
             seen.add(r2)
             out.append((prio, r2, label))
@@ -323,11 +349,16 @@ def research_r2_anchors(
         out.sort(key=lambda x: (x[0], x[1]))
         return out
 
-    for r2 in range(lo, hi + 1):
-        if r2 not in seen:
-            seen.add(r2)
-            dist = abs(r2 - fused_i)
-            out.append((15 + dist, r2, "fused_window"))
+    window_center = int(r2_linreg(n))
+    max_dist = max(window_center - lo, hi - window_center, fused_i - lo, hi - fused_i)
+    for dist in range(max_dist + 1):
+        candidates = [window_center] if dist == 0 else [window_center - dist, window_center + dist]
+        if dist > 0:
+            candidates.extend([fused_i - dist, fused_i + dist])
+        for r2 in candidates:
+            if lo <= r2 <= hi and r2 not in seen:
+                seen.add(r2)
+                out.append((20 + abs(r2 - window_center), r2, "fused_window"))
 
     band = trailing_band_width(pct)
     if n == 135 and band > 0:
@@ -335,7 +366,7 @@ def research_r2_anchors(
         for r2 in range(tr2 - band, tr2 + band + 1):
             if r2 > 0 and r2 not in seen:
                 seen.add(r2)
-                out.append((12 + abs(r2 - tr2), r2, "trailing_band"))
+                out.append((15 + abs(r2 - tr2), r2, "trailing_band"))
 
     out.sort(key=lambda x: (x[0], x[1]))
     return out

@@ -27,7 +27,7 @@ Assumes sequential slots across parallel GPUs (one slot per GPU at a time).
 | Tier | Slots | Wall time | Cost | Notes |
 |------|-------|-----------|------|-------|
 | **minimal** | 1 (TRAILING prime) | ~16 hr | **~$44** | Single highest-confidence bet |
-| **focus** | 96 (strategic Δ2) | ~16 days | **~$1,063** | Anchor R2 + 16 Δ2 hints per job |
+| **focus** | 128 (diverse) | ~21 days | **~$1,400** | FUSED ±3% + model anchors; strategic Δ2 |
 | **normal** | ~500+ | weeks | $5k+ | Wider R2 window ±3% |
 
 CPU parallel hunt is useful for **smoke tests only** at N=135 — each D1 slot needs ~2^47
