@@ -329,17 +329,27 @@ def int_cbrt(n: int) -> int:
 
 
 def estimate_delta2(r2: int, c2: int, k_lo: int, k_hi: int) -> int:
-    """Best Δ2 guess from puzzle-range cube root (no EC)."""
+    """Best Δ2 guess from feasible R1 interval (puzzle range), not raw cbrt alone."""
+    from .phase2 import feasible_r1_interval
+
     base = r2**3 + c2 * r2**2
     limit = r2 * r2
     if limit <= 0:
         return 0
-    r1_mid = int_cbrt((k_lo + k_hi) // 2)
-    for r1 in (r1_mid, int_cbrt(k_lo), int_cbrt(k_hi)):
-        d2 = r1 - base
+
+    candidates: list[int] = []
+    r1iv = feasible_r1_interval(k_lo, k_hi)
+    if r1iv:
+        r1_lo, r1_hi = r1iv
+        for r1 in (r1_lo, r1_hi, (r1_lo + r1_hi) // 2):
+            candidates.append(r1 - base)
+    for r1 in (int_cbrt(k_lo), int_cbrt(k_hi), int_cbrt((k_lo + k_hi) // 2)):
+        candidates.append(r1 - base)
+
+    for d2 in candidates:
         if 0 <= d2 < limit:
             return d2
-    return max(0, min(limit - 1, r1_mid - base))
+    return max(0, min(limit - 1, candidates[0] if candidates else 0))
 
 
 def puzzle_bounded_d1(r1: int, c1: int, k_lo: int, k_hi: int) -> tuple[int, int]:

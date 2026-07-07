@@ -22,9 +22,63 @@ from .research import (
     phase2_stride,
     strategic_delta2_hints,
     trailing_decomp,
+    trailing_prime_hypothesis,
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
+ExportTier = Literal["minimal", "focus", "quick", "normal", "wide"]
+
+
+def tier_r2_pct(tier: ExportTier) -> float:
+    return {
+        "minimal": 0.0,
+        "focus": 0.0,
+        "quick": 0.01,
+        "normal": 0.03,
+        "wide": 0.05,
+    }[tier]
+
+
+def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
+    """One slot: TRAILING (R2,C2,Δ2,C1) — ~$40 GPU bet."""
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    tr2, tc2, td2, c1 = trailing_prime_hypothesis()
+    base = tr2**3 + tc2 * tr2**2
+    r1 = base + td2
+    span, max_steps = phase3_cpu_budget(r1, window)
+    p3_mode = phase3_mode(r1, n, window)
+    if p3_mode == "d1":
+        _, _, max_steps = d1_kangaroo_budget(r1)
+    return [{
+        "id": 0,
+        "priority": 0,
+        "puzzle": n,
+        "pubkey": target.public_key,
+        "address": target.address,
+        "range_min": lo,
+        "range_max": hi,
+        "r2": tr2,
+        "c2": tc2,
+        "delta2": td2,
+        "r1": r1,
+        "c1": c1,
+        "window": window,
+        "span": span,
+        "max_steps": max_steps,
+        "phase3_mode": p3_mode,
+        "phase2_stride": 1,
+        "delta2_mode": "minimal",
+        "r2_label": "trailing_prime",
+        "algorithm": "d1_kangaroo" if p3_mode == "d1" else "wrapped_ct",
+        "wrapped_ops_bits": round(math.log2(kangaroo_ops(math.log2(r1 * r1))), 2),
+        "span_bits": round(math.log2(max(span, 2)), 2),
+        "d1_raw_bits": (r1 * r1).bit_length(),
+        "speedup_vs_d1": 0.0,
+        "seed": (tr2 << 20) ^ (tc2 << 10) ^ td2 ^ (c1 << 6),
+    }]
 
 
 def _resolve_delta2_mode(
