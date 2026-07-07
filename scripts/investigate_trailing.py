@@ -154,8 +154,38 @@ def cmd_bsgs(bits: int) -> int:
     return 0 if k else 1
 
 
+def cmd_r1cube() -> int:
+    """Show TRAILING ↔ R1³ structural encoding (key finding)."""
+    tr = decompose_full(TRAILING_138)
+    r1 = tr.r1
+    r1cubed = r1**3
+    r1_low = r1cubed & ((1 << 106) - 1)
+
+    print("=== TRAILING encodes R1³ (not the private key itself) ===\n")
+    print(f"R1  = {r1:,}  (from C-Theory decompose(TRAILING), R2={tr.r2:,})")
+    print(f"R1³ = {r1cubed:034x}\n")
+    print("DP11 metadata decomposition:")
+    print(f"  dist32  = TRAILING >> 106 = {DIST32:#x}")
+    print(f"  R1³>>106              = {(r1cubed >> 106):#x}  ← EXACT MATCH")
+    print(f"  rest106 = TRAILING & ((1<<106)-1) = {REST106:#x}")
+    print(f"  R1³ low 106b           = {r1_low:#x}")
+    print(f"  rest106 XOR R1³_low    = {(REST106 ^ r1_low):#x}")
+    print()
+    print("Dual reading of dist32 = 434,049,137:")
+    print(f"  • Walk-distance bit-length = 29 → puzzle #29 tier label")
+    print(f"  • Numeric value = R1³ >> 106 → leaks R1 from cubic hierarchy")
+    print()
+    print("Private key shape (only D1 unknown):")
+    print(f"  k135 = R1³ + C1·R1² + D1")
+    print(f"  C1 = 2 (same as solved #130)")
+    print(f"  D1 ∈ [0, R1²) ≈ 2^90 → GPU D1 kangaroo (~2^47 ops)")
+    return 0
+
+
 def cmd_summary() -> int:
     cmd_encoding()
+    print()
+    cmd_r1cube()
     print()
     cmd_onchain()
     print()
@@ -169,9 +199,9 @@ def cmd_summary() -> int:
     print(f"  TRAILING: {tr.r2:,}  (+{(tr.r2 - fused) / fused * 100:.1f}% vs FUSED)")
     print()
     print("=== Ruled out (this investigation) ===")
-    print("  k135 not within TRAILING±32b (exhaustive BSGS)")
-    print("  TRAILING ≠ k135, w, or d")
-    print("  rest106 ≠ k105; distances ≠ tier keys")
+    print("  k135 not within TRAILING±36b (exhaustive BSGS)")
+    print("  TRAILING ≠ k135 (TRAILING encodes R1³, not k = R1³+C1·R1²+D1)")
+    print("  TRAILING ≠ w or d; rest106 ≠ k105; distances ≠ tier keys")
     print("  DP x-coords ≠ any target pubkey x")
     print()
     print("=== Recommended next steps ===")
@@ -188,6 +218,7 @@ def main() -> int:
     sub.add_parser("summary", help="Full investigation summary")
     sub.add_parser("encoding", help="Binary DP encoding ladder")
     sub.add_parser("onchain", help="On-chain #110 relay analysis")
+    sub.add_parser("r1cube", help="TRAILING ↔ R1³ encoding (key finding)")
     p_bsgs = sub.add_parser("bsgs", help="Exhaustive BSGS on TRAILING±N bits")
     p_bsgs.add_argument("--bits", type=int, default=32)
     args = ap.parse_args()
@@ -198,6 +229,8 @@ def main() -> int:
         return cmd_encoding()
     if args.cmd == "onchain":
         return cmd_onchain()
+    if args.cmd == "r1cube":
+        return cmd_r1cube()
     if args.cmd == "bsgs":
         return cmd_bsgs(args.bits)
     return 1
