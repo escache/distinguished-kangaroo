@@ -1,0 +1,88 @@
+#cloud-config
+# =============================================================================
+# Vultr / cloud GPU — Puzzle #135 D1-anchor hunt (auto on first boot)
+# =============================================================================
+# Deploy on: Vultr Bare Metal 1× or 4× RTX 4090 with Ubuntu + NVIDIA drivers
+#            OR any CUDA GPU VM (RunPod, Lambda, Paperspace) after manual SSH
+#
+# BEFORE PASTING: set root password and/or SSH key below.
+# =============================================================================
+
+ssh_pwauth: true
+disable_root: false
+
+chpasswd:
+  list: |
+    root:CHANGE_ME_StrongPassword_123!
+  expire: false
+
+ssh_authorized_keys:
+  - "REPLACE_WITH_YOUR_SSH_PUBLIC_KEY_OR_DELETE_THIS_LINE"
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - git
+  - python3
+  - python3-pip
+  - build-essential
+  - tmux
+  - openssh-server
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-gpu-hunt.conf
+    permissions: "0644"
+    content: |
+      PermitRootLogin yes
+      PasswordAuthentication yes
+      PubkeyAuthentication yes
+
+  - path: /etc/gpu-anchor-hunt.env
+    permissions: "0644"
+    content: |
+      REPO_URL=https://github.com/escache/distinguished-kangaroo.git
+      REPO_BRANCH=main
+      REPO_DIR=/opt/distinguished-kangaroo
+      ANCHOR_BITS=40
+      LOG_DIR=/var/log/ctheory
+
+  - path: /usr/local/bin/gpu-anchor-hunt.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/gpu-anchor-hunt.env
+      LOG_DIR="${LOG_DIR:-/var/log/ctheory}"
+      mkdir -p "$LOG_DIR"
+      exec > >(tee -a "$LOG_DIR/bootstrap.log") 2>&1
+
+      echo "=== GPU anchor hunt bootstrap $(date -Iseconds) ==="
+      nvidia-smi || { echo "FATAL: no GPU"; exit 1; }
+
+      if [[ ! -d "$REPO_DIR/.git" ]]; then
+        git clone --branch "$REPO_BRANCH" --depth 1 "$REPO_URL" "$REPO_DIR"
+      fi
+      cd "$REPO_DIR"
+      python3 -m pip install -q coincurve
+
+      python3 analyze_ctheory_puzzle135.py --self-test || true
+
+      export ANCHOR_BITS REPO="$REPO_DIR" SOLVED="$LOG_DIR/SOLVED.txt"
+      bash vultr/run_anchor_hunt.sh || {
+        echo "Anchor miss — widening to ±48b..."
+        ANCHOR_BITS=48 bash vultr/run_anchor_hunt.sh || true
+      }
+
+      if [[ -f "$LOG_DIR/SOLVED.txt" ]]; then
+        cp "$LOG_DIR/SOLVED.txt" "$LOG_DIR/SOLUTION.txt"
+        echo "=== SOLVED ==="
+        cat "$LOG_DIR/SOLVED.txt"
+      else
+        echo "=== No hit yet. SSH in and run: cd $REPO_DIR && bash vultr/run_gpu_d1_batch.sh ==="
+      fi
+
+runcmd:
+  - systemctl restart ssh || systemctl restart sshd
+  - mkdir -p /var/log/ctheory
+  - nohup /usr/local/bin/gpu-anchor-hunt.sh >/var/log/ctheory/service.log 2>&1 &

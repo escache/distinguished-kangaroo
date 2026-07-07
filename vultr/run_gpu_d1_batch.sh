@@ -25,9 +25,12 @@ for ((idx=START; idx<=END && idx<TOTAL; idx++)); do
   echo "--- GPU D1 config $idx: $(basename "$cfg") ---"
   cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$cfg" --gpu 0)
   echo "CMD: $cmd"
-  (cd "$REPO" && eval "$cmd") && {
-    for rf in "$REPO"/RESULTS.TXT /root/RCKangaroo/RESULTS.TXT; do
-      [[ -f "$rf" ]] && cp "$rf" "$SOLVED" && python3 "$REPO/vultr/verify_solution.py" "$SOLVED" && exit 0
+  RC_DIR="${RC_DIR:-$REPO/vendor/RCKangaroo}"
+  (cd "$RC_DIR" && eval "$cmd") && {
+    for rf in "$RC_DIR/RESULTS.TXT" "$REPO/RESULTS.TXT" /root/RCKangaroo/RESULTS.TXT; do
+      if [[ -f "$rf" ]] && python3 "$REPO/scripts/recover_k135_from_d1.py" -f "$rf" -o "$SOLVED"; then
+        python3 "$REPO/vultr/verify_solution.py" "$SOLVED" && exit 0
+      fi
     done
   } || true
 done
