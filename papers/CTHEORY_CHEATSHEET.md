@@ -64,6 +64,7 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 ```bash
 python3 backtest_ctheory.py
 python3 analyze_ctheory_puzzle135.py --self-test
+python3 scripts/validate_ctheory_math.py
 python3 export_ctheory_gpu_d1.py --tier minimal
 python3 scripts/plot_ctheory_figures.py
 python3 -m pytest -q

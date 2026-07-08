@@ -2438,6 +2438,8 @@ Key takeaways:
 
 ### F.10 Validation Run (2026-07-08)
 
+**Script:** `python3 scripts/validate_ctheory_math.py` (replaces ad-hoc stdin snippets)
+
 Independent re-execution of core math checks:
 
 ```
@@ -2462,7 +2464,9 @@ fd=decompose_full(k); assert reconstruct_full(fd)==k"
 | R₁ | 32,777,272,567,190 (**45 bits**) |
 | D1 kangaroo ops (est.) | ~2^46.06–2^47.28 (width 90 bits) |
 
-**Aranyn linear binding (Tier I):** \(w \equiv A + B \cdot d \pmod{n}\) with \(A = z/s\), \(B = r/s\). Closed form \(w = z/(s-r)\) **falsified** — \((s-r) \not\equiv 0 \pmod{n}\). Recovery requires ECDLP on \(R\) or a narrowed window (TRAILING±40b CPU miss).
+**Aranyn linear binding (Tier I):** \(w \equiv A + B \cdot d \pmod{n}\) with \(A = z/s\), \(B = r/s\). Closed form \(w = z/(s-r)\) **falsified** — \((s-r) \not\equiv 0 \pmod{n}\). `TRAILING as Block1 w: False` — pubkey `02790b0e7…` ≠ Block 1 `0296b538e8…`.
+
+**Import note:** use `compress_pubkey` from `kangaroo_solver.secp256k1` (alias `compress` provided for compatibility).
 
 ### F.11 Minimal GPU Export Manifest (2026-07-08)
 
