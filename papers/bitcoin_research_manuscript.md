@@ -46,6 +46,7 @@ Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_
 - [Appendix E: Cost Comparison Table](#appendix-e-cost-comparison-table)
 - [Appendix F: Extended Technical Supplements](#appendix-f-extended-technical-supplements)
 - [Appendix G: Extended Trial-and-Error Narratives](#appendix-g-extended-trial-and-error-narratives)
+- [Appendix H: Recommended Figures for PDF Render](#appendix-h-recommended-figures-for-pdf-render)
 
 ---
 
@@ -132,7 +133,7 @@ Throughout this document:
 - **Puzzle #N** refers to the Nth challenge in the 1–160 series (bit-length ≈ N).
 - **TRAILING** denotes the 138-bit suffix extracted from the binary DP artifact.
 - **FUSED R₂** is the regression-averaged R₂ prediction from `fused_r2(N)`.
-- **Tier I / II / III** map to proven / heuristic / falsified evidence (§1.5, §2.9).
+- **Tier I / II / III** map to proven / heuristic / falsified evidence (§1.5, [§2.8](#28-evidence-tier-framework-formal)).
 - **Slot** means one \((R_2, C_2, \Delta_2, C_1)\) tuple processed through Phase 2–3.
 - **Miss** means exhaustive search within the tested window found no matching key.
 
@@ -172,7 +173,9 @@ The confidence report (`output/ctheory_confidence_report.md`) confirms the √-l
 | #135 | \([2^{134}, 2^{135})\) | `02145d2611…` | ~13.5 BTC | **Unsolved**, primary target |
 | #140–#160 | increasing | known | 14–16 BTC each | **Unsolved**, classical kangaroo |
 
-### 2.6 Pollard Kangaroo — Algorithmic Detail
+Community trackers (e.g., [btcpuzzle.info](https://btcpuzzle.info)) list #135 (~13.5 BTC, pubkey known) and #71 (~7.1 BTC, address-only) as the primary active targets as of mid-2026, consistent with this draft. Standard community tooling emphasizes kangaroo pools for pubkey-known puzzles and massive distributed HASH160 scans for address-only tiers; this repository adds C-Theory structural narrowing and binary metadata interpretation absent from those tools.
+
+### 2.4 Pollard Kangaroo — Algorithmic Detail
 
 Pollard's kangaroo method (1978) solves ECDLP in a known interval \([a, b]\) by simulating two random walks — one "tame" (starting from a known offset within the interval) and one "wild" (starting from the target pubkey). Both walks use the same jump function derived from the current x-coordinate. When a walk lands on a distinguished point (x-coordinate with a prefix of zero bits per `DP_mask`), its (x, distance) pair is stored. A collision between tame and wild herds at the same x-coordinate yields the discrete logarithm.
 
@@ -193,7 +196,7 @@ range_max (hex)
 compressed_pubkey (hex)
 ```
 
-### 2.7 Bitcoin Puzzle Challenge History
+### 2.5 Bitcoin Puzzle Challenge History
 
 The Bitcoin puzzle series was created by an unknown entity who funded 256 addresses with increasing balances, where puzzle #n nominally uses an n-bit private key range. As of July 2026:
 
@@ -204,7 +207,7 @@ The Bitcoin puzzle series was created by an unknown entity who funded 256 addres
 
 The puzzle ranges are not always exact powers of two at the boundary; the implementation uses CSV-defined `[range_min, range_max]` per puzzle in `data/puzzle_targets.csv`.
 
-### 2.8 Aranyn Puzzle Context
+### 2.6 Block 1 / Aranyn Puzzle
 
 The Aranyn puzzle is distinct from the numbered puzzle series. It involves:
 
@@ -216,18 +219,6 @@ The Aranyn puzzle is distinct from the numbered puzzle series. It involves:
 The puzzle creator's message (hashed to \(z\)): *"Aranyn is backed by the wallet with private key used as manual nonce in this DER signature."*
 
 This construction is deliberately designed so that \(k = w\) in the ECDSA signing equation, linking the coinbase key to the signature algebraically while still requiring ECDLP to recover \(w\) from \(R = w \cdot G\).
-
-### 2.9 Evidence Tier Framework (Formal)
-
-**Tier I — Proven/confirmed:** Reproducible structural identity or verified relation. Example: cubic decomposition exact on 82/82 solved keys. Requires no extrapolation.
-
-**Tier II — Heuristic/unverified:** Pattern or metadata suggesting search direction without proof of correctness. Example: TRAILING_138 as #135 search center. May guide GPU slot ordering but may also be wrong.
-
-**Tier III — Falsified:** Explicit test with zero positive results. Example: LOW71±24b scan, 16,777,216 keys, 0 hits. Should not be retried without new evidence.
-
-All hunt decisions in this repository were ultimately governed by tier classification after trial.
-
-### 2.4 Block 1 / Aranyn Puzzle
 
 **Target:** find \(w = \log_G(R)\) where \(R\) is the Block 1 coinbase P2PK pubkey:
 
@@ -246,9 +237,9 @@ A = (Z * pow(S, -1, N)) % N  # z/s
 B = (R * pow(S, -1, N)) % N  # r/s
 ```
 
-Knowing **w** gives **d** instantly via `recover_signer_from_wallet`, and vice versa. Only one ECDLP solve is required.
+Knowing **w** gives **d** instantly via `recover_signer_from_wallet`, and vice versa. Only one ECDLP solve is required. Harvested early-coinbase signatures show **zero nonce reuse** and **zero** Block 1 \(r\) matches — consistent with a well-designed puzzle, not an implementation flaw.
 
-### 2.5 Distinguished-Point Binary Format
+### 2.7 Distinguished-Point Binary Format
 
 **Parse stdout:**
 ```
@@ -257,7 +248,17 @@ Parsed 11 distinguished points -> output/
   Extracted 11 valid x-coordinates; 4 include distance metadata
 ```
 
-See Section 3.2 and Section 15.2 for full decode.
+See [§3.2](#32-binary-artifact-decode) and [§15.2](#152-binary-hypotheses) for full decode.
+
+### 2.8 Evidence Tier Framework (Formal)
+
+**Tier I — Proven/confirmed:** Reproducible structural identity or verified relation. Example: cubic decomposition exact on 82/82 solved keys. Requires no extrapolation.
+
+**Tier II — Heuristic/unverified:** Pattern or metadata suggesting search direction without proof of correctness. Example: TRAILING_138 as #135 search center. May guide GPU slot ordering but may also be wrong.
+
+**Tier III — Falsified:** Explicit test with zero positive results. Example: LOW71±24b scan, 16,777,216 keys, 0 hits. Should not be retried without new evidence.
+
+All hunt decisions in this repository were ultimately governed by tier classification after trial.
 
 ---
 
@@ -779,6 +780,107 @@ Additional focus anchors from γ₃-band enumeration: R₂ ∈ {30,752; 31,232; 
 
 The correct mental model remains: **structural exactness on solved keys + probabilistic prediction on unsolved keys + exponential search at reduced exponent**.
 
+### 4.16 Quantified C-Theory Advantage vs. Pure Kangaroo
+
+C-Theory does not eliminate exponential search—it **reorders and narrows** it. The advantage is quantifiable by comparing expected total work across Phase 1–3 against classical Pollard kangaroo on the full puzzle interval.
+
+#### 4.16.1 Baseline: Puzzle #135
+
+| Method | Operations | Bits | GPU cost (est.) |
+|--------|------------|------|-----------------|
+| Classical kangaroo (full \([2^{134}, 2^{135})\)) | \(4.34 \times 10^{20}\) | ~68.6 | ~$700+ GPU-days |
+| D1 kangaroo per slot (TRAILING chain) | \(1.71 \times 10^{14}\) | ~47.3 | ~$44 (minimal, 1 slot) |
+| **Per-slot speedup** | **~2.5×10⁶×** | **~21.3 bits** | — |
+
+Phase 2 is negligible (~59M integer operations). The dominant cost is Phase 3 D1 kangaroo per \((R_2, C_2, \Delta_2, C_1)\) slot.
+
+#### 4.16.2 Expected Work Models
+
+Let \(p_{\text{hit}}\) denote the probability that the true \((R_2, C_2, \Delta_2, C_1)\) appears in the searched slot set, and \(S\) the number of slots. Expected work (uniform slot ordering):
+
+\[
+\mathbb{E}[\text{work}] \approx \frac{S \cdot 2^{47.3}}{p_{\text{hit}}}
+\]
+
+| Strategy | Slots \(S\) | \(p_{\text{hit}}\) (backtest prior) | \(\mathbb{E}[\text{work}]\) bits | vs. classical |
+|----------|------------|-------------------------------------|----------------------------------|---------------|
+| Minimal (TRAILING prime only) | 1 | 0.21 (focus-anchor rate) | ~49.5 | **~380,000× faster** |
+| Focus tier | 99 | 0.67 (±3% R₂ window) | ~54.5 | **~14,000× faster** |
+| Normal ±3% (× C₁/C₂ combos) | ~891 | 0.67 | ~57.6 | **~1,900× faster** |
+| Classical kangaroo | 1 | 1.0 (no decomposition) | ~68.6 | 1× |
+
+**Interpretation:** Even with conservative \(p_{\text{hit}}\) from LOO backtest (67.4% for ±3% R₂ window), C-Theory offers **three to five orders of magnitude** expected work reduction versus pure kangaroo—*if* the true decomposition parameters lie in the searched bands. The remaining risk is structural: C-Theory may be exact on solved keys yet fail to predict #135's \((R_2, \Delta_2)\).
+
+#### 4.16.3 Ordered Search and Early-Hit Probability
+
+Slot ordering matters. Prioritizing TRAILING \(R_2 = 32{,}003\) first collapses expected work to a single ~$44 GPU run when the metadata anchor is correct:
+
+\[
+P(\text{success in first slot}) = P(R_2 \in \text{window}) \cdot P(\Delta_2, C_1, C_2 \text{ correct} \mid R_2)
+\]
+
+Historical LOO gives \(P(R_2 \in \pm 3\%) \approx 0.67\); TRAILING as focus anchor is an additional bet (\(\approx 21\%\) focus-anchor hit rate). The minimal tier explicitly accepts this bet rather than averaging over 99 slots.
+
+#### 4.16.4 Puzzle #71 (Address-Only)
+
+#71 lacks a public key, so kangaroo cannot run directly—each candidate requires HASH160 verification. C-Theory Phases 0–2 generate \((R_2, C_2, \Delta_2, C_1)\) candidates; Phase 3 would need address-mode checking at ~2^70 scale for full interval. Community BitCrack-style farms parallelize HASH160; this repository's contribution is **structured candidate ordering** from LOW71 metadata, not farm-scale throughput. LOW71±24b falsification (16.8M keys, 0 hits) suggests the simple truncation hypothesis is wrong; wider C-Theory slot enumeration remains Tier II.
+
+### 4.17 FUSED R₂ Sensitivity Analysis (N = 135–160)
+
+Extrapolating FUSED \(R_2\) beyond solved keys introduces model uncertainty. We quantify window width growth and inter-model divergence.
+
+#### 4.17.1 Window Width Growth
+
+| N | FUSED \(R_2\) | ±1% candidates | ±3% candidates | ±5% candidates |
+|---|---------------|----------------|----------------|----------------|
+| 135 | 31,342 | 627 | 1,881 | 3,135 |
+| 140 | 46,488 | 929 | 2,789 | 4,649 |
+| 145 | 68,170 | 1,363 | 4,091 | 6,817 |
+| 150 | 99,149 | 1,983 | 5,949 | 9,915 |
+| 155 | 145,824 | 2,917 | 8,749 | 14,583 |
+| 160 | 214,472 | 4,289 | 12,869 | 21,447 |
+
+At ±3%, slot count grows ~3.2× from #135 to #160. Combined with D1 ops growing as \(2^{R_1/2}\) per slot, total GPU budget for exhaustive ±3% search scales superlinearly in \(N\).
+
+#### 4.17.2 Model Divergence at High N
+
+`fused_r2(N)` averages gap-5, gap-15, linreg, and Pn-weighted predictors. At \(N = 160\):
+
+| Model | \(R_2\) prediction |
+|-------|-------------------|
+| linreg | 220,879 |
+| Pn-weighted | 208,064 |
+| **FUSED (mean)** | **214,472** |
+| Spread | ±6.0% of FUSED |
+
+Gap-based models return `None` when reference puzzles are unsolved—extrapolation increasingly relies on linreg/Pn at high \(N\), widening effective uncertainty. **Recommendation:** for \(N \geq 140\), use ±5% windows minimum; treat ±1% as in-sample only.
+
+#### 4.17.3 FUSED Error Distribution (N ≥ 40)
+
+On 43 held-out puzzles (#40–#130):
+
+| Metric | Value |
+|--------|-------|
+| Mean absolute error (MAE) | **2.20%** |
+| Maximum error | **4.59%** |
+| ±1% hit rate | 53.5% |
+| ±3% hit rate | 67.4% |
+| ±5% hit rate | 83.7% |
+
+A 2–3% MAE is modest in percentage terms but compounds into large absolute \(R_2\) offsets at high \(N\) (e.g., ±3% of 214,472 = ±6,434 integer span). The structural cubic identity (Tier I) and FUSED regression (Tier II) should be treated as **independent evidence channels**.
+
+#### 4.17.4 Recommended Visualization (Future PDF)
+
+For a rendered publication, the following plots would strengthen §4 (data available in `output/ctheory_backtest.json`):
+
+1. **\(R_2\) vs \(N\)** — scatter of true \(R_2\) with FUSED overlay and ±3%/±5% bands
+2. **LOO error histogram** — distribution of \(|R_2^{\text{true}} - R_2^{\text{FUSED}}| / R_2^{\text{true}}\)
+3. **D1 ops bits vs \(N\)** — Phase-3 backtest curve showing √-law knee at N≥105
+4. **GPU throughput** — ops/s vs GPU model from `vultr/GPU_PLAYBOOK.md`
+5. **Expected-work comparison** — log-scale bar chart: classical vs minimal vs focus tier
+
+See [Appendix H](#appendix-h-recommended-figures-for-pdf-render) for figure specifications.
+
 ---
 
 | Version | Bug | Fix |
@@ -1036,7 +1138,18 @@ k \equiv k_1 + k_2 \lambda \pmod{n}
 
 **Potential speedup:** ~2× for scalar multiplication; 2D kangaroo could reduce effective search dimension from 128 to 64 bits per dimension.
 
-**Status in this repository:** Analysis documented in `output/ecdlp_reduction_research.md`; **2D GLV kangaroo not implemented**. The trailing-66 window heuristic does not automatically benefit from GLV without a known decomposition of the target scalar.
+**Status in this repository:** Analysis documented in `output/ecdlp_reduction_research.md` and `kangaroo_solver/glv.py`; **2D GLV kangaroo not implemented** in export targets.
+
+**Implementation roadmap (proposed extension):**
+
+| Step | Component | Expected gain | Status |
+|------|-----------|---------------|--------|
+| 1 | GLV scalar decompose in `fast_ec.py` | ~2× scalar mul | analysis only |
+| 2 | 2D kangaroo state \((d_1, d_2)\) with \(\phi\)-linked jumps | \(2^{128} \to 2^{64}\) per dim | not started |
+| 3 | Export to RCKangaroo with GLV flag | GPU throughput | not in `export.py` |
+| 4 | Trailing-66 window + GLV | compound narrowing | contingent on Tier II window |
+
+The trailing-66 window heuristic does not automatically benefit from GLV without a known decomposition of the target scalar. GLV is most relevant for **Block 1** (~256-bit \(w\)) and late puzzles (#140–#160) where classical kangaroo dominates cost—less for #135 where C-Theory already reduces to ~2^47/slot.
 
 ### 6.6 Trailing Metadata Decomposition
 
@@ -1694,9 +1807,32 @@ What this repository does **not** claim: a breakthrough reducing #135 below ~\(2
 4. On-chain scans limited to API depth (e.g., 1BTC.org: 150/1298 txs)
 5. Hunt v2 tested only 3 CPU slots with 200k-step cap — not representative of GPU D1
 
-### 13.9 Ethical Considerations
+### 13.9 Ethical Considerations and Responsible Disclosure
 
-Puzzle funds are publicly advertised challenges. Block 1 / Aranyn is a documented cryptographic puzzle. Early-coinbase analysis targets publicly visible chain data. Any recovered keys should be disclosed responsibly.
+Puzzle funds are publicly advertised challenges with on-chain bounties. Block 1 / Aranyn is a documented cryptographic puzzle. Early-coinbase analysis targets publicly visible chain data only.
+
+**If a private key is recovered**, standard practice in the puzzle community is:
+
+1. **Verify** the candidate by deriving the pubkey/address and matching the on-chain target
+2. **Claim** via a spend transaction (proof of knowledge without prior announcement)
+3. **Document** the decomposition path (C-Theory slot, metadata used) for reproducibility
+4. **Disclose** responsibly to the research community—puzzle series integrity benefits from open methodology
+
+This repository does not advocate withholding solutions. The "Draft" label reflects unsolved primary targets, not an intent to privatize results.
+
+### 13.12 Peer Review Synthesis
+
+External review of this draft (July 2026) highlighted:
+
+| Observation | Response in this revision |
+|-------------|---------------------------|
+| C-Theory structural exactness is compelling but not forward-proven | §4.15–4.17 quantify LOO limits and expected-work models |
+| ±3–5% FUSED + TRAILING prioritization are reasonable bets | §4.16.3 formalizes ordered-search economics |
+| Section numbering gaps | §2 renumbered 2.1–2.8 in reading order |
+| GLV analysis-only | §6.5 adds implementation roadmap |
+| Missing sensitivity for N=135–160 | §4.17.1–4.17.2 |
+| Visualization for PDF | §4.17.4, Appendix H |
+| Next steps: GPU run, DP merge | §14.2 expanded |
 
 ### 13.10 Open Problems
 
@@ -1739,11 +1875,26 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 ### 14.2 Future Work
 
-- Execute minimal GPU tier on puzzle #135 (TRAILING prime, ~$44)
-- Merge 11 binary DPs with GPU workfiles
-- GLV 2D kangaroo implementation
-- Extend early-coinbase UTXO tree walk
-- Publish standalone C-Theory derivation
+**Immediate (GPU-backed):**
+
+| Priority | Action | Est. cost | Artifact |
+|----------|--------|-----------|----------|
+| 1 | Run minimal TRAILING D1 slot on 4× RTX 4090 | ~$44 / ~16 hr | `export_ctheory_gpu_d1.py --tier minimal` |
+| 2 | Merge 11 binary DPs against GPU workfiles | free | `solve.py` collision check |
+| 3 | Log GPU run to `output/` for audit trail | — | stdout + workfile hash |
+
+**Medium-term (code + research):**
+
+- GLV 2D kangaroo implementation and RCKangaroo export ([§6.5](#65-glv-endomorphism-analysis))
+- Extend early-coinbase UTXO tree walk (blocks 500–2000)
+- Publish standalone C-Theory derivation note
+- Generate figures per [Appendix H](#appendix-h-recommended-figures-for-pdf-render) for PDF render
+- Community backtesting: repo is open-source; invite independent replication of `backtest_ctheory.py` on future solved keys
+
+**Long-term:**
+
+- Compare `shor_sim` scaling against published quantum ECDLP estimates as hardware evolves
+- Extend FUSED sensitivity to #160+ as new puzzles are solved
 
 **All primary targets remain UNSOLVED at time of writing.**
 
@@ -2406,6 +2557,64 @@ To independently verify any claim in this manuscript:
 6. `python3 -m pytest -q` → unit test suite
 
 All output artifacts land in `output/` with timestamps and are gitignored; regenerate before citation.
+
+---
+
+## Appendix H: Recommended Figures for PDF Render
+
+This appendix specifies figures suggested by peer review for a camera-ready PDF. Data sources are committed scripts and `output/*.json` artifacts.
+
+### H.1 Figure 1 — R₂ Growth with FUSED Overlay
+
+**Type:** Line/scatter plot  
+**X-axis:** Puzzle number \(N\) (40–130)  
+**Y-axis:** \(R_2\) (log scale)  
+**Series:** True \(R_2\) (points), FUSED prediction (line), ±3% band (shaded), TRAILING hint for #135 (vertical marker at 32,003)  
+**Source:** `output/ctheory_backtest.json`, `kangaroo_solver/ctheory.py`  
+**Purpose:** Visualize FUSED tracking quality and TRAILING divergence
+
+### H.2 Figure 2 — LOO Error Distribution
+
+**Type:** Histogram  
+**X-axis:** Percentage error \(|R_2^{\text{true}} - R_2^{\text{FUSED}}| / R_2^{\text{true}} \times 100\)  
+**Y-axis:** Count (43 puzzles)  
+**Annotations:** Vertical lines at 1%, 3%, 5% thresholds  
+**Source:** `output/ctheory_confidence_report.md`  
+**Purpose:** Motivate ±3–5% window choice over ±1%
+
+### H.3 Figure 3 — Phase-3 D1 Ops vs Puzzle Number
+
+**Type:** Line plot  
+**X-axis:** \(N\) (65–130)  
+**Y-axis:** \(\log_2\) of required D1 kangaroo ops  
+**Series:** Observed ops, \(W/2 + 1.06\) theoretical  
+**Source:** `output/phase3_space_backtest.md`  
+**Purpose:** Show √-law knee and wrapped-CT inapplicability at N≥105
+
+### H.4 Figure 4 — Expected Work Comparison (#135)
+
+**Type:** Log-bar chart  
+**Bars:** Classical kangaroo, minimal TRAILING slot, focus tier (99 slots), normal ±3%  
+**Y-axis:** \(\log_{10}\) expected group operations  
+**Source:** §4.16.2 computations  
+**Purpose:** Quantify C-Theory advantage for grant/GPU budgeting
+
+### H.5 Figure 5 — GPU Cost vs Slot Count
+
+**Type:** Line plot  
+**X-axis:** Number of D1 slots  
+**Y-axis:** Estimated USD (4× RTX 4090 @ $0.69/hr)  
+**Source:** `vultr/GPU_PLAYBOOK.md`, `validate_ctheory_confidence.py`  
+**Purpose:** Tier selection guide (minimal / focus / normal)
+
+### H.6 Figure 6 — Binary Tier Ladder (Schematic)
+
+**Type:** Diagram (not data-driven)  
+**Content:** DP distances → puzzle tiers → OPEN/solved status  
+**Source:** §3.2, §8.4  
+**Purpose:** Communicate "any relation?" metadata interpretation to non-specialists
+
+**Generation command (proposed):** A `scripts/plot_ctheory_figures.py` matplotlib script reading `output/ctheory_backtest.json` would produce H.1–H.3; not yet implemented in this repository.
 
 ---
 
