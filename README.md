@@ -41,6 +41,10 @@ python3 validate_ctheory_confidence.py
 
 See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deployment.
 
+**Docs:** [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) (full report) · [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+**Figures:** `python3 scripts/plot_ctheory_figures.py` → `papers/figures/`
+
 ### C-Theory layout
 
 | Path | Purpose |

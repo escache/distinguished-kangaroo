@@ -47,6 +47,7 @@ Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_
 - [Appendix F: Extended Technical Supplements](#appendix-f-extended-technical-supplements)
 - [Appendix G: Extended Trial-and-Error Narratives](#appendix-g-extended-trial-and-error-narratives)
 - [Appendix H: Recommended Figures for PDF Render](#appendix-h-recommended-figures-for-pdf-render)
+- [C-Theory Cheat Sheet](CTHEORY_CHEATSHEET.md) (standalone quick reference)
 
 ---
 
@@ -1898,6 +1899,12 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 **All primary targets remain UNSOLVED at time of writing.**
 
+### 14.3 How to Contribute
+
+See [`CONTRIBUTING.md`](../CONTRIBUTING.md) in the repository root. Quick reference cheat sheet: [`papers/CTHEORY_CHEATSHEET.md`](CTHEORY_CHEATSHEET.md).
+
+Contributors should: run tests, log results to `output/`, classify evidence tiers, and update Appendix D when adding hypotheses. GPU hunters: export minimal tier, execute on Vultr, document miss/hit with manifest JSON.
+
 ---
 
 ## 15. Empirical Methodology and Trial-and-Error Log
@@ -2429,6 +2436,59 @@ Key takeaways:
 6. Puzzle #71: no pubkey; phases 0–2 + address verification only
 ```
 
+### F.10 Validation Run (2026-07-08)
+
+Independent re-execution of core math checks:
+
+```
+python3 analyze_ctheory_puzzle135.py --self-test
+self-test: puzzle #130 phase-3 D1 kangaroo
+  R1=10334905252106 C1=2 D1=74330354553738428663352089
+self-test PASSED k=0x33e7665705359f04f28b88cf897c603c9
+
+python3 -c "from kangaroo_solver.ctheory import decompose_full, reconstruct_full
+k=0x33e7665705359f04f28b88cf897c603c9
+fd=decompose_full(k); assert reconstruct_full(fd)==k"
+# decompose_level1 / decompose_full: PASSED
+```
+
+**#135 TRAILING chain (computed):**
+
+| Component | Value |
+|-----------|-------|
+| S₃ | 31 (= `s3_deterministic(135)`) |
+| R₂ | 32,003 |
+| Δ₂ | 55,703,163 |
+| R₁ | 32,777,272,567,190 (**45 bits**) |
+| D1 kangaroo ops (est.) | ~2^46.06–2^47.28 (width 90 bits) |
+
+**Aranyn linear binding (Tier I):** \(w \equiv A + B \cdot d \pmod{n}\) with \(A = z/s\), \(B = r/s\). Closed form \(w = z/(s-r)\) **falsified** — \((s-r) \not\equiv 0 \pmod{n}\). Recovery requires ECDLP on \(R\) or a narrowed window (TRAILING±40b CPU miss).
+
+### F.11 Minimal GPU Export Manifest (2026-07-08)
+
+```bash
+python3 export_ctheory_gpu_d1.py --tier minimal -o output/ctheory_gpu_d1_minimal
+```
+
+**Stdout:**
+```
+Exported 1 GPU D1 configs → output/ctheory_gpu_d1_minimal
+  tier=minimal  ops≈2^47.28  wall≈3.9h  cost≈$11 (4× RTX 4090)
+  id=0 R2=32003 C1=2 Δ2=55703163 ops≈2^45.95
+```
+
+**RCKangaroo config** (`p135_d1_0000_r32003_c2.txt`):
+```
+d1_lo = 0
+d1_hi = 0x378ae6059cc472eefc4b3e3  (≈ R₁²)
+Q     = 0359b128616d4ecd0eccfdc5c6c7d2487bdf1b0e33b689d66a4a3e744e2075cf24
+max_steps ≈ 1.70×10¹⁴
+```
+
+**Cost note:** `gpu_cost.py` reports optimistic wall time at raw √-law ops. The playbook uses a **2.5× completion factor** → ~16 hr, ~$44. Budget using the conservative figure; treat $11/3.9h as lower bound.
+
+**GPU execution:** Not run in CI/cloud agent (no GPU). Deploy via `vultr/run_gpu_d1_batch.sh` on rented 4090s; log throughput and workfile hashes to `output/`.
+
 ---
 
 ## Appendix G: Extended Trial-and-Error Narratives
@@ -2614,7 +2674,26 @@ This appendix specifies figures suggested by peer review for a camera-ready PDF.
 **Source:** §3.2, §8.4  
 **Purpose:** Communicate "any relation?" metadata interpretation to non-specialists
 
-**Generation command (proposed):** A `scripts/plot_ctheory_figures.py` matplotlib script reading `output/ctheory_backtest.json` would produce H.1–H.3; not yet implemented in this repository.
+**Generation command:** `PYTHONPATH=. python3 scripts/plot_ctheory_figures.py` → `papers/figures/`
+
+**Generated artifacts (committed):**
+
+| Figure | File | Status |
+|--------|------|--------|
+| H.1 R₂ growth | `papers/figures/fig1_r2_growth.png` | generated |
+| H.2 LOO histogram | `papers/figures/fig2_loo_histogram.png` | generated |
+| H.3 Phase-3 ops | `papers/figures/fig3_d1_ops.png` | *pending* |
+| H.4 Expected work | `papers/figures/fig4_expected_work.png` | generated |
+| H.5 GPU cost curve | `papers/figures/fig5_gpu_cost.png` | generated |
+| H.6 Tier ladder | schematic in §3.2 / §8.4 | diagram |
+
+![R₂ growth with FUSED overlay](figures/fig1_r2_growth.png)
+
+![LOO error histogram](figures/fig2_loo_histogram.png)
+
+![Expected work comparison #135](figures/fig4_expected_work.png)
+
+![GPU cost vs slot count](figures/fig5_gpu_cost.png)
 
 ---
 
