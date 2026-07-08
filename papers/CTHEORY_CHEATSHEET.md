@@ -10,6 +10,7 @@ R₁ = R₂³ + C₂·R₂² + Δ₂
 S₃ = ⌊2^((N−1)/27)⌋   (81/82 exact)
 S₆ = ⌊2^((N−1)/729)⌋  (82/82 exact)
 S₇ = ⌊2^((N−1)/2187)⌋ (82/82 exact)
+S₈ = ⌊2^((N−1)/6561)⌋ (82/82 exact)
 ```
 
 Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **82/82** solved keys.
@@ -30,7 +31,7 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 | Hint | Value |
 |------|-------|
 | FUSED R₂ | 31,342 |
-| TRAILING R₂ | 32,003 (+2.1%) |
+| TRAILING R₂ | 32,003 (+2.1% vs FUSED) — **Tier II metadata, not verified k135** |
 | TRAILING Δ₂ | 55,703,163 |
 | TRAILING R₁ | 32,777,272,567,190 (45 bits) |
 | Pubkey | `02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16` |
