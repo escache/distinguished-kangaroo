@@ -8,6 +8,8 @@ Quick reference for `papers/bitcoin_research_manuscript.md`. Full detail in Appe
 k = R₁³ + C₁·R₁² + D₁
 R₁ = R₂³ + C₂·R₂² + Δ₂
 S₃ = ⌊2^((N−1)/27)⌋   (81/82 exact)
+S₆ = ⌊2^((N−1)/729)⌋  (82/82 exact)
+S₇ = ⌊2^((N−1)/2187)⌋ (82/82 exact)
 ```
 
 Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **82/82** solved keys.
@@ -62,6 +64,7 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 ## Key commands
 
 ```bash
+python3 backtest_deeper_decomposition.py
 python3 backtest_ctheory.py
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 scripts/validate_ctheory_math.py

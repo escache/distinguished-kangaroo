@@ -1812,6 +1812,7 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 **Medium-term (code + research):**
 
+- **Deeper hierarchy:** levels 6–7 anchors \(S_6=\lfloor2^{(N-1)/729}\rfloor\), \(S_7=\lfloor2^{(N-1)/2187}\rfloor\) are **exact on 82/82** solved keys (`backtest_deeper_decomposition.py`); remainder sub-decomposition on D1/Δ2 does not yet narrow search vs full \(R_1^2\)
 - GLV 2D kangaroo implementation and RCKangaroo export ([§6.5](#65-glv-endomorphism-analysis))
 - Extend early-coinbase UTXO tree walk (blocks 500–2000)
 - Publish standalone C-Theory derivation note

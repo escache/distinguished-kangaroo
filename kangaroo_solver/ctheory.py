@@ -33,9 +33,21 @@ G5_VALUES = (0, 1, 2)  # γ5 seen on 82-key backtest (S5=1 until N≥244)
 S5_DIVISOR = 243
 S4_DIVISOR = 81
 S3_DIVISOR = 27
+S6_DIVISOR = 729  # level 6: S5 = S6³ + γ6·S6² + δ6
+S7_DIVISOR = 2187  # level 7: S6 = S7³ + γ7·S7² + δ7
 
 # DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
+
+
+def s7_deterministic(n: int) -> int:
+    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S7_DIVISOR))
+
+
+def s6_deterministic(n: int) -> int:
+    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S6_DIVISOR))
 
 
 def s5_deterministic(n: int) -> int:
@@ -51,6 +63,63 @@ def s4_deterministic(n: int) -> int:
 def s3_deterministic(n: int) -> int:
     """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
     return int(2 ** ((n - 1) / S3_DIVISOR))
+
+
+def decompose_level7(s6: int) -> tuple[int, int, int]:
+    """S6 = S7³ + γ7·S7² + δ7."""
+    s7 = int_cbrt(s6)
+    while (s7 + 1) ** 3 <= s6:
+        s7 += 1
+    while s7**3 > s6:
+        s7 -= 1
+    s7_sq = s7 * s7
+    g7 = (s6 - s7**3) // s7_sq if s7 else 0
+    d7 = s6 - s7**3 - g7 * s7_sq
+    return s7, g7, d7
+
+
+def s6_from_level7(s7: int, g7: int, d7: int) -> int:
+    return s7**3 + g7 * s7 * s7 + d7
+
+
+def decompose_level6(s5: int) -> tuple[int, int, int]:
+    """S5 = S6³ + γ6·S6² + δ6."""
+    s6 = int_cbrt(s5)
+    while (s6 + 1) ** 3 <= s5:
+        s6 += 1
+    while s6**3 > s5:
+        s6 -= 1
+    s6_sq = s6 * s6
+    g6 = (s5 - s6**3) // s6_sq if s6 else 0
+    d6 = s5 - s6**3 - g6 * s6_sq
+    return s6, g6, d6
+
+
+def s5_from_level6(s6: int, g6: int, d6: int) -> int:
+    return s6**3 + g6 * s6 * s6 + d6
+
+
+def decompose_remainder(rem: int) -> tuple[int, int, int]:
+    """
+    Sub-cubic decomposition on a remainder term (D1, Δ2, δ3, …).
+
+    rem = R0³ + C0·R0² + ε with ε ∈ [0, R0²).
+    """
+    if rem <= 0:
+        return 0, 0, rem
+    r0 = int_cbrt(rem)
+    while (r0 + 1) ** 3 <= rem:
+        r0 += 1
+    while r0**3 > rem:
+        r0 -= 1
+    r0_sq = r0 * r0
+    c0 = (rem - r0**3) // r0_sq if r0 else 0
+    eps = rem - r0**3 - c0 * r0_sq
+    return r0, c0, eps
+
+
+def reconstruct_remainder(r0: int, c0: int, eps: int) -> int:
+    return r0**3 + c0 * r0 * r0 + eps
 
 
 def decompose_level5(s4: int) -> tuple[int, int, int]:
