@@ -19,6 +19,12 @@ import json
 import math
 from pathlib import Path
 
+from kangaroo_solver.bec import (
+    build_bec_envelope,
+    enrich_config,
+    finalize_manifest,
+    slots_searched_from_configs,
+)
 from kangaroo_solver.ctheory import d1_kangaroo_budget, kangaroo_ops, phase3_q_from_r1
 from kangaroo_solver.d1_narrowing import (
     D1NarrowPreset,
@@ -26,6 +32,7 @@ from kangaroo_solver.d1_narrowing import (
     two_phase_d1_intervals,
 )
 from kangaroo_solver.gpu_cost import estimate_batch
+from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.wrapped_export import (
     build_fused_ranked_slots,
     build_minimal_slots,
@@ -106,7 +113,7 @@ def main() -> int:
 
     slots = _build_slots(args.tier, max_slots, args.max_delta2)
     d1_slots = [s for s in slots if s.get("phase3_mode") == "d1"]
-    target = __import__("kangaroo_solver.puzzle_db", fromlist=["get_puzzle"]).get_puzzle(135)
+    target = get_puzzle(135)
     k_lo, k_hi = target.range_min, target.range_max
 
     args.o.mkdir(parents=True, exist_ok=True)
@@ -129,7 +136,7 @@ def main() -> int:
             path = args.o / name
             path.write_text(f"{d1_lo:x}\n{d1_hi:x}\n{q}\n")
             width = d1_hi - d1_lo + 1
-            configs.append({
+            cfg = {
                 **{k: s[k] for k in ("id", "priority", "r2", "c2", "delta2", "r1", "c1", "r2_label")},
                 "d1_preset": args.d1_preset,
                 "d1_phase": d1_phase,
@@ -140,7 +147,8 @@ def main() -> int:
                 "ops_bits": round(math.log2(kangaroo_ops(math.log2(width))), 2),
                 "width_bits": width.bit_length(),
                 "file": str(path),
-            })
+            }
+            configs.append(enrich_config(cfg, s, 135))
             cfg_idx += 1
 
     cost = estimate_batch([c["r1"] for c in configs], num_gpus=args.gpus)
@@ -152,7 +160,7 @@ def main() -> int:
             ),
         }
 
-    manifest = {
+    manifest = finalize_manifest({
         **manifest_summary(135, d1_slots),
         "tier": args.tier,
         "d1_preset": args.d1_preset,
@@ -160,7 +168,20 @@ def main() -> int:
         "count": len(configs),
         "cost_estimate": cost,
         "configs": configs,
-    }
+        "bec": {
+            **build_bec_envelope(
+                n=135,
+                tier=args.tier,
+                d1_preset=args.d1_preset,
+                d1_phase=args.d1_phase if args.d1_preset == "two_phase_high_n" else None,
+                pubkey=target.public_key,
+                address=target.address,
+                k_lo=k_lo,
+                k_hi=k_hi,
+            ),
+            "slots_searched": slots_searched_from_configs(configs),
+        },
+    })
     (args.o / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     print(f"Exported {len(configs)} GPU D1 configs → {args.o}")
