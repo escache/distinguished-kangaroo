@@ -18,6 +18,7 @@ from .puzzle_db import get_puzzle
 from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
     NARROW_PRESETS,
+    NARROW_STRATEGIES,
     SearchNarrowing,
     build_research_jobs,
     c1_search_order,
@@ -108,7 +109,7 @@ def build_fused_ranked_slots(
     max_r2: int | None = None,
     window: int = 7,
     max_delta2_per_job: int | None = None,
-    narrowing: SearchNarrowing | None = None,
+    narrowing: SearchNarrowing | str | None = None,
     c2_values: tuple[int, ...] | None = None,
     c1_values: tuple[int, ...] | None = None,
 ) -> list[dict[str, Any]]:
@@ -174,26 +175,31 @@ def build_fused_ranked_slots(
 def build_narrow_slots(
     n: int,
     *,
-    preset: str = "fused_1pct",
+    preset: str = "two_phase",
     max_slots: int | None = 96,
     window: int = 7,
+    tight_c1: bool = True,
 ) -> list[dict[str, Any]]:
     """
-    Tier I narrowed search: FUSED window + γ3 exclusions + tight C2/Δ2.
+    Tier I narrowed search with LOO-validated presets.
 
-    Default preset fused_1pct: 2429 → 626 R2 (74% reduction), C2=0, 1 Δ2 hint.
+    Default two_phase: 2429 → 1195 R2 (51% reduction), covers FUSED + TRAILING bands.
+    tight_c1=True: C1=2 only (#130 neighbor) so 96 slots = 96 distinct R2.
     """
-    narrowing = NARROW_PRESETS.get(preset)
-    if narrowing is None:
-        raise ValueError(f"unknown narrow preset {preset!r}; choose from {list(NARROW_PRESETS)}")
+    if preset not in NARROW_PRESETS and preset not in NARROW_STRATEGIES:
+        raise ValueError(
+            f"unknown narrow preset {preset!r}; choose from "
+            f"{list(NARROW_PRESETS) + list(NARROW_STRATEGIES)}"
+        )
+    c1_vals = (2,) if tight_c1 and n >= 130 else c1_search_order(n)
     return build_fused_ranked_slots(
         n,
         max_slots=max_slots,
         window=window,
-        narrowing=narrowing,
+        narrowing=preset,
         max_delta2_per_job=1,
         c2_values=(0,),
-        c1_values=c1_search_order(n),
+        c1_values=c1_vals,
     )
 
 
@@ -204,7 +210,15 @@ def build_minimal_slots(n: int, *, window: int = 7, fused_first: bool = True) ->
     Set fused_first=False for legacy TRAILING-prime slot (Tier II bet).
     """
     if fused_first:
-        slots = build_fused_ranked_slots(n, max_slots=1, window=window)
+        slots = build_fused_ranked_slots(
+            n,
+            max_slots=1,
+            window=window,
+            narrowing="fused_1pct",
+            max_delta2_per_job=1,
+            c2_values=(0,),
+            c1_values=(2,) if n >= 130 else c1_search_order(n),
+        )
         if slots:
             return slots
     return _build_trailing_minimal_slot(n, window=window)

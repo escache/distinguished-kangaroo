@@ -41,7 +41,8 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 | Tier | Slots | Wall | Cost |
 |------|-------|------|------|
 | minimal (FUSED rank #1) | 1 | ~4–16 hr* | ~$11–44 |
-| **narrow** (FUSED±1%, γ₃≠3, C₂=0) | 96 cap | ~16 hr | ~$1k |
+| **narrow** (two_phase, C₁=2) | 96 | ~16 hr | ~$1k |
+| aggressive (FUSED±1% only) | 96 | ~16 hr | ~$1k |
 | lattice (full 2429 R₂ ranked) | cap with `--max-slots` | varies | use only if narrow misses |
 | focus | 99 | ~16 days | ~$1k |
 

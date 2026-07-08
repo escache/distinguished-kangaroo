@@ -39,7 +39,7 @@ def test_trailing_not_rank_one():
 def test_minimal_slot_fused_first():
     slots = build_minimal_slots(135, fused_first=True)
     assert len(slots) == 1
-    assert slots[0]["r2_label"].startswith("fused_rank_")
+    assert slots[0]["r2_label"].startswith("narrow_")
     assert slots[0]["r2"] != 32_003
 
 

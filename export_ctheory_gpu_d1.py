@@ -6,7 +6,7 @@ For N≥130 the correct per-slot phase-3 path is direct D1 kangaroo on [0, R1²)
 not small-span Wrapped CT. Use with RCKangaroo on GPU.
 
   python3 export_ctheory_gpu_d1.py --tier minimal   # 1 slot, FUSED-nearest R2, ~$44
-  python3 export_ctheory_gpu_d1.py --tier narrow    # FUSED±1% narrowed, 96 slots
+  python3 export_ctheory_gpu_d1.py --tier narrow    # two_phase: 1195 R₂, 96 slots ~$1k
   python3 export_ctheory_gpu_d1.py --tier focus     # 96 slots, ~$1k
   bash vultr/run_gpu_d1_batch.sh
 """
@@ -34,7 +34,7 @@ def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
     if tier == "minimal":
         return build_minimal_slots(135, fused_first=True)
     if tier == "narrow":
-        return build_narrow_slots(135, max_slots=max_slots)
+        return build_narrow_slots(135, preset="two_phase", max_slots=max_slots)
     if tier == "lattice":
         return build_fused_ranked_slots(
             135, max_slots=max_slots, max_delta2_per_job=max_delta2,
