@@ -2140,6 +2140,7 @@ python3 backtest_ctheory.py
 python3 backtest_deeper_decomposition.py
 python3 analyze_search_narrowing.py
 python3 analyze_d1_narrowing.py
+python3 analyze_set_bits.py
 python3 export_p135_r2_ranked.py
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 diagnose_ctheory135.py
@@ -2197,6 +2198,7 @@ python3 -m pytest tests/test_ctheory_phase_solver.py tests/test_shor_analysis.py
 | `output/deeper_decomposition_backtest.md` | Anchor tower + remainder recursion |
 | `output/search_narrowing_ladder.md` | R₂ narrowing presets + LOO |
 | `output/d1_narrowing_audit.md` | D₁ narrowing audit + falsifications |
+| `output/set_bits_audit.md` | Popcount / Hamming / CLI fingerprint audit |
 | `papers/cubic_primitive_layers.md` | Derived primitive layers & hunt-stack composition |
 | `output/any_relation_report.md` | Binary decode |
 | `output/chain_relationship_map.md` | Genesis-forward graph |

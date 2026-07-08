@@ -298,4 +298,46 @@ This unifies today’s silos: `ecdlp_reduction_research.py`, `export_ctheory_gpu
 
 ---
 
-*Reproduce calibration: `python3 analyze_d1_narrowing.py`, `python3 analyze_search_narrowing.py`, `python3 backtest_deeper_decomposition.py`*
+*Reproduce calibration: `python3 analyze_d1_narrowing.py`, `python3 analyze_search_narrowing.py`, `python3 backtest_deeper_decomposition.py`, `python3 analyze_set_bits.py`*
+
+---
+
+## 9. Set-bit layer (L8) — audit results
+
+**Module:** `kangaroo_solver/set_bits.py` · **Report:** `output/set_bits_audit.md`
+
+### CLI fingerprint (Tier II — clustering, not narrowing)
+
+```
+CLI_fp = (γ₃, C₁, C₂, quantile(D₁/R₁²), popcount(D₁), D₁ & 0xFFFF)
+```
+
+- **82/82** solved keys → **82** unique fingerprints (no collisions)
+- Attach to BEC manifests for audit / cross-run deduplication
+
+### Popcount / creator protocol (Tier III — falsified)
+
+| Test | Result |
+|------|--------|
+| `popcount(k)` vs N/2 | Mean error **2.1** bits; **1** outlier (N=48) |
+| `pop(D₁)` ±15% LOO band | **5/16** — **falsified** for narrowing |
+| `corr(D₁/R₁², pop(D₁))` | **0.32** — too weak |
+| TRAILING popcount | **68/135** (50.4%) — random-like |
+
+**Conclusion:** Hamming-weight bias does **not** support a creator-generation law on the solved corpus. Σ(N) remains a search planner until #131+ validates tighter bands.
+
+### TRAILING Hamming (Tier II — baseline)
+
+- `Hamming(TRAILING, k)` for solved N≥67: **60–75** (mean **66**)
+- Use as **rejection filter** for candidate keys claiming metadata origin (expect ~66 bit difference, not 0)
+
+### Set-bit ideas — status
+
+| Idea | Tier | Status |
+|------|------|--------|
+| `popcount(k) ≈ N/2` narrowing | III | Falsified (by puzzle construction) |
+| `pop(D₁)` band for #135 | III | LOO 5/16 — falsified |
+| CLI_fp + mask_lo16 clustering | II | **Implemented** — unique per solved key |
+| Block height → bit index | III | Falsified (`early_spent_encoding_trace.md`) |
+| TRAILING Hamming vs k | II | Baseline documented |
+
