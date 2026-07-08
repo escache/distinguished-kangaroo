@@ -1,0 +1,85 @@
+{
+  "puzzle": 135,
+  "example_r1_bits": 45,
+  "ladder": [
+    {
+      "preset": "full",
+      "d1_lo": 0,
+      "d1_hi": 892496818033068251283537320,
+      "width_bits": 90,
+      "reduction_pct": 0.0,
+      "ops_bits": 45.82,
+      "loo_hits": 16,
+      "loo_total": 16
+    },
+    {
+      "preset": "puzzle_bounded",
+      "d1_lo": 0,
+      "d1_hi": 892496818033068251283537320,
+      "width_bits": 90,
+      "reduction_pct": 0.0,
+      "ops_bits": 45.82,
+      "loo_hits": 16,
+      "loo_total": 16
+    },
+    {
+      "preset": "high_n_minmax",
+      "d1_lo": 282653386588348368742776832,
+      "d1_hi": 691186009890691562482958336,
+      "width_bits": 89,
+      "reduction_pct": 54.23,
+      "ops_bits": 45.26,
+      "loo_hits": 4,
+      "loo_total": 6
+    },
+    {
+      "preset": "two_phase_high_n",
+      "phase1_reduction_pct": 54.23,
+      "phase1_ops_bits": 45.26,
+      "phase2_ops_bits": [
+        44.99,
+        44.75
+      ],
+      "combined_ops_factor": 1.717,
+      "loo_phase1_hits": 4,
+      "loo_union_hits": 6,
+      "loo_total": 6,
+      "d1_lo": 282653386588348368742776832,
+      "d1_hi": 691186009890691562482958336,
+      "note": "phase2 = complement tails; union LOO 6/6 on N=105\u2013130"
+    }
+  ],
+  "falsified": {
+    "puzzle_bounded_narrows_n_ge_105": 0,
+    "puzzle_bounded_total_n_ge_105": 6,
+    "wrapped_w7_covers_n_ge_105": 0,
+    "wrapped_w7_total_n_ge_105": 6,
+    "high_n_minmax_loo": [
+      4,
+      6
+    ],
+    "two_phase_union_loo": [
+      6,
+      6
+    ],
+    "remainder_eps_mean_ratio": 0.5199
+  },
+  "cost_full": {
+    "slots": 96,
+    "gpu": "RTX 4090",
+    "gpus": 4,
+    "ops_bits_per_slot": 47.14,
+    "wall_hours": 346.8,
+    "wall_days": 14.45,
+    "cost_usd": 957.0
+  },
+  "cost_narrow_phase1": {
+    "slots": 96,
+    "gpu": "RTX 4090",
+    "gpus": 4,
+    "ops_bits_per_slot": 45.26,
+    "wall_hours": 346.8,
+    "wall_days": 14.45,
+    "cost_usd": 957.0
+  }
+}

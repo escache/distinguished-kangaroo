@@ -568,15 +568,33 @@ def d1_kangaroo_required_ops(r1: int) -> int:
 CPU_D1_STEP_CAP = 500_000_000
 
 
-def d1_kangaroo_budget(r1: int, *, for_gpu: bool = False) -> tuple[int, int, int]:
+def d1_kangaroo_required_ops_interval(d1_lo: int, d1_hi: int) -> int:
+    """Expected kangaroo steps for D1 search on [d1_lo, d1_hi]."""
+    width = max(1, d1_hi - d1_lo + 1)
+    return max(2_000_000, int(kangaroo_ops(math.log2(width)) * 2.5))
+
+
+def d1_kangaroo_budget(
+    r1: int,
+    *,
+    for_gpu: bool = False,
+    d1_lo: int | None = None,
+    d1_hi: int | None = None,
+) -> tuple[int, int, int]:
     """
-    Return (d1_lo, d1_hi, max_steps) for full [0, R1²) search.
+    Return (d1_lo, d1_hi, max_steps) for D1 kangaroo on [d1_lo, d1_hi].
+
+    Defaults to full [0, R1²). Pass explicit bounds for narrowed windows
+    (see ``kangaroo_solver.d1_narrowing``).
 
     for_gpu=False: cap at CPU_D1_STEP_CAP (smoke tests).
     for_gpu=True: return required_ops with no cap (RCKangaroo runs to completion).
     """
-    d1_lo, d1_hi = 0, r1 * r1 - 1
-    required = d1_kangaroo_required_ops(r1)
+    if d1_lo is None:
+        d1_lo = 0
+    if d1_hi is None:
+        d1_hi = r1 * r1 - 1
+    required = d1_kangaroo_required_ops_interval(d1_lo, d1_hi)
     steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
     return d1_lo, d1_hi, steps
 
