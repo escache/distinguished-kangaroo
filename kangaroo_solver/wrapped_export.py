@@ -19,6 +19,8 @@ from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
     build_research_jobs,
     c1_search_order,
+    c2_search_order,
+    fused_ranked_r2_jobs,
     phase2_stride,
     strategic_delta2_hints,
     trailing_decomp,
@@ -26,21 +28,152 @@ from .research import (
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
-ExportTier = Literal["minimal", "focus", "quick", "normal", "wide"]
+ExportTier = Literal["minimal", "focus", "lattice", "quick", "normal", "wide"]
 
 
 def tier_r2_pct(tier: ExportTier) -> float:
     return {
         "minimal": 0.0,
         "focus": 0.0,
+        "lattice": 0.0,
         "quick": 0.01,
         "normal": 0.03,
         "wide": 0.05,
     }[tier]
 
 
-def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
-    """One slot: TRAILING (R2,C2,Δ2,C1) — ~$40 GPU bet."""
+def _slot_from_r2_job(
+    n: int,
+    *,
+    prio: int,
+    r2: int,
+    c2: int,
+    delta2: int,
+    c1: int,
+    label: str,
+    window: int,
+    lo: int,
+    hi: int,
+    pub: str,
+    target: Any,
+    delta2_mode: str,
+) -> dict[str, Any]:
+    base = r2**3 + c2 * r2**2
+    r1 = base + delta2
+    span, max_steps = phase3_cpu_budget(r1, window)
+    p3_mode = phase3_mode(r1, n, window)
+    if p3_mode == "d1":
+        _, _, max_steps = d1_kangaroo_budget(r1)
+        wrapped_bits = math.log2(kangaroo_ops(math.log2(r1 * r1)))
+    else:
+        wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
+    d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+    d1_bits = (d1_hi - d1_lo + 1).bit_length() if d1_hi >= d1_lo else 0
+    return {
+        "priority": prio,
+        "puzzle": n,
+        "pubkey": pub,
+        "address": target.address,
+        "range_min": lo,
+        "range_max": hi,
+        "r2": r2,
+        "c2": c2,
+        "delta2": delta2,
+        "r1": r1,
+        "c1": c1,
+        "window": window,
+        "span": span,
+        "max_steps": max_steps,
+        "phase3_mode": p3_mode,
+        "phase2_stride": 1,
+        "delta2_mode": delta2_mode,
+        "r2_label": label,
+        "algorithm": "wrapped_ct" if p3_mode == "wrapped" else "d1_kangaroo",
+        "wrapped_ops_bits": round(wrapped_bits, 2),
+        "span_bits": round(math.log2(max(span, 2)), 2),
+        "d1_raw_bits": d1_bits,
+        "speedup_vs_d1": round(d1_bits - wrapped_bits, 1) if d1_bits else 0.0,
+        "seed": (r2 << 20) ^ (c2 << 10) ^ delta2 ^ (c1 << 6),
+    }
+
+
+def build_fused_ranked_slots(
+    n: int,
+    *,
+    max_slots: int | None = None,
+    max_r2: int | None = None,
+    window: int = 7,
+    max_delta2_per_job: int | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Slots ordered by FUSED distance over the full feasible R2 lattice (Tier I).
+
+    For #135: 2,429 feasible R2 values; each expands to C2 × Δ2-hints × C1 slots.
+    Use max_slots to cap export (e.g. 96 for ~$1k batch).
+    """
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+    c1_order = c1_search_order(n)
+    c2_order = c2_search_order(n)
+    cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
+
+    raw: list[tuple[int, dict[str, Any]]] = []
+    seen: set[tuple[int, int, int, int]] = set()
+
+    for rank_prio, r2, label in fused_ranked_r2_jobs(n, max_r2=max_r2):
+        for c2_i, c2 in enumerate(c2_order):
+            hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+            for hint_i, (delta2, r1) in enumerate(
+                enumerate_feasible_delta2(
+                    r2, c2, lo, hi, stride=1, max_results=cap,
+                    hints=hints, hints_only=True,
+                )
+            ):
+                for c1_i, c1 in enumerate(c1_order):
+                    key = (r2, c2, delta2, c1)
+                    if key in seen:
+                        continue
+                    d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+                    if d1_lo > d1_hi:
+                        continue
+                    seen.add(key)
+                    slot_prio = rank_prio * 10_000 + c2_i * 1_000 + hint_i * 10 + c1_i
+                    raw.append((
+                        slot_prio,
+                        _slot_from_r2_job(
+                            n, prio=slot_prio, r2=r2, c2=c2, delta2=delta2, c1=c1,
+                            label=label, window=window, lo=lo, hi=hi, pub=pub,
+                            target=target, delta2_mode="strategic",
+                        ),
+                    ))
+
+    raw.sort(key=lambda x: x[0])
+    slots = [s for _, s in raw]
+    if max_slots is not None:
+        slots = slots[:max_slots]
+    for i, s in enumerate(slots):
+        s["id"] = i
+    return slots
+
+
+def build_minimal_slots(n: int, *, window: int = 7, fused_first: bool = True) -> list[dict[str, Any]]:
+    """
+    One slot: default is top FUSED-ranked feasible R2 (Tier I).
+
+    Set fused_first=False for legacy TRAILING-prime slot (Tier II bet).
+    """
+    if fused_first:
+        slots = build_fused_ranked_slots(n, max_slots=1, window=window)
+        if slots:
+            return slots
+    return _build_trailing_minimal_slot(n, window=window)
+
+
+def _build_trailing_minimal_slot(n: int, *, window: int = 7) -> list[dict[str, Any]]:
+    """Legacy: one TRAILING (R2,C2,Δ2,C1) slot — Tier II metadata bet."""
     target = get_puzzle(n)
     if not target or not target.public_key:
         raise SystemExit(f"puzzle #{n} missing pubkey")

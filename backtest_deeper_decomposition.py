@@ -21,9 +21,6 @@ from pathlib import Path
 
 from kangaroo_solver.ctheory import (
     ANCHOR_LEVELS,
-    G3_VALUES,
-    G4_VALUES,
-    G5_VALUES,
     TRAILING_138,
     decompose_extended,
     decompose_full,
@@ -31,18 +28,21 @@ from kangaroo_solver.ctheory import (
     estimate_delta2,
     fused_r2,
     puzzle_bounded_d1,
-    r1_puzzle_feasible,
-    r2_from_level3,
     s3_deterministic,
     s4_deterministic,
     s5_deterministic,
     s_anchor_deterministic,
     verify_anchor_tower,
 )
+from kangaroo_solver.research import (
+    enumerate_feasible_r2_lattice,
+    rank_feasible_r2_by_fused,
+    sequence_g3_bands,
+    sequence_g4_bands,
+    sequence_g5_for_s4,
+)
 from kangaroo_solver.ec_decompose import glv_split_scalar
-from kangaroo_solver.phase2 import feasible_delta2_interval
 from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
-from kangaroo_solver.research import sequence_g3_bands, sequence_g4_bands, sequence_g5_for_s4
 from kangaroo_solver.secp256k1 import verify_private_key
 
 
@@ -152,64 +152,27 @@ def test_puzzle_bounded_d1_fused(n: int = 135) -> list[dict]:
     return rows
 
 
-def enumerate_feasible_r2_lattice(n: int = 135, max_r2_delta: int | None = None) -> dict:
-    """
-  Enumerate puzzle-feasible R2 from deterministic S anchors + (γ,δ) bands.
-  Tier I: puzzle range constraints only — no TRAILING centering.
-    """
-    p = get_puzzle(n)
-    if not p:
-        return {"error": "no puzzle"}
-    k_lo, k_hi = p.range_min, p.range_max
-    s5a = s5_deterministic(n)
-    s4a = s4_deterministic(n)
-    s3a = s3_deterministic(n)
-
-    feasible_r2: set[int] = set()
-    chains_checked = 0
+def summarize_feasible_lattice(n: int = 135) -> dict:
+    """Tier I lattice stats + FUSED-ranked sample from research.enumerate_feasible_r2_lattice."""
     fused = fused_r2(n)
-
-    for g5 in G5_VALUES:
-        for d5 in range(s5a * s5a):
-            s4 = s5a**3 + g5 * s5a * s5a + d5
-            if s4 != s4a:
-                continue
-            for g4 in G4_VALUES:
-                for d4 in range(s4 * s4):
-                    s3 = s4**3 + g4 * s4 * s4 + d4
-                    if s3 != s3a:
-                        continue
-                    for g3 in G3_VALUES:
-                        for d3 in range(s3a * s3a):
-                            chains_checked += 1
-                            r2 = r2_from_level3(s3a, g3, d3)
-                            if max_r2_delta and abs(r2 - fused) > max_r2_delta:
-                                continue
-                            for c2 in (0, 1, 2):
-                                iv = feasible_delta2_interval(r2, c2, k_lo, k_hi)
-                                if iv is None:
-                                    continue
-                                d_lo, d_hi = iv
-                                d_mid = (d_lo + d_hi) // 2
-                                r1 = r2**3 + c2 * r2**2 + d_mid
-                                if r1_puzzle_feasible(r1, k_lo, k_hi):
-                                    feasible_r2.add(r2)
-                                    break
-
-    in_1pct = sum(1 for r2 in feasible_r2 if abs(r2 - fused) / fused <= 0.01)
-    in_3pct = sum(1 for r2 in feasible_r2 if abs(r2 - fused) / fused <= 0.03)
-    in_5pct = sum(1 for r2 in feasible_r2 if abs(r2 - fused) / fused <= 0.05)
+    lattice = enumerate_feasible_r2_lattice(n)
+    ranked = rank_feasible_r2_by_fused(n)
+    in_1pct = sum(1 for r in ranked if r["fused_distance_pct"] <= 1.0)
+    in_3pct = sum(1 for r in ranked if r["fused_distance_pct"] <= 3.0)
+    in_5pct = sum(1 for r in ranked if r["fused_distance_pct"] <= 5.0)
+    trailing_rank = next((r for r in ranked if r["r2"] == 32_003), None)
     return {
         "n": n,
         "tier": "I",
-        "chains_checked": chains_checked,
-        "feasible_r2_count": len(feasible_r2),
+        "feasible_r2_count": len(lattice),
         "fused_r2": round(fused, 2),
         "feasible_in_fused_1pct": in_1pct,
         "feasible_in_fused_3pct": in_3pct,
         "feasible_in_fused_5pct": in_5pct,
-        "r2_range": [min(feasible_r2), max(feasible_r2)] if feasible_r2 else [],
-        "sample_r2_near_fused": sorted(feasible_r2, key=lambda r: abs(r - fused))[:12],
+        "r2_range": [min(lattice), max(lattice)] if lattice else [],
+        "top12_fused_ranked": ranked[:12],
+        "trailing_r2_rank": trailing_rank,
+        "search_order": "FUSED distance ascending (see export_p135_r2_ranked.py)",
     }
 
 
@@ -328,14 +291,20 @@ def render_md(data: dict) -> str:
         "",
         f"## Tier I — Feasible R₂ lattice (#135, S3={s3_deterministic(135)} fixed)",
         "",
-        f"- Chains checked: {lat['chains_checked']:,}",
         f"- Distinct feasible R₂: **{lat['feasible_r2_count']:,}**",
         f"- R₂ range: {lat.get('r2_range', [])}",
         f"- Within FUSED ±1% / ±3% / ±5%: "
         f"{lat['feasible_in_fused_1pct']} / {lat['feasible_in_fused_3pct']} / "
         f"{lat['feasible_in_fused_5pct']}",
-        f"- Nearest to FUSED: {lat.get('sample_r2_near_fused', [])}",
+        f"- Top 12 FUSED-ranked: {lat.get('top12_fused_ranked', [])}",
     ]
+    if lat.get("trailing_r2_rank"):
+        tr = lat["trailing_r2_rank"]
+        lines.append(
+            f"- TRAILING R₂=32,003 at rank **{tr['rank']}** "
+            f"({tr['fused_distance_pct']:+.2f}% from FUSED) — not search priority #1"
+        )
+    lines.append(f"- Search order: {lat.get('search_order', 'FUSED distance')}")
 
     glv = data["glv_d1"]
     lines += [
@@ -387,7 +356,7 @@ def main() -> int:
         "puzzle135_anchors": puzzle135_tier1_anchors(),
         "remainder_recursion": test_remainder_recursion(),
         "bounded_d1_fused": test_puzzle_bounded_d1_fused(),
-        "feasible_lattice": enumerate_feasible_r2_lattice(),
+        "feasible_lattice": summarize_feasible_lattice(),
         "glv_d1": test_glv_d1_width(),
         "tier2_trailing": tier2_trailing_metadata(),
     }

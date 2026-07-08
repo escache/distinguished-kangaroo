@@ -36,9 +36,11 @@ S3_DIVISOR = 27
 S6_DIVISOR = 729  # level 6: S5 = S6³ + γ6·S6² + δ6
 S7_DIVISOR = 2187  # level 7: S6 = S7³ + γ7·S7² + δ7
 S8_DIVISOR = 6561  # level 8: S7 = S8³ + γ8·S8² + δ8
+S9_DIVISOR = 19683  # level 9: S8 = S9³ + γ9·S9² + δ9 — 3^9; awaits new solved puzzle to verify
 
 # Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 82/82 keys.
 ANCHOR_LEVELS = (3, 4, 5, 6, 7, 8)
+PENDING_ANCHOR_LEVELS = (9,)  # divisor 3^9 = 19683
 
 # DP11 post-x metadata (138 bits). Tier II only — in #135 range, cryptographically NOT k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95

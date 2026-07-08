@@ -14,6 +14,7 @@ from .ctheory import (
     C2_VALUES,
     G3_VALUES,
     G4_VALUES,
+    G5_VALUES,
     TRAILING_138,
     decompose_full,
     decompose_level1,
@@ -23,6 +24,8 @@ from .ctheory import (
     estimate_delta2,
     fused_r2,
     iter_r2_from_g3_band,
+    r1_puzzle_feasible,
+    r2_from_level3,
     r2_linreg,
     r2_pn_weighted,
     r2_search_window,
@@ -448,3 +451,78 @@ def build_research_jobs(
 
 def phase2_stride(n: int, r2: int, pct: float) -> int:
     return phase2_stride_for_tier(r2, pct)
+
+
+def enumerate_feasible_r2_lattice(n: int) -> tuple[int, ...]:
+    """
+    Tier I: all puzzle-feasible R2 from deterministic S anchors + (γ,δ) bands.
+
+    For #135 returns 2,429 values in [30,339, 32,767]. No TRAILING metadata.
+    """
+    from .puzzle_db import get_puzzle
+
+    p = get_puzzle(n)
+    if not p:
+        return ()
+    k_lo, k_hi = p.range_min, p.range_max
+    s5a = s5_deterministic(n)
+    s4a = s4_deterministic(n)
+    s3a = s3_deterministic(n)
+
+    feasible: set[int] = set()
+    for g5 in G5_VALUES:
+        for d5 in range(s5a * s5a):
+            s4 = s5a**3 + g5 * s5a * s5a + d5
+            if s4 != s4a:
+                continue
+            for g4 in G4_VALUES:
+                for d4 in range(s4 * s4):
+                    s3 = s4**3 + g4 * s4 * s4 + d4
+                    if s3 != s3a:
+                        continue
+                    for g3 in G3_VALUES:
+                        for d3 in range(s3a * s3a):
+                            r2 = r2_from_level3(s3a, g3, d3)
+                            for c2 in C2_VALUES:
+                                iv = feasible_delta2_interval(r2, c2, k_lo, k_hi)
+                                if iv is None:
+                                    continue
+                                d_lo, d_hi = iv
+                                d_mid = (d_lo + d_hi) // 2
+                                r1 = r2**3 + c2 * r2**2 + d_mid
+                                if r1_puzzle_feasible(r1, k_lo, k_hi):
+                                    feasible.add(r2)
+                                    break
+    return tuple(sorted(feasible))
+
+
+def rank_feasible_r2_by_fused(n: int) -> list[dict[str, int | float]]:
+    """
+    Order feasible R2 by |R2 − FUSED| ascending (Tier I search order).
+
+    Returns one row per feasible R2 with rank, distance, and pct from FUSED.
+    """
+    fused = fused_r2(n)
+    ranked = sorted(enumerate_feasible_r2_lattice(n), key=lambda r: (abs(r - fused), r))
+    out: list[dict[str, int | float]] = []
+    for i, r2 in enumerate(ranked, start=1):
+        dist = abs(r2 - fused)
+        out.append({
+            "rank": i,
+            "r2": r2,
+            "fused_distance": dist,
+            "fused_distance_pct": round(100 * dist / fused, 4),
+        })
+    return out
+
+
+def fused_ranked_r2_jobs(n: int, *, max_r2: int | None = None) -> list[tuple[int, int, str]]:
+    """
+    Hunt jobs ordered by FUSED distance: (prio, r2, label).
+
+    prio = rank − 1 so nearest-FUSED R2 is tried first. TRAILING is not prioritized.
+    """
+    rows = rank_feasible_r2_by_fused(n)
+    if max_r2 is not None:
+        rows = rows[:max_r2]
+    return [(int(r["rank"]) - 1, int(r["r2"]), f"fused_rank_{r['rank']}") for r in rows]

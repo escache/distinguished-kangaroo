@@ -1,6 +1,7 @@
 # Deeper C-Theory decomposition backtest
 
-> **Tier I** = 82 solved private keys + puzzle-range constraints. > **Tier II** = TRAILING metadata (optional, unverified as k135).
+> **Tier I** = 82 solved private keys + puzzle-range constraints.
+> **Tier II** = TRAILING metadata (optional, unverified as k135).
 
 ## Tier I — Anchor tower (S3..S8)
 
@@ -46,11 +47,12 @@
 
 ## Tier I — Feasible R₂ lattice (#135, S3=31 fixed)
 
-- Chains checked: 6,727
 - Distinct feasible R₂: **2,429**
 - R₂ range: [30339, 32767]
 - Within FUSED ±1% / ±3% / ±5%: 626 / 1880 / 2429
-- Nearest to FUSED: [31341, 31342, 31340, 31343, 31339, 31344, 31338, 31345, 31337, 31346, 31336, 31347]
+- Top 12 FUSED-ranked: [{'rank': 1, 'r2': 31341, 'fused_distance': 0.4827624062927498, 'fused_distance_pct': 0.0015}, {'rank': 2, 'r2': 31342, 'fused_distance': 0.5172375937072502, 'fused_distance_pct': 0.0017}, {'rank': 3, 'r2': 31340, 'fused_distance': 1.4827624062927498, 'fused_distance_pct': 0.0047}, {'rank': 4, 'r2': 31343, 'fused_distance': 1.5172375937072502, 'fused_distance_pct': 0.0048}, {'rank': 5, 'r2': 31339, 'fused_distance': 2.48276240629275, 'fused_distance_pct': 0.0079}, {'rank': 6, 'r2': 31344, 'fused_distance': 2.51723759370725, 'fused_distance_pct': 0.008}, {'rank': 7, 'r2': 31338, 'fused_distance': 3.48276240629275, 'fused_distance_pct': 0.0111}, {'rank': 8, 'r2': 31345, 'fused_distance': 3.51723759370725, 'fused_distance_pct': 0.0112}, {'rank': 9, 'r2': 31337, 'fused_distance': 4.48276240629275, 'fused_distance_pct': 0.0143}, {'rank': 10, 'r2': 31346, 'fused_distance': 4.51723759370725, 'fused_distance_pct': 0.0144}, {'rank': 11, 'r2': 31336, 'fused_distance': 5.48276240629275, 'fused_distance_pct': 0.0175}, {'rank': 12, 'r2': 31347, 'fused_distance': 5.51723759370725, 'fused_distance_pct': 0.0176}]
+- TRAILING R₂=32,003 at rank **1324** (+2.11% from FUSED) — not search priority #1
+- Search order: FUSED distance ascending (see export_p135_r2_ranked.py)
 
 ## Tier I — GLV split on D1 (N≥105 solved keys)
 

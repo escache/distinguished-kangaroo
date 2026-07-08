@@ -189,7 +189,6 @@
   "feasible_lattice": {
     "n": 135,
     "tier": "I",
-    "chains_checked": 6727,
     "feasible_r2_count": 2429,
     "fused_r2": 31341.48,
     "feasible_in_fused_1pct": 626,
@@ -199,20 +198,87 @@
       30339,
       32767
     ],
-    "sample_r2_near_fused": [
-      31341,
-      31342,
-      31340,
-      31343,
-      31339,
-      31344,
-      31338,
-      31345,
-      31337,
-      31346,
-      31336,
-      31347
-    ]
+    "top12_fused_ranked": [
+      {
+        "rank": 1,
+        "r2": 31341,
+        "fused_distance": 0.4827624062927498,
+        "fused_distance_pct": 0.0015
+      },
+      {
+        "rank": 2,
+        "r2": 31342,
+        "fused_distance": 0.5172375937072502,
+        "fused_distance_pct": 0.0017
+      },
+      {
+        "rank": 3,
+        "r2": 31340,
+        "fused_distance": 1.4827624062927498,
+        "fused_distance_pct": 0.0047
+      },
+      {
+        "rank": 4,
+        "r2": 31343,
+        "fused_distance": 1.5172375937072502,
+        "fused_distance_pct": 0.0048
+      },
+      {
+        "rank": 5,
+        "r2": 31339,
+        "fused_distance": 2.48276240629275,
+        "fused_distance_pct": 0.0079
+      },
+      {
+        "rank": 6,
+        "r2": 31344,
+        "fused_distance": 2.51723759370725,
+        "fused_distance_pct": 0.008
+      },
+      {
+        "rank": 7,
+        "r2": 31338,
+        "fused_distance": 3.48276240629275,
+        "fused_distance_pct": 0.0111
+      },
+      {
+        "rank": 8,
+        "r2": 31345,
+        "fused_distance": 3.51723759370725,
+        "fused_distance_pct": 0.0112
+      },
+      {
+        "rank": 9,
+        "r2": 31337,
+        "fused_distance": 4.48276240629275,
+        "fused_distance_pct": 0.0143
+      },
+      {
+        "rank": 10,
+        "r2": 31346,
+        "fused_distance": 4.51723759370725,
+        "fused_distance_pct": 0.0144
+      },
+      {
+        "rank": 11,
+        "r2": 31336,
+        "fused_distance": 5.48276240629275,
+        "fused_distance_pct": 0.0175
+      },
+      {
+        "rank": 12,
+        "r2": 31347,
+        "fused_distance": 5.51723759370725,
+        "fused_distance_pct": 0.0176
+      }
+    ],
+    "trailing_r2_rank": {
+      "rank": 1324,
+      "r2": 32003,
+      "fused_distance": 661.5172375937073,
+      "fused_distance_pct": 2.1107
+    },
+    "search_order": "FUSED distance ascending (see export_p135_r2_ranked.py)"
   },
   "glv_d1": {
     "total": 6,

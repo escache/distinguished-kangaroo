@@ -40,7 +40,8 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 
 | Tier | Slots | Wall | Cost |
 |------|-------|------|------|
-| minimal (TRAILING) | 1 | ~4–16 hr* | ~$11–44 |
+| minimal (FUSED rank #1) | 1 | ~4–16 hr* | ~$11–44 |
+| lattice (FUSED-ordered) | up to 2429 R₂ | varies | export with `--max-slots` |
 | focus | 99 | ~16 days | ~$1k |
 
 \*Optimistic model ~$11/4h; conservative 2.5× safety → ~$44/16h.
@@ -66,7 +67,9 @@ Recurses through S₄, S₅ with (γ, δ) bands. `decompose_full(k)` exact on **
 
 ```bash
 python3 backtest_deeper_decomposition.py
-python3 backtest_ctheory.py
+python3 export_p135_r2_ranked.py
+python3 export_ctheory_gpu_d1.py --tier minimal   # FUSED-nearest R₂
+python3 export_ctheory_gpu_d1.py --tier lattice --max-slots 96
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 scripts/validate_ctheory_math.py
 python3 export_ctheory_gpu_d1.py --tier minimal

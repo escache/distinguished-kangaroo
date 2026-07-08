@@ -5,7 +5,8 @@ Export GPU D1 kangaroo configs for puzzle #135 (honest ~2^44–47 ops/slot).
 For N≥130 the correct per-slot phase-3 path is direct D1 kangaroo on [0, R1²),
 not small-span Wrapped CT. Use with RCKangaroo on GPU.
 
-  python3 export_ctheory_gpu_d1.py --tier minimal   # 1 slot, ~$44
+  python3 export_ctheory_gpu_d1.py --tier minimal   # 1 slot, FUSED-nearest R2, ~$44
+  python3 export_ctheory_gpu_d1.py --tier lattice   # FUSED-ranked lattice (cap with --max-slots)
   python3 export_ctheory_gpu_d1.py --tier focus     # 96 slots, ~$1k
   bash vultr/run_gpu_d1_batch.sh
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 from kangaroo_solver.ctheory import d1_kangaroo_budget, kangaroo_ops, phase3_q_from_r1
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.wrapped_export import (
+    build_fused_ranked_slots,
     build_minimal_slots,
     build_wrapped_slots,
     manifest_summary,
@@ -29,7 +31,11 @@ from kangaroo_solver.wrapped_export import (
 
 def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
     if tier == "minimal":
-        return build_minimal_slots(135)
+        return build_minimal_slots(135, fused_first=True)
+    if tier == "lattice":
+        return build_fused_ranked_slots(
+            135, max_slots=max_slots, max_delta2_per_job=max_delta2,
+        )
     pct = tier_r2_pct(tier)  # type: ignore[arg-type]
     return build_wrapped_slots(
         135,
@@ -37,13 +43,14 @@ def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
         delta2_mode="strategic",
         max_delta2_per_job=max_delta2,
         max_slots=max_slots,
+        include_trailing=False,
     )
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--tier", default="focus", choices=("minimal", "focus", "quick", "normal", "wide"))
-    ap.add_argument("--max-slots", type=int, default=None, help="Cap slots (default: 1 minimal, 96 focus)")
+    ap.add_argument("--tier", default="focus", choices=("minimal", "focus", "lattice", "quick", "normal", "wide"))
+    ap.add_argument("--max-slots", type=int, default=None, help="Cap slots (default: 1 minimal, 96 focus/lattice)")
     ap.add_argument("--max-delta2", type=int, default=16, help="Strategic Δ2 hints per (R2,C2)")
     ap.add_argument("--gpus", type=int, default=4)
     ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
