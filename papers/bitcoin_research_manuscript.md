@@ -15,7 +15,7 @@
 
 This report documents an integrated research pipeline for recovering secp256k1 private keys associated with Bitcoin puzzle challenges and the Block 1 / Aranyn elliptic-curve discrete logarithm problem (ECDLP). The work combines: (1) a Pollard kangaroo distinguished-point pipeline over a binary artifact that opens with the ASCII prompt "any relation?"; (2) C-Theory, a five-level hierarchical cubic decomposition validated on 82 solved puzzle keys; (3) on-chain open-source intelligence spanning genesis through early coinbase consolidation; (4) ECDLP reduction and GLV analysis; and (5) complementary quantum threat modeling via classical Shor simulation.
 
-Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_1\) holds exactly on all 82 solved keys (\(N=1..130\)), that \(S_3 = \lfloor 2^{(N-1)/27} \rfloor\) is exact on 81/82 keys, and that FUSED \(R_2\) prediction achieves mean absolute error 2.56% with only 53.5% of leave-one-out tests landing within ±1%. For puzzle #135 — the primary pubkey-known target holding ~13.5 BTC — classical Pollard kangaroo requires ~\(2^{67.5}\) group operations, while the C-Theory pipeline reduces per-slot Phase 3 work to ~\(2^{47}\) operations (direct D1 kangaroo) after trial-and-error corrected an earlier, overly optimistic wrapped-CT estimate of ~\(2^{28.9}\). A binary distinguished-point artifact yields 11 x-coordinates, 4 with distance metadata, and 138 trailing bits (`0x677c41c59a37363851bba21a2db1a8eb95`) that fall inside the #135 range but are not the key. On-chain analysis of 29 spent early coinbase wallets harvested 51 signatures with zero nonce reuse and zero link to Block 1. Thirty-five distinct theories were tested; roughly one-third confirmed structural laws, one-third yielded weak heuristics, and one-third were explicitly falsified with logged zero-hit scans. All results are reproducible from the open-source repository.
+Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_1\) holds exactly on all 82 solved keys (\(N=1..130\)), that \(S_3 = \lfloor 2^{(N-1)/27} \rfloor\) is exact on 81/82 keys, and that FUSED \(R_2\) prediction achieves mean absolute error 2.56% with only 53.5% of leave-one-out tests landing within ±1%. Anchor tower levels 6–8 (\(S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor\)) are exact on 82/82 solved keys but add no search freedom at \(N=135\) (all collapse to 1). For puzzle #135 — the primary pubkey-known target holding ~13.5 BTC — classical Pollard kangaroo requires ~\(2^{67.5}\) group operations, while the C-Theory pipeline reduces per-slot Phase 3 work to ~\(2^{47}\) operations (direct D1 kangaroo) after trial-and-error corrected an earlier, overly optimistic wrapped-CT estimate of ~\(2^{28.9}\). **Search narrowing** further shrinks the active space: a two-phase \(R_2\) lattice filter cuts 2,429 feasible values to 1,195 (51%) with LOO 6/12 at \(N \geq 75\); a calibrated high-\(N\) \(D_1/R_1^2\) band from puzzles #105–#130 narrows each D1 window by **54%** (LOO 4/6 phase-1, 6/6 with two-phase complement). A binary distinguished-point artifact yields 11 x-coordinates, 4 with distance metadata, and 138 trailing bits (`0x677c41c59a37363851bba21a2db1a8eb95`) that fall inside the #135 range but are not the key. On-chain analysis of 29 spent early coinbase wallets harvested 51 signatures with zero nonce reuse and zero link to Block 1. Thirty-five distinct theories were tested; roughly one-third confirmed structural laws, one-third yielded weak heuristics, and one-third were explicitly falsified with logged zero-hit scans. All results are reproducible from the open-source repository.
 
 **Keywords:** Bitcoin puzzle, Pollard kangaroo, ECDLP, secp256k1, distinguished points, C-Theory, Aranyn, Block 1 coinbase
 
@@ -493,14 +493,14 @@ Two modes exist:
 - `puzzle_bounded_d1` never narrows below full \([0, R_1^2)\) for \(N \geq 67\)
 - Live wrapped kangaroo: **0/27 passed**
 
-For #135, **honest Phase 3 is direct D1 kangaroo at ~\(2^{47}\)/slot** (`vultr/GPU_PLAYBOOK.md`).
+For #135, **honest Phase 3 is direct D1 kangaroo at ~\(2^{47}\)/slot** (`vultr/GPU_PLAYBOOK.md`). Optional **D1 narrowing** via calibrated `D_1/R_1^2` band (§4.13) reduces interval width by ~54% per slot at ~\(2^{45.3}\) ops when the band is correct.
 
 ```
-Algorithm Phase3_D1_Kangaroo(R1, C1, Q_target):
+Algorithm Phase3_D1_Kangaroo(R1, C1, Q_target, d1_lo=0, d1_hi=R1²-1):
   base ← R1³ + C1·R1²
   return PollardKangaroo(
     Q = Q_target - base·G,
-  range = [0, R1²),
+    range = [d1_lo, d1_hi],
   )
 ```
 
@@ -521,9 +521,9 @@ Full decomposition tables live in [Appendix I](#appendix-i-worked-examples-full-
 | Puzzle | Status | Key facts |
 |--------|--------|-----------|
 | **#130** | Solved | R₂=21,782; FUSED error −0.31%; D1 self-test **PASSED**; ~2^44.3 ops full D1 |
-| **#135** | **Unsolved** | TRAILING R₂=32,003 (+2.1% vs FUSED); D1 ~2^47/slot; pubkey known |
+| **#135** | **Unsolved** | FUSED R₂=31,342 (rank #1); TRAILING R₂=32,003 at FUSED rank ~1,324 (+2.1%); D1 ~2^47/slot (or ~2^45.3 narrowed); pubkey known |
 
-**#135 cost snapshot:** classical kangaroo ~2^67.5; honest C-Theory D1/slot ~2^47 ([§4.16](#416-quantified-c-theory-advantage-vs-pure-kangaroo)). Wrapped CT ~2^28.9 is **superseded** (0/6 at N≥105).
+**#135 cost snapshot:** classical kangaroo ~2^67.5; honest C-Theory D1/slot ~2^47 ([§4.16](#416-quantified-c-theory-advantage-vs-pure-kangaroo)); **narrow** tier (96 slots, `two_phase` R₂ + optional `high_n_minmax` D1) ~$1k raw. Wrapped CT ~2^28.9 is **superseded** (0/6 at N≥105).
 
 ### 4.8 Derivation Sketch: Why Cubic Levels Nest
 
@@ -609,7 +609,56 @@ Given puzzle range \([k_{\text{lo}}, k_{\text{hi}}]\) for #135:
 
 Binary search finds the minimal and maximal \(R_1\) satisfying feasibility. For each \((R_2, C_2)\), \(\Delta_2 = R_1 - (R_2^3 + C_2 R_2^2)\) must lie in \([0, R_2^2)\).
 
-**Strategic \(\Delta_2\) hints:** `research.py` orders hints from backtest — TRAILING \(\Delta_2 = 55{,}703{,}163\) for \(R_2 = 32{,}003\) is tried first in focus tier. Full TRAILING chain table: [Appendix I.2](#i2-puzzle-135-trailing-chain-unsolved).
+**Strategic \(\Delta_2\) hints:** `research.py` orders hints from backtest — FUSED-nearest \(R_2\) and neighbor \(\Delta_2/R_2^2\) ratios for \(N \geq 105\). TRAILING \(\Delta_2 = 55{,}703{,}163\) for \(R_2 = 32{,}003\) is a Tier II metadata bet, not search priority #1 (FUSED distance ranking: `export_p135_r2_ranked.py`). Full TRAILING chain table: [Appendix I.2](#i2-puzzle-135-trailing-chain-unsolved).
+
+### 4.13 Search-Space Narrowing (R₂ and D₁)
+
+Beyond reordering candidates, Tier I constraints can **shrink** the active search space at puzzle #135. Implementation: `kangaroo_solver/research.py` (R₂), `kangaroo_solver/d1_narrowing.py` (D₁). Audit scripts: `analyze_search_narrowing.py`, `analyze_d1_narrowing.py`.
+
+#### 4.13.1 R₂ lattice narrowing
+
+With \(S_3 = 31\) fixed, **2,429** puzzle-feasible \(R_2\) values exist in \([30{,}339, 32{,}767]\). Rank by FUSED distance, not TRAILING-first.
+
+| Preset | Rule | R₂ count | Reduction | LOO (N≥75, 12 keys) |
+|--------|------|----------|-----------|---------------------|
+| `full` | none | 2,429 | 0% | 12/12 |
+| `gamma3_seq` | \(\gamma_3 \in \{1,2\}\), drop \(\gamma_3=3\) | 1,922 | 21% | 9/12 |
+| `fused_1pct` | FUSED ±1% | 626 | 74% | 4/12 |
+| **`two_phase`** | \(\gamma_3=1 \cap\) FUSED±1% then \(\gamma_3=2 \cap\) FUSED±3% \ phase1 | **1,195** | **51%** | **6/12** |
+
+**Default GPU narrow tier:** `two_phase` → 96 export slots with \(C_1=2\) (`build_narrow_slots`). TRAILING \(R_2=32{,}003\) remains in phase 2 but at rank ~627–1,324, not rank #1.
+
+#### 4.13.2 D₁ window narrowing
+
+At \(N \geq 105\), these paths **do not** narrow D₁:
+
+| Method | Result at N≥105 |
+|--------|----------------|
+| `puzzle_bounded_d1` | 0/6 keys narrowed (puzzle range too wide vs \(R_1^3\)) |
+| Wrapped CT \(W=7\) | 0/6 coverage; min \(W > 1.5\)M by #130 |
+| Remainder \(R_0/\varepsilon\) sub-kangaroo | \(\varepsilon/R_0^2\) variance ≈ \(D_1/R_1^2\) |
+| GLV split on \(D_1\) | Degenerate when \(D_1 \ll n\) |
+| Blind \(D_1/R_1^2\) ratio from all solved keys | Unstable (0.02–1.0); **falsified** as universal heuristic |
+
+**Validated narrowing (Tier II heuristic):** calibrate \(D_1/R_1^2\) from solved neighbors **#105–#130**:
+
+\[
+D_1 \in \bigl[\lfloor 0.3167 \cdot R_1^2 \rfloor,\; \lfloor 0.7744 \cdot R_1^2 \rfloor\bigr]
+\]
+
+| Preset | Width reduction | Ops/slot (example \(R_1\)) | LOO (#105–130) |
+|--------|-----------------|----------------------------|----------------|
+| `full` | 0% | ~\(2^{45.8}\) | 6/6 |
+| **`high_n_minmax`** | **54%** | ~\(2^{45.3}\) | **4/6** phase-1 |
+| **`two_phase_high_n`** | 54% + complement | ~\(1.72\times\) full if both run | **6/6** union |
+
+Export: `export_ctheory_gpu_d1.py --d1-preset high_n_minmax` or `--d1-preset two_phase_high_n --d1-phase {1,2}`.
+
+**Honest caveat:** #135's true \(D_1/R_1^2\) is unknown; the band is empirical from six high-\(N\) solved keys. Use `two_phase_high_n` when guaranteed coverage on the calibration tier is required.
+
+#### 4.13.3 Anchor tower (levels 6–8)
+
+\(S_6, S_7, S_8 = \lfloor 2^{(N-1)/3^\ell} \rfloor\) are **exact on 82/82** solved keys (`verify_anchor_tower`). At #135: \(S_3=31, S_4=3, S_5..S_8=1\) — levels 6–8 add **zero** search freedom. Level 9 (\(3^9=19{,}683\)) awaits a newly solved puzzle for validation.
 
 ### 4.15 Complete Leave-One-Out Tier Analysis (43 Puzzles)
 
@@ -736,7 +785,7 @@ Let \(p_{\text{hit}}\) denote the probability that the true \((R_2, C_2, \Delta_
 
 | Strategy | Slots \(S\) | \(p_{\text{hit}}\) (backtest prior) | \(\mathbb{E}[\text{work}]\) bits | vs. classical |
 |----------|------------|-------------------------------------|----------------------------------|---------------|
-| Minimal (TRAILING prime only) | 1 | 0.21 (focus-anchor rate) | ~49.5 | **~380,000× faster** |
+| Minimal (FUSED rank #1, 1 slot) | 1 | ~0.15–0.21 (FUSED / focus-anchor prior) | ~49.5 | **~380,000× faster** |
 | Focus tier | 99 | 0.67 (±3% R₂ window) | ~54.5 | **~14,000× faster** |
 | Normal ±3% (× C₁/C₂ combos) | ~891 | 0.67 | ~57.6 | **~1,900× faster** |
 | Classical kangaroo | 1 | 1.0 (no decomposition) | ~68.6 | 1× |
@@ -745,7 +794,7 @@ Let \(p_{\text{hit}}\) denote the probability that the true \((R_2, C_2, \Delta_
 
 #### 4.16.3 Ordered Search and Early-Hit Probability
 
-Slot ordering matters. Prioritizing TRAILING \(R_2 = 32{,}003\) first collapses expected work to a single ~$44 GPU run when the metadata anchor is correct:
+Slot ordering matters. **FUSED-nearest** \(R_2 \approx 31{,}341\) is rank #1 in the feasible lattice; TRAILING \(R_2 = 32{,}003\) is rank ~1,324 (+2.1% from FUSED) — a Tier II metadata bet, not the default minimal export. Expected work for one minimal slot:
 
 \[
 P(\text{success in first slot}) = P(R_2 \in \text{window}) \cdot P(\Delta_2, C_1, C_2 \text{ correct} \mid R_2)
@@ -842,8 +891,21 @@ Miss is expected for 3 slots at ~\(2^{47}\) each on CPU with 200k-step cap.
 #### Export and run
 
 ```bash
-python3 export_ctheory_gpu_d1.py --tier minimal   # ~$44
+# Minimal: FUSED-nearest R₂ (rank #1), optional narrowed D₁
+python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+
+# Narrow: 96 slots, two_phase R₂ + C₁=2
+python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
+
 bash vultr/run_gpu_d1_batch.sh
+```
+
+Audit narrowing before export:
+
+```bash
+python3 analyze_search_narrowing.py    # R₂ ladder + LOO
+python3 analyze_d1_narrowing.py        # D₁ falsification + ratio band
+python3 backtest_deeper_decomposition.py
 ```
 
 #### Honest GPU costing (`vultr/GPU_PLAYBOOK.md`)
@@ -861,18 +923,22 @@ bash vultr/run_gpu_d1_batch.sh
 
 | Tier | Slots | Wall time (conservative) | Cost (at $0.69/GPU-hr) |
 |------|-------|--------------------------|-------------------------|
-| minimal (TRAILING prime) | 1 | ~16 hr | ~$44 |
+| minimal (FUSED rank #1) | 1 | ~16 hr | ~$44 |
+| **narrow** (`two_phase` R₂, \(C_1=2\), optional narrowed D₁) | 96 | ~16 hr | ~$1k |
 | focus (96 strategic Δ₂) | 96 | ~16 days | ~$1,063 |
+| lattice (2,429 R₂ ranked) | cap | weeks | $5k+ |
 | normal (±3% \(R_2\)) | 500+ | weeks | $5k+ |
 
 CPU parallel hunt is **smoke test only** — 500M-step cap covers <0.001% of one D1 slot at ~\(2^{47}\).
 
 #### Search priority within #135
 
-1. TRAILING \(R_2 = 32{,}003\), \(C_2 = 0\), \(\Delta_2 = 55{,}703{,}163\)
-2. FUSED center 31,342, ±3%
-3. \(\gamma_3\) bands at \(S_3 = 31\)
-4. Classical full-range kangaroo fallback (`output/puzzle135_kangaroo.txt`)
+1. **FUSED-nearest** \(R_2\) (rank #1 ≈ 31,341), \(C_1=2\), strategic \(\Delta_2\) hints
+2. **`narrow` tier:** `two_phase` R₂ preset (1,195 values → 96 GPU slots)
+3. Optional **`high_n_minmax`** D₁ band (~54% narrower interval; LOO 4/6 on #105–130)
+4. TRAILING \(R_2 = 32{,}003\) — Tier II metadata bet (FUSED rank ~1,324, not priority #1)
+5. Full ranked lattice (`export_p135_r2_ranked.py`) only if narrow tier misses
+6. Classical full-range kangaroo fallback (`output/puzzle135_kangaroo.txt`)
 
 **Status: UNSOLVED.**
 
@@ -1785,7 +1851,7 @@ The trial-and-error log (§15) documents 35+ hypotheses across six categories. R
 | Heuristic (Tier II) | ~12 | TRAILING windows, FUSED R₂, relay narrative |
 | Falsified (Tier III) | ~11 | Ratio heuristics, LOW71±24b, orbit candidates, spent-block encoding |
 
-The program's value lies not only in positive structural discoveries but in **systematic elimination** of plausible-sounding dead ends—preventing wasted GPU cycles on disproved approaches (wrapped CT at N≥105, D1/R1² ratios, orbit score 9).
+The program's value lies not only in positive structural discoveries but in **systematic elimination** of plausible-sounding dead ends—preventing wasted GPU cycles on disproved approaches (wrapped CT at N≥105, blind universal D1/R₁² ratios, orbit score 9)—while documenting **calibrated** narrowing heuristics (R₂ `two_phase`, D₁ `high_n_minmax`) with explicit LOO caveats.
 
 ---
 
@@ -1794,11 +1860,12 @@ The program's value lies not only in positive structural discoveries but in **sy
 ### 14.1 Conclusions
 
 1. Integrated pipeline from DP dumps through C-Theory to GPU export is operational and reproducible.
-2. C-Theory cubic hierarchy is structurally exact on 82 solved keys; FUSED \(R_2\) is a useful but imperfect predictor.
-3. Puzzle #135 is the highest-value practical target with pubkey exposure and metadata convergence.
-4. Puzzle #71 and Block 1 trailing-window CPU hunts have **missed** at tested scales.
-5. No non-search cryptographic attack applies to Aranyn with current evidence.
-6. Thirty-five theories tested; trial-and-error corrected major pipeline bugs and cost estimates.
+2. C-Theory cubic hierarchy is structurally exact on 82 solved keys; anchor tower S₃–S₈ exact; FUSED \(R_2\) is a useful but imperfect predictor.
+3. **Search narrowing** cuts the #135 active space: R₂ `two_phase` (51%), D₁ `high_n_minmax` (54% width per slot, Tier II).
+4. Puzzle #135 is the highest-value practical target with pubkey exposure; FUSED-first search order supersedes TRAILING-first.
+5. Puzzle #71 and Block 1 trailing-window CPU hunts have **missed** at tested scales.
+6. No non-search cryptographic attack applies to Aranyn with current evidence.
+7. Thirty-five theories tested; trial-and-error corrected major pipeline bugs and cost estimates.
 
 ### 14.2 Future Work
 
@@ -1806,13 +1873,16 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 | Priority | Action | Est. cost | Artifact |
 |----------|--------|-----------|----------|
-| 1 | Run minimal TRAILING D1 slot on 4× RTX 4090 | ~$44 / ~16 hr | `export_ctheory_gpu_d1.py --tier minimal` |
-| 2 | Merge 11 binary DPs against GPU workfiles | free | `solve.py` collision check |
-| 3 | Log GPU run to `output/` for audit trail | — | stdout + workfile hash |
+| 1 | Run minimal **FUSED-nearest** slot + `high_n_minmax` D₁ | ~$44 / ~16 hr | `export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax` |
+| 2 | Run **narrow** 96-slot sweep (`two_phase` R₂) | ~$1k | `export_ctheory_gpu_d1.py --tier narrow` |
+| 3 | Phase-2 D₁ complement if phase-1 misses | ~1.7× phase-1 | `--d1-preset two_phase_high_n --d1-phase 2` |
+| 4 | Merge 11 binary DPs against GPU workfiles | free | `solve.py` collision check |
+| 5 | Log GPU run to `output/` for audit trail | — | stdout + workfile hash |
 
 **Medium-term (code + research):**
 
-- **Deeper hierarchy:** levels 6–8 anchors \(S_\ell=\lfloor2^{(N-1)/3^\ell}\rfloor\) are **exact on 82/82** solved keys (`verify_anchor_tower`); level 9+ untested until new keys solve. Remainder sub-decomposition on D1/Δ2 does not narrow search vs full \(R_1^2\). **TRAILING_138 is Tier II** — valid decomposition of the metadata integer, not verified as \(k_{135}\).
+- **Search narrowing:** R₂ `two_phase` (51% cut, LOO 6/12) and D₁ `high_n_minmax` (54% width cut, LOO 4/6) documented in §4.13; widen to full lattice only on GPU miss
+- **Deeper hierarchy:** levels 6–8 anchors exact on 82/82; level 9+ untested until new keys solve. **TRAILING_138 is Tier II** — not verified as \(k_{135}\)
 - GLV 2D kangaroo implementation and RCKangaroo export ([§6.5](#65-glv-endomorphism-analysis))
 - Extend early-coinbase UTXO tree walk (blocks 500–2000)
 - Publish standalone C-Theory derivation note
@@ -1861,7 +1931,9 @@ Hypothesis → Script implementation → Run against data → Log to output/
 |------------|------|------|--------|
 | Cubic identity exact | 82-key backtest | I | **Confirmed** 82/82 |
 | FUSED R2 ±1% sufficient | LOO | III | **Falsified** (53.5%) |
-| Ratio D1/R1² narrows Phase 3 | Distribution | III | **Falsified** |
+| Ratio D1/R1² narrows Phase 3 (blind universal) | Distribution | III | **Falsified** |
+| High-N calibrated D1/R1² band (#105–130) | `analyze_d1_narrowing.py` LOO | II | **54% cut; 4/6 phase-1** |
+| R₂ two_phase lattice narrow | `analyze_search_narrowing.py` LOO | II | **51% cut; 6/12** |
 | Wrapped CT at N≥130 | Phase-3 backtest | III | **Falsified** |
 | Hunt v1 per-Δ2 Phase 3 | CPU run | III | **Broken** → fixed v2 |
 | D1 self-test on #130 | `--self-test` | I | **Passed** |
@@ -2063,9 +2135,17 @@ python3 solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt
 # C-Theory
 python3 run_ctheory.py --tier focus
 python3 backtest_ctheory.py
+python3 backtest_deeper_decomposition.py
+python3 analyze_search_narrowing.py
+python3 analyze_d1_narrowing.py
+python3 export_p135_r2_ranked.py
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 diagnose_ctheory135.py
 python3 validate_ctheory_confidence.py
+
+# GPU export (#135)
+python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
 
 # ECDLP reduction
 python3 ecdlp_reduction_research.py report
@@ -2095,7 +2175,9 @@ python3 -m pytest tests/test_ctheory_phase_solver.py tests/test_shor_analysis.py
 | TRAILING | 138-bit post-x metadata: `0x677c41c59a37363851bba21a2db1a8eb95` |
 | LOW71 | Lower 71 bits of TRAILING |
 | Wrapped CT | Phase 3 kangaroo on reduced span cluster (\(N < 130\)) |
-| D1 kangaroo | Direct Pollard kangaroo on \([0, R_1^2)\) |
+| D1 kangaroo | Direct Pollard kangaroo on \([0, R_1^2)\) or narrowed sub-interval |
+| `high_n_minmax` | D₁ preset: calibrated \(D_1/R_1^2\) band from #105–#130 |
+| `two_phase` | R₂ narrowing preset: γ₃ bands ∩ FUSED windows (1,195 values) |
 | Aranyn | Block 1 ECDLP puzzle with manual nonce \(k = w\) |
 | Tier I/II/III | Proven / heuristic / falsified evidence classification |
 
@@ -2110,6 +2192,9 @@ python3 -m pytest tests/test_ctheory_phase_solver.py tests/test_shor_analysis.py
 | `output/ctheory_puzzle71.md` | #71 negative result |
 | `output/CTHEORY_SNAPSHOT.md` | Frozen baseline 2026-07-05 |
 | `output/phase3_space_backtest.md` | Wrapped vs D1 analysis |
+| `output/deeper_decomposition_backtest.md` | Anchor tower + remainder recursion |
+| `output/search_narrowing_ladder.md` | R₂ narrowing presets + LOO |
+| `output/d1_narrowing_audit.md` | D₁ narrowing audit + falsifications |
 | `output/any_relation_report.md` | Binary decode |
 | `output/chain_relationship_map.md` | Genesis-forward graph |
 | `output/early_coinbase_sig_harvest.md` | 51-signature harvest |
@@ -2133,7 +2218,9 @@ See Section 15 and the following consolidated table (35 theories):
 | 2 | S₃ anchor formula | **Confirmed** 81/82 |
 | 3 | C₁,C₂ ∈ {0,1,2} for N≥67 | **Confirmed** |
 | 4 | FUSED R₂ ±1% | **Partial** 53.5% |
-| 5 | D₁/R₁² ratio heuristic | **Falsified** |
+| 5 | D₁/R₁² ratio heuristic (blind) | **Falsified** |
+| 5b | High-N D₁/R₁² calibrated band | **Heuristic** 54% cut, LOO 4/6 |
+| 5c | R₂ two_phase narrow | **Heuristic** 51% cut, LOO 6/12 |
 | 6 | Δ₂/R₂² ratio heuristic | **Falsified** |
 | 7 | Wrapped CT at N≥105 | **Falsified** |
 | 8 | puzzle_bounded_d1 narrows | **Falsified** N≥67 |
@@ -2176,7 +2263,8 @@ See Section 15 and the following consolidated table (35 theories):
 | C-Theory Phase 2 | #135 | ~59M | ~$0 | trivial |
 | Wrapped CT (superseded) | #135 | \(2^{28.9}\)/slot | n/a | **superseded** |
 | D1 kangaroo (honest) | #135 | \(2^{47}\)/slot | ~$44/slot (minimal) | **active** |
-| C-Theory focus tier | #135 | 96 slots × \(2^{47}\) | ~$1,063 | planned |
+| D1 `high_n_minmax` (narrowed) | #135 | ~\(2^{45.3}\)/slot | ~$30/slot if band hits | **Tier II** |
+| C-Theory narrow tier | #135 | 96 slots × \(2^{47}\) | ~$1k | **active** |
 | Trailing-66 window | Block1 | \(1.79 \times 10^{10}\) | ~$2–8 (3050) | **CPU miss** |
 | Trailing±40b | Block1 | \(2.18 \times 10^6\) | trivial | **CPU miss** |
 | LOW71±24b | #71 | \(2^{24}\) addr checks | ~$0 | **miss** |
@@ -2310,7 +2398,10 @@ True R2 in FUSED ±4%: 8/11 (72.7%). Wrapped CT possible: only 2/11 (N=67, 70).
 | `kangaroo_solver/block1.py` | Aranyn constants |
 | `kangaroo_solver/dp_parser.py` | Binary DP parse |
 | `kangaroo_solver/export.py` | GPU config export |
-| `kangaroo_solver/research.py` | Hunt priorities |
+| `kangaroo_solver/research.py` | Hunt priorities, R₂ narrowing presets |
+| `kangaroo_solver/d1_narrowing.py` | D₁ interval presets + LOO |
+| `analyze_search_narrowing.py` | R₂ narrowing audit |
+| `analyze_d1_narrowing.py` | D₁ narrowing audit |
 | `run_ctheory.py` | Tiered orchestration |
 | `export_ctheory_gpu_d1.py` | GPU D1 export (#135) |
 | `hunt_ctheory_puzzle135.py` | CPU hunt (v2) |
