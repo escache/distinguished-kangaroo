@@ -17,10 +17,13 @@ from .phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
 from .puzzle_db import get_puzzle
 from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
+    NARROW_PRESETS,
+    SearchNarrowing,
     build_research_jobs,
     c1_search_order,
     c2_search_order,
     fused_ranked_r2_jobs,
+    narrowed_r2_jobs,
     phase2_stride,
     strategic_delta2_hints,
     trailing_decomp,
@@ -28,12 +31,13 @@ from .research import (
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
-ExportTier = Literal["minimal", "focus", "lattice", "quick", "normal", "wide"]
+ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
 
 
 def tier_r2_pct(tier: ExportTier) -> float:
     return {
         "minimal": 0.0,
+        "narrow": 0.0,
         "focus": 0.0,
         "lattice": 0.0,
         "quick": 0.01,
@@ -104,26 +108,34 @@ def build_fused_ranked_slots(
     max_r2: int | None = None,
     window: int = 7,
     max_delta2_per_job: int | None = None,
+    narrowing: SearchNarrowing | None = None,
+    c2_values: tuple[int, ...] | None = None,
+    c1_values: tuple[int, ...] | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Slots ordered by FUSED distance over the full feasible R2 lattice (Tier I).
+    Slots ordered by FUSED distance over feasible R2 lattice (Tier I).
 
-    For #135: 2,429 feasible R2 values; each expands to C2 × Δ2-hints × C1 slots.
-    Use max_slots to cap export (e.g. 96 for ~$1k batch).
+    narrowing: optional filters to shrink R2 set before ranking.
+    c2_values / c1_values: further shrink Phase-2/3 expansion per R2.
     """
     target = get_puzzle(n)
     if not target or not target.public_key:
         raise SystemExit(f"puzzle #{n} missing pubkey")
     lo, hi = target.range_min, target.range_max
     pub = target.public_key
-    c1_order = c1_search_order(n)
-    c2_order = c2_search_order(n)
+    c1_order = c1_values or c1_search_order(n)
+    c2_order = c2_values or c2_search_order(n)
     cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
+
+    if narrowing is not None:
+        r2_jobs = narrowed_r2_jobs(n, narrowing, max_r2=max_r2)
+    else:
+        r2_jobs = fused_ranked_r2_jobs(n, max_r2=max_r2)
 
     raw: list[tuple[int, dict[str, Any]]] = []
     seen: set[tuple[int, int, int, int]] = set()
 
-    for rank_prio, r2, label in fused_ranked_r2_jobs(n, max_r2=max_r2):
+    for rank_prio, r2, label in r2_jobs:
         for c2_i, c2 in enumerate(c2_order):
             hints = strategic_delta2_hints(r2, c2, lo, hi, n)
             for hint_i, (delta2, r1) in enumerate(
@@ -157,6 +169,32 @@ def build_fused_ranked_slots(
     for i, s in enumerate(slots):
         s["id"] = i
     return slots
+
+
+def build_narrow_slots(
+    n: int,
+    *,
+    preset: str = "fused_1pct",
+    max_slots: int | None = 96,
+    window: int = 7,
+) -> list[dict[str, Any]]:
+    """
+    Tier I narrowed search: FUSED window + γ3 exclusions + tight C2/Δ2.
+
+    Default preset fused_1pct: 2429 → 626 R2 (74% reduction), C2=0, 1 Δ2 hint.
+    """
+    narrowing = NARROW_PRESETS.get(preset)
+    if narrowing is None:
+        raise ValueError(f"unknown narrow preset {preset!r}; choose from {list(NARROW_PRESETS)}")
+    return build_fused_ranked_slots(
+        n,
+        max_slots=max_slots,
+        window=window,
+        narrowing=narrowing,
+        max_delta2_per_job=1,
+        c2_values=(0,),
+        c1_values=c1_search_order(n),
+    )
 
 
 def build_minimal_slots(n: int, *, window: int = 7, fused_first: bool = True) -> list[dict[str, Any]]:

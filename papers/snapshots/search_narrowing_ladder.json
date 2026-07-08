@@ -1,0 +1,54 @@
+{
+  "ladder": [
+    {
+      "preset": "full",
+      "label": "full lattice",
+      "r2_count": 2429,
+      "reduction_pct": 0.0,
+      "filters": "none"
+    },
+    {
+      "preset": "drop_g3_3",
+      "label": "exclude \u03b33=3 band",
+      "r2_count": 2335,
+      "reduction_pct": 3.9,
+      "filters": "exclude \u03b33\u2208(3,)"
+    },
+    {
+      "preset": "gamma3_seq",
+      "label": "\u03b33\u2208{1,2} sequence bands",
+      "r2_count": 1922,
+      "reduction_pct": 20.9,
+      "filters": "\u03b33\u2208(1, 2), exclude \u03b33\u2208(3,)"
+    },
+    {
+      "preset": "fused_3pct",
+      "label": "FUSED\u00b13%",
+      "r2_count": 1880,
+      "reduction_pct": 22.6,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b13%"
+    },
+    {
+      "preset": "fused_1pct",
+      "label": "FUSED\u00b11% (LOO quick window)",
+      "r2_count": 626,
+      "reduction_pct": 74.2,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b11%"
+    },
+    {
+      "preset": "gamma3_1",
+      "label": "\u03b33=1 band only (FUSED lives here)",
+      "r2_count": 961,
+      "reduction_pct": 60.4,
+      "filters": "\u03b33\u2208(1,), exclude \u03b33\u2208(3,)"
+    }
+  ],
+  "narrow_96_slots": {
+    "preset": "fused_1pct",
+    "r2_count": 626,
+    "max_slots": 96,
+    "exported_slots": 96,
+    "cost_usd": 982.0,
+    "wall_hours": 355.8
+  }
+}

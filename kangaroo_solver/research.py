@@ -7,6 +7,7 @@ Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from decimal import Decimal, getcontext
 
 from .ctheory import (
@@ -526,3 +527,130 @@ def fused_ranked_r2_jobs(n: int, *, max_r2: int | None = None) -> list[tuple[int
     if max_r2 is not None:
         rows = rows[:max_r2]
     return [(int(r["rank"]) - 1, int(r["r2"]), f"fused_rank_{r['rank']}") for r in rows]
+
+
+@dataclass(frozen=True)
+class SearchNarrowing:
+    """
+    Tier I filters that shrink the feasible R2 lattice (not reorder only).
+
+    All filters are optional; unset fields impose no constraint.
+    """
+
+    fused_pct: float | None = None  # LOO-backed FUSED window (e.g. 0.01 = ±1%)
+    gamma3_allow: tuple[int, ...] | None = None  # e.g. (1, 2) from sequence
+    gamma3_exclude: tuple[int, ...] = (3,)  # g3=3 has 0 overlap with FUSED ±3%
+    label: str = "custom"
+
+    def describe(self) -> str:
+        parts: list[str] = []
+        if self.gamma3_allow:
+            parts.append(f"γ3∈{self.gamma3_allow}")
+        if self.gamma3_exclude:
+            parts.append(f"exclude γ3∈{self.gamma3_exclude}")
+        if self.fused_pct is not None:
+            parts.append(f"FUSED±{self.fused_pct * 100:.0f}%")
+        return ", ".join(parts) if parts else "none"
+
+
+# Presets validated in analyze_search_narrowing / backtest snapshots.
+NARROW_PRESETS: dict[str, SearchNarrowing] = {
+    "full": SearchNarrowing(gamma3_exclude=(), label="full lattice"),
+    "drop_g3_3": SearchNarrowing(gamma3_exclude=(3,), label="exclude γ3=3 band"),
+    "gamma3_seq": SearchNarrowing(
+        gamma3_allow=(1, 2),
+        label="γ3∈{1,2} sequence bands",
+    ),
+    "fused_3pct": SearchNarrowing(fused_pct=0.03, gamma3_exclude=(3,), label="FUSED±3%"),
+    "fused_1pct": SearchNarrowing(
+        fused_pct=0.01,
+        gamma3_exclude=(3,),
+        label="FUSED±1% (LOO quick window)",
+    ),
+    "gamma3_1": SearchNarrowing(
+        gamma3_allow=(1,),
+        label="γ3=1 band only (FUSED lives here)",
+    ),
+}
+
+
+def apply_r2_narrowing(
+    r2_values: tuple[int, ...] | list[int],
+    n: int,
+    narrowing: SearchNarrowing,
+) -> tuple[int, ...]:
+    """Filter R2 candidates; returns sorted tuple."""
+    fused = fused_r2(n)
+    out: list[int] = []
+    for r2 in r2_values:
+        _, g3, _ = decompose_level3(r2)
+        if narrowing.gamma3_allow is not None and g3 not in narrowing.gamma3_allow:
+            continue
+        if narrowing.gamma3_exclude and g3 in narrowing.gamma3_exclude:
+            continue
+        if narrowing.fused_pct is not None:
+            if abs(r2 - fused) / fused > narrowing.fused_pct:
+                continue
+        out.append(r2)
+    return tuple(sorted(set(out)))
+
+
+def narrow_feasible_r2_lattice(n: int, narrowing: SearchNarrowing) -> tuple[int, ...]:
+    """Feasible lattice after Tier I narrowing filters."""
+    full = enumerate_feasible_r2_lattice(n)
+    return apply_r2_narrowing(full, n, narrowing)
+
+
+def summarize_narrowing_ladder(n: int = 135) -> list[dict[str, int | str | float]]:
+    """Report R2 counts for each preset — documents search-space shrinkage."""
+    full_n = len(enumerate_feasible_r2_lattice(n))
+    rows: list[dict[str, int | str | float]] = []
+    for key, preset in NARROW_PRESETS.items():
+        narrowed = narrow_feasible_r2_lattice(n, preset)
+        count = len(narrowed)
+        rows.append({
+            "preset": key,
+            "label": preset.label,
+            "r2_count": count,
+            "reduction_pct": round(100 * (1 - count / full_n), 1) if full_n else 0,
+            "filters": preset.describe(),
+        })
+    return rows
+
+
+def rank_narrowed_r2_by_fused(
+    n: int,
+    narrowing: SearchNarrowing,
+) -> list[dict[str, int | float]]:
+    """FUSED-ranked list after narrowing."""
+    fused = fused_r2(n)
+    ranked = sorted(
+        narrow_feasible_r2_lattice(n, narrowing),
+        key=lambda r: (abs(r - fused), r),
+    )
+    out: list[dict[str, int | float]] = []
+    for i, r2 in enumerate(ranked, start=1):
+        dist = abs(r2 - fused)
+        _, g3, _ = decompose_level3(r2)
+        out.append({
+            "rank": i,
+            "r2": r2,
+            "gamma3": g3,
+            "fused_distance": dist,
+            "fused_distance_pct": round(100 * dist / fused, 4),
+        })
+    return out
+
+
+def narrowed_r2_jobs(
+    n: int,
+    narrowing: SearchNarrowing,
+    *,
+    max_r2: int | None = None,
+) -> list[tuple[int, int, str]]:
+    """Hunt jobs from narrowed + FUSED-ranked R2."""
+    rows = rank_narrowed_r2_by_fused(n, narrowing)
+    if max_r2 is not None:
+        rows = rows[:max_r2]
+    tag = narrowing.label.replace(" ", "_")
+    return [(int(r["rank"]) - 1, int(r["r2"]), f"narrow_{tag}_{r['rank']}") for r in rows]
