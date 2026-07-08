@@ -20,7 +20,18 @@ cover D1 at this tier.
 
 ---
 
-## Honest budget math (4× RTX 4090 @ $0.69/hr, ~3×10⁹ ops/s)
+## Honest budget math (4× RTX 4090)
+
+**Assumptions (verify at deploy time — cloud pricing changes):**
+
+| Parameter | Default | Source |
+|-----------|---------|--------|
+| $/GPU/hr | **$0.69** | Vultr RTX 4090 bare metal (July 2026 catalog) |
+| Ops/s/GPU | **~3×10⁹** | RCKangaroo + coincurve, sustained |
+| Completion factor | **2.5×** | Playbook safety margin on √-law expected ops |
+| Parallel GPUs | 4 | One slot per GPU at a time |
+
+`export_ctheory_gpu_d1.py` prints **raw** wall time (no 2.5×) — e.g. ~$11 / ~4 hr minimal. This playbook uses **conservative** estimates (~$44 / ~16 hr). Check your instance's actual $/hr before spending.
 
 Assumes sequential slots across parallel GPUs (one slot per GPU at a time).
 
