@@ -49,6 +49,7 @@ Empirical results establish that the cubic identity \(k = R_1^3 + C_1 R_1^2 + D_
 - [Appendix G: Extended Trial-and-Error Narratives](#appendix-g-extended-trial-and-error-narratives)
 - [Appendix H: Recommended Figures for PDF Render](#appendix-h-recommended-figures-for-pdf-render)
 - [C-Theory Cheat Sheet](CTHEORY_CHEATSHEET.md) (standalone quick reference)
+- [Cubic Primitive Layers Research](cubic_primitive_layers.md) (derived artifacts & composition stack)
 
 ---
 
@@ -1886,6 +1887,7 @@ The program's value lies not only in positive structural discoveries but in **sy
 - GLV 2D kangaroo implementation and RCKangaroo export ([§6.5](#65-glv-endomorphism-analysis))
 - Extend early-coinbase UTXO tree walk (blocks 500–2000)
 - Publish standalone C-Theory derivation note
+- **Cubic primitive layers:** CLI index, Tier Surface Σ(\(N\)), Hunt Slot composition, Relation Bundle schema, Bounded ECDLP Certificate — see `papers/cubic_primitive_layers.md`
 - Generate figures per [Appendix H](#appendix-h-recommended-figures-for-pdf-render) for PDF render
 - Community backtesting: repo is open-source; invite independent replication of `backtest_ctheory.py` on future solved keys
 
@@ -2195,6 +2197,7 @@ python3 -m pytest tests/test_ctheory_phase_solver.py tests/test_shor_analysis.py
 | `output/deeper_decomposition_backtest.md` | Anchor tower + remainder recursion |
 | `output/search_narrowing_ladder.md` | R₂ narrowing presets + LOO |
 | `output/d1_narrowing_audit.md` | D₁ narrowing audit + falsifications |
+| `papers/cubic_primitive_layers.md` | Derived primitive layers & hunt-stack composition |
 | `output/any_relation_report.md` | Binary decode |
 | `output/chain_relationship_map.md` | Genesis-forward graph |
 | `output/early_coinbase_sig_harvest.md` | 51-signature harvest |
