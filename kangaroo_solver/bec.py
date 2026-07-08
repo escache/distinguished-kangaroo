@@ -65,6 +65,11 @@ def sigma_calibration() -> dict[str, Any]:
             "loo_collisions_min_n67": "0/16",
             "reproduce": "python3 analyze_set_bits.py",
         },
+        "cli_clustering_osint": {
+            "tier": "II",
+            "reproduce": "python3 analyze_cli_clustering.py",
+            "note": "coinbase consolidation links; CLI_fp unavailable without k",
+        },
         "popcount_narrowing": {
             "tier": "III",
             "status": "falsified",
