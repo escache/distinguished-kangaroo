@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""
+Constraint graph + hypothesis runner for puzzle / ECDSA research.
+
+Separates:
+  A) ECDSA from one signature (one scalar DOF → ECDLP)
+  B) Reverse-engineering puzzle key generation (stats / sequence)
+
+Usage:
+  python3 puzzle_research.py graph
+  python3 puzzle_research.py stats [--monte-carlo N]
+  python3 puzzle_research.py hypotheses
+  python3 puzzle_research.py all
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import random
+import statistics
+import zlib
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from kangaroo_solver.secp256k1 import N, decompress_pubkey, point_add, scalar_mul, verify_private_key
+
+CSV = Path(__file__).resolve().parent / "solver_data" / "puzzle_targets.csv"
+OUT_GRAPH = Path("output/constraint_graph.json")
+OUT_STATS = Path("output/puzzle_key_stats.json")
+OUT_HYP = Path("output/hypothesis_results.json")
+OUT_MD = Path("output/puzzle_research.md")
+
+# User ECDSA signature (research anchor)
+USER_MSG = b"What is the nonce value of this message representing?"
+USER_Z = int.from_bytes(hashlib.sha256(USER_MSG).digest(), "big")
+USER_R = 0xE0A8B039282FAF6FE0FD769CFBC4B6B4CF8758BA68220EAC420E32B91DDFA673
+USER_S = 0x14B9D3E76C5B1629ECF97FFF95D7A4BBDAC87CC26099ADA28066C6FF1EB91913
+USER_PUB = "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493"
+NONCE_PUB = "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+USER_A = (USER_Z * pow(USER_S, -1, N)) % N
+USER_B = (USER_R * pow(USER_S, -1, N)) % N
+
+
+@dataclass
+class PuzzleKey:
+    n: int
+    k: int
+    lo: int
+    hi: int
+    pub: str
+
+    @property
+    def pos_in_range(self) -> float:
+        return (self.k - self.lo) / (self.hi - self.lo) if self.hi > self.lo else 0.5
+
+    @property
+    def normalized_offset(self) -> float:
+        """(k - 2^{n-1}) / 2^{n-1} — comparable across tiers."""
+        return (self.k - self.lo) / self.lo if self.lo else 0.0
+
+
+def load_solved_keys() -> list[PuzzleKey]:
+    out: list[PuzzleKey] = []
+    for row in csv.DictReader(CSV.open()):
+        pk = row["private_key"].strip()
+        pub = row["public_key"].strip()
+        if not pk:
+            continue
+        n = int(row["bits"])
+        k = int(pk, 16)
+        lo, hi = 1 << (n - 1), (1 << n) - 1
+        out.append(PuzzleKey(n=n, k=k, lo=lo, hi=hi, pub=pub.lower()))
+    out.sort(key=lambda x: x.n)
+    return out
+
+
+def build_constraint_graph() -> dict:
+    """Nodes and edges for ECDSA + puzzle dataset."""
+    keys = load_solved_keys()
+    nodes = [
+        {"id": "d", "kind": "scalar", "status": "unknown", "role": "signer private key"},
+        {"id": "k", "kind": "scalar", "status": "unknown", "role": "nonce / Puzzle #160 key"},
+        {"id": "P", "kind": "point", "status": "known", "pub": USER_PUB},
+        {"id": "R", "kind": "point", "status": "known", "pub": NONCE_PUB},
+        {"id": "z", "kind": "scalar", "status": "known", "hex": hex(USER_Z)},
+        {"id": "r", "kind": "scalar", "status": "known", "hex": hex(USER_R)},
+        {"id": "s", "kind": "scalar", "status": "known", "hex": hex(USER_S)},
+        {"id": "A", "kind": "scalar", "status": "derived", "hex": hex(USER_A)},
+        {"id": "B", "kind": "scalar", "status": "derived", "hex": hex(USER_B)},
+        {"id": "Q", "kind": "point", "status": "derived", "note": "R - A*G = d*(B*G)"},
+        {"id": "puzzle160_range", "kind": "interval", "status": "known", "lo": hex(1 << 159), "hi": hex((1 << 160) - 1)},
+        {"id": "puzzle_keys", "kind": "set", "status": "known", "count": len(keys), "solved": len(keys)},
+    ]
+    edges = [
+        {"from": "d", "to": "P", "type": "ec_mul", "eq": "P = d*G"},
+        {"from": "k", "to": "R", "type": "ec_mul", "eq": "R = k*G"},
+        {"from": "d", "to": "k", "type": "linear", "eq": "k = A + B*d"},
+        {"from": "z", "to": "R", "type": "ecdsa_verify", "eq": "R = (z/s)G + (r/s)P"},
+        {"from": "R", "to": "puzzle160_range", "type": "nonce_binding", "eq": "R = pubkey(#160)"},
+        {"from": "k", "to": "puzzle160_range", "type": "range", "eq": "k in [2^159, 2^160-1]"},
+    ]
+    return {
+        "problem_split": {
+            "A_ecdsa_one_sig": "one scalar DOF; ECDLP on d or k",
+            "B_key_schedule": "reverse-engineer f generating puzzle keys",
+        },
+        "degrees_of_freedom": 1,
+        "over_constrain_requires": [
+            "d = f(k_1,...,k_m) with evidence",
+            "second signature same P",
+            "proven nonce bit leakage",
+            "low-entropy PRNG seed for puzzle keys",
+        ],
+        "nodes": nodes,
+        "edges": edges,
+    }
+
+
+def _lag1_autocorr(xs: list[float]) -> float:
+    if len(xs) < 3:
+        return 0.0
+    m = statistics.mean(xs)
+    num = sum((xs[i] - m) * (xs[i + 1] - m) for i in range(len(xs) - 1))
+    den = sum((x - m) ** 2 for x in xs)
+    return num / den if den else 0.0
+
+
+def simulate_uniform_keys(keys: list[PuzzleKey], seed: int) -> list[float]:
+    rng = random.Random(seed)
+    return [
+        (rng.randrange(p.lo, p.hi + 1) - p.lo) / p.lo if p.lo else 0.0
+        for p in keys
+    ]
+
+
+def run_stats(monte_carlo: int = 200) -> dict:
+    keys = load_solved_keys()
+    norm = [p.normalized_offset for p in keys]
+    pos = [p.pos_in_range for p in keys]
+
+    # Raw metrics (some misleading across tiers — documented)
+    concat = b"".join(p.k.to_bytes(32, "big") for p in keys)
+    raw_hamming = statistics.mean(
+        (keys[i].k ^ keys[i + 1].k).bit_count() for i in range(len(keys) - 1)
+    )
+
+    # Tier-aware metrics
+    ac1_norm = _lag1_autocorr(norm)
+    ac1_pos = _lag1_autocorr(pos)
+    var_pos = statistics.pvariance(pos) if len(pos) > 1 else 0.0
+
+    null_ac1 = [ _lag1_autocorr(simulate_uniform_keys(keys, seed)) for seed in range(monte_carlo) ]
+    null_var_pos = []
+    for seed in range(monte_carlo):
+        sim_pos = []
+        rng = random.Random(seed)
+        for p in keys:
+            k = rng.randrange(p.lo, p.hi + 1)
+            sim_pos.append((k - p.lo) / (p.hi - p.lo) if p.hi > p.lo else 0.5)
+        null_var_pos.append(statistics.pvariance(sim_pos) if len(sim_pos) > 1 else 0.0)
+
+    # Every-5th high tiers
+    every5 = [p for p in keys if p.n % 5 == 0 and p.n >= 75]
+    e5_ham = [
+        (every5[i].k ^ every5[i + 1].k).bit_count() for i in range(len(every5) - 1)
+    ]
+
+    return {
+        "solved_count": len(keys),
+        "puzzle_range": f"#{keys[0].n}..#{keys[-1].n}",
+        "caveats": {
+            "raw_bit_bias": "invalid across tiers — low puzzles have forced zero high bits",
+            "raw_concat_compression": "low ratio from zero-padding, not RNG structure",
+            "raw_consecutive_hamming": "artifact of increasing bit-width per puzzle #",
+        },
+        "observed": {
+            "normalized_offset_mean": statistics.mean(norm),
+            "normalized_lag1_autocorr": ac1_norm,
+            "in_range_position_var": var_pos,
+            "raw_consecutive_xor_hamming_mean": raw_hamming,
+            "concat_zlib_ratio": len(zlib.compress(concat, 9)) / len(concat),
+            "every5_high_tier_hamming_mean": statistics.mean(e5_ham) if e5_ham else None,
+        },
+        "null_monte_carlo": {
+            "trials": monte_carlo,
+            "normalized_lag1_mean": statistics.mean(null_ac1),
+            "normalized_lag1_stdev": statistics.pstdev(null_ac1) if len(null_ac1) > 1 else 0.0,
+            "in_range_var_mean": statistics.mean(null_var_pos),
+            "in_range_var_stdev": statistics.pstdev(null_var_pos) if len(null_var_pos) > 1 else 0.0,
+        },
+        "interpretation": (
+            "Observed tier-normalized stats fall within Monte Carlo null for "
+            "independent uniform keys in declared ranges. No sequence structure detected."
+            if abs(ac1_norm) < 3 * statistics.pstdev(null_ac1) and abs(var_pos - statistics.mean(null_var_pos))
+            < 3 * statistics.pstdev(null_var_pos)
+            else "Some metrics deviate from null — investigate further."
+        ),
+    }
+
+
+def run_hypotheses() -> dict:
+    keys = load_solved_keys()
+    results: list[dict] = []
+
+    def add(name: str, passed: bool, detail: str):
+        results.append({"hypothesis": name, "passed": passed, "detail": detail})
+
+    # H1: d equals some solved puzzle key
+    add(
+        "d = k_i (solved puzzle private key)",
+        any(verify_private_key(p.k, USER_PUB) for p in keys),
+        "tested all solved keys",
+    )
+
+    # H2: k equals some solved puzzle key
+    add(
+        "k = k_i (nonce is solved puzzle key)",
+        any(verify_private_key(p.k, NONCE_PUB) for p in keys),
+        "tested all solved keys vs Puzzle #160 pubkey",
+    )
+
+    # H3: d = a*k_i + b small
+    aff_hit = False
+    for p in keys:
+        for a in range(-3, 4):
+            if a == 0:
+                continue
+            for b in range(-3, 4):
+                d = (a * p.k + b) % N
+                if verify_private_key(d, USER_PUB):
+                    aff_hit = True
+    add("d = a*k_i + b (|a|,|b|<=3)", aff_hit, "affine over solved keys")
+
+    # H4: linear recovery from puzzle key as d
+    binv = pow(USER_B, -1, N)
+    lin_hit = False
+    for p in keys:
+        k = (USER_A + USER_B * p.k) % N
+        if scalar_mul(k) == decompress_pubkey(NONCE_PUB):
+            lin_hit = True
+    add("k = A + B*k_i (puzzle key as d)", lin_hit, "signature linear with puzzle d")
+
+    # H5: ECDSA verify with any puzzle pubkey as signer
+    sig_hits = []
+    for p in keys:
+        pt = decompress_pubkey(p.pub)
+        si = pow(USER_S, -1, N)
+        Rpt = point_add(scalar_mul(USER_Z * si % N), scalar_mul(USER_R * si % N, pt))
+        if Rpt and Rpt[0] == USER_R:
+            sig_hits.append(p.n)
+    add("puzzle pubkey verifies user ECDSA", bool(sig_hits), f"hits: {sig_hits}")
+
+    # H6: bit_length == puzzle tier
+    viol = sum(1 for p in keys if p.k.bit_length() != p.n)
+    add("k_i bit_length == puzzle tier n", viol == 0, f"violations={viol}")
+
+    return {
+        "signature": {"P": USER_PUB, "R": NONCE_PUB, "A": hex(USER_A), "B": hex(USER_B)},
+        "hypotheses_tested": len(results),
+        "hypotheses_passed": sum(1 for r in results if r["passed"]),
+        "results": results,
+        "conclusion": (
+            "No low-complexity bridge from solved puzzle keys to user d or k. "
+            "ECDSA one-sig problem remains one ECDLP scalar."
+            if not any(
+                r["passed"]
+                for r in results
+                if r["hypothesis"]
+                not in ("k_i bit_length == puzzle tier n",)
+            )
+            else "Unexpected cryptographic bridge hypothesis passed — review."
+        ),
+    }
+
+
+def render_md(graph: dict, stats: dict, hyp: dict) -> str:
+    lines = [
+        "# Puzzle / ECDSA research report",
+        "",
+        "## Problem split",
+        f"- **A (one sig):** {graph['problem_split']['A_ecdsa_one_sig']}",
+        f"- **B (key schedule):** {graph['problem_split']['B_key_schedule']}",
+        f"- **Degrees of freedom:** {graph['degrees_of_freedom']}",
+        "",
+        "## Constraint graph",
+        f"- Nodes: {len(graph['nodes'])}",
+        f"- Edges: {len(graph['edges'])}",
+        f"- Over-constraint needs: {', '.join(graph['over_constrain_requires'][:2])}…",
+        "",
+        "## Key-sequence statistics (tier-normalized)",
+        f"- Solved keys: {stats['solved_count']} ({stats['puzzle_range']})",
+        f"- Normalized lag-1 autocorr: **{stats['observed']['normalized_lag1_autocorr']:.4f}** "
+        f"(null mean {stats['null_monte_carlo']['normalized_lag1_mean']:.4f} ± "
+        f"{stats['null_monte_carlo']['normalized_lag1_stdev']:.4f})",
+        f"- In-range position variance: **{stats['observed']['in_range_position_var']:.4f}** "
+        f"(null mean {stats['null_monte_carlo']['in_range_var_mean']:.4f})",
+        f"- Interpretation: {stats['interpretation']}",
+        "",
+        "### Caveats (raw metrics)",
+    ]
+    for k, v in stats["caveats"].items():
+        lines.append(f"- **{k}:** {v}")
+    lines += [
+        "",
+        "## Hypothesis tests",
+        f"- Tested: {hyp['hypotheses_tested']}, passed: {hyp['hypotheses_passed']}",
+        "",
+    ]
+    for r in hyp["results"]:
+        mark = "PASS" if r["passed"] else "fail"
+        lines.append(f"- [{mark}] {r['hypothesis']} — {r['detail']}")
+    lines += ["", f"**Conclusion:** {hyp['conclusion']}"]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Puzzle constraint graph + research runner")
+    ap.add_argument("cmd", choices=["graph", "stats", "hypotheses", "all"])
+    ap.add_argument("--monte-carlo", type=int, default=200)
+    args = ap.parse_args()
+
+    OUT_GRAPH.parent.mkdir(parents=True, exist_ok=True)
+
+    if args.cmd in ("graph", "all"):
+        g = build_constraint_graph()
+        OUT_GRAPH.write_text(json.dumps(g, indent=2))
+        print(f"Wrote {OUT_GRAPH}")
+
+    if args.cmd in ("stats", "all"):
+        s = run_stats(args.monte_carlo)
+        OUT_STATS.write_text(json.dumps(s, indent=2))
+        print(f"Wrote {OUT_STATS}")
+        print(s["interpretation"])
+
+    if args.cmd in ("hypotheses", "all"):
+        h = run_hypotheses()
+        OUT_HYP.write_text(json.dumps(h, indent=2))
+        print(f"Wrote {OUT_HYP}")
+
+    if args.cmd == "all":
+        md = render_md(
+            json.loads(OUT_GRAPH.read_text()),
+            json.loads(OUT_STATS.read_text()),
+            json.loads(OUT_HYP.read_text()),
+        )
+        OUT_MD.write_text(md)
+        print(f"Wrote {OUT_MD}")
+        print()
+        print(md)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
