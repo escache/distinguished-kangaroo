@@ -20,20 +20,49 @@ cover D1 at this tier.
 
 ---
 
-## Honest budget math (4× RTX 4090 @ $0.69/hr, ~3×10⁹ ops/s)
+## Confidence-backed tier selection (82-key backtest)
+
+Validated via `validate_ctheory_confidence.py`:
+
+| Tier | Blind R2 hit (N≥40) | N≥105 hit | Use for |
+|------|---------------------|-----------|---------|
+| **minimal** | — | — | $44 smoke bet (TRAILING only) |
+| **focus** | 20.9% | — | **GPU production** (#135 anchors) |
+| quick ±1% | 53.5% | 50% | Too narrow for high-N |
+| **normal ±3%** | **67.4%** | **83.3%** | Blind backtest / CPU hunt default |
+| wide ±5% | 83.7% | 100% | Maximum coverage, more slots |
+
+- TRAILING R2=**32,003** is in normal ±3% window (30,401–32,281) but **not** quick ±1%.
+- Phase-3: **d1_kangaroo** ~2^47 ops/slot; CPU 500M-step cap = **0.0003%** coverage.
+- Δ2 cube-root estimate: **0%** exact at N≥100 — strategic ratio hints used instead.
+
+```bash
+# GPU production (default)
+python3 export_ctheory_gpu_d1.py --tier focus
+
+# Blind-validation export (wider R2)
+python3 export_ctheory_gpu_d1.py --goal blind_backtest --max-slots 200
+
+# Budget smoke
+python3 export_ctheory_gpu_d1.py --goal budget_smoke
+```
+
+---
+
+## Honest budget math (4× RTX 4090 @ $0.69/hr, ~3×10⁹ ops/s, 2.5× completion factor)
 
 Assumes sequential slots across parallel GPUs (one slot per GPU at a time).
 
 | Tier | Slots | Wall time | Cost | Notes |
 |------|-------|-----------|------|-------|
-| **minimal** | 1 (TRAILING prime) | ~16 hr | **~$44** | Single highest-confidence bet |
-| **focus** | 96 (strategic Δ2) | ~16 days | **~$1,063** | Anchor R2 + 16 Δ2 hints per job |
-| **normal** | ~500+ | weeks | $5k+ | Wider R2 window ±3% |
+| **minimal** | 1 (TRAILING prime) | ~10 hr | **~$27** | Single highest-confidence bet |
+| **focus** | 96 (strategic Δ2) | ~38 days | **~$2,540** | TRAILING + S3 anchors (20.9% blind hit) |
+| **normal** | ~500+ | weeks | $5k+ | FUSED ±3% (67.4% blind hit) |
 
 CPU parallel hunt is useful for **smoke tests only** at N=135 — each D1 slot needs ~2^47
 ops; a 500M-step cap covers <0.001% of one slot.
 
-**$250 budget:** run **minimal** tier once (~$44), then widen to focus if miss.
+**$250 budget:** run **minimal** tier once (~$27), then widen to focus if miss.
 
 ---
 

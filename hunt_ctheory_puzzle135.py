@@ -24,6 +24,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from kangaroo_solver.confidence import log_tier_guidance
 from kangaroo_solver.ctheory import (
     fused_r2,
     phase3_cpu_budget,
@@ -154,6 +155,7 @@ def run_full_hunt(
     log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
     log(f"workers    : {workers}  window={window}")
     log(f"r2_pct     : {r2_pct}  phase2_stride={phase2_stride_for_tier(tr2, r2_pct)}")
+    log_tier_guidance(log_fn=log)
 
     slot_jobs = build_research_jobs(
         135, r2_pct,

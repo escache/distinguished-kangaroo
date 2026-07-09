@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from .confidence import COMPLETION_FACTOR
 from .ctheory import d1_kangaroo_required_ops
 
 # Typical cloud $/hr and sustained secp256k1 ops/s (order-of-magnitude).
@@ -19,8 +20,8 @@ def ops_per_slot(r1: int) -> int:
     return d1_kangaroo_required_ops(r1)
 
 
-def estimate_slot_hours(r1: int, gops: float) -> float:
-    return ops_per_slot(r1) / max(gops, 1.0) / 3600.0
+def estimate_slot_hours(r1: int, gops: float, *, completion_factor: float = COMPLETION_FACTOR) -> float:
+    return ops_per_slot(r1) * completion_factor / max(gops, 1.0) / 3600.0
 
 
 def estimate_batch(
@@ -28,6 +29,7 @@ def estimate_batch(
     *,
     num_gpus: int = 4,
     gpu_name: str = "RTX 4090",
+    completion_factor: float = COMPLETION_FACTOR,
 ) -> dict[str, float | int | str]:
     """Wall time and cost for sequential slots across parallel GPUs."""
     profile = next((p for p in GPU_PROFILES if p[0] == gpu_name), GPU_PROFILES[0])
@@ -36,7 +38,10 @@ def estimate_batch(
     if not slots:
         return {"slots": 0, "gpu": name, "wall_hours": 0.0, "cost_usd": 0.0}
 
-    hr_per_slot = sum(estimate_slot_hours(r1, gops) for r1 in r1_values) / num_gpus
+    hr_per_slot = (
+        sum(estimate_slot_hours(r1, gops, completion_factor=completion_factor) for r1 in r1_values)
+        / num_gpus
+    )
     cost = hr_per_slot * num_gpus * rate
     ops_bits = math.log2(ops_per_slot(r1_values[0])) if r1_values else 0.0
     return {
@@ -47,4 +52,5 @@ def estimate_batch(
         "wall_hours": round(hr_per_slot, 1),
         "wall_days": round(hr_per_slot / 24, 2),
         "cost_usd": round(cost, 0),
+        "completion_factor": completion_factor,
     }

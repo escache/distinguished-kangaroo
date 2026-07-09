@@ -106,18 +106,25 @@ def strategic_delta2_hints(
     if r2 == tr2 and c2 == tc2:
         tiers.append([td2])
 
-    tiers.append([est])
-
+    # Cube-root / midpoint estimate: 0% exact at N≥100 (confidence report §3).
+    # Ratio hints from solved N=105–130 keys are more reliable at high tiers.
+    ratio_tiers: list[list[int]] = []
     if n >= 105:
         lim_d = Decimal(limit)
         centers = [int(lim_d * ratio) for ratio in HIGH_N_DELTA2_RATIOS]
-        tiers.append(centers)
         ratio_offs: list[int] = []
         for center in centers:
             for off in _DELTA2_RATIO_OFFSETS:
                 if off:
                     ratio_offs.append(center + off)
-        tiers.append(ratio_offs)
+        ratio_tiers = [centers, ratio_offs]
+
+    if n >= 100:
+        tiers.extend(ratio_tiers)
+        tiers.append([est])
+    else:
+        tiers.append([est])
+        tiers.extend(ratio_tiers)
 
     tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
 

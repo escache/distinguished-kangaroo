@@ -17,6 +17,7 @@ import json
 import math
 from pathlib import Path
 
+from kangaroo_solver.confidence import TIER_R2_HIT_RATES
 from kangaroo_solver.ctheory import d1_kangaroo_budget, kangaroo_ops, phase3_q_from_r1
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.wrapped_export import (
@@ -42,12 +43,22 @@ def _build_slots(tier: str, max_slots: int, max_delta2: int) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--tier", default="focus", choices=("minimal", "focus", "quick", "normal", "wide"))
+    ap.add_argument("--tier", default=None, choices=("minimal", "focus", "quick", "normal", "wide"))
+    ap.add_argument(
+        "--goal",
+        choices=("gpu_hunt", "blind_backtest", "budget_smoke"),
+        default="gpu_hunt",
+        help="Default tier when --tier omitted",
+    )
     ap.add_argument("--max-slots", type=int, default=None, help="Cap slots (default: 1 minimal, 96 focus)")
     ap.add_argument("--max-delta2", type=int, default=16, help="Strategic Δ2 hints per (R2,C2)")
     ap.add_argument("--gpus", type=int, default=4)
     ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
     args = ap.parse_args()
+    if args.tier is None:
+        from kangaroo_solver.confidence import recommend_tier
+
+        args.tier = recommend_tier(goal=args.goal)
 
     max_slots = args.max_slots
     if max_slots is None:
@@ -89,9 +100,15 @@ def main() -> int:
     (args.o / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     print(f"Exported {len(configs)} GPU D1 configs → {args.o}")
+    hit = TIER_R2_HIT_RATES.get(args.tier, TIER_R2_HIT_RATES.get("normal", 0))
+    if args.tier == "focus":
+        print(f"  tier={args.tier}  blind R2 hit on solved keys: ~{hit:.0%} (intentional #135 bet)")
+    elif args.tier in TIER_R2_HIT_RATES:
+        print(f"  tier={args.tier}  blind R2 hit on solved keys: ~{hit:.0%}")
     print(
-        f"  tier={args.tier}  ops≈2^{cost['ops_bits_per_slot']}  "
-        f"wall≈{cost['wall_hours']}h  cost≈${cost['cost_usd']:.0f} ({args.gpus}× {cost['gpu']})"
+        f"  ops≈2^{cost['ops_bits_per_slot']}  "
+        f"wall≈{cost['wall_hours']}h  cost≈${cost['cost_usd']:.0f} "
+        f"({args.gpus}× {cost['gpu']}, {cost.get('completion_factor', 2.5)}× completion)"
     )
     for c in configs[:5]:
         print(f"  id={c['id']} R2={c['r2']} C1={c['c1']} Δ2={c['delta2']} ops≈2^{c['ops_bits']}")
