@@ -9,6 +9,7 @@ Separates:
 Usage:
   python3 puzzle_research.py graph
   python3 puzzle_research.py stats [--monte-carlo N]
+  python3 puzzle_research.py normalize [-o path]
   python3 puzzle_research.py stats-extended [--monte-carlo N]
   python3 puzzle_research.py hypotheses
   python3 puzzle_research.py all
@@ -34,6 +35,7 @@ OUT_STATS = Path("output/puzzle_key_stats.json")
 OUT_HYP = Path("output/hypothesis_results.json")
 OUT_MD = Path("output/puzzle_research.md")
 OUT_EXT = Path("output/puzzle_key_stats_extended.json")
+OUT_NORM = Path("output/puzzle_keys_normalized.json")
 
 # User ECDSA signature (research anchor)
 USER_MSG = b"What is the nonce value of this message representing?"
@@ -56,11 +58,18 @@ class PuzzleKey:
 
     @property
     def pos_in_range(self) -> float:
+        """Fractional position in [lo, hi], inclusive endpoints → [0, 1]."""
         return (self.k - self.lo) / (self.hi - self.lo) if self.hi > self.lo else 0.5
 
     @property
+    def frac_pos(self) -> float:
+        """Fractional position in [0, 1) within tier range: (k - lo) / (hi - lo + 1)."""
+        width = self.hi - self.lo + 1
+        return (self.k - self.lo) / width if width else 0.0
+
+    @property
     def normalized_offset(self) -> float:
-        """(k - 2^{n-1}) / 2^{n-1} — comparable across tiers."""
+        """(k - 2^{n-1}) / 2^{n-1} — offset relative to MSB (legacy compare metric)."""
         return (self.k - self.lo) / self.lo if self.lo else 0.0
 
 
@@ -133,14 +142,41 @@ def _lag1_autocorr(xs: list[float]) -> float:
 def simulate_uniform_keys(keys: list[PuzzleKey], seed: int) -> list[float]:
     rng = random.Random(seed)
     return [
-        (rng.randrange(p.lo, p.hi + 1) - p.lo) / p.lo if p.lo else 0.0
+        (rng.randrange(p.lo, p.hi + 1) - p.lo) / (p.hi - p.lo + 1)
         for p in keys
     ]
 
 
+def export_normalized_keys() -> dict:
+    """Export every solved key with fractional position in [0, 1)."""
+    rows = []
+    for p in load_solved_keys():
+        rows.append({
+            "puzzle": p.n,
+            "k_hex": hex(p.k),
+            "k_dec": str(p.k),
+            "range_lo_hex": hex(p.lo),
+            "range_hi_hex": hex(p.hi),
+            "range_width": p.hi - p.lo + 1,
+            "frac_pos": p.frac_pos,
+            "frac_pos_formula": "(k - lo) / (hi - lo + 1)",
+            "pos_in_range_inclusive": p.pos_in_range,
+            "bit_length": p.k.bit_length(),
+        })
+    return {
+        "definition": {
+            "frac_pos": "[0, 1) fractional position: (k - lo) / (hi - lo + 1)",
+            "lo": "2^(n-1)",
+            "hi": "2^n - 1",
+        },
+        "count": len(rows),
+        "keys": rows,
+    }
+
+
 def run_stats(monte_carlo: int = 200) -> dict:
     keys = load_solved_keys()
-    norm = [p.normalized_offset for p in keys]
+    norm = [p.frac_pos for p in keys]
     pos = [p.pos_in_range for p in keys]
 
     # Raw metrics (some misleading across tiers — documented)
@@ -179,8 +215,8 @@ def run_stats(monte_carlo: int = 200) -> dict:
             "raw_consecutive_hamming": "artifact of increasing bit-width per puzzle #",
         },
         "observed": {
-            "normalized_offset_mean": statistics.mean(norm),
-            "normalized_lag1_autocorr": ac1_norm,
+            "frac_pos_mean": statistics.mean(norm),
+            "frac_pos_lag1_autocorr": ac1_norm,
             "in_range_position_var": var_pos,
             "raw_consecutive_xor_hamming_mean": raw_hamming,
             "concat_zlib_ratio": len(zlib.compress(concat, 9)) / len(concat),
@@ -188,8 +224,8 @@ def run_stats(monte_carlo: int = 200) -> dict:
         },
         "null_monte_carlo": {
             "trials": monte_carlo,
-            "normalized_lag1_mean": statistics.mean(null_ac1),
-            "normalized_lag1_stdev": statistics.pstdev(null_ac1) if len(null_ac1) > 1 else 0.0,
+            "frac_pos_lag1_mean": statistics.mean(null_ac1),
+            "frac_pos_lag1_stdev": statistics.pstdev(null_ac1) if len(null_ac1) > 1 else 0.0,
             "in_range_var_mean": statistics.mean(null_var_pos),
             "in_range_var_stdev": statistics.pstdev(null_var_pos) if len(null_var_pos) > 1 else 0.0,
         },
@@ -323,13 +359,13 @@ def _solve_linear(mat: list[list[float]], vec: list[float]) -> list[float] | Non
 
 def run_stats_extended(monte_carlo: int = 300) -> dict:
     keys = load_solved_keys()
-    norm = [p.normalized_offset for p in keys]
+    norm = [p.frac_pos for p in keys]
     pos = [p.pos_in_range for p in keys]
 
-    # 16-bit discretization of in-range position for BM
+    # 16-bit discretization of frac_pos for BM
     qbits: list[int] = []
     for p in keys:
-        v = int(p.pos_in_range * 65535) & 0xFFFF
+        v = int(p.frac_pos * 65536) & 0xFFFF  # [0,1) → 16 bits
         qbits.extend((v >> b) & 1 for b in range(15, -1, -1))
 
     obs = {
@@ -347,7 +383,7 @@ def run_stats_extended(monte_carlo: int = 300) -> dict:
     for seed in range(monte_carlo):
         rng = random.Random(seed)
         sim_norm = [
-            (rng.randrange(p.lo, p.hi + 1) - p.lo) / p.lo if p.lo else 0.0 for p in keys
+            (rng.randrange(p.lo, p.hi + 1) - p.lo) / (p.hi - p.lo + 1) for p in keys
         ]
         sim_pos = [
             (rng.randrange(p.lo, p.hi + 1) - p.lo) / (p.hi - p.lo) if p.hi > p.lo else 0.5
@@ -488,9 +524,10 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
         "",
         "## Key-sequence statistics (tier-normalized)",
         f"- Solved keys: {stats['solved_count']} ({stats['puzzle_range']})",
-        f"- Normalized lag-1 autocorr: **{stats['observed']['normalized_lag1_autocorr']:.4f}** "
-        f"(null mean {stats['null_monte_carlo']['normalized_lag1_mean']:.4f} ± "
-        f"{stats['null_monte_carlo']['normalized_lag1_stdev']:.4f})",
+        f"- Frac position [0,1) mean: **{stats['observed'].get('frac_pos_mean', stats['observed'].get('normalized_offset_mean', 0)):.4f}**",
+        f"- Frac position lag-1 autocorr: **{stats['observed'].get('frac_pos_lag1_autocorr', stats['observed'].get('normalized_lag1_autocorr', 0)):.4f}** "
+        f"(null mean {stats['null_monte_carlo'].get('frac_pos_lag1_mean', stats['null_monte_carlo'].get('normalized_lag1_mean', 0)):.4f} ± "
+        f"{stats['null_monte_carlo'].get('frac_pos_lag1_stdev', stats['null_monte_carlo'].get('normalized_lag1_stdev', 0)):.4f})",
         f"- In-range position variance: **{stats['observed']['in_range_position_var']:.4f}** "
         f"(null mean {stats['null_monte_carlo']['in_range_var_mean']:.4f})",
         f"- Interpretation: {stats['interpretation']}",
@@ -529,7 +566,8 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Puzzle constraint graph + research runner")
-    ap.add_argument("cmd", choices=["graph", "stats", "stats-extended", "hypotheses", "all"])
+    ap.add_argument("cmd", choices=["graph", "stats", "stats-extended", "hypotheses", "normalize", "all"])
+    ap.add_argument("-o", "--output", help="output path for normalize")
     ap.add_argument("--monte-carlo", type=int, default=200)
     args = ap.parse_args()
 
@@ -541,6 +579,20 @@ def main() -> int:
         print(f"Wrote {OUT_GRAPH}")
 
     ext_stats: dict | None = None
+
+    if args.cmd == "normalize":
+        out = Path(args.output) if args.output else OUT_NORM
+        doc = export_normalized_keys()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(doc, indent=2))
+        print(f"Wrote {out} ({doc['count']} keys)")
+        print(f"Formula: {doc['definition']['frac_pos']}")
+        for row in doc["keys"][:5]:
+            print(f"  #{row['puzzle']:3d}  frac={row['frac_pos']:.10f}  k={row['k_hex']}")
+        print("  ...")
+        for row in doc["keys"][-3:]:
+            print(f"  #{row['puzzle']:3d}  frac={row['frac_pos']:.10f}  k={row['k_hex']}")
+        return 0
 
     if args.cmd in ("stats", "all"):
         s = run_stats(args.monte_carlo)
