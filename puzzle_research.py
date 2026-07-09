@@ -9,6 +9,7 @@ Separates:
 Usage:
   python3 puzzle_research.py graph
   python3 puzzle_research.py stats [--monte-carlo N]
+  python3 puzzle_research.py stats-extended [--monte-carlo N]
   python3 puzzle_research.py hypotheses
   python3 puzzle_research.py all
 """
@@ -32,6 +33,7 @@ OUT_GRAPH = Path("output/constraint_graph.json")
 OUT_STATS = Path("output/puzzle_key_stats.json")
 OUT_HYP = Path("output/hypothesis_results.json")
 OUT_MD = Path("output/puzzle_research.md")
+OUT_EXT = Path("output/puzzle_key_stats_extended.json")
 
 # User ECDSA signature (research anchor)
 USER_MSG = b"What is the nonce value of this message representing?"
@@ -201,6 +203,200 @@ def run_stats(monte_carlo: int = 200) -> dict:
     }
 
 
+def _autocorrs(xs: list[float], max_lag: int) -> list[float]:
+    n = len(xs)
+    if n < 4:
+        return [0.0] * max_lag
+    m = statistics.mean(xs)
+    var = sum((x - m) ** 2 for x in xs) / n
+    if var == 0:
+        return [0.0] * max_lag
+    out = []
+    for lag in range(1, max_lag + 1):
+        num = sum((xs[i] - m) * (xs[i - lag] - m) for i in range(lag, n))
+        out.append(num / (n * var))
+    return out
+
+
+def ljung_box_q(xs: list[float], max_lag: int = 10) -> float:
+    """Ljung-Box Q statistic (no p-value; compare to null via Monte Carlo)."""
+    n = len(xs)
+    rhos = _autocorrs(xs, max_lag)
+    q = 0.0
+    for k, rho in enumerate(rhos, start=1):
+        q += (rho * rho) / (n - k)
+    return n * (n + 2) * q
+
+
+def runs_test_z(xs: list[float]) -> float:
+    """Wald-Wolfowitz runs test z-score on median-split binary sequence."""
+    if len(xs) < 8:
+        return 0.0
+    med = statistics.median(xs)
+    bits = [1 if x >= med else 0 for x in xs]
+    n1 = sum(bits)
+    n0 = len(bits) - n1
+    if n1 == 0 or n0 == 0:
+        return 0.0
+    runs = 1 + sum(1 for i in range(1, len(bits)) if bits[i] != bits[i - 1])
+    num = runs - (2 * n1 * n0 / (n1 + n0) + 1)
+    den = (2 * n1 * n0 * (2 * n1 * n0 - n1 - n0))
+    if den <= 0:
+        return 0.0
+    import math
+
+    return num / math.sqrt(den / ((n1 + n0) ** 2 * (n1 + n0 - 1)))
+
+
+def berlekamp_massey(bits: list[int]) -> int:
+    """Linear complexity over GF(2) — returns LFSR length."""
+    n = len(bits)
+    c = [0] * n
+    b = [0] * n
+    c[0], b[0] = 1, 1
+    l, m, i = 0, -1, 0
+    while i < n:
+        d = bits[i]
+        for j in range(1, l + 1):
+            d ^= c[j] & bits[i - j]
+        if d == 1:
+            t = c[:]
+            shift = i - m
+            for j in range(shift, n):
+                c[j] ^= b[j - shift]
+            if 2 * l <= i:
+                l = i + 1 - l
+                m = i
+                b = t
+        i += 1
+    return l
+
+
+def _fit_ar_residual(xs: list[float], order: int) -> float:
+    """Mean squared residual for AR(order) OLS fit."""
+    if len(xs) <= order + 2:
+        return 1.0
+    rows: list[list[float]] = []
+    targets: list[float] = []
+    for i in range(order, len(xs)):
+        rows.append([xs[i - j - 1] for j in range(order)] + [1.0])
+        targets.append(xs[i])
+    dim = order + 1
+    xtx = [[0.0] * dim for _ in range(dim)]
+    xty = [0.0] * dim
+    for row, tgt in zip(rows, targets):
+        for a in range(dim):
+            xty[a] += row[a] * tgt
+            for b in range(dim):
+                xtx[a][b] += row[a] * row[b]
+    beta = _solve_linear(xtx, xty)
+    if beta is None:
+        return 1.0
+    errs = []
+    for row, tgt in zip(rows, targets):
+        pred = sum(b * v for b, v in zip(beta, row))
+        errs.append((tgt - pred) ** 2)
+    return statistics.mean(errs)
+
+
+def _solve_linear(mat: list[list[float]], vec: list[float]) -> list[float] | None:
+    n = len(vec)
+    a = [row[:] + [vec[i]] for i, row in enumerate(mat)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
+        if abs(a[pivot][col]) < 1e-12:
+            return None
+        a[col], a[pivot] = a[pivot], a[col]
+        div = a[col][col]
+        for j in range(col, n + 1):
+            a[col][j] /= div
+        for r in range(n):
+            if r == col:
+                continue
+            factor = a[r][col]
+            if factor == 0:
+                continue
+            for j in range(col, n + 1):
+                a[r][j] -= factor * a[col][j]
+    return [a[i][n] for i in range(n)]
+
+
+def run_stats_extended(monte_carlo: int = 300) -> dict:
+    keys = load_solved_keys()
+    norm = [p.normalized_offset for p in keys]
+    pos = [p.pos_in_range for p in keys]
+
+    # 16-bit discretization of in-range position for BM
+    qbits: list[int] = []
+    for p in keys:
+        v = int(p.pos_in_range * 65535) & 0xFFFF
+        qbits.extend((v >> b) & 1 for b in range(15, -1, -1))
+
+    obs = {
+        "ljung_box_q_lag10_norm": ljung_box_q(norm, 10),
+        "ljung_box_q_lag10_pos": ljung_box_q(pos, 10),
+        "runs_z_norm": runs_test_z(norm),
+        "runs_z_pos": runs_test_z(pos),
+        "berlekamp_massey_bits_16_per_key": berlekamp_massey(qbits),
+        "ar_residual_order1_norm": _fit_ar_residual(norm, 1),
+        "ar_residual_order3_norm": _fit_ar_residual(norm, 3),
+        "ar_residual_order5_norm": _fit_ar_residual(norm, 5),
+    }
+
+    null_lb, null_runs, null_ar5, null_bm = [], [], [], []
+    for seed in range(monte_carlo):
+        rng = random.Random(seed)
+        sim_norm = [
+            (rng.randrange(p.lo, p.hi + 1) - p.lo) / p.lo if p.lo else 0.0 for p in keys
+        ]
+        sim_pos = [
+            (rng.randrange(p.lo, p.hi + 1) - p.lo) / (p.hi - p.lo) if p.hi > p.lo else 0.5
+            for p in keys
+        ]
+        null_lb.append(ljung_box_q(sim_norm, 10))
+        null_runs.append(runs_test_z(sim_norm))
+        null_ar5.append(_fit_ar_residual(sim_norm, 5))
+        sim_bits: list[int] = []
+        for p, sp in zip(keys, sim_pos):
+            v = int(sp * 65535) & 0xFFFF
+            sim_bits.extend((v >> b) & 1 for b in range(15, -1, -1))
+        null_bm.append(berlekamp_massey(sim_bits))
+
+    def zscore(val: float, samples: list[float]) -> float:
+        mu = statistics.mean(samples)
+        sd = statistics.pstdev(samples) if len(samples) > 1 else 1.0
+        return (val - mu) / sd if sd else 0.0
+
+    zscores = {
+        "ljung_box_q": zscore(obs["ljung_box_q_lag10_norm"], null_lb),
+        "runs_z": zscore(obs["runs_z_norm"], null_runs),
+        "ar5_residual": zscore(obs["ar_residual_order5_norm"], null_ar5),
+        "bm_complexity": zscore(float(obs["berlekamp_massey_bits_16_per_key"]), [float(x) for x in null_bm]),
+    }
+
+    suspicious = [k for k, z in zscores.items() if abs(z) > 3.0]
+
+    return {
+        "observed": obs,
+        "null_monte_carlo": {
+            "trials": monte_carlo,
+            "ljung_box_q_mean": statistics.mean(null_lb),
+            "ljung_box_q_stdev": statistics.pstdev(null_lb),
+            "runs_z_mean": statistics.mean(null_runs),
+            "ar5_residual_mean": statistics.mean(null_ar5),
+            "bm_complexity_mean": statistics.mean(null_bm),
+        },
+        "zscores_vs_null": zscores,
+        "flags_beyond_3sigma": suspicious,
+        "interpretation": (
+            "Extended tests (Ljung-Box, runs, AR(5), Berlekamp-Massey) show no "
+            "significant deviation from independent-uniform null."
+            if not suspicious
+            else f"Investigate: {suspicious}"
+        ),
+    }
+
+
 def run_hypotheses() -> dict:
     keys = load_solved_keys()
     results: list[dict] = []
@@ -312,13 +508,28 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
     for r in hyp["results"]:
         mark = "PASS" if r["passed"] else "fail"
         lines.append(f"- [{mark}] {r['hypothesis']} — {r['detail']}")
+    if ext := stats.get("extended"):
+        lines += [
+            "",
+            "## Extended statistics (B: key schedule)",
+            f"- Ljung-Box Q (lag 10): **{ext['observed']['ljung_box_q_lag10_norm']:.2f}** "
+            f"(z={ext['zscores_vs_null']['ljung_box_q']:.2f})",
+            f"- Runs test z: **{ext['observed']['runs_z_norm']:.2f}** "
+            f"(z={ext['zscores_vs_null']['runs_z']:.2f})",
+            f"- AR(5) residual: **{ext['observed']['ar_residual_order5_norm']:.6f}** "
+            f"(z={ext['zscores_vs_null']['ar5_residual']:.2f})",
+            f"- BM linear complexity (16b×{stats['solved_count']} keys): "
+            f"**{ext['observed']['berlekamp_massey_bits_16_per_key']}** "
+            f"(z={ext['zscores_vs_null']['bm_complexity']:.2f})",
+            f"- {ext['interpretation']}",
+        ]
     lines += ["", f"**Conclusion:** {hyp['conclusion']}"]
     return "\n".join(lines)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Puzzle constraint graph + research runner")
-    ap.add_argument("cmd", choices=["graph", "stats", "hypotheses", "all"])
+    ap.add_argument("cmd", choices=["graph", "stats", "stats-extended", "hypotheses", "all"])
     ap.add_argument("--monte-carlo", type=int, default=200)
     args = ap.parse_args()
 
@@ -329,11 +540,19 @@ def main() -> int:
         OUT_GRAPH.write_text(json.dumps(g, indent=2))
         print(f"Wrote {OUT_GRAPH}")
 
+    ext_stats: dict | None = None
+
     if args.cmd in ("stats", "all"):
         s = run_stats(args.monte_carlo)
         OUT_STATS.write_text(json.dumps(s, indent=2))
         print(f"Wrote {OUT_STATS}")
         print(s["interpretation"])
+
+    if args.cmd in ("stats-extended", "all"):
+        ext_stats = run_stats_extended(args.monte_carlo)
+        OUT_EXT.write_text(json.dumps(ext_stats, indent=2))
+        print(f"Wrote {OUT_EXT}")
+        print(ext_stats["interpretation"])
 
     if args.cmd in ("hypotheses", "all"):
         h = run_hypotheses()
@@ -341,9 +560,14 @@ def main() -> int:
         print(f"Wrote {OUT_HYP}")
 
     if args.cmd == "all":
+        stats_doc = json.loads(OUT_STATS.read_text())
+        if ext_stats is None and OUT_EXT.exists():
+            ext_stats = json.loads(OUT_EXT.read_text())
+        if ext_stats is not None:
+            stats_doc["extended"] = ext_stats
         md = render_md(
             json.loads(OUT_GRAPH.read_text()),
-            json.loads(OUT_STATS.read_text()),
+            stats_doc,
             json.loads(OUT_HYP.read_text()),
         )
         OUT_MD.write_text(md)

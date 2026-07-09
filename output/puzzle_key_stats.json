@@ -15,11 +15,11 @@
     "every5_high_tier_hamming_mean": 53.45454545454545
   },
   "null_monte_carlo": {
-    "trials": 500,
-    "normalized_lag1_mean": 0.00590417625468949,
-    "normalized_lag1_stdev": 0.10335744900483762,
-    "in_range_var_mean": 0.08478162617107357,
-    "in_range_var_stdev": 0.007854208414524253
+    "trials": 300,
+    "normalized_lag1_mean": 0.004381797337005792,
+    "normalized_lag1_stdev": 0.10300443570796411,
+    "in_range_var_mean": 0.08536252541552537,
+    "in_range_var_stdev": 0.007758810266082689
   },
   "interpretation": "Observed tier-normalized stats fall within Monte Carlo null for independent uniform keys in declared ranges. No sequence structure detected."
 }
