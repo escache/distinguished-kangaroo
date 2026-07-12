@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""
-Blind simulation: would the current hunt pipeline recover solved keys?
-
-For each known private key (pubkey puzzles), pretends we only know N and pubkey,
-then checks whether build_research_jobs + strategic_delta2_hints would include
-the true (R2, C2, Δ2, C1) before any GPU D1 work.
-"""
-
+"""Launcher — implementation lives in `research/ctheory/backtest_hunt_pipeline.py`."""
 from __future__ import annotations
 
-import argparse
-import json
-from dataclasses import asdict, dataclass
+import runpy
+import sys
 from pathlib import Path
 
 from kangaroo_solver.ctheory import decompose_level1, decompose_level2

@@ -14,9 +14,8 @@ not small-span Wrapped CT. Use with RCKangaroo on GPU.
 
 from __future__ import annotations
 
-import argparse
-import json
-import math
+import runpy
+import sys
 from pathlib import Path
 
 from kangaroo_solver.bec import (

@@ -1,5 +1,14 @@
 # Vultr — Puzzle #135 C-Theory GPU Run
 
+**Fastest start (anchor ±40b, minutes on 4090):** see [`GPU_ANCHOR_QUICKSTART.md`](GPU_ANCHOR_QUICKSTART.md)
+
+```bash
+bash vultr/run_anchor_hunt.sh
+# or auto on Vultr first boot: paste vultr/userdata-gpu-anchor.yaml into User Data
+```
+
+---
+
 ## Phase-3 paths (auto-selected per slot)
 
 | Mode | When | Ops/slot | Runner |

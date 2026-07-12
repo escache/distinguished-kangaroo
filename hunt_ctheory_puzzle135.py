@@ -18,10 +18,8 @@ Install: pip install coincurve
 
 from __future__ import annotations
 
-import argparse
-import os
-import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+import runpy
+import sys
 from pathlib import Path
 
 from kangaroo_solver.confidence import log_tier_guidance
