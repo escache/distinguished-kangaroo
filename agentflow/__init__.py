@@ -31,6 +31,12 @@ from .agent import (
     DagPlanner,
     LLMPlanner,
 )
+from .nsv import (
+    NSVDefinitions,
+    PrimitiveNSV,
+    CompoundNSV,
+    ports_compatible,
+)
 from .runbook import Runbook, Step, load as load_runbook, from_dict as runbook_from_dict
 from .runstore import RunStore
 from .runner import RunbookRunner, RunRecord
@@ -83,6 +89,11 @@ __all__ = [
     "FlowPlanner",
     "DagPlanner",
     "LLMPlanner",
+    # nsv (modular primitives + composable compounds)
+    "NSVDefinitions",
+    "PrimitiveNSV",
+    "CompoundNSV",
+    "ports_compatible",
     # runbook wedge
     "Runbook",
     "Step",
