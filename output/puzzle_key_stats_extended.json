@@ -1,0 +1,28 @@
+{
+  "observed": {
+    "ljung_box_q_lag10_norm": 6.818225919289838,
+    "ljung_box_q_lag10_pos": 7.463684596147947,
+    "runs_z_norm": 0.44447831849231534,
+    "runs_z_pos": 0.44447831849231534,
+    "berlekamp_massey_bits_16_per_key": 656,
+    "ar_residual_order1_norm": 0.0704317783452087,
+    "ar_residual_order3_norm": 0.06727921365985781,
+    "ar_residual_order5_norm": 0.06603428308445593
+  },
+  "null_monte_carlo": {
+    "trials": 300,
+    "ljung_box_q_mean": 9.859067017214189,
+    "ljung_box_q_stdev": 4.700149959011378,
+    "runs_z_mean": 0.022526280057542303,
+    "ar5_residual_mean": 0.07799650508716116,
+    "bm_complexity_mean": 656.34
+  },
+  "zscores_vs_null": {
+    "ljung_box_q": -0.6469668254082591,
+    "runs_z": 0.44940732486097473,
+    "ar5_residual": -1.4831048685196435,
+    "bm_complexity": -0.35620813895186115
+  },
+  "flags_beyond_3sigma": [],
+  "interpretation": "Extended tests (Ljung-Box, runs, AR(5), Berlekamp-Massey) show no significant deviation from independent-uniform null."
+}
