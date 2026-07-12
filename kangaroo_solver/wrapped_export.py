@@ -19,6 +19,8 @@ from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
     build_research_jobs,
     c1_search_order,
+    c2_focus_order,
+    c2_search_order,
     phase2_stride,
     strategic_delta2_hints,
     trailing_decomp,
@@ -28,24 +30,115 @@ from .research import (
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
 ExportTier = Literal["minimal", "focus", "quick", "normal", "wide"]
 
+PRIMARY_R2_LABELS = frozenset({
+    "gap5_predict", "fused", "linreg", "trailing", "trailing_prime",
+})
+
+
+def _is_primary_r2(label: str, prio: int) -> bool:
+    return label in PRIMARY_R2_LABELS
+
 
 def tier_r2_pct(tier: ExportTier) -> float:
     return {
         "minimal": 0.0,
-        "focus": 0.0,
+        # focus: ±3% FUSED window + strategic Δ2 (diverse cap keeps model R2s)
+        "focus": 0.03,
         "quick": 0.01,
         "normal": 0.03,
         "wide": 0.05,
     }[tier]
 
 
-def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
-    """One slot: TRAILING (R2,C2,Δ2,C1) — ~$40 GPU bet."""
+def cap_slots_diverse(slots: list[dict[str, Any]], max_slots: int) -> list[dict[str, Any]]:
+    """
+    When capping GPU slots, prefer globally highest-priority slots first, then
+    ensure distinct R2 coverage so one γ3 band edge cannot monopolize the budget.
+    """
+    if len(slots) <= max_slots:
+        return slots
+
+    ordered = sorted(slots, key=lambda s: (s["priority"], s["r2"], s["c1"]))
+    primary_labels = {
+        "gap5_predict", "fused", "pn_weighted", "linreg", "trailing", "trailing_prime",
+    }
+
+    primary: list[dict[str, Any]] = []
+    rest: list[dict[str, Any]] = []
+    for slot in ordered:
+        if slot.get("r2_label") in primary_labels or slot["priority"] < 30:
+            primary.append(slot)
+        else:
+            rest.append(slot)
+
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[int, int, int, int]] = set()
+
+    def add(slot: dict[str, Any]) -> None:
+        key = (slot["r2"], slot["c2"], slot["delta2"], slot["c1"])
+        if key not in seen and len(out) < max_slots:
+            seen.add(key)
+            out.append(slot)
+
+    for slot in primary:
+        add(slot)
+        if len(out) >= max_slots:
+            break
+
+    by_r2: dict[int, list[dict[str, Any]]] = {}
+    for slot in rest:
+        by_r2.setdefault(slot["r2"], []).append(slot)
+    r2_order = sorted(by_r2.keys(), key=lambda r2: by_r2[r2][0]["priority"])
+
+    while len(out) < max_slots:
+        progress = False
+        for r2 in r2_order:
+            group = by_r2[r2]
+            while group and len(out) < max_slots:
+                slot = group.pop(0)
+                key = (slot["r2"], slot["c2"], slot["delta2"], slot["c1"])
+                if key in seen:
+                    continue
+                add(slot)
+                progress = True
+                break
+            if len(out) >= max_slots:
+                break
+        if not progress:
+            break
+
+    out.sort(key=lambda s: (s["priority"], s["r2"], s["c1"]))
+    for i, slot in enumerate(out):
+        slot["id"] = i
+    return out
+
+
+def build_minimal_slots(
+    n: int,
+    *,
+    window: int = 7,
+    include_trailing: bool = True,
+) -> list[dict[str, Any]]:
+    """One slot: TRAILING prime (default) or gap-5 model prime when --no-trailing."""
     target = get_puzzle(n)
     if not target or not target.public_key:
         raise SystemExit(f"puzzle #{n} missing pubkey")
     lo, hi = target.range_min, target.range_max
-    tr2, tc2, td2, c1 = trailing_prime_hypothesis()
+    pub = target.public_key
+
+    if include_trailing:
+        tr2, tc2, td2, c1 = trailing_prime_hypothesis()
+        label = "trailing_prime"
+    else:
+        from .research import sequence_r2_gap5_predict
+
+        tr2 = sequence_r2_gap5_predict(n) or int(fused_r2(n))
+        tc2 = c2_search_order(n)[0]
+        hints = strategic_delta2_hints(tr2, tc2, lo, hi, n)
+        td2 = hints[0] if hints else 0
+        c1 = c1_search_order(n)[0]
+        label = "gap5_prime"
+
     base = tr2**3 + tc2 * tr2**2
     r1 = base + td2
     span, max_steps = phase3_cpu_budget(r1, window)
@@ -56,7 +149,7 @@ def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
         "id": 0,
         "priority": 0,
         "puzzle": n,
-        "pubkey": target.public_key,
+        "pubkey": pub,
         "address": target.address,
         "range_min": lo,
         "range_max": hi,
@@ -71,7 +164,7 @@ def build_minimal_slots(n: int, *, window: int = 7) -> list[dict[str, Any]]:
         "phase3_mode": p3_mode,
         "phase2_stride": 1,
         "delta2_mode": "minimal",
-        "r2_label": "trailing_prime",
+        "r2_label": label,
         "algorithm": "d1_kangaroo" if p3_mode == "d1" else "wrapped_ct",
         "wrapped_ops_bits": round(math.log2(kangaroo_ops(math.log2(r1 * r1))), 2),
         "span_bits": round(math.log2(max(span, 2)), 2),
@@ -95,6 +188,148 @@ def _resolve_delta2_mode(
     if r2_pct <= 0:
         return "strategic"
     return "full"
+
+
+def build_focus_slots(
+    n: int,
+    *,
+    max_slots: int = 128,
+    max_delta2_per_job: int | None = None,
+    window: int = 7,
+    include_trailing: bool = True,
+) -> list[dict[str, Any]]:
+    """
+    Focus-tier GPU export with explicit budget:
+      optional 1× minimal (TRAILING or gap-5 prime)
+      primary model R2 values: strategic Δ2 × all C2 × first C1
+      remainder: nearest fused-window (R2,C2) one slot each
+    """
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+    cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
+    c1_order = c1_search_order(n)
+    c2_order = c2_search_order(n)
+    c2_focus = c2_focus_order(n)
+    slots: list[dict[str, Any]] = []
+    seen: set[tuple[int, int, int, int]] = set()
+
+    def append_slot(prio: int, r2: int, c2: int, delta2: int, r1: int, c1: int, label: str) -> bool:
+        key = (r2, c2, delta2, c1)
+        if key in seen or len(slots) >= max_slots:
+            return False
+        d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+        if d1_lo > d1_hi:
+            return False
+        seen.add(key)
+        span, max_steps = phase3_cpu_budget(r1, window)
+        p3_mode = phase3_mode(r1, n, window)
+        if p3_mode == "d1":
+            _, _, max_steps = d1_kangaroo_budget(r1)
+        wrapped_bits = math.log2(kangaroo_ops(math.log2(r1 * r1)))
+        slots.append({
+            "id": len(slots),
+            "priority": prio,
+            "puzzle": n,
+            "pubkey": pub,
+            "address": target.address,
+            "range_min": lo,
+            "range_max": hi,
+            "r2": r2,
+            "c2": c2,
+            "delta2": delta2,
+            "r1": r1,
+            "c1": c1,
+            "window": window,
+            "span": span,
+            "max_steps": max_steps,
+            "phase3_mode": p3_mode,
+            "phase2_stride": 1,
+            "delta2_mode": "strategic",
+            "r2_label": label,
+            "algorithm": "d1_kangaroo" if p3_mode == "d1" else "wrapped_ct",
+            "wrapped_ops_bits": round(wrapped_bits, 2),
+            "span_bits": round(math.log2(max(span, 2)), 2),
+            "d1_raw_bits": (d1_hi - d1_lo + 1).bit_length(),
+            "speedup_vs_d1": 0.0,
+            "seed": (r2 << 20) ^ (c2 << 10) ^ delta2 ^ (c1 << 6),
+        })
+        return True
+
+    for slot in build_minimal_slots(n, window=window, include_trailing=include_trailing):
+        append_slot(0, slot["r2"], slot["c2"], slot["delta2"], slot["r1"], slot["c1"], slot["r2_label"])
+
+    anchor_r2s: list[tuple[int, int, str]] = []
+    seen_r2: set[int] = set()
+    for prio, r2, _c2, label in build_research_jobs(
+        n, tier_r2_pct("focus"), include_trailing=include_trailing,
+    ):
+        if label in PRIMARY_R2_LABELS and r2 not in seen_r2:
+            seen_r2.add(r2)
+            anchor_r2s.append((prio, r2, label))
+
+    anchor_budget = min(32, max(12, max_slots // 8))
+    per_r2_cap = max(4, min(cap, anchor_budget // max(len(anchor_r2s), 1)))
+    hints_per_r2 = min(cap, per_r2_cap) if n >= 130 else 1
+    for prio, r2, label in anchor_r2s:
+        if len(slots) >= max_slots:
+            break
+        hints_added = 0
+        for c2 in c2_focus:
+            if len(slots) >= max_slots or hints_added >= per_r2_cap:
+                break
+            hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+            for delta2, r1 in enumerate_feasible_delta2(
+                r2, c2, lo, hi, hints=hints, hints_only=True, max_results=hints_per_r2,
+            ):
+                if len(slots) >= max_slots or hints_added >= per_r2_cap:
+                    break
+                c1_candidates = (c1_order[0],) if n >= 130 else c1_order
+                for c1 in c1_candidates:
+                    if append_slot(prio, r2, c2, delta2, r1, c1, label):
+                        hints_added += 1
+                    if n >= 130:
+                        break
+                    if hints_added >= per_r2_cap:
+                        break
+
+    allowed_window = {"fused_window"} if not include_trailing else {"fused_window", "trailing_band"}
+    exclude_r2: set[int] = set()
+    if not include_trailing and n == 135:
+        tr2, _, _ = trailing_decomp()
+        exclude_r2.add(tr2)
+    window_jobs = [
+        (prio, r2, c2, label)
+        for prio, r2, c2, label in build_research_jobs(
+            n, tier_r2_pct("focus"), include_trailing=include_trailing,
+        )
+        if (
+            label not in PRIMARY_R2_LABELS
+            and label in allowed_window
+            and c2 in c2_focus
+            and r2 not in exclude_r2
+        )
+    ]
+    window_jobs.sort(
+        key=lambda x: (x[0], x[1], c2_order.index(x[2]) if x[2] in c2_order else 9),
+    )
+
+    for prio, r2, c2, label in window_jobs:
+        if len(slots) >= max_slots:
+            break
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        for delta2, r1 in enumerate_feasible_delta2(
+            r2, c2, lo, hi, hints=hints, hints_only=True, max_results=1,
+        ):
+            append_slot(prio, r2, c2, delta2, r1, c1_order[0], label)
+            break
+
+    for i, slot in enumerate(slots):
+        slot["id"] = i
+    return slots
 
 
 def build_wrapped_slots(
@@ -138,6 +373,7 @@ def build_wrapped_slots(
 
     for prio, r2, c2, label in jobs:
         hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        primary_job = _is_primary_r2(label, prio)
         if mode == "strategic":
             cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
             stride = 1
@@ -173,6 +409,8 @@ def build_wrapped_slots(
                 wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
 
             for i, c1 in enumerate(c1_order):
+                if mode == "strategic" and not primary_job and r2_pct <= 0.03 and i > 0:
+                    break
                 key = (r2, c2, delta2, c1)
                 if key in seen:
                     continue
@@ -213,13 +451,20 @@ def build_wrapped_slots(
                         },
                     )
                 )
+                if max_slots is not None and len(raw) >= max_slots:
+                    break
+            if max_slots is not None and len(raw) >= max_slots:
+                break
+        if max_slots is not None and len(raw) >= max_slots:
+            break
 
     raw.sort(key=lambda x: (x[0], x[1]["r2"], x[1]["c1"]))
     slots = [s for _, s in raw]
-    if max_slots is not None:
-        slots = slots[:max_slots]
-    for i, s in enumerate(slots):
-        s["id"] = i
+    if max_slots is not None and len(slots) > max_slots:
+        slots = cap_slots_diverse(slots, max_slots)
+    else:
+        for i, s in enumerate(slots):
+            s["id"] = i
     return slots
 
 

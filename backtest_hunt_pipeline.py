@@ -108,6 +108,23 @@ def run_oracle_delta2_test(*, min_n: int = 105) -> dict[str, float | int]:
     }
 
 
+def simulate_capped_slots(n: int, k: int, *, tier: str = "focus", max_slots: int = 128) -> bool:
+    """Would the capped GPU export include the true (R2,C2,Δ2,C1) slot?"""
+    from kangaroo_solver.wrapped_export import build_focus_slots, build_wrapped_slots, tier_r2_pct
+
+    if tier == "focus":
+        slots = build_focus_slots(n, max_slots=max_slots)
+    else:
+        pct = tier_r2_pct(tier)  # type: ignore[arg-type]
+        slots = build_wrapped_slots(n, pct, delta2_mode="strategic", max_slots=max_slots)
+    r1, c1, _ = decompose_level1(k)
+    r2, c2, delta2 = decompose_level2(r1)
+    return any(
+        s["r2"] == r2 and s["c2"] == c2 and s["delta2"] == delta2 and s["c1"] == c1
+        for s in slots
+    )
+
+
 def run_backtest(
     *,
     min_n: int = 67,
@@ -160,10 +177,23 @@ def run_backtest(
             "full_slot_pct": round(100 * sum(r.full_slot_hit for r in subset) / n, 1),
         }
 
+    capped_hits = 0
+    capped_total = 0
+    for p in sorted(load_puzzles(), key=lambda x: x.number):
+        if not p.private_key or not p.public_key or p.number < 105:
+            continue
+        capped_total += 1
+        if simulate_capped_slots(p.number, int(p.private_key, 16), tier="focus"):
+            capped_hits += 1
+
     return {
         "min_n": min_n,
         "max_delta2_hints": max_delta2,
         "oracle_delta2": run_oracle_delta2_test(min_n=105),
+        "capped_focus_96": {
+            "puzzles": capped_total,
+            "hit_pct": round(100 * capped_hits / max(capped_total, 1), 1),
+        },
         "summary": by_tier,
         "results": [asdict(r) for r in rows],
     }
@@ -181,7 +211,12 @@ def format_report(data: dict) -> str:
         f"- N≥105: **{data['oracle_delta2']['top16_pct']}%** in top-{data['max_delta2_hints']} hints "
         f"({data['oracle_delta2']['hint_hit_pct']}% anywhere in hint list)",
         "",
-        "Focus tier R2 anchors target **#135** (S3 lattice + TRAILING), not LOO FUSED on solved keys.",
+        "## Capped focus export (128 GPU slots, N≥105)",
+        "",
+        f"- True slot in top-96: **{data['capped_focus_96']['hit_pct']}%** "
+        f"({data['capped_focus_96']['puzzles']} puzzles)",
+        "",
+        "Focus tier uses FUSED ±3% with diverse GPU slot capping (see `wrapped_export.cap_slots_diverse`).",
         "",
         "## Summary by tier (full blind)",
         "",

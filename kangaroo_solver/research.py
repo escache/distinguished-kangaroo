@@ -68,6 +68,84 @@ def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
 HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
+def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
+    """(N, D1/R1²) from solved pubkey puzzles N=105–130."""
+    from .puzzle_db import load_puzzles
+
+    out: list[tuple[int, float]] = []
+    for p in sorted(load_puzzles(), key=lambda x: x.number):
+        if not p.private_key or p.number < 105 or p.number > 130:
+            continue
+        k = int(p.private_key, 16)
+        r1, _, d1 = decompose_level1(k)
+        lim = r1 * r1
+        if lim > 0:
+            out.append((p.number, d1 / lim))
+    return tuple(out)
+
+
+HIGH_N_D1_RATIOS: tuple[tuple[int, float], ...] = _load_high_n_d1_ratios()
+
+
+def d1_linreg_ratio(n: int) -> float | None:
+    """Linear regression of D1/R1² vs N from solved keys N=105–130."""
+    if not HIGH_N_D1_RATIOS:
+        return None
+    ns = [row[0] for row in HIGH_N_D1_RATIOS]
+    rs = [row[1] for row in HIGH_N_D1_RATIOS]
+    n_mean = sum(ns) / len(ns)
+    r_mean = sum(rs) / len(rs)
+    den = sum((ns[i] - n_mean) ** 2 for i in range(len(ns)))
+    if den == 0:
+        return r_mean
+    slope = sum((ns[i] - n_mean) * (rs[i] - r_mean) for i in range(len(ns))) / den
+    return slope * n + (r_mean - slope * n_mean)
+
+
+def sequence_d1_gap5_predict(n: int, r1: int) -> int | None:
+    """Extrapolate D1 from the N−5 neighbor scaled by (R1/R1₋₅)²."""
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    if not p5 or not p5.private_key:
+        return None
+    r1_5, _, d1_5 = decompose_level1(int(p5.private_key, 16))
+    if r1_5 <= 0:
+        return None
+    return int(d1_5 * (r1 / r1_5) ** 2)
+
+
+def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
+    """
+    Priority-ordered D1 centers for Phase-3 windowing (N≥105).
+
+    Linreg ratio hits #130 at ±5%; gap5 is secondary at ±10%.
+    """
+    r1_sq = r1 * r1
+    out: list[tuple[int, str]] = []
+    seen: set[int] = set()
+
+    def add(center: int, label: str) -> None:
+        center = max(0, min(r1_sq - 1, center))
+        if center not in seen:
+            seen.add(center)
+            out.append((center, label))
+
+    lr = d1_linreg_ratio(n)
+    if lr is not None:
+        add(int(lr * r1_sq), "d1_linreg")
+
+    g5 = sequence_d1_gap5_predict(n, r1)
+    if g5 is not None:
+        add(g5, "d1_gap5")
+
+    for _n, ratio in reversed(HIGH_N_D1_RATIOS):
+        if _n >= n - 10:
+            add(int(ratio * r1_sq), f"d1_n{_n}")
+
+    return tuple(out)
+
+
 def c1_search_order(n: int) -> tuple[int, ...]:
     if n >= 130:
         return C1_ORDER_130
@@ -80,6 +158,35 @@ def c2_search_order(n: int) -> tuple[int, ...]:
     if n >= 105:
         return C2_ORDER_HIGH
     return C2_ORDER_GLOBAL
+
+
+def c2_focus_order(n: int) -> tuple[int, ...]:
+    """C2 values for focus-tier GPU export. N≥130 solved neighbors all use C2=0."""
+    if n >= 130:
+        return (0,)
+    return c2_search_order(n)
+
+
+def sequence_delta2_gap5_predict(n: int, r2: int, c2: int) -> int | None:
+    """Extrapolate Δ2 from the N−5 neighbor (scaled by (R2/R2₋₅)²).
+
+    When the neighbor's C2 differs, fall back to the neighbor's Δ2/R2² ratio.
+    """
+    from .puzzle_db import get_puzzle
+
+    p5 = get_puzzle(n - 5)
+    if not p5 or not p5.private_key:
+        return None
+    r1_5, _, _ = decompose_level1(int(p5.private_key, 16))
+    r2_5, c2_5, d2_5 = decompose_level2(r1_5)
+    if r2_5 <= 0:
+        return None
+    limit = max(1, r2 * r2)
+    if c2_5 == c2:
+        scaled = int(d2_5 * (r2 / r2_5) ** 2)
+    else:
+        scaled = int((d2_5 / (r2_5 * r2_5)) * limit)
+    return max(0, min(limit - 1, scaled))
 
 
 def strategic_delta2_hints(
@@ -106,6 +213,12 @@ def strategic_delta2_hints(
     if r2 == tr2 and c2 == tc2:
         tiers.append([td2])
 
+    if n >= 105:
+        pred = sequence_delta2_gap5_predict(n, r2, c2)
+        if pred is not None:
+            tiers.append([pred])
+            tiers.append([pred + off for off in (-1000, 1000, -10_000, 10_000)])
+
     tiers.append([est])
 
     if n >= 105:
@@ -119,8 +232,6 @@ def strategic_delta2_hints(
                     ratio_offs.append(center + off)
         tiers.append(ratio_offs)
 
-    tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
-
     r1iv = feasible_r1_interval(k_lo, k_hi)
     if r1iv:
         r1_lo, r1_hi = r1iv
@@ -128,6 +239,9 @@ def strategic_delta2_hints(
 
     for off in (-10_000, 10_000, -1_000, 1_000, -100, 100):
         tiers.append([est + off])
+
+    # Band landmarks last — Δ2=0 from R1_lo is a weak guess when gap-5 predict exists.
+    tiers.append([0, limit // 2, limit - 1, limit // 4, (3 * limit) // 4])
 
     bounds = feasible_delta2_interval(r2, c2, k_lo, k_hi)
     if bounds is None:
@@ -142,6 +256,12 @@ def strategic_delta2_hints(
             if d_lo <= d <= d_hi and d not in seen:
                 seen.add(d)
                 out.append(d)
+
+    if n >= 105:
+        pred = sequence_delta2_gap5_predict(n, r2, c2)
+        if pred is not None and pred in out and 0 in out and pred != 0:
+            out = [d for d in out if d != 0]
+            out.append(0)
     return tuple(out)
 
 
@@ -239,6 +359,7 @@ def research_r2_s3_anchors(
     *,
     g3_bands: tuple[int, ...] | None = None,
     full_bands: bool = False,
+    include_trailing: bool = True,
 ) -> list[tuple[int, int, str]]:
     """
     Phase 0/1: R2 candidates from S4→S3→R2 cubic lattice.
@@ -257,12 +378,14 @@ def research_r2_s3_anchors(
     seen: set[int] = set()
 
     if n == 135:
-        _, tg3, _, tr2 = trailing_level3()
         gap_pred = sequence_r2_gap5_predict(n)
-        extras: list[tuple[int, int, str]] = [(0, tr2, f"trailing_g3={tg3}")]
+        extras: list[tuple[int, int, str]] = []
+        if include_trailing:
+            _, tg3, _, tr2 = trailing_level3()
+            extras.append((0, tr2, f"trailing_g3={tg3}"))
         if gap_pred:
-            extras.append((2, gap_pred, "gap5_predict"))
-        extras.append((4, int(fused_r2(n)), "fused"))
+            extras.append((0 if not include_trailing else 2, gap_pred, "gap5_predict"))
+        extras.append((1 if not include_trailing else 4, int(fused_r2(n)), "fused"))
         for prio, r2, label in extras:
             if r2 > 0 and r2 not in seen:
                 seen.add(r2)
@@ -292,29 +415,36 @@ def research_r2_anchors(
     *,
     anchors_only: bool = False,
     use_s3: bool = True,
+    include_trailing: bool = True,
 ) -> list[tuple[int, int, str]]:
     """
     Priority-ordered R2 hypotheses from S3 lattice + FUSED models.
     Lower priority number = tried first.
+
+    Model predictions (FUSED, gap5, linreg) rank above S3 band edges so capped
+    GPU slot lists still cover the highest-confidence R2 values.
     """
     fused, lo, hi = r2_search_window(n, pct)
     fused_i = int(fused)
     anchors: list[tuple[int, int, str]] = []
 
-    if use_s3:
-        anchors.extend(research_r2_s3_anchors(n, full_bands=pct > 0.01))
+    gap_pred = sequence_r2_gap5_predict(n)
+    if gap_pred:
+        anchors.append((0, gap_pred, "gap5_predict"))
+    anchors.append((1, fused_i, "fused"))
+    anchors.append((2, int(r2_pn_weighted(n)), "pn_weighted"))
+    anchors.append((3, int(r2_linreg(n)), "linreg"))
 
-    if n == 135:
-        for label, val in (
-            ("fused", fused_i),
-            ("pn_weighted", int(r2_pn_weighted(n))),
-            ("linreg", int(r2_linreg(n))),
+    if use_s3:
+        # Full γ3 bands only at wide tier — otherwise they flood capped slot lists.
+        for prio, r2, label in research_r2_s3_anchors(
+            n, full_bands=pct >= 0.05, include_trailing=include_trailing,
         ):
-            anchors.append((8, val, label))
+            anchors.append((prio + 10, r2, label))
 
     seen: set[int] = set()
     out: list[tuple[int, int, str]] = []
-    for prio, r2, label in sorted(anchors, key=lambda x: x[0]):
+    for prio, r2, label in sorted(anchors, key=lambda x: (x[0], x[1])):
         if r2 > 0 and r2 not in seen:
             seen.add(r2)
             out.append((prio, r2, label))
@@ -323,19 +453,24 @@ def research_r2_anchors(
         out.sort(key=lambda x: (x[0], x[1]))
         return out
 
-    for r2 in range(lo, hi + 1):
-        if r2 not in seen:
-            seen.add(r2)
-            dist = abs(r2 - fused_i)
-            out.append((15 + dist, r2, "fused_window"))
+    window_center = int(r2_linreg(n))
+    max_dist = max(window_center - lo, hi - window_center, fused_i - lo, hi - fused_i)
+    for dist in range(max_dist + 1):
+        candidates = [window_center] if dist == 0 else [window_center - dist, window_center + dist]
+        if dist > 0:
+            candidates.extend([fused_i - dist, fused_i + dist])
+        for r2 in candidates:
+            if lo <= r2 <= hi and r2 not in seen:
+                seen.add(r2)
+                out.append((20 + abs(r2 - window_center), r2, "fused_window"))
 
     band = trailing_band_width(pct)
-    if n == 135 and band > 0:
+    if include_trailing and n == 135 and band > 0:
         tr2, _, _ = trailing_decomp()
         for r2 in range(tr2 - band, tr2 + band + 1):
             if r2 > 0 and r2 not in seen:
                 seen.add(r2)
-                out.append((12 + abs(r2 - tr2), r2, "trailing_band"))
+                out.append((15 + abs(r2 - tr2), r2, "trailing_band"))
 
     out.sort(key=lambda x: (x[0], x[1]))
     return out
@@ -414,7 +549,11 @@ def build_research_jobs(
     anchors_only = pct <= 0
     anchors = (
         research_r2_anchors(
-            n, max(pct, 0.001), anchors_only=anchors_only, use_s3=use_s3,
+            n,
+            max(pct, 0.001),
+            anchors_only=anchors_only,
+            use_s3=use_s3,
+            include_trailing=include_trailing,
         )
         if not trailing_only
         else []

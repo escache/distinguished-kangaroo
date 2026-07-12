@@ -360,6 +360,22 @@ def puzzle_bounded_d1(r1: int, c1: int, k_lo: int, k_hi: int) -> tuple[int, int]
     return d1_lo, d1_hi
 
 
+def d1_window_bounds(
+    r1: int,
+    c1: int,
+    k_lo: int,
+    k_hi: int,
+    center: int,
+    pct: float,
+) -> tuple[int, int]:
+    """Narrow D1 to ±pct·R1² around center, clipped to puzzle bounds."""
+    full_lo, full_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
+    if pct <= 0 or full_lo > full_hi:
+        return full_lo, full_hi
+    half = max(1, int(r1 * r1 * pct))
+    return max(full_lo, center - half), min(full_hi, center + half)
+
+
 def phase3_cpu_budget(r1: int, window: int = 7) -> tuple[int, int]:
     """
     Wrapped CT span + recommended kangaroo step budget for CPU.
@@ -410,6 +426,50 @@ def d1_kangaroo_budget(r1: int, *, for_gpu: bool = False) -> tuple[int, int, int
     """
     d1_lo, d1_hi = 0, r1 * r1 - 1
     required = d1_kangaroo_required_ops(r1)
+    steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
+    return d1_lo, d1_hi, steps
+
+
+def d1_kangaroo_budget_for_slot(
+    r1: int,
+    c1: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    n: int = 135,
+    d1_pct: float = 0.0,
+    d1_center: int | None = None,
+    for_gpu: bool = False,
+) -> tuple[int, int, int]:
+    """
+    D1 interval for a validated (R1, C1) hypothesis.
+
+    d1_pct>0: search ±pct·R1² around d1_center (default: linreg ratio predict).
+    d1_pct=0: full puzzle-bounded [0, R1²) (legacy).
+    """
+    full_lo, full_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
+    if full_lo > full_hi:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    if d1_pct > 0:
+        if d1_center is None:
+            from .research import strategic_d1_centers
+
+            centers = strategic_d1_centers(r1, n)
+            d1_center = centers[0][0] if centers else (full_lo + full_hi) // 2
+        d1_lo, d1_hi = d1_window_bounds(r1, c1, k_lo, k_hi, d1_center, d1_pct)
+    else:
+        d1_lo, d1_hi = full_lo, full_hi
+
+    bounded_width = d1_hi - d1_lo + 1
+    full_width = r1 * r1
+    if d1_pct <= 0 and bounded_width >= full_width:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    required = max(
+        2_000_000,
+        int(kangaroo_ops(math.log2(max(bounded_width, 2))) * 2.5),
+    )
     steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
     return d1_lo, d1_hi, steps
 

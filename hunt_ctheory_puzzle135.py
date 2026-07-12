@@ -8,9 +8,9 @@ Pipeline:
   Phase 3:   D1 kangaroo on validated R1 (GPU for N≥130)
 
 Tiers:
-  focus  — S3 γ3 bands + TRAILING anchors, Phase 2 stride=1
+  focus  — FUSED ±3% + S3 anchors, strategic Δ2 (GPU default, 96 slots)
   quick  — S3 + FUSED ±1%
-  normal — S3 + FUSED ±3%  [default]
+  normal — S3 + FUSED ±3%  [same window as focus; full Δ2 stride]
   wide   — S3 + FUSED ±5%
 
 Install: pip install coincurve
@@ -26,14 +26,12 @@ from pathlib import Path
 
 from kangaroo_solver.ctheory import (
     fused_r2,
-    phase3_cpu_budget,
-    phase3_mode,
-    d1_kangaroo_required_ops,
     s3_deterministic,
 )
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.kangaroo import warmup_kangaroo
-from kangaroo_solver.phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
+from kangaroo_solver.phase2 import phase2_stride_for_tier
+from kangaroo_solver.phase2_search import phase2_search_job
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.research import (
     DEFAULT_DELTA2_HINTS_MAX,
@@ -43,16 +41,18 @@ from kangaroo_solver.research import (
     trailing_decomp,
     trailing_level3,
 )
-from kangaroo_solver.wrapped_kangaroo import phase3_search
+from kangaroo_solver.wrapped_kangaroo import phase3_search  # noqa: F401
 
 LOG_PATH = Path("output/ctheory135_hunt.log")
 
 TIERS = {
-    "focus": 0.0,
+    "focus": 0.03,
     "quick": 0.01,
     "normal": 0.03,
     "wide": 0.05,
 }
+
+STRATEGIC_TIERS = frozenset({"focus", "minimal"})
 
 
 def log(msg: str) -> None:
@@ -69,57 +69,31 @@ def _worker_init() -> None:
 def hunt_slot(args: tuple) -> dict:
     (
         slot_id, r2, c2, label, r2_pct, pub, lo, hi, window,
-        max_steps, auto_steps, max_phase3_per_job,
+        max_steps, auto_steps, max_phase3_per_job, hints_only,
     ) = args
     t0 = time.time()
     stride = phase2_stride(135, r2, r2_pct)
-    phase3_runs = 0
-    hints = strategic_delta2_hints(r2, c2, lo, hi, 135)
-    hints_only = r2_pct <= 0
 
-    for delta2, r1 in enumerate_feasible_delta2(
-        r2, c2, lo, hi,
-        stride=stride,
-        hints=hints,
+    res = phase2_search_job(
+        135, r2, c2,
+        pubkey=pub,
+        k_lo=lo,
+        k_hi=hi,
+        max_hints=max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX,
+        probe_steps=0,
+        full_steps=None if auto_steps else max_steps,
+        r2_label=label,
+        seed=(r2 << 20) ^ (c2 << 10),
+        window=window,
         hints_only=hints_only,
-        max_results=max_phase3_per_job,
-    ):
-        steps = max_steps
-        if auto_steps:
-            _, steps = phase3_cpu_budget(r1, window)
-
-        if phase3_mode(r1, 135, window) == "d1":
-            req = d1_kangaroo_required_ops(r1)
-            if (steps or 0) < req // 100:
-                phase3_runs += 1
-                continue  # CPU cannot run D1; try next strategic Δ2 hint
-
-        hit = phase3_search(
-            pub, r1, lo, hi,
-            max_wild_steps=steps,
-            seed=(r2 << 20) ^ (c2 << 10) ^ delta2,
-            use_wrapped=True,
-            window=window,
-            n=135,
-        )
-        phase3_runs += 1
-        if hit:
-            k, c1, _ = hit
-            return {
-                "slot": slot_id, "status": "SOLVED", "k": k,
-                "r2": r2, "c2": c2, "delta2": delta2, "r1": r1, "c1": c1,
-                "phase3_runs": phase3_runs, "phase2_stride": stride,
-                "elapsed": time.time() - t0,
-            }
-        if max_phase3_per_job and phase3_runs >= max_phase3_per_job:
-            break
-
-    return {
-        "slot": slot_id, "status": "miss",
-        "r2": r2, "c2": c2, "label": label,
-        "phase3_runs": phase3_runs, "phase2_stride": stride,
-        "elapsed": time.time() - t0,
-    }
+        stride=stride,
+    )
+    res["slot"] = slot_id
+    res["elapsed"] = time.time() - t0
+    res["phase2_stride"] = stride
+    if res.get("status") != "SOLVED":
+        res.setdefault("label", label)
+    return res
 
 
 def run_full_hunt(
@@ -133,10 +107,31 @@ def run_full_hunt(
     trailing_only: bool = False,
     max_slots: int | None = None,
     max_phase3_per_job: int | None = DEFAULT_DELTA2_HINTS_MAX,
+    hints_only: bool = True,
+    export_only: bool = False,
 ) -> int | None:
     target = get_puzzle(135)
     if not target or not target.public_key:
         raise SystemExit("puzzle #135 missing pubkey")
+
+    if export_only:
+        from export_ctheory_gpu_d1 import _build_slots
+        from kangaroo_solver.gpu_cost import estimate_batch
+
+        tier = "focus" if r2_pct <= 0.03 else ("quick" if r2_pct <= 0.01 else "normal")
+        slots = _build_slots(
+            tier,
+            max_slots or 96,
+            max_phase3_per_job or DEFAULT_DELTA2_HINTS_MAX,
+            include_trailing=include_trailing,
+        )
+        d1 = [s for s in slots if s.get("phase3_mode") == "d1"]
+        cost = estimate_batch([s["r1"] for s in d1])
+        log(f"Export-only: {len(d1)} GPU D1 slots (tier={tier}, trailing={'on' if include_trailing else 'off'})")
+        log(f"  wall≈{cost.get('wall_hours')}h  cost≈${cost.get('cost_usd')}")
+        flag = "" if include_trailing else " --no-trailing"
+        log(f"  Run: python3 export_ctheory_gpu_d1.py --tier {tier}{flag} && bash vultr/run_gpu_d1_batch.sh")
+        return None
 
     workers = workers or max(1, os.cpu_count() or 4)
     pub = target.public_key
@@ -151,7 +146,10 @@ def run_full_hunt(
     log(f"EC backend : {backend_name()}")
     log(f"S3         : {s3_deterministic(135)}")
     log(f"FUSED R2   : {fused_r2(135):.1f}")
-    log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
+    if include_trailing:
+        log(f"TRAILING→  : R2={tr2} C2={tc2} Δ2={td2} (S3 γ3={tg3} δ3={td3})")
+    else:
+        log("TRAILING   : excluded (--no-trailing)")
     log(f"workers    : {workers}  window={window}")
     log(f"r2_pct     : {r2_pct}  phase2_stride={phase2_stride_for_tier(tr2, r2_pct)}")
 
@@ -166,7 +164,7 @@ def run_full_hunt(
     jobs: list[tuple] = [
         (
             i, r2, c2, label, r2_pct, pub, lo, hi, window,
-            max_steps, auto_steps, max_phase3_per_job,
+            max_steps, auto_steps, max_phase3_per_job, hints_only,
         )
         for i, (prio, r2, c2, label) in enumerate(slot_jobs)
     ]
@@ -227,11 +225,16 @@ def main() -> int:
     ap.add_argument("--max-slots", type=int, default=None)
     ap.add_argument(
         "--max-phase3-per-job", type=int, default=DEFAULT_DELTA2_HINTS_MAX,
-        help="Strategic Δ2 hints per (R2,C2) before Phase 3 (default 12)",
+        help="Strategic Δ2 hints per (R2,C2) before Phase 3 (default 16)",
+    )
+    ap.add_argument(
+        "--export-only", action="store_true",
+        help="Print GPU slot plan and exit (no CPU hunt)",
     )
     args = ap.parse_args()
 
     r2_pct = args.r2_pct if args.r2_pct is not None else TIERS[args.tier]
+    hints_only = args.tier in STRATEGIC_TIERS or r2_pct <= 0.0
 
     k = run_full_hunt(
         workers=args.workers,
@@ -243,8 +246,10 @@ def main() -> int:
         trailing_only=args.trailing_only,
         max_slots=args.max_slots,
         max_phase3_per_job=args.max_phase3_per_job,
+        hints_only=hints_only,
+        export_only=args.export_only,
     )
-    return 0 if k else 1
+    return 0 if k or args.export_only else 1
 
 
 if __name__ == "__main__":
