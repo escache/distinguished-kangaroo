@@ -33,11 +33,9 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import math
 import statistics
 import struct
 import sys
-from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -189,53 +187,221 @@ def gen_hash_prev(puzzles: list[Puzzle]) -> FitResult:
     )
 
 
+def _seed_bytes(seed: bytes | int | str) -> bytes:
+    if isinstance(seed, bytes):
+        return seed
+    if isinstance(seed, str):
+        return seed.encode()
+    # int: minimal big-endian, but always at least 1 byte; also try fixed widths elsewhere
+    nbytes = max(1, (seed.bit_length() + 7) // 8)
+    return seed.to_bytes(nbytes, "big")
+
+
+def _encode_n(n: int, encoding: str) -> bytes:
+    if encoding == "int":
+        return n.to_bytes(max(1, (n.bit_length() + 7) // 8), "big")
+    if encoding == "be4":
+        return struct.pack(">I", n)
+    if encoding == "le4":
+        return struct.pack("<I", n)
+    if encoding == "be8":
+        return struct.pack(">Q", n)
+    if encoding == "ascii":
+        return str(n).encode()
+    if encoding == "hex2":
+        return f"{n:02x}".encode()
+    raise ValueError(encoding)
+
+
+N_ENCODINGS = ("int", "be4", "le4", "be8", "ascii", "hex2")
+
+
+def _digest(seed: bytes, n: int, encoding: str, mode: str) -> int:
+    nb = _encode_n(n, encoding)
+    if mode == "sha256":
+        return int.from_bytes(hashlib.sha256(seed + nb).digest(), "big")
+    if mode == "sha256_n_seed":
+        return int.from_bytes(hashlib.sha256(nb + seed).digest(), "big")
+    if mode == "double_sha256":
+        return int.from_bytes(hashlib.sha256(hashlib.sha256(seed + nb).digest()).digest(), "big")
+    if mode == "hmac_sha256":
+        return int.from_bytes(hmac_sha256(seed, nb), "big")
+    if mode == "sha256_sep":
+        # H(seed || "|" || ascii(n))
+        return int.from_bytes(hashlib.sha256(seed + b"|" + str(n).encode()).digest(), "big")
+    raise ValueError(mode)
+
+
+def hmac_sha256(key: bytes, msg: bytes) -> bytes:
+    import hmac
+
+    return hmac.new(key, msg, hashlib.sha256).digest()
+
+
+HASH_MODES = ("sha256", "sha256_n_seed", "double_sha256", "hmac_sha256", "sha256_sep")
+
+
+def score_seed(
+    puzzles_solved: list[Puzzle],
+    seed: bytes | int | str,
+    *,
+    encoding: str = "int",
+    mode: str = "sha256",
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> FitResult:
+    """Score one (seed, encoding, mode) against all known keys."""
+    matched_train, mismatched_train = [], []
+    matched_test, mismatched_test = [], []
+    significant: list[int] = []
+    predicted: dict[int, int] = {}
+    sb = _seed_bytes(seed)
+    for p in puzzles_solved:
+        d = _digest(sb, p.bits, encoding, mode)
+        cand = _to_range(d, p)
+        predicted[p.bits] = cand
+        hit = cand == p.private_key
+        if p.bits <= train_max:
+            (matched_train if hit else mismatched_train).append(p.bits)
+        else:
+            (matched_test if hit else mismatched_test).append(p.bits)
+        if hit and p.bits >= significant_n:
+            significant.append(p.bits)
+    label = seed.hex() if isinstance(seed, bytes) else (seed if isinstance(seed, str) else hex(seed))
+    return FitResult(
+        name=f"{mode}/{encoding}/{label}",
+        description=f"k_n = lo + {mode}(seed, n as {encoding}) mod width",
+        params={
+            "seed": label,
+            "encoding": encoding,
+            "mode": mode,
+            "train_matched": len(matched_train),
+            "train_total": len(matched_train) + len(mismatched_train),
+            "test_matched": len(matched_test),
+            "test_total": len(matched_test) + len(mismatched_test),
+            "significant_matched": significant,  # n >= significant_n
+        },
+        matched=matched_train + matched_test,
+        mismatched=mismatched_train + mismatched_test,
+        predicted=predicted,
+    )
+
+
 def gen_hash_seed_n(
     puzzles: list[Puzzle],
-    seeds: list[bytes | int],
+    seeds: list[bytes | int | str],
     *,
     train_max: int = 70,
+    encodings: tuple[str, ...] = ("int",),
+    modes: tuple[str, ...] = ("sha256",),
 ) -> list[FitResult]:
-    """k_n = lo + H(seed || n) mod width. Search a seed catalog; score on 1..train_max."""
-    train = [p for p in puzzles if p.solved and p.bits <= train_max]
-    test = [p for p in puzzles if p.solved and p.bits > train_max]
+    """k_n = lo + H(seed || n) mod width. Search a seed catalog across encodings/modes."""
+    solved = [p for p in puzzles if p.solved]
     results: list[FitResult] = []
     for seed in seeds:
-        matched_train, mismatched_train = [], []
-        matched_test, mismatched_test = [], []
-        predicted: dict[int, int] = {}
-        for p in train + test:
-            if isinstance(seed, bytes):
-                d = int.from_bytes(_sha256(seed, p.bits), "big")
-            else:
-                d = int.from_bytes(_sha256(seed, p.bits), "big")
-            cand = _to_range(d, p)
-            predicted[p.bits] = cand
-            bucket_m, bucket_x = (
-                (matched_train, mismatched_train)
-                if p.bits <= train_max
-                else (matched_test, mismatched_test)
-            )
-            (bucket_m if cand == p.private_key else bucket_x).append(p.bits)
-        label = seed.hex() if isinstance(seed, bytes) else (seed if isinstance(seed, str) else hex(seed))
-        results.append(
-            FitResult(
-                name=f"hash_seed_n/{label}",
-                description="k_n = lo + H(seed||n) mod width; fit on 1..70, test on 75..130",
-                params={
-                    "seed": label,
-                    "train_matched": len(matched_train),
-                    "train_total": len(train),
-                    "test_matched": len(matched_test),
-                    "test_total": len(test),
-                },
-                matched=matched_train + matched_test,
-                mismatched=mismatched_train + mismatched_test,
-                predicted=predicted,
-            )
-        )
-    # Best-first by train matches, then total matches.
-    results.sort(key=lambda r: (r.params["train_matched"], r.n_matched), reverse=True)
+        for enc in encodings:
+            for mode in modes:
+                results.append(
+                    score_seed(solved, seed, encoding=enc, mode=mode, train_max=train_max)
+                )
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
     return results
+
+
+def sweep_integer_seeds(
+    puzzles: list[Puzzle],
+    *,
+    limit: int = 1_000_000,
+    encodings: tuple[str, ...] = ("be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256",),
+    train_max: int = 70,
+    significant_n: int = 16,
+    progress_every: int = 100_000,
+) -> list[FitResult]:
+    """Brute integer seeds ``0 .. limit-1`` looking for significant (n>=16) hits.
+
+    A single n>=16 match is already suspicious (p ≈ 2**(1-n)); two or more for the
+    same seed would be a smoking gun. We keep every seed that gets ≥1 significant
+    hit, plus the best overall by train_matched.
+    """
+    solved = [p for p in puzzles if p.solved]
+    # Precompute offsets for speed
+    targets = [(p.bits, p.range_min, p.width, p.private_key) for p in solved]
+    keepers: list[FitResult] = []
+    best_train = -1
+    best_train_result: FitResult | None = None
+    checked = 0
+    for seed in range(limit):
+        for enc in encodings:
+            for mode in modes:
+                # Inline hot loop (avoid FitResult alloc until interesting)
+                matched: list[int] = []
+                significant: list[int] = []
+                sb = seed.to_bytes(max(1, (seed.bit_length() + 7) // 8), "big") if seed else b"\x00"
+                # For be4/le4 encodings of n, also try fixed 4-byte seed when seed fits
+                if seed < (1 << 32):
+                    sb4 = seed.to_bytes(4, "big")
+                else:
+                    sb4 = sb
+                seed_b = sb4 if enc in ("be4", "le4", "be8") else sb
+                for n, lo, width, key in targets:
+                    d = _digest(seed_b, n, enc, mode)
+                    cand = lo + (d % width)
+                    if cand == key:
+                        matched.append(n)
+                        if n >= significant_n:
+                            significant.append(n)
+                checked += 1
+                train_matched = sum(1 for n in matched if n <= train_max)
+                if significant or train_matched > best_train:
+                    fr = FitResult(
+                        name=f"sweep/{mode}/{enc}/{hex(seed)}",
+                        description=f"integer-seed brute: {mode}(seed, n as {enc})",
+                        params={
+                            "seed": hex(seed),
+                            "encoding": enc,
+                            "mode": mode,
+                            "train_matched": train_matched,
+                            "train_total": sum(1 for n, *_ in targets if n <= train_max),
+                            "test_matched": sum(1 for n in matched if n > train_max),
+                            "test_total": sum(1 for n, *_ in targets if n > train_max),
+                            "significant_matched": significant,
+                        },
+                        matched=matched,
+                        mismatched=[n for n, *_ in targets if n not in matched],
+                    )
+                    if significant:
+                        keepers.append(fr)
+                    if train_matched > best_train:
+                        best_train = train_matched
+                        best_train_result = fr
+        if progress_every and seed and seed % progress_every == 0:
+            print(
+                f"  ... swept seed={seed:,}/{limit:,}  "
+                f"significant-hit seeds so far={len(keepers)}  "
+                f"best_train_matched={best_train}",
+                flush=True,
+            )
+    if best_train_result is not None and best_train_result not in keepers:
+        keepers.append(best_train_result)
+    keepers.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    print(f"  sweep done: checked {checked:,} (seed,enc,mode) combos; "
+          f"{len(keepers)} interesting seeds retained")
+    return keepers
 
 
 def gen_lcg_per_tier(puzzles: list[Puzzle]) -> FitResult:
@@ -429,40 +595,123 @@ def info_content_report(puzzles: list[Puzzle]) -> str:
 # --------------------------------------------------------------------------- #
 # Driver
 # --------------------------------------------------------------------------- #
-DEFAULT_SEEDS: list[bytes | int] = [
-    0,
-    1,
-    2,
-    0x1337,
-    0xDEADBEEF,
-    0xCAFEBABE,
-    0xB17C01,  # "bitcoi" nibble-pun
-    b"",
-    b"bitcoin",
-    b"Bitcoin",
-    b"puzzle",
-    b"Puzzle",
-    b"Satoshi",
-    b"Nakamoto",
-    b"Hal Finney",
-    b"Hal",
-    b"BTC",
-    b"private key",
-    b"\x00" * 32,
-    b"\xff" * 32,
+def lore_seeds() -> list[bytes | int | str]:
+    """Large catalog of puzzle-lore / repo-constant / creator hypotheses."""
+    from kangaroo_solver.block1 import (
+        A,
+        B,
+        COINBASE_TXID,
+        MESSAGE,
+        PUBLIC_KEY_COMPRESSED,
+        R,
+        S,
+        SIGNER_PUBLIC_KEY,
+        TRAILING_138,
+        Z,
+    )
+
+    LOW71 = TRAILING_138 & ((1 << 71) - 1)
+    XOR_DISTANCES = 0x55536FB
+
+    strings = [
+        "",
+        "bitcoin", "Bitcoin", "BITCOIN", "btc", "BTC",
+        "puzzle", "Puzzle", "PUZZLE", "Bitcoin Puzzle", "bitcoin puzzle",
+        "Satoshi", "Nakamoto", "Satoshi Nakamoto", "satoshi",
+        "Hal", "Hal Finney", "hal finney",
+        "Aranyn", "aranyn",
+        "private key", "privkey", "secret",
+        "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",  # puzzle #1 address
+        "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",  # block1 uncompressed
+        MESSAGE.decode(),
+        "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks",
+        "correct horse battery staple",
+        "blockchain", "Crypto", "ECDSA", "secp256k1",
+        "JeanLucPons", "Kangaroo", "pollard", "Pollard",
+        "1000BTC", "1000 BTC", "prize",
+    ]
+    ints = [
+        0, 1, 2, 3, 7, 8, 0x15, 0x31, 0x4c, 0xe0,  # early puzzle keys
+        0x1337, 0xDEADBEEF, 0xCAFEBABE, 0xB17C01, 0xB16B00B5,
+        TRAILING_138, LOW71, XOR_DISTANCES, A, B, R, S, Z,
+        2009, 2015, 2019, 160, 71, 135, 256,
+    ]
+    blobs: list[bytes | int | str] = []
+    blobs.extend(strings)
+    blobs.extend(ints)
+    blobs.extend([
+        b"\x00" * 32,
+        b"\xff" * 32,
+        bytes.fromhex(PUBLIC_KEY_COMPRESSED),
+        bytes.fromhex(SIGNER_PUBLIC_KEY),
+        bytes.fromhex(COINBASE_TXID),
+        TRAILING_138.to_bytes(18, "big"),
+        LOW71.to_bytes(9, "big"),
+        MESSAGE,
+    ])
+    # first 16 known private keys as candidate seeds
+    puzzles = load_puzzles()
+    for p in puzzles:
+        if p.solved and p.bits <= 16:
+            blobs.append(p.private_key)
+            blobs.append(p.private_key.to_bytes(32, "big"))
+            blobs.append(p.hash160)
+            blobs.append(bytes.fromhex(p.hash160))
+            blobs.append(p.address)
+    return blobs
+
+
+DEFAULT_SEEDS: list[bytes | int | str] = [
+    0, 1, 2, 0x1337, 0xDEADBEEF, 0xCAFEBABE, 0xB17C01,
+    b"", b"bitcoin", b"Bitcoin", b"puzzle", b"Puzzle",
+    b"Satoshi", b"Nakamoto", b"Hal Finney", b"Hal", b"BTC",
+    b"private key", b"\x00" * 32, b"\xff" * 32,
 ]
 
 
-def run_oracle(seed_extra: list[str] | None = None, top_k: int = 8) -> int:
+def _print_results(results: list[FitResult], *, title: str) -> bool:
+    print(f"=== {title} ===")
+    print("A Perfect Fit would mean: one parameter set reproduces EVERY known key.\n")
+    any_perfect = False
+    for r in results:
+        rate = r.n_matched / max(1, r.n_known)
+        sig = r.params.get("significant_matched", [])
+        if r.perfect:
+            flag = "PERFECT FIT"
+            any_perfect = True
+        elif sig:
+            flag = "SIGNIFICANT"  # matched at least one n>=16 — investigate
+        elif r.n_matched:
+            flag = "partial"
+        else:
+            flag = "no fit"
+        print(f"[{flag:12s}] {r.name}")
+        print(f"              {r.description}")
+        print(f"              matched {r.n_matched}/{r.n_known} known keys  ({rate:.1%})")
+        if r.params:
+            show = {k: v for k, v in r.params.items() if k != "significant_matched" or v}
+            print(f"              params: {show}")
+        if r.matched and not r.perfect:
+            print(f"              matched n = {r.matched}")
+        print()
+    return any_perfect
+
+
+def run_oracle(
+    seed_extra: list[str] | None = None,
+    top_k: int = 12,
+    *,
+    sweep: int = 0,
+    lore: bool = False,
+    encodings: tuple[str, ...] = ("int", "be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
+) -> int:
     puzzles = load_puzzles()
     print(__doc__.split("What this is NOT")[0])
     print(null_model_report(puzzles))
     print()
     print(info_content_report(puzzles))
     print()
-    print("=== Generator catalog vs known keys (oracle fit) ===")
-    print("A Perfect Fit would mean: one parameter set reproduces EVERY known key.")
-    print("That is the smoking gun for a recoverable creator method. Looking...\n")
 
     results: list[FitResult] = []
     results.append(gen_hash_n(puzzles, algo="sha256"))
@@ -473,38 +722,84 @@ def run_oracle(seed_extra: list[str] | None = None, top_k: int = 8) -> int:
     results.append(gen_counter_increment(puzzles))
     results.append(gen_double_plus(puzzles))
 
-    seeds: list[bytes | int] = list(DEFAULT_SEEDS)
+    seeds: list[bytes | int | str] = list(lore_seeds() if lore else DEFAULT_SEEDS)
     if seed_extra:
         for s in seed_extra:
-            seeds.append(s.encode() if not s.startswith("0x") else int(s, 16))
-    seed_results = gen_hash_seed_n(puzzles, seeds)
-    results.extend(seed_results[:top_k])  # only show top-k seeded variants
+            seeds.append(int(s, 16) if s.startswith("0x") else s)
 
-    # Rank: perfect first, then by match count.
-    results.sort(key=lambda r: (r.perfect, r.n_matched / max(1, r.n_known), r.n_matched), reverse=True)
+    print(f"Scoring {len(seeds)} seeds × {len(encodings)} encodings × {len(modes)} hash modes...")
+    seed_results = gen_hash_seed_n(
+        puzzles, seeds, encodings=encodings, modes=modes
+    )
+    # Keep anything with significant hits, else top_k by train match
+    interesting = [r for r in seed_results if r.params.get("significant_matched")]
+    if not interesting:
+        interesting = seed_results[:top_k]
+    else:
+        interesting = interesting + [r for r in seed_results[:top_k] if r not in interesting]
+    results.extend(interesting)
 
-    any_perfect = False
-    for r in results:
-        rate = r.n_matched / max(1, r.n_known)
-        flag = "PERFECT FIT" if r.perfect else ("partial" if r.n_matched else "no fit")
-        if r.perfect:
-            any_perfect = True
-        print(f"[{flag:11s}] {r.name}")
-        print(f"             {r.description}")
-        print(f"             matched {r.n_matched}/{r.n_known} known keys  ({rate:.1%})")
-        if r.params:
-            print(f"             params: {r.params}")
-        if r.matched and not r.perfect:
-            # Show which n matched -- for seeded hashes these are almost always n<=5 chance hits
-            print(f"             matched n = {r.matched}")
-        print()
+    results.sort(
+        key=lambda r: (
+            r.perfect,
+            len(r.params.get("significant_matched", [])),
+            r.n_matched / max(1, r.n_known),
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    any_perfect = _print_results(results, title="Generator catalog vs known keys (oracle fit)")
+    sweep_significant = False
+
+    if sweep > 0:
+        print(f"=== Integer seed brute-force sweep (0 .. {sweep - 1:,}) ===")
+        print("Looking for ANY seed that matches a key with n>=16 (p ≈ 2^(1-n) by chance).")
+        print("A lone n>=16 hit is EXPECTED at large sweep sizes; two or more significant")
+        print("hits for the SAME seed would be the smoking gun.\n")
+        # Expected chance for the configured sweep (be4+ascii, sha256)
+        n_trials = sweep * 2  # encodings hardcoded in sweep_integer_seeds
+        exp = sum(n_trials * (2 ** (1 - n)) for n in range(16, 71))
+        print(f"Chance model: {n_trials:,} (seed,enc) trials × keys n=16..70")
+        print(f"  => expected ~{exp:.0f} single significant hits by pure chance.\n")
+        swept = sweep_integer_seeds(
+            puzzles,
+            limit=sweep,
+            encodings=("be4", "ascii"),
+            modes=("sha256",),
+        )
+        multi = [r for r in swept if len(r.params.get("significant_matched", [])) >= 2]
+        if multi:
+            print(f"*** {len(multi)} seed(s) matched ≥2 significant keys — investigate ***\n")
+            any_perfect = _print_results(multi, title="MULTI-SIGNIFICANT sweep hits") or any_perfect
+            sweep_significant = True
+        if swept:
+            _print_results(swept[:20], title="Sweep hits (top 20 by significance)")
+            if any(r.params.get("significant_matched") for r in swept):
+                sweep_significant = True
+        else:
+            print("No interesting seeds retained.\n")
 
     print("=== Bottom line ===")
     if any_perfect:
-        print("A generator in the catalog PERFECTLY reproduced every known key.")
+        print("A generator PERFECTLY reproduced every known key.")
         print("Use its params to predict unsolved tiers and verify against hash160/pubkey.")
         return 0
+    sig_any = any(r.params.get("significant_matched") for r in results) or sweep_significant
+    multi_catalog = [
+        r for r in results if len(r.params.get("significant_matched", [])) >= 2
+    ]
+    if multi_catalog:
+        print("No Perfect Fit, but catalog seeds with ≥2 significant matches exist:")
+        for r in multi_catalog:
+            print(f"  {r.name} -> {r.params['significant_matched']}")
+        return 0
+    if sweep_significant:
+        print("Sweep produced single n>=16 hits at the rate chance predicts.")
+        print("No seed matched two or more significant keys — not a generator break.")
+        print("No Perfect Fit.")
+        return 1
     print("No generator in the catalog reproduces the known-key chain.")
+    print("No multi-significant hash(seed||n) hits in the tested seed space.")
     print()
     print("Interpretation of 'the creator made this quickly':")
     print("  Fast ≠ shared chain. Drawing 160 independent CSPRNG values in the")
@@ -518,16 +813,35 @@ def run_oracle(seed_extra: list[str] | None = None, top_k: int = 8) -> int:
     print("     (feasible with GPUs for #135; impossible for address-only #71")
     print("     without a pubkey -- hash160 alone is only a verifier).")
     print()
-    print("Re-run with extra seeds:  python3 analyze_creator_generator.py --seed 'myseed'")
+    print("Re-run examples:")
+    print("  python3 analyze_creator_generator.py --lore")
+    print("  python3 analyze_creator_generator.py --lore --sweep 1000000")
+    print("  python3 analyze_creator_generator.py --seed 'your-hypothesis'")
     return 1
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--seed", action="append", default=[], help="extra seed string or 0xHEX to test (repeatable)")
-    ap.add_argument("--top-k", type=int, default=8, help="how many seeded hash variants to print")
+    ap.add_argument("--seed", action="append", default=[], help="extra seed string or 0xHEX (repeatable)")
+    ap.add_argument("--top-k", type=int, default=12, help="how many seeded hash variants to print")
+    ap.add_argument("--lore", action="store_true", help="use the large puzzle-lore / repo-constant seed catalog")
+    ap.add_argument("--sweep", type=int, default=0, metavar="N",
+                    help="also brute integer seeds 0..N-1 (e.g. 1000000)")
+    ap.add_argument("--encodings", default="int,be4,ascii",
+                    help="comma-separated n encodings: int,be4,le4,be8,ascii,hex2")
+    ap.add_argument("--modes", default="sha256,hmac_sha256,double_sha256",
+                    help="comma-separated hash modes")
     args = ap.parse_args(argv)
-    return run_oracle(seed_extra=args.seed, top_k=args.top_k)
+    enc = tuple(x.strip() for x in args.encodings.split(",") if x.strip())
+    modes = tuple(x.strip() for x in args.modes.split(",") if x.strip())
+    return run_oracle(
+        seed_extra=args.seed,
+        top_k=args.top_k,
+        sweep=args.sweep,
+        lore=args.lore,
+        encodings=enc,
+        modes=modes,
+    )
 
 
 if __name__ == "__main__":
