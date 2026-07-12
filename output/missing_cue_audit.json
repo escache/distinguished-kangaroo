@@ -1,0 +1,146 @@
+{
+  "title": "Missing cue audit \u2014 Q exists, bridge does not",
+  "q_catalog": [
+    {
+      "target": "block1_w",
+      "q": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "range": "0x677c41c59a3736384fbba21a2db1a8eb95 .. 0x677c41c59a37363853bba21a2db1a8eb94",
+      "range_bits": 66,
+      "source": "block1.py R; trailing-66 window"
+    },
+    {
+      "target": "signer_d",
+      "q": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+      "range": "0x677c41c59a3736384fbba21a2db1a8eb95 .. 0x677c41c59a37363853bba21a2db1a8eb94",
+      "range_bits": 66,
+      "source": "Aranyn signer P; trailing-66 window"
+    },
+    {
+      "target": "puzzle135_full",
+      "q": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "range": "0x4000000000000000000000000000000000 .. 0x7fffffffffffffffffffffffffffffffff",
+      "range_bits": 135,
+      "source": "puzzle_db"
+    },
+    {
+      "target": "puzzle135_d1_trailing",
+      "q": "0359b128616d4ecd0eccfdc5c6c7d2487bdf1b0e33b689d66a4a3e744e2075cf24",
+      "range": "0 .. 0x378ae6059cc472eefc4b3e4",
+      "range_bits": 90,
+      "source": "phase3_q_from_r1(TRAILING r1,c1)"
+    },
+    {
+      "target": "puzzle135_d1_fused_0",
+      "q": "030ec52bafea48ce21e5323c554fd72db793dce7975d6fc6c100072863b29801cf",
+      "range": "0 .. 0x2e2418d73d000cf6aa13da9",
+      "range_bits": 90,
+      "source": "FUSED minimal slot r1=29874685237389 r2=31029"
+    }
+  ],
+  "cue_catalog": [
+    {
+      "cue": "prompt",
+      "value": "any relation?",
+      "role": "hunt instruction"
+    },
+    {
+      "cue": "TRAILING_138",
+      "value": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "role": "#135-range search center"
+    },
+    {
+      "cue": "dist32",
+      "value": "0x19df1071",
+      "role": "DP11 distance = high 32b of TRAILING"
+    },
+    {
+      "cue": "rest106",
+      "value": "0x19a37363851bba21a2db1a8eb95",
+      "role": "#105-range suffix (\u2260 k105)"
+    },
+    {
+      "cue": "LOW71",
+      "value": "0x51bba21a2db1a8eb95",
+      "role": "#71-range low bits"
+    },
+    {
+      "cue": "xor_distances",
+      "value": "0x55536fb",
+      "role": "XOR of 4 DP walk distances"
+    },
+    {
+      "cue": "tier_ladder",
+      "value": "[31, 31, 30, 29]",
+      "role": "DP dist bit-widths \u2192 #29\u2013#31"
+    },
+    {
+      "cue": "aranyn_linear",
+      "value": "w \u2261 A + B\u00b7d",
+      "role": "one ECDLP \u2192 both keys"
+    },
+    {
+      "cue": "metadata_gaps",
+      "value": "512/1024/256/138",
+      "role": "2^9/2^10/2^8 tier encoding"
+    }
+  ],
+  "classification": {
+    "classify": [
+      {
+        "target": "block1_trailing",
+        "tame": 0,
+        "wild": 0,
+        "unknown": 11
+      },
+      {
+        "target": "puzzle135",
+        "tame": 0,
+        "wild": 0,
+        "unknown": 11
+      }
+    ],
+    "wild_path_hits": []
+  },
+  "collisions": {
+    "pairwise_hits": [],
+    "pairs_tested": 72
+  },
+  "algebra": {
+    "checks": [
+      {
+        "test": "w from k105 via Aranyn",
+        "hit": false
+      },
+      {
+        "test": "TRAILING recomposed",
+        "hit": true
+      },
+      {
+        "test": "TRAILING is k135",
+        "hit": false
+      },
+      {
+        "test": "TRAILING is block1 w",
+        "hit": false
+      },
+      {
+        "test": "CLI_fp exact match in solved keys",
+        "hit": false,
+        "count": 0
+      }
+    ]
+  },
+  "verdict": {
+    "have": [
+      "Q for block1 (R), signer (P), #135 full, #135 D1 (TRAILING + FUSED slots)",
+      "Cues: tier ladder, TRAILING split, XOR dist, Aranyn w\u2261A+B\u00b7d",
+      "11 DPs with 4 walk distances + 138b tail"
+    ],
+    "missing": [
+      "Herd assignment: 0/11 DPs classify tame/wild for any derived (Q, k1)",
+      "Collision partner: 0 same-x pairs in binary; no GPU workfiles in repo",
+      "k1 anchor: tier keys / range_mins / trailing / XOR do not anchor walks"
+    ],
+    "next_action": "Run GPU D1 minimal (FUSED r2\u224831341) or trailing-66 on block1 R; merge returned workfiles with output/dp_set_for_merge.txt. Algebraic closure is not in the static corpus \u2014 ECDLP completion required."
+  }
+}

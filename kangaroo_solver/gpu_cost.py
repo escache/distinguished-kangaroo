@@ -1,4 +1,11 @@
-"""Honest GPU cost estimates for C-Theory D1 kangaroo slots."""
+"""Honest GPU cost estimates for C-Theory D1 kangaroo slots.
+
+Pricing assumptions (documented July 2026 — verify before budgeting):
+  - RTX 4090 cloud: $0.69/hr per GPU (Vultr catalog; fluctuates)
+  - Throughput: ~3e9 secp256k1 ops/s per GPU (order-of-magnitude)
+  - Playbook uses 2.5× completion factor on top of raw √-law ops
+  - export manifest uses raw ops (optimistic lower bound)
+"""
 
 from __future__ import annotations
 

@@ -1,0 +1,89 @@
+# C-Theory cheat sheet
+
+Quick reference for `papers/bitcoin_research_manuscript.md`. Full detail in Appendices A–H.
+
+## Core identity (Tier I)
+
+```
+k = R₁³ + C₁·R₁² + D₁
+R₁ = R₂³ + C₂·R₂² + Δ₂
+S₃ = ⌊2^((N−1)/27)⌋   (81/82 exact)
+S₄..S₈ = ⌊2^((N−1)/3^L)⌋ (82/82 exact)
+```
+
+Recurses through (γ, δ) bands. `decompose_full(k)` exact on **82/82** solved keys. At #135: S₃=31, S₄=3, S₅..S₈=1 (no extra freedom).
+
+## Phase pipeline (#135)
+
+| Phase | Work | Output |
+|-------|------|--------|
+| 0 | S₃–S₈ anchors | deterministic |
+| 1 | FUSED R₂ window / **two_phase narrow** | 2,429 → **1,195** R₂ (51% cut) |
+| 2 | Feasible R₁, Δ₂ hints | ~59M ops |
+| 3 | D1 kangaroo per slot | ~2^47 ops/slot (or ~2^45.3 narrowed) |
+
+**Mode:** `d1_kangaroo` for N≥105. Wrapped CT **falsified** at W=7 for high-N.
+
+## #135 targets (unsolved)
+
+| Hint | Value |
+|------|-------|
+| FUSED R₂ (rank #1) | **31,341** |
+| TRAILING R₂ | 32,003 (+2.1% vs FUSED) — **Tier II metadata, rank ~1,324** |
+| Feasible R₂ lattice | 2,429 values (S₃=31 fixed) |
+| TRAILING Δ₂ | 55,703,163 |
+| Pubkey | `02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16` |
+
+## Search narrowing (July 2026)
+
+| Layer | Preset | Cut | LOO |
+|-------|--------|-----|-----|
+| R₂ | `two_phase` | 51% (→96 GPU slots) | 6/12 (N≥75) |
+| D₁ | `high_n_minmax` | **54% width** | 4/6 (#105–130) |
+| D₁ | `two_phase_high_n` | 54% + complement | 6/6 union |
+
+D₁ band: `D₁/R₁² ∈ [0.3167, 0.7744]` from solved #105–#130.
+
+## Cost snapshot (4× RTX 4090)
+
+| Tier | Slots | Wall | Cost |
+|------|-------|------|------|
+| minimal (FUSED rank #1) | 1 | ~4–16 hr* | ~$11–44 |
+| **narrow** (two_phase R₂, C₁=2) | 96 | ~16 hr | ~$1k |
+| + `high_n_minmax` D₁ | same | ~same | ~32% less ops/slot if band hits |
+| lattice (2429 R₂ ranked) | cap | varies | if narrow misses |
+
+\*Optimistic model ~$11/4h; conservative 2.5× safety → ~$44/16h.
+
+## LOO hit rates (FUSED R₂, N=40–130)
+
+| Window | Hit rate |
+|--------|----------|
+| ±1% | 53.5% |
+| ±3% | 67.4% |
+| ±5% | 83.7% |
+
+## Disproved — do not retry (Tier III)
+
+- **Blind universal** D₁/R₁², Δ₂/R₂² ratio heuristics (0.02–1.0 spread)
+- Wrapped CT at N≥105, W=7
+- `puzzle_bounded_d1` at N≥67
+- Remainder R₀/ε sub-kangaroo vs full D₁
+- LOW71±24b as k₇₁ (16.8M miss)
+- TRAILING / rest106 / DP distances as keys
+- Orbit score 9 → address (0/1800)
+- Nonce reuse in 51 early-coinbase sigs
+
+## Key commands
+
+```bash
+python3 backtest_deeper_decomposition.py
+python3 analyze_search_narrowing.py
+python3 analyze_d1_narrowing.py
+python3 export_p135_r2_ranked.py
+python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
+python3 analyze_ctheory_puzzle135.py --self-test
+python3 scripts/validate_ctheory_math.py
+python3 -m pytest -q
+```

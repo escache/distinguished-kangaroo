@@ -4,9 +4,38 @@
     1,
     130
   ],
+  "tiers": {
+    "all": {
+      "count": 82,
+      "c1_in_012": false,
+      "c2_in_012": false,
+      "c1_max": 6,
+      "c2_max": 6,
+      "d1_lt_r1_sq": true,
+      "delta2_lt_r2_sq": true
+    },
+    "n_ge_20": {
+      "count": 63,
+      "c1_in_012": true,
+      "c2_in_012": false,
+      "c1_max": 2,
+      "c2_max": 3,
+      "d1_lt_r1_sq": true,
+      "delta2_lt_r2_sq": true
+    },
+    "n_ge_67": {
+      "count": 16,
+      "c1_in_012": true,
+      "c2_in_012": true,
+      "c1_max": 2,
+      "c2_max": 2,
+      "d1_lt_r1_sq": true,
+      "delta2_lt_r2_sq": true
+    }
+  },
   "laws": {
-    "c1_in_012": false,
-    "c2_in_012": false,
+    "c1_in_012": true,
+    "c2_in_012": true,
     "d1_lt_r1_sq": true,
     "delta2_lt_r2_sq": true,
     "s3_formula_exact": "81/82",
@@ -399,6 +428,75 @@
       "trailing_r2": 32003
     }
   ],
+  "r2_growth_step5": [
+    {
+      "from_n": 70,
+      "to_n": 75,
+      "ratio": 1.4206
+    },
+    {
+      "from_n": 75,
+      "to_n": 80,
+      "ratio": 1.5428
+    },
+    {
+      "from_n": 80,
+      "to_n": 85,
+      "ratio": 1.3881
+    },
+    {
+      "from_n": 85,
+      "to_n": 90,
+      "ratio": 1.5115
+    },
+    {
+      "from_n": 90,
+      "to_n": 95,
+      "ratio": 1.4563
+    },
+    {
+      "from_n": 95,
+      "to_n": 100,
+      "ratio": 1.4794
+    },
+    {
+      "from_n": 100,
+      "to_n": 105,
+      "ratio": 1.4774
+    },
+    {
+      "from_n": 105,
+      "to_n": 110,
+      "ratio": 1.4962
+    },
+    {
+      "from_n": 110,
+      "to_n": 115,
+      "ratio": 1.4531
+    },
+    {
+      "from_n": 115,
+      "to_n": 120,
+      "ratio": 1.4548
+    },
+    {
+      "from_n": 120,
+      "to_n": 125,
+      "ratio": 1.5107
+    },
+    {
+      "from_n": 125,
+      "to_n": 130,
+      "ratio": 1.4555
+    }
+  ],
+  "low71_hint": {
+    "low71": "0x51bba21a2db1a8eb95",
+    "in_puzzle71_range": true,
+    "decomp_r1": 11466713,
+    "decomp_r2": 225,
+    "note": "LOW71 is NOT the key; decomposition is metadata hint only"
+  },
   "decompositions": [
     {
       "n": 1,

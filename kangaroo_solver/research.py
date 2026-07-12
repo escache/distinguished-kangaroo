@@ -7,6 +7,8 @@ Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
 
 from __future__ import annotations
 
+import functools
+from dataclasses import dataclass
 from decimal import Decimal, getcontext
 
 from .ctheory import (
@@ -14,6 +16,7 @@ from .ctheory import (
     C2_VALUES,
     G3_VALUES,
     G4_VALUES,
+    G5_VALUES,
     TRAILING_138,
     decompose_full,
     decompose_level1,
@@ -23,6 +26,8 @@ from .ctheory import (
     estimate_delta2,
     fused_r2,
     iter_r2_from_g3_band,
+    r1_puzzle_feasible,
+    r2_from_level3,
     r2_linreg,
     r2_pn_weighted,
     r2_search_window,
@@ -587,3 +592,296 @@ def build_research_jobs(
 
 def phase2_stride(n: int, r2: int, pct: float) -> int:
     return phase2_stride_for_tier(r2, pct)
+
+
+@functools.lru_cache(maxsize=32)
+def enumerate_feasible_r2_lattice(n: int) -> tuple[int, ...]:
+    """
+    Tier I: all puzzle-feasible R2 from deterministic S anchors + (γ,δ) bands.
+
+    For #135 returns 2,429 values in [30,339, 32,767]. No TRAILING metadata.
+    """
+    from .puzzle_db import get_puzzle
+
+    p = get_puzzle(n)
+    if not p:
+        return ()
+    k_lo, k_hi = p.range_min, p.range_max
+    s5a = s5_deterministic(n)
+    s4a = s4_deterministic(n)
+    s3a = s3_deterministic(n)
+
+    feasible: set[int] = set()
+    for g5 in G5_VALUES:
+        for d5 in range(s5a * s5a):
+            s4 = s5a**3 + g5 * s5a * s5a + d5
+            if s4 != s4a:
+                continue
+            for g4 in G4_VALUES:
+                for d4 in range(s4 * s4):
+                    s3 = s4**3 + g4 * s4 * s4 + d4
+                    if s3 != s3a:
+                        continue
+                    for g3 in G3_VALUES:
+                        for d3 in range(s3a * s3a):
+                            r2 = r2_from_level3(s3a, g3, d3)
+                            for c2 in C2_VALUES:
+                                iv = feasible_delta2_interval(r2, c2, k_lo, k_hi)
+                                if iv is None:
+                                    continue
+                                d_lo, d_hi = iv
+                                d_mid = (d_lo + d_hi) // 2
+                                r1 = r2**3 + c2 * r2**2 + d_mid
+                                if r1_puzzle_feasible(r1, k_lo, k_hi):
+                                    feasible.add(r2)
+                                    break
+    return tuple(sorted(feasible))
+
+
+def rank_feasible_r2_by_fused(n: int) -> list[dict[str, int | float]]:
+    """
+    Order feasible R2 by |R2 − FUSED| ascending (Tier I search order).
+
+    Returns one row per feasible R2 with rank, distance, and pct from FUSED.
+    """
+    fused = fused_r2(n)
+    ranked = sorted(enumerate_feasible_r2_lattice(n), key=lambda r: (abs(r - fused), r))
+    out: list[dict[str, int | float]] = []
+    for i, r2 in enumerate(ranked, start=1):
+        dist = abs(r2 - fused)
+        out.append({
+            "rank": i,
+            "r2": r2,
+            "fused_distance": dist,
+            "fused_distance_pct": round(100 * dist / fused, 4),
+        })
+    return out
+
+
+def fused_ranked_r2_jobs(n: int, *, max_r2: int | None = None) -> list[tuple[int, int, str]]:
+    """
+    Hunt jobs ordered by FUSED distance: (prio, r2, label).
+
+    prio = rank − 1 so nearest-FUSED R2 is tried first. TRAILING is not prioritized.
+    """
+    rows = rank_feasible_r2_by_fused(n)
+    if max_r2 is not None:
+        rows = rows[:max_r2]
+    return [(int(r["rank"]) - 1, int(r["r2"]), f"fused_rank_{r['rank']}") for r in rows]
+
+
+@dataclass(frozen=True)
+class SearchNarrowing:
+    """
+    Tier I filters that shrink the feasible R2 lattice (not reorder only).
+
+    All filters are optional; unset fields impose no constraint.
+    """
+
+    fused_pct: float | None = None  # LOO-backed FUSED window (e.g. 0.01 = ±1%)
+    gamma3_allow: tuple[int, ...] | None = None  # e.g. (1, 2) from sequence
+    gamma3_exclude: tuple[int, ...] = (3,)  # g3=3 has 0 overlap with FUSED ±3%
+    label: str = "custom"
+
+    def describe(self) -> str:
+        parts: list[str] = []
+        if self.gamma3_allow:
+            parts.append(f"γ3∈{self.gamma3_allow}")
+        if self.gamma3_exclude and (
+            self.gamma3_allow is None or any(g not in self.gamma3_allow for g in self.gamma3_exclude)
+        ):
+            parts.append(f"exclude γ3∈{self.gamma3_exclude}")
+        if self.fused_pct is not None:
+            parts.append(f"FUSED±{self.fused_pct * 100:.0f}%")
+        return ", ".join(parts) if parts else "none"
+
+
+# Presets validated in analyze_search_narrowing / backtest snapshots.
+NARROW_PRESETS: dict[str, SearchNarrowing] = {
+    "full": SearchNarrowing(gamma3_exclude=(), label="full lattice"),
+    "drop_g3_3": SearchNarrowing(gamma3_exclude=(3,), label="exclude γ3=3 band"),
+    "gamma3_seq": SearchNarrowing(
+        gamma3_allow=(1, 2),
+        gamma3_exclude=(),
+        label="γ3∈{1,2} sequence bands",
+    ),
+    "fused_3pct": SearchNarrowing(fused_pct=0.03, gamma3_exclude=(3,), label="FUSED±3%"),
+    "fused_1pct": SearchNarrowing(
+        fused_pct=0.01,
+        gamma3_exclude=(3,),
+        label="FUSED±1% LOO quick window",
+    ),
+    "gamma3_1": SearchNarrowing(
+        gamma3_allow=(1,),
+        gamma3_exclude=(),
+        label="γ3=1 band only",
+    ),
+}
+
+# Composite strategies (not expressible as a single SearchNarrowing).
+NARROW_STRATEGIES: tuple[str, ...] = ("two_phase",)
+
+
+def two_phase_narrow_r2(n: int) -> tuple[int, ...]:
+    """
+    Two-phase Tier I narrowing for #135-scale puzzles.
+
+    Phase 1: γ3=1 band ∩ FUSED±1% (626 R2 at N=135) — FUSED-centered.
+    Phase 2: γ3=2 band ∩ FUSED±3% minus phase 1 (569 R2) — TRAILING band coverage.
+
+    LOO on N≥75: 6/12 vs fused_1pct 4/12; includes R2=32,003 at rank ~627.
+    """
+    fused = fused_r2(n)
+    phase1 = narrow_feasible_r2_lattice(n, NARROW_PRESETS["fused_1pct"])
+    phase2_pool = set(
+        apply_r2_narrowing(
+            enumerate_feasible_r2_lattice(n),
+            n,
+            SearchNarrowing(gamma3_allow=(2,), fused_pct=0.03, gamma3_exclude=()),
+        )
+    )
+    phase2_only = tuple(
+        sorted(phase2_pool - set(phase1), key=lambda r: (abs(r - fused), r))
+    )
+    return phase1 + phase2_only
+
+
+def resolve_narrowed_r2(n: int, preset: str) -> tuple[int, ...]:
+    """Resolve a preset or strategy name to an ordered/narrowed R2 tuple."""
+    if preset in NARROW_STRATEGIES:
+        if preset == "two_phase":
+            return two_phase_narrow_r2(n)
+        raise ValueError(f"unknown strategy {preset!r}")
+    if preset not in NARROW_PRESETS:
+        raise ValueError(f"unknown preset {preset!r}")
+    return narrow_feasible_r2_lattice(n, NARROW_PRESETS[preset])
+
+
+def loo_narrowing_hits(resolver) -> tuple[int, int]:
+    """Leave-one-out: fraction of solved N≥75 keys whose R2 survives narrowing."""
+    from .puzzle_db import load_puzzles
+
+    hits = total = 0
+    for p in load_puzzles():
+        if not p.private_key or p.number < 75:
+            continue
+        d = decompose_full(int(p.private_key, 16))
+        total += 1
+        if d.r2 in set(resolver(p.number)):
+            hits += 1
+    return hits, total
+
+
+def apply_r2_narrowing(
+    r2_values: tuple[int, ...] | list[int],
+    n: int,
+    narrowing: SearchNarrowing,
+) -> tuple[int, ...]:
+    """Filter R2 candidates; returns sorted tuple."""
+    fused = fused_r2(n)
+    out: list[int] = []
+    for r2 in r2_values:
+        _, g3, _ = decompose_level3(r2)
+        if narrowing.gamma3_allow is not None and g3 not in narrowing.gamma3_allow:
+            continue
+        if narrowing.gamma3_exclude and g3 in narrowing.gamma3_exclude:
+            continue
+        if narrowing.fused_pct is not None:
+            if abs(r2 - fused) / fused > narrowing.fused_pct:
+                continue
+        out.append(r2)
+    return tuple(sorted(set(out)))
+
+
+def narrow_feasible_r2_lattice(n: int, narrowing: SearchNarrowing) -> tuple[int, ...]:
+    """Feasible lattice after Tier I narrowing filters."""
+    full = enumerate_feasible_r2_lattice(n)
+    return apply_r2_narrowing(full, n, narrowing)
+
+
+def summarize_narrowing_ladder(n: int = 135) -> list[dict[str, int | str | float]]:
+    """Report R2 counts and LOO hit rates — documents search-space shrinkage."""
+    full_n = len(enumerate_feasible_r2_lattice(n))
+    rows: list[dict[str, int | str | float]] = []
+    all_presets = list(NARROW_PRESETS.keys()) + list(NARROW_STRATEGIES)
+    for key in all_presets:
+        narrowed = resolve_narrowed_r2(n, key)
+        count = len(narrowed)
+        hits, total = loo_narrowing_hits(lambda nn, k=key: resolve_narrowed_r2(nn, k))
+        label = (
+            NARROW_PRESETS[key].label
+            if key in NARROW_PRESETS
+            else "γ3=1 FUSED±1% then γ3=2 FUSED±3%"
+        )
+        rows.append({
+            "preset": key,
+            "label": label,
+            "r2_count": count,
+            "reduction_pct": round(100 * (1 - count / full_n), 1) if full_n else 0,
+            "loo_hits": hits,
+            "loo_total": total,
+            "loo_pct": round(100 * hits / total, 1) if total else 0,
+            "includes_trailing_32003": 32_003 in narrowed if n == 135 else None,
+            "filters": NARROW_PRESETS[key].describe() if key in NARROW_PRESETS else "two-phase",
+        })
+    return rows
+
+
+def rank_r2_list_by_fused(n: int, r2_values: tuple[int, ...] | list[int]) -> list[dict[str, int | float]]:
+    """FUSED-ranked metadata rows for an explicit R2 list (preserves two-phase order if given)."""
+    fused = fused_r2(n)
+    out: list[dict[str, int | float]] = []
+    for i, r2 in enumerate(r2_values, start=1):
+        dist = abs(r2 - fused)
+        _, g3, _ = decompose_level3(r2)
+        out.append({
+            "rank": i,
+            "r2": r2,
+            "gamma3": g3,
+            "fused_distance": dist,
+            "fused_distance_pct": round(100 * dist / fused, 4),
+        })
+    return out
+
+
+def rank_narrowed_r2_by_fused(
+    n: int,
+    narrowing: SearchNarrowing,
+) -> list[dict[str, int | float]]:
+    """FUSED-ranked list after narrowing."""
+    fused = fused_r2(n)
+    ranked = sorted(
+        narrow_feasible_r2_lattice(n, narrowing),
+        key=lambda r: (abs(r - fused), r),
+    )
+    out: list[dict[str, int | float]] = []
+    for i, r2 in enumerate(ranked, start=1):
+        dist = abs(r2 - fused)
+        _, g3, _ = decompose_level3(r2)
+        out.append({
+            "rank": i,
+            "r2": r2,
+            "gamma3": g3,
+            "fused_distance": dist,
+            "fused_distance_pct": round(100 * dist / fused, 4),
+        })
+    return out
+
+
+def narrowed_r2_jobs(
+    n: int,
+    narrowing: SearchNarrowing | str,
+    *,
+    max_r2: int | None = None,
+) -> list[tuple[int, int, str]]:
+    """Hunt jobs from narrowed + FUSED-ranked R2 (preset name or SearchNarrowing)."""
+    if isinstance(narrowing, str):
+        r2_list = resolve_narrowed_r2(n, narrowing)
+        tag = narrowing
+    else:
+        r2_list = narrow_feasible_r2_lattice(n, narrowing)
+        tag = narrowing.label.replace(" ", "_")
+    rows = rank_r2_list_by_fused(n, r2_list)
+    if max_r2 is not None:
+        rows = rows[:max_r2]
+    return [(int(r["rank"]) - 1, int(r["r2"]), f"narrow_{tag}_{r['rank']}") for r in rows]

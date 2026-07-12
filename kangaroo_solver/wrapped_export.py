@@ -17,10 +17,15 @@ from .phase2 import enumerate_feasible_delta2, phase2_stride_for_tier
 from .puzzle_db import get_puzzle
 from .research import (
     DEFAULT_DELTA2_HINTS_MAX,
+    NARROW_PRESETS,
+    NARROW_STRATEGIES,
+    SearchNarrowing,
     build_research_jobs,
     c1_search_order,
     c2_focus_order,
     c2_search_order,
+    fused_ranked_r2_jobs,
+    narrowed_r2_jobs,
     phase2_stride,
     strategic_delta2_hints,
     trailing_decomp,
@@ -28,7 +33,7 @@ from .research import (
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
-ExportTier = Literal["minimal", "focus", "quick", "normal", "wide"]
+ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
 
 PRIMARY_R2_LABELS = frozenset({
     "gap5_predict", "fused", "linreg", "trailing", "trailing_prime",
@@ -42,8 +47,10 @@ def _is_primary_r2(label: str, prio: int) -> bool:
 def tier_r2_pct(tier: ExportTier) -> float:
     return {
         "minimal": 0.0,
+        "narrow": 0.0,
         # focus: ±3% FUSED window + strategic Δ2 (diverse cap keeps model R2s)
         "focus": 0.03,
+        "lattice": 0.0,
         "quick": 0.01,
         "normal": 0.03,
         "wide": 0.05,
@@ -113,13 +120,202 @@ def cap_slots_diverse(slots: list[dict[str, Any]], max_slots: int) -> list[dict[
     return out
 
 
+def _slot_from_r2_job(
+    n: int,
+    *,
+    prio: int,
+    r2: int,
+    c2: int,
+    delta2: int,
+    c1: int,
+    label: str,
+    window: int,
+    lo: int,
+    hi: int,
+    pub: str,
+    target: Any,
+    delta2_mode: str,
+) -> dict[str, Any]:
+    base = r2**3 + c2 * r2**2
+    r1 = base + delta2
+    span, max_steps = phase3_cpu_budget(r1, window)
+    p3_mode = phase3_mode(r1, n, window)
+    if p3_mode == "d1":
+        _, _, max_steps = d1_kangaroo_budget(r1)
+        wrapped_bits = math.log2(kangaroo_ops(math.log2(r1 * r1)))
+    else:
+        wrapped_bits = math.log2(kangaroo_ops(math.log2(max(span, 2))))
+    d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+    d1_bits = (d1_hi - d1_lo + 1).bit_length() if d1_hi >= d1_lo else 0
+    return {
+        "priority": prio,
+        "puzzle": n,
+        "pubkey": pub,
+        "address": target.address,
+        "range_min": lo,
+        "range_max": hi,
+        "r2": r2,
+        "c2": c2,
+        "delta2": delta2,
+        "r1": r1,
+        "c1": c1,
+        "window": window,
+        "span": span,
+        "max_steps": max_steps,
+        "phase3_mode": p3_mode,
+        "phase2_stride": 1,
+        "delta2_mode": delta2_mode,
+        "r2_label": label,
+        "algorithm": "wrapped_ct" if p3_mode == "wrapped" else "d1_kangaroo",
+        "wrapped_ops_bits": round(wrapped_bits, 2),
+        "span_bits": round(math.log2(max(span, 2)), 2),
+        "d1_raw_bits": d1_bits,
+        "speedup_vs_d1": round(d1_bits - wrapped_bits, 1) if d1_bits else 0.0,
+        "seed": (r2 << 20) ^ (c2 << 10) ^ delta2 ^ (c1 << 6),
+    }
+
+
+def build_fused_ranked_slots(
+    n: int,
+    *,
+    max_slots: int | None = None,
+    max_r2: int | None = None,
+    window: int = 7,
+    max_delta2_per_job: int | None = None,
+    narrowing: SearchNarrowing | str | None = None,
+    c2_values: tuple[int, ...] | None = None,
+    c1_values: tuple[int, ...] | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Slots ordered by FUSED distance over feasible R2 lattice (Tier I).
+
+    narrowing: optional filters to shrink R2 set before ranking.
+    c2_values / c1_values: further shrink Phase-2/3 expansion per R2.
+    """
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+    c1_order = c1_values or c1_search_order(n)
+    c2_order = c2_values or c2_search_order(n)
+    cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
+
+    if narrowing is not None:
+        r2_jobs = narrowed_r2_jobs(n, narrowing, max_r2=max_r2)
+    else:
+        r2_jobs = fused_ranked_r2_jobs(n, max_r2=max_r2)
+
+    raw: list[tuple[int, dict[str, Any]]] = []
+    seen: set[tuple[int, int, int, int]] = set()
+
+    for rank_prio, r2, label in r2_jobs:
+        for c2_i, c2 in enumerate(c2_order):
+            hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+            for hint_i, (delta2, r1) in enumerate(
+                enumerate_feasible_delta2(
+                    r2, c2, lo, hi, stride=1, max_results=cap,
+                    hints=hints, hints_only=True,
+                )
+            ):
+                for c1_i, c1 in enumerate(c1_order):
+                    key = (r2, c2, delta2, c1)
+                    if key in seen:
+                        continue
+                    d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+                    if d1_lo > d1_hi:
+                        continue
+                    seen.add(key)
+                    slot_prio = rank_prio * 10_000 + c2_i * 1_000 + hint_i * 10 + c1_i
+                    raw.append((
+                        slot_prio,
+                        _slot_from_r2_job(
+                            n, prio=slot_prio, r2=r2, c2=c2, delta2=delta2, c1=c1,
+                            label=label, window=window, lo=lo, hi=hi, pub=pub,
+                            target=target, delta2_mode="strategic",
+                        ),
+                    ))
+
+    raw.sort(key=lambda x: x[0])
+    slots = [s for _, s in raw]
+    if max_slots is not None:
+        slots = slots[:max_slots]
+    for i, s in enumerate(slots):
+        s["id"] = i
+    return slots
+
+
+def build_narrow_slots(
+    n: int,
+    *,
+    preset: str = "two_phase",
+    max_slots: int | None = 96,
+    window: int = 7,
+    tight_c1: bool = True,
+) -> list[dict[str, Any]]:
+    """
+    Tier I narrowed search with LOO-validated presets.
+
+    Default two_phase: 2429 → 1195 R2 (51% reduction), covers FUSED + TRAILING bands.
+    tight_c1=True: C1=2 only (#130 neighbor) so 96 slots = 96 distinct R2.
+    """
+    if preset not in NARROW_PRESETS and preset not in NARROW_STRATEGIES:
+        raise ValueError(
+            f"unknown narrow preset {preset!r}; choose from "
+            f"{list(NARROW_PRESETS) + list(NARROW_STRATEGIES)}"
+        )
+    c1_vals = (2,) if tight_c1 and n >= 130 else c1_search_order(n)
+    return build_fused_ranked_slots(
+        n,
+        max_slots=max_slots,
+        window=window,
+        narrowing=preset,
+        max_delta2_per_job=1,
+        c2_values=(0,),
+        c1_values=c1_vals,
+    )
+
+
 def build_minimal_slots(
+    n: int,
+    *,
+    window: int = 7,
+    fused_first: bool = True,
+    include_trailing: bool | None = None,
+) -> list[dict[str, Any]]:
+    """
+    One slot: default is top FUSED-ranked feasible R2 (Tier I).
+
+    Set fused_first=False for legacy TRAILING-prime slot (Tier II bet).
+    Passing include_trailing explicitly preserves the focus-export API:
+    True selects TRAILING prime; False selects the gap-5 model prime.
+    """
+    if include_trailing is not None:
+        return _build_trailing_minimal_slot(
+            n, window=window, include_trailing=include_trailing,
+        )
+    if fused_first:
+        slots = build_fused_ranked_slots(
+            n,
+            max_slots=1,
+            window=window,
+            narrowing="fused_1pct",
+            max_delta2_per_job=1,
+            c2_values=(0,),
+            c1_values=(2,) if n >= 130 else c1_search_order(n),
+        )
+        if slots:
+            return slots
+    return _build_trailing_minimal_slot(n, window=window, include_trailing=True)
+
+
+def _build_trailing_minimal_slot(
     n: int,
     *,
     window: int = 7,
     include_trailing: bool = True,
 ) -> list[dict[str, Any]]:
-    """One slot: TRAILING prime (default) or gap-5 model prime when --no-trailing."""
+    """Legacy: one TRAILING (R2,C2,Δ2,C1) slot — Tier II metadata bet."""
     target = get_puzzle(n)
     if not target or not target.public_key:
         raise SystemExit(f"puzzle #{n} missing pubkey")

@@ -1,5 +1,16 @@
 # distinguished-kangaroo
 
+**Status (July 2026):** Puzzles **#135**, **#71**, and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 82 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+
+| Resource | Link |
+|----------|------|
+| **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
+| **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
+| **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
+| **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
+| **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
+
 This repository contains two major workstreams:
 
 1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #135 GPU hunt
@@ -40,6 +51,10 @@ python3 validate_ctheory_confidence.py
 ```
 
 See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deployment.
+
+**Docs:** [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) (full report) · [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+**Figures:** `python3 scripts/plot_ctheory_figures.py` → `papers/figures/`
 
 ### C-Theory layout
 

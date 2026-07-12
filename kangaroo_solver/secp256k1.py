@@ -75,6 +75,10 @@ def compress_pubkey(point: tuple[int, int]) -> str:
     return prefix + format(x, "064x")
 
 
+# Alias for ad-hoc scripts that import `compress` (use compress_pubkey in new code).
+compress = compress_pubkey
+
+
 def recover_private_key(k1: int, tame_dist: int, wild_dist: int) -> int:
     """JeanLucPons Kangaroo: k = k1 + tame.dist - wild.dist (mod n)."""
     return (k1 + tame_dist - wild_dist) % N
