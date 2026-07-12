@@ -18,6 +18,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from kangaroo_solver.confidence import log_tier_guidance, recommend_tier
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.puzzle_db import get_puzzle
@@ -222,17 +223,28 @@ def main() -> int:
     ap.add_argument(
         "--tier",
         choices=("minimal", "focus", "quick", "normal", "wide"),
-        default="focus",
+        default=None,
+        help="Export tier (default: focus for GPU hunt, see --goal)",
+    )
+    ap.add_argument(
+        "--goal",
+        choices=("gpu_hunt", "blind_backtest", "budget_smoke"),
+        default="gpu_hunt",
+        help="Tier selection when --tier omitted (confidence-backed)",
     )
     ap.add_argument("--export-only", action="store_true")
     ap.add_argument("--no-trailing", action="store_true", help="Exclude TRAILING_138 from hunt/export")
     args = ap.parse_args()
+    if args.tier is None:
+        args.tier = recommend_tier(goal=args.goal)
 
     include_trailing = not args.no_trailing
 
     log("=" * 72)
     log("C-THEORY #135 IMPLEMENTATION RUN")
     log("=" * 72)
+    log(f"Tier: {args.tier}  (goal={args.goal})")
+    log_tier_guidance(log_fn=log)
 
     if not args.skip_self_test:
         if not step_self_test():
