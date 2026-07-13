@@ -21,6 +21,7 @@ from kangaroo_solver.block1 import PUBLIC_KEY_COMPRESSED, TRAILING_138, get_bloc
 from kangaroo_solver.export import export_kangaroo_config
 from kangaroo_solver.glv import glv_decompose, glv_half_bits, verify_glv
 from kangaroo_solver.kangaroo import pollard_kangaroo, pollard_kangaroo_fast
+from kangaroo_solver.reduction_export import export_reduction_targets
 from kangaroo_solver.reduction import (
     candidate_windows,
     kangaroo_ops_estimate,
@@ -119,15 +120,32 @@ def cmd_report() -> int:
         "",
         "1. **GPU RCKangaroo** on top-ranked windows — export via `ecdlp_reduction_research.py export`",
         "2. **Merge** `output/dp_set_for_merge.txt` with GPU workfiles (11 binary DPs)",
-        "3. **Sweep** untried centers: `rest106`, `dist32<<106`, `LOW71`, `XOR_distances` at 58–74 bits",
-        "4. **BSGS** any ≤40-bit sub-window inside trailing metadata",
-        "5. **GLV 2D kangaroo** (not yet coded) if trailing hypothesis fails — splits 256→128+128",
+        "3. **Sweep** untried centers at 58–74 bits: `ecdlp_reduction_research.py export-targets`",
+        "4. **Decode** DP metadata gaps: `kangaroo_solver/dp_gap_decoder.py` → gap centers",
+        "5. **BSGS** any ≤40-bit sub-window inside trailing metadata",
+        "6. **GLV 2D kangaroo** (not yet coded) if trailing hypothesis fails — splits 256→128+128",
         "",
         f"Machine-readable: `{REPORT_JSON.name}`",
     ]
 
     REPORT_MD.write_text("\n".join(lines) + "\n")
     print(REPORT_MD.read_text())
+    return 0
+
+
+def cmd_export_targets(bit_min: int, bit_max: int, gap_file: str | None) -> int:
+    manifest = export_reduction_targets(
+        EXPORT_DIR.parent / "reduction_windows",
+        bit_min=bit_min,
+        bit_max=bit_max,
+        gap_file=gap_file,
+    )
+    print(f"Exported reduction windows ({bit_min}–{bit_max} bits)")
+    for slug, info in manifest["targets"].items():
+        print(f"  {slug}: {info['config_count']} configs → {info['directory']}")
+    if manifest.get("gap_decode"):
+        print(f"  gap decode: {manifest['gap_decode']}")
+    print(f"\nManifest: {EXPORT_DIR.parent / 'reduction_windows' / 'manifest.json'}")
     return 0
 
 
@@ -191,8 +209,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="ECDLP reduction research")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("report", help="Write reduction research report")
-    ex = sub.add_parser("export", help="Export top kangaroo window configs")
+    ex = sub.add_parser("export", help="Export top kangaroo window configs (Block1 only)")
     ex.add_argument("--top", type=int, default=15)
+    ext = sub.add_parser(
+        "export-targets",
+        help="Export 58–74b windows for Block1, signer, and puzzle #135",
+    )
+    ext.add_argument("--bit-min", type=int, default=58)
+    ext.add_argument("--bit-max", type=int, default=74)
+    ext.add_argument(
+        "--gap-file",
+        default="solver_data/original_binary_input.txt",
+        help="Binary DP file for gap metadata decode",
+    )
     sub.add_parser("benchmark", help="Compare standard vs fast kangaroo")
     sub.add_parser("glv-check", help="Verify GLV implementation")
     args = ap.parse_args()
@@ -201,6 +230,8 @@ def main() -> int:
         return cmd_report()
     if args.cmd == "export":
         return cmd_export(args.top)
+    if args.cmd == "export-targets":
+        return cmd_export_targets(args.bit_min, args.bit_max, args.gap_file)
     if args.cmd == "benchmark":
         return cmd_benchmark()
     if args.cmd == "glv-check":
