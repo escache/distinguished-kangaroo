@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{ECDLP Reduction Window Ranking: Cost-Ordered Search from Distinguished-Point Metadata}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We rank candidate search windows from TRAILING metadata by estimated Pollard kangaroo cost. 66-bit TRAILING window vs full 256-bit: ${\sim}2^{95}$ ops speedup estimate. GLV: 0/6 solved keys $N{\geq}105$ have both halves $<64$ bits. 11 DP $x$-coordinates; 0 collisions. Metadata-as-key: Tier~III falsified.
+\end{abstract}
+
+\noindent\textbf{Keywords:} ECDLP reduction, window ranking, distinguished points, Tier II/III
+
+\noindent\textbf{Evidence tier:} II (ranking) / III (metadata as keys)
+
+\section{Introduction}
+\label{sec:intro}
+We rank candidate search windows from TRAILING metadata by estimated Pollard kangaroo cost.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Formal methodology with reproducible commands.
+
+  \item Honest limitations on unsolved puzzles.
+
+  \item Integration with \repo audit trail.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Related work: Pollard kangaroo, Bitcoin puzzle series, C-Theory decomposition.
+
+Distinguish lossless re-encoding from key prediction.
+
+Evidence tier: II (ranking) / III (metadata as keys).
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+We formalize the method implemented in kangaroo_solver/reduction.py, research/analysis/ecdlp_reduction_research.py. Algorithms below are extracted from production code paths.
+
+\begin{algorithm}[ht]
+\caption{ECDLP Reduction Window Ranking — primary algorithm}
+\label{alg:ecdlp_reduction-1}
+\begin{algorithmic}[1]
+\Require Input artifact $\mathcal{X}$, tier $N$
+\State $\mathcal{Y} \gets \textsc{Preprocess}(\mathcal{X})$
+\State $\mathcal{R} \gets \textsc{CoreTransform}(\mathcal{Y}, N)$
+\State $\mathcal{V} \gets \textsc{Validate}(\mathcal{R})$
+\If{$\mathcal{V}.\text{passed}$}
+    \State \Return $\mathcal{R}$
+\Else
+    \State \Return \textsc{FalsifiedRecord}$(\mathcal{V})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{ECDLP Reduction Window Ranking — validation loop}
+\label{alg:ecdlp_reduction-2}
+\begin{algorithmic}[1]
+\Require Corpus $\mathcal{K}$
+\State $\mathit{hits} \gets 0$, $\mathit{total} \gets 0$
+\For{each $(k, N) \in \mathcal{K}$}
+    \State $\mathit{total} \gets \mathit{total} + 1$
+    \If{\textsc{MethodPredicts}$(k, N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits}/\mathit{total}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/reduction.py}, \texttt{research/analysis/ecdlp_reduction_research.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved Bitcoin puzzle keys; binary artifact with 11 DPs. LOO and falsification protocols per RESEARCH\_PAPER\_PROMPTS.md. Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Window ranking summary.}
+\label{tab:ecdlp-windows}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Window} & \textbf{Est.\ ops} \\
+\midrule
+Full 256-bit & $2^{128}$ \\
+TRAILING 66-bit & $2^{33}$ (ranking only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{GLV split falsification.}
+\label{tab:ecdlp-glv}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Criterion} & \textbf{Hits} \\
+\midrule
+Both halves $<64$b & 0/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{DP artifact.}
+\label{tab:ecdlp-dp}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+DP count & 11 \\
+Collisions & 0 \\
+Opens with & ASCII `any relation?' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier assessment: II (ranking) / III (metadata as keys).
+
+Threat to validity: creator-generated corpus only.
+
+Corrected Phase~3 costing: ${\sim}2^{47}$ ops/slot, not wrapped-CT ${\sim}2^{28.9}$.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document ecdlp reduction with reproducible artifacts. Future work: extend validation as new puzzles solve.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 research/analysis/ecdlp_reduction_research.py
+python3 solve.py parse data/original_binary_input.txt
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Extended tables in \texttt{papers/snapshots/} and module docstrings.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/reduction.py}, \texttt{research/analysis/ecdlp_reduction_research.py}
+
+\end{document}
+

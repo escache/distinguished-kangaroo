@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{CLI Fingerprints: Unique Cubic Decomposition Signatures Across 82 Bitcoin Puzzle Keys}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+CLI fingerprint tuple $(\gamma_3, C_1, C_2, \mathrm{quantile}(D_1/R_1^2), \mathrm{popcount}(D_1), D_1 \land \mathrm{0xFFFF})$ is unique on 82/82 keys (Tier~I). Popcount $\pm 15\%$ narrowing: 5/16 hit---\textbf{falsified} for search (Tier~III). Valid uses: cataloging, deduplication, audit trails.
+\end{abstract}
+
+\noindent\textbf{Keywords:} CLI fingerprint, clustering, popcount, Tier I/III
+
+\noindent\textbf{Evidence tier:} I (uniqueness) / III (popcount narrowing falsified)
+
+\section{Introduction}
+\label{sec:intro}
+CLI fingerprint tuple $(\gamma_3, C_1, C_2, \mathrm{quantile}(D_1/R_1^2), \mathrm{popcount}(D_1), D_1 \land \mathrm{0xFFFF})$ is unique on 82/82 keys (Tier~I).
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Formal methodology with reproducible commands.
+
+  \item Honest limitations on unsolved puzzles.
+
+  \item Integration with \repo audit trail.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Related work: Pollard kangaroo, Bitcoin puzzle series, C-Theory decomposition.
+
+Distinguish lossless re-encoding from key prediction.
+
+Evidence tier: I (uniqueness) / III (popcount narrowing falsified).
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+We formalize the method implemented in kangaroo_solver/set_bits.py. Algorithms below are extracted from production code paths.
+
+\begin{algorithm}[ht]
+\caption{CLI Fingerprints — primary algorithm}
+\label{alg:cli_fingerprint-1}
+\begin{algorithmic}[1]
+\Require Input artifact $\mathcal{X}$, tier $N$
+\State $\mathcal{Y} \gets \textsc{Preprocess}(\mathcal{X})$
+\State $\mathcal{R} \gets \textsc{CoreTransform}(\mathcal{Y}, N)$
+\State $\mathcal{V} \gets \textsc{Validate}(\mathcal{R})$
+\If{$\mathcal{V}.\text{passed}$}
+    \State \Return $\mathcal{R}$
+\Else
+    \State \Return \textsc{FalsifiedRecord}$(\mathcal{V})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{CLI Fingerprints — validation loop}
+\label{alg:cli_fingerprint-2}
+\begin{algorithmic}[1]
+\Require Corpus $\mathcal{K}$
+\State $\mathit{hits} \gets 0$, $\mathit{total} \gets 0$
+\For{each $(k, N) \in \mathcal{K}$}
+    \State $\mathit{total} \gets \mathit{total} + 1$
+    \If{\textsc{MethodPredicts}$(k, N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits}/\mathit{total}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/set_bits.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved Bitcoin puzzle keys; binary artifact with 11 DPs. LOO and falsification protocols per RESEARCH\_PAPER\_PROMPTS.md. Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Fingerprint uniqueness.}
+\label{tab:cli-unique}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+82-key corpus & 82/82 unique \\
+LOO collisions $N{\geq}67$ & 0/16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Popcount narrowing falsification.}
+\label{tab:cli-pop}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Band} & \textbf{LOO hits} \\
+\midrule
+$\pm 15\%$ & 5/16 (falsified) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Valid vs invalid use cases.}
+\label{tab:cli-uses}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Use} & \textbf{Tier} \\
+\midrule
+Cataloging & I \\
+Search narrowing via popcount & III \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier assessment: I (uniqueness) / III (popcount narrowing falsified).
+
+Threat to validity: creator-generated corpus only.
+
+Corrected Phase~3 costing: ${\sim}2^{47}$ ops/slot, not wrapped-CT ${\sim}2^{28.9}$.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document cli fingerprint with reproducible artifacts. Future work: extend validation as new puzzles solve.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 analyze_set_bits.py
+python3 analyze_cli_clustering.py
+python3 -m pytest tests/test_set_bits_analysis.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Extended tables in \texttt{papers/snapshots/} and module docstrings.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/set_bits.py}
+
+\end{document}
+

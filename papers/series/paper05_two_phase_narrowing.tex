@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Two-Phase $R_2$ Narrowing: Composable Filters with Quantified LOO Risk}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two-phase $R_2$ narrowing unions Phase~1 ($\gamma_3{=}1 \cap$ FUSED$\pm 1\%$, 626 values) and Phase~2 ($\gamma_3{=}2 \cap$ FUSED$\pm 3\% \setminus$ Phase~1, 569 values) for 1,195 total ($50.8\%$ reduction from 2,429). LOO on $N{\geq}75$ (12 puzzles): 6/12 for \texttt{two\_phase} vs 4/12 for FUSED$\pm 1\%$ alone. Default GPU narrow export: 96 slots, ${\sim}\$957$, ${\sim}347$h on 4$\times$ RTX~4090 model.
+\end{abstract}
+
+\noindent\textbf{Keywords:} two-phase, search narrowing, LOO, GPU costing, Tier II
+
+\noindent\textbf{Evidence tier:} II
+
+\section{Introduction}
+\label{sec:intro}
+Composable two-phase filter with complement design.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item LOO validation quantifies exclusion risk.
+
+  \item Production \texttt{narrow} tier preset for GPU fleet.
+
+  \item Honest costing; puzzle~\#135 UNSOLVED.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Search narrowing must balance reduction vs LOO coverage.
+
+TRAILING band recovery motivates Phase~2 complement.
+
+Preset ladder documented in \texttt{search\_narrowing\_ladder.md}.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+Phase~1 aggressively filters; Phase~2 recovers LOO misses from TRAILING-adjacent band.
+
+\begin{algorithm}[ht]
+\caption{Two-phase narrowing}
+\label{alg:two-phase}
+\begin{algorithmic}[1]
+\Require Lattice $\mathcal{L}$, FUSED center $\hat{f}$
+\State $P_1 \gets \{r \in \mathcal{L} : \gamma_3(r)=1 \land |r-\hat{f}|/\hat{f} \leq 0.01\}$
+\State $P_2 \gets \{r \in \mathcal{L} : \gamma_3(r)=2 \land |r-\hat{f}|/\hat{f} \leq 0.03\} \setminus P_1$
+\State \Return $P_1 \cup P_2$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{LOO preset evaluation}
+\label{alg:loo-preset}
+\begin{algorithmic}[1]
+\Require Preset $\pi$, holdout tiers $\mathcal{T}$
+\State $\mathit{hits} \gets 0$
+\For{each $(k, N) \in \mathcal{T}$}
+    \If{true $R_2(k) \in \pi(\mathcal{L}_N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits} / |\mathcal{T}|$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/research.py}, \texttt{analyze_search_narrowing.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+LOO holdout: 12 puzzles $N \geq 75$. Full ladder comparison across seven presets.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Search narrowing preset ladder (\#135).}
+\label{tab:narrow-ladder}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Preset} & \textbf{$R_2$ count} & \textbf{Reduction} & \textbf{LOO} \\
+\midrule
+full & 2,429 & 0.0\% & 12/12 \\
+fused\_1pct & 626 & 74.2\% & 4/12 \\
+two\_phase & 1,195 & 50.8\% & 6/12 \\
+fused\_3pct & 1,880 & 22.6\% & 8/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Phase composition.}
+\label{tab:two-phase-split}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Phase} & \textbf{Rule} & \textbf{Count} \\
+\midrule
+1 & $\gamma_3{=}1 \cap$ FUSED$\pm 1\%$ & 626 \\
+2 & $\gamma_3{=}2 \cap$ FUSED$\pm 3\% \setminus P_1$ & 569 \\
+Union & --- & 1,195 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{GPU narrow tier costing.}
+\label{tab:gpu-cost}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Slots & 96 \\
+Cost & \$957 \\
+Wall time & ${\sim}347$h \\
+Puzzle \#135 & UNSOLVED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+50\% LOO on aggressive preset is acceptable only with explicit risk acceptance.
+
+TRAILING inclusion is operational requirement, not cryptographic ground truth.
+
+Puzzle~\#71 and Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+Two-phase narrowing is the recommended production preset balancing cut rate and LOO coverage.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 analyze_search_narrowing.py
+python3 -m pytest tests/test_search_narrowing.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Full ladder: \texttt{papers/snapshots/search\_narrowing\_ladder.md}.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/research.py}, \texttt{analyze_search_narrowing.py}
+
+\end{document}
+

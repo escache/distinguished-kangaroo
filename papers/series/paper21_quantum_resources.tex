@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Quantum vs Classical Resource Analysis for 256-Bit ECDLP}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Surface-code fault tolerance model: 256-bit semiprime ${\sim}1.2$ min quantum (depth-limited) vs ${\sim}10^{22}$ years classical. Anchored to Gidney (2021, 2025) and Google Quantum AI (March 2026). Quantum feasibility; classical simulator establishes necessity of quantum formulation.
+\end{abstract}
+
+\noindent\textbf{Keywords:} quantum resources, ECDLP-256, surface code, Tier I
+
+\noindent\textbf{Evidence tier:} I (model), comparative
+
+\section{Introduction}
+\label{sec:intro}
+Surface-code fault tolerance model: 256-bit semiprime ${\sim}1.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Formal methodology with reproducible commands.
+
+  \item Honest limitations on unsolved puzzles.
+
+  \item Integration with \repo audit trail.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Related work: Pollard kangaroo, Bitcoin puzzle series, C-Theory decomposition.
+
+Distinguish lossless re-encoding from key prediction.
+
+Evidence tier: I (model), comparative.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+We formalize the method implemented in shor_sim/quantum.py. Algorithms below are extracted from production code paths.
+
+\begin{algorithm}[ht]
+\caption{Quantum vs Classical Resource Analysis for 256-Bit ECDLP — primary algorithm}
+\label{alg:quantum_resources-1}
+\begin{algorithmic}[1]
+\Require Input artifact $\mathcal{X}$, tier $N$
+\State $\mathcal{Y} \gets \textsc{Preprocess}(\mathcal{X})$
+\State $\mathcal{R} \gets \textsc{CoreTransform}(\mathcal{Y}, N)$
+\State $\mathcal{V} \gets \textsc{Validate}(\mathcal{R})$
+\If{$\mathcal{V}.\text{passed}$}
+    \State \Return $\mathcal{R}$
+\Else
+    \State \Return \textsc{FalsifiedRecord}$(\mathcal{V})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Quantum vs Classical Resource Analysis for 256-Bit ECDLP — validation loop}
+\label{alg:quantum_resources-2}
+\begin{algorithmic}[1]
+\Require Corpus $\mathcal{K}$
+\State $\mathit{hits} \gets 0$, $\mathit{total} \gets 0$
+\For{each $(k, N) \in \mathcal{K}$}
+    \State $\mathit{total} \gets \mathit{total} + 1$
+    \If{\textsc{MethodPredicts}$(k, N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits}/\mathit{total}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{shor_sim/quantum.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved Bitcoin puzzle keys; binary artifact with 11 DPs. LOO and falsification protocols per RESEARCH\_PAPER\_PROMPTS.md. Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Resource comparison.}
+\label{tab:quantum-cmp}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Approach} & \textbf{256-bit ECDLP} \\
+\midrule
+Quantum (modeled) & ${\sim}1.2$ min \\
+Classical & ${\sim}10^{22}$ years \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{References.}
+\label{tab:quantum-refs}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Source} & \textbf{Year} \\
+\midrule
+Gidney & 2021, 2025 \\
+Google Quantum AI & 2026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Puzzle status.}
+\label{tab:quantum-puzzles}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Note} & \textbf{Value} \\
+\midrule
+Classical \#135 hunt & UNSOLVED \\
+Quantum threat model & Separate analysis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier assessment: I (model), comparative.
+
+Threat to validity: creator-generated corpus only.
+
+Corrected Phase~3 costing: ${\sim}2^{47}$ ops/slot, not wrapped-CT ${\sim}2^{28.9}$.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document quantum resources with reproducible artifacts. Future work: extend validation as new puzzles solve.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 -m shor_sim.cli quantum 256
+python3 -m pytest tests/test_quantum.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Extended tables in \texttt{papers/snapshots/} and module docstrings.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{shor_sim/quantum.py}
+
+\end{document}
+

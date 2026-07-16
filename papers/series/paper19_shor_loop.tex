@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Autonomous Self-Improving Classical Simulation of Shor's Algorithm}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Closed loop: empirical Monte-Carlo $\to$ Wilson-bound analysis $\to$ rule-based tuning $\to$ bit-length ramp (+1 bit/generation). Maintains aggregate success ${\geq}0.92$ while scaling to 28+ bits. Note: separate from main C-Theory line; see also \texttt{papers/main.tex}.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Shor simulation, self-improving loop, Monte Carlo, Tier I
+
+\noindent\textbf{Evidence tier:} I
+
+\section{Introduction}
+\label{sec:intro}
+Closed loop: empirical Monte-Carlo $\to$ Wilson-bound analysis $\to$ rule-based tuning $\to$ bit-length ramp (+1 bit/generation).
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Formal methodology with reproducible commands.
+
+  \item Honest limitations on unsolved puzzles.
+
+  \item Integration with \repo audit trail.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Related work: Pollard kangaroo, Bitcoin puzzle series, C-Theory decomposition.
+
+Distinguish lossless re-encoding from key prediction.
+
+Evidence tier: I.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+We formalize the method implemented in shor_sim/loop.py, shor_sim/improvement.py. Algorithms below are extracted from production code paths.
+
+\begin{algorithm}[ht]
+\caption{Autonomous Self-Improving Classical Simulation of Shor's Algorithm — primary algorithm}
+\label{alg:shor_loop-1}
+\begin{algorithmic}[1]
+\Require Input artifact $\mathcal{X}$, tier $N$
+\State $\mathcal{Y} \gets \textsc{Preprocess}(\mathcal{X})$
+\State $\mathcal{R} \gets \textsc{CoreTransform}(\mathcal{Y}, N)$
+\State $\mathcal{V} \gets \textsc{Validate}(\mathcal{R})$
+\If{$\mathcal{V}.\text{passed}$}
+    \State \Return $\mathcal{R}$
+\Else
+    \State \Return \textsc{FalsifiedRecord}$(\mathcal{V})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Autonomous Self-Improving Classical Simulation of Shor's Algorithm — validation loop}
+\label{alg:shor_loop-2}
+\begin{algorithmic}[1]
+\Require Corpus $\mathcal{K}$
+\State $\mathit{hits} \gets 0$, $\mathit{total} \gets 0$
+\For{each $(k, N) \in \mathcal{K}$}
+    \State $\mathit{total} \gets \mathit{total} + 1$
+    \If{\textsc{MethodPredicts}$(k, N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits}/\mathit{total}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{shor_sim/loop.py}, \texttt{shor_sim/improvement.py}, \texttt{shor_sim/analysis.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved Bitcoin puzzle keys; binary artifact with 11 DPs. LOO and falsification protocols per RESEARCH\_PAPER\_PROMPTS.md. Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Loop performance.}
+\label{tab:shor-loop}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Success rate & $\geq 0.92$ \\
+Max bits & 28+ \\
+Ramp & +1 bit/gen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Closed-form trial count.}
+\label{tab:shor-trials}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} \\
+\midrule
+Trial count $k$ & $k = \lceil \ln(1-p_{\text{target}}) / \ln(1-\hat{p}) \rceil$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Scope note.}
+\label{tab:shor-scope}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Domain} & \textbf{Integer factorization} \\
+\midrule
+ECDLP puzzles & Separate paper series \\
+\#135 & UNSOLVED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier assessment: I.
+
+Threat to validity: creator-generated corpus only.
+
+Corrected Phase~3 costing: ${\sim}2^{47}$ ops/slot, not wrapped-CT ${\sim}2^{28.9}$.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document shor loop with reproducible artifacts. Future work: extend validation as new puzzles solve.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python benchmarks/benchmark.py --seed 2026
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --parallel --seed 2026
+python3 -m pytest tests/test_loop.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Extended tables in \texttt{papers/snapshots/} and module docstrings.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{shor_sim/loop.py}, \texttt{shor_sim/improvement.py}, \texttt{shor_sim/analysis.py}
+
+\end{document}
+

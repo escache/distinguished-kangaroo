@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Calibrated $D_1/R_1^2$ Ratio Bands for High-Tier Bitcoin Puzzle Search}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We narrow $D_1$ search windows via calibrated ratio band $D_1/R_1^2 \in [0.3167, 0.7744]$ from solved puzzles \#105--\#130, achieving 54\% $D_1$ width reduction per slot. LOO phase-1: 4/6 holdout; \texttt{two\_phase\_high\_n} union: 6/6. Blind universal $[0.02, 1.0]$ heuristic is Tier~III falsified.
+\end{abstract}
+
+\noindent\textbf{Keywords:} D1 narrowing, ratio band, high-N, Tier II
+
+\noindent\textbf{Evidence tier:} II
+
+\section{Introduction}
+\label{sec:intro}
+Calibrated high-$N$ ratio band from \#105--\#130.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item 54\% $D_1$ width reduction per GPU slot.
+
+  \item Composable with two-phase $R_2$ narrowing.
+
+  \item Puzzle~\#135 UNSOLVED; distribution shift risk at $N>130$.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+$D_1$ kangaroo dominates Phase~3 costing (${\sim}2^{47}$ ops/slot).
+
+Ratio bands compress interval width without wrapped-CT clustering (Tier~III).
+
+Integration via \texttt{export\_ctheory\_gpu\_d1.py}.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+Map solved-corpus $D_1/R_1^2$ distribution to narrow interval per $(R_1, C_1, C_2)$ slot.
+
+\begin{algorithm}[ht]
+\caption{Narrowed $D_1$ interval}
+\label{alg:d1-narrow}
+\begin{algorithmic}[1]
+\Require $R_1$, preset $\pi$
+\State $[r_{\min}, r_{\max}] \gets \pi.\text{ratio_band}$ \Comment{e.g.\ [0.3167, 0.7744]}
+\State $D_{\min} \gets \lfloor r_{\min} \cdot R_1^2 \rfloor$
+\State $D_{\max} \gets \lfloor r_{\max} \cdot R_1^2 \rfloor$
+\State \Return $[D_{\min}, D_{\max}]$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{LOO band validation}
+\label{alg:d1-loo}
+\begin{algorithmic}[1]
+\Require Holdout keys $\mathcal{H}$, band $[r_{\min}, r_{\max}]$
+\For{each $(k, N) \in \mathcal{H}$}
+    \State $(R_1, D_1) \gets \textsc{Decompose}(k, N)$
+    \State $\rho \gets D_1 / R_1^2$
+    \State $\text{hit} \gets (r_{\min} \leq \rho \leq r_{\max})$
+\EndFor
+\State \Return hit rate
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/d1_narrowing.py}, \texttt{export_ctheory_gpu_d1.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Training: \#105--\#130. LOO holdout: 6 puzzles. Presets: \texttt{high\_n\_minmax}, \texttt{two\_phase\_high\_n}.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{$D_1/R_1^2$ band statistics (solved $N{\geq}67$).}
+\label{tab:d1-stats}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+Mean & 0.4298 \\
+Min & 0.0589 \\
+Max & 0.7744 \\
+Band used & [0.3167, 0.7744] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{LOO coverage.}
+\label{tab:d1-loo}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Preset} & \textbf{LOO hits} \\
+\midrule
+high\_n\_minmax & 4/6 \\
+two\_phase\_high\_n & 6/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Width reduction.}
+\label{tab:d1-cut}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+$D_1$ width reduction & 54\% \\
+Phase~3 mode & d1\_kangaroo \\
+Wrapped CT & Tier III falsified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier~II: band may exclude true key if creator distribution shifts.
+
+Falsified blind universal spread (Tier~III) documented for contrast.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+Calibrated $D_1$ ratio bands materially compress Phase~3 intervals at high $N$.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 analyze_d1_narrowing.py
+python3 -m pytest tests/test_d1_narrowing.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Ratio histogram: \texttt{deeper\_decomposition\_backtest.md} $\S$ remainder recursion.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/d1_narrowing.py}, \texttt{export_ctheory_gpu_d1.py}
+
+\end{document}
+

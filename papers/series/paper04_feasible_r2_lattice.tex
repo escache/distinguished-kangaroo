@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Feasible $R_2$ Lattices: Constraint-Based Enumeration for C-Theory Phase~1 Search}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We enumerate all $R_2$ values consistent with fixed $S_3$ anchor and cubic band constraints $(\gamma_3, \delta_3)$ for puzzle tier $N$. At $N{=}135$ with $S_3{=}31$, the lattice contains 2,429 distinct feasible $R_2$ values in $[30{,}339, 32{,}767]$. FUSED ranking places TRAILING-derived $R_2{=}32{,}003$ at rank~1324 (+2.11\%). Puzzle~\#135 remains \textbf{UNSOLVED}.
+\end{abstract}
+
+\noindent\textbf{Keywords:} feasible lattice, R2 enumeration, C-Theory, puzzle 135, Tier I
+
+\noindent\textbf{Evidence tier:} I (enumeration) / II (ranking)
+
+\section{Introduction}
+\label{sec:intro}
+Constraint-based enumeration replaces naive $2^{(N-1)/9}$ windows.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Exact lattice construction verified on solved keys (Tier~I).
+
+  \item FUSED distance ranking for GPU slot export (Tier~II).
+
+  \item Complexity analysis vs 96-slot GPU cap.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Cubic band constraints bound $\gamma_3$ and $\delta_3$ given fixed anchors.
+
+Enumeration intersects integer intervals derived from C-Theory identities.
+
+Contrast with uniform random $R_2$: puzzle corpus is structured.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+Given tier $N$ and anchor $S_3$, enumerate integer $R_2$ satisfying cubic decomposition bands.
+
+\begin{algorithm}[ht]
+\caption{Enumerate feasible $R_2$ lattice}
+\label{alg:enum-lattice}
+\begin{algorithmic}[1]
+\Require $N$, $S_3$
+\State $\mathcal{L} \gets \emptyset$
+\For{each $\gamma_3$ band $b$ from anchor geometry}
+    \For{each $\delta_3$ consistent with $S_3$, $b$}
+        \State $R_2 \gets \textsc{SolveLevel2}(S_3, b, \delta_3)$
+        \If{$R_2 \in [2^{(N-1)/9}, 2^{N/9})$}
+            \State $\mathcal{L} \gets \mathcal{L} \cup \{R_2\}$
+        \EndIf
+    \EndFor
+\EndFor
+\State \Return sort$(\mathcal{L})$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Rank lattice by FUSED distance}
+\label{alg:rank-lattice}
+\begin{algorithmic}[1]
+\Require Lattice $\mathcal{L}$, tier $N$
+\State $\hat{f} \gets \textsc{FusedR2}(N)$
+\For{each $r \in \mathcal{L}$}
+    \State $d[r] \gets |r - \hat{f}| / \hat{f}$
+\EndFor
+\State \Return sort$(\mathcal{L}, \text{key}=d)$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/research.py}, \texttt{kangaroo_solver/ctheory.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved keys; focus case $N{=}135$. Compare lattice size vs naive window.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Puzzle \#135 feasible $R_2$ lattice summary.}
+\label{tab:lattice-135}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Distinct $R_2$ & 2,429 \\
+Range & [30,339 -- 32,767] \\
+$S_3$ anchor & 31 \\
+FUSED center & 31,341.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{FUSED window coverage.}
+\label{tab:lattice-windows}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Window} & \textbf{Count} & \textbf{Fraction} \\
+\midrule
+$\pm 1\%$ & 626 & 25.8\% \\
+$\pm 3\%$ & 1,880 & 77.4\% \\
+$\pm 5\%$ & 2,429 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Top FUSED-ranked vs TRAILING.}
+\label{tab:lattice-trailing}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Candidate} & \textbf{Rank} & \textbf{Distance} \\
+\midrule
+FUSED center & 1 & 0.00\% \\
+TRAILING $R_2$ & 1324 & +2.11\% \\
+True $k_{135}$ & --- & UNSOLVED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier~I: enumeration correctness. Tier~II: FUSED ranking is heuristic.
+
+Slot budget: 96 GPU cap forces top-$K$ export, not full lattice scan.
+
+Does not solve puzzle~\#135 or puzzle~\#71.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+Feasible $R_2$ lattices compress Phase~1 enumeration from exponential windows to thousands of candidates at $N{=}135$, without breaking ECDLP.
+
+
+% --- Additional methodological detail ---
+
+\subsection{Ethical Considerations}
+Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
+structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
+fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+
+\subsection{Threat to Validity}
+External validity is limited to the creator-generated puzzle corpus. Metrics may not 
+transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
+within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+
+\subsection{Reproducibility Infrastructure}
+The \repo\ repository maintains snapshot artifacts under 
+\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
+across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
+BEC audit envelopes to prevent deployment of falsified costing models.
+
+\subsection{Notation Reference}
+\begin{table}[ht]
+\centering
+\caption{Primary symbols used in this paper.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$ & Puzzle bit-length tier \\
+$k$ & Private key (unsolved for \#135, \#71) \\
+$R_1, R_2$ & C-Theory level residues \\
+$D_1, \Delta_2$ & Key-derived correction terms \\
+$S_\ell$ & Deterministic anchor at level $\ell$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 backtest_deeper_decomposition.py
+python3 export_p135_r2_ranked.py
+python3 -m pytest tests/test_fused_r2_ranking.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Full ranked export: \texttt{papers/snapshots/p135\_r2\_fused\_ranked.json}.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/research.py}, \texttt{kangaroo_solver/ctheory.py}
+
+\end{document}
+

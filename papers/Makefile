@@ -1,26 +1,53 @@
-.PHONY: all clean ctheory
+.PHONY: all clean ctheory series series-pdf help
 
 MAIN = main
 CTHEORY = ctheory_main
 LATEX = pdflatex
 BIBTEX = bibtex
 
+# Paper 01 = ctheory_main.tex; papers 02-27 in series/
+SERIES_SRCS = $(wildcard series/paper*.tex)
+SERIES_PDFS = $(SERIES_SRCS:.tex=.pdf)
+
 all: $(MAIN).pdf
 
 ctheory: $(CTHEORY).pdf
 
+# Build all 27 Thorbeck papers (01 + series 02-27)
+series: $(CTHEORY).pdf $(SERIES_PDFS)
+	@echo "Built paper01 ($(CTHEORY).pdf) + $(words $(SERIES_PDFS)) series papers."
+
+series-pdf: $(SERIES_PDFS)
+
+help:
+	@echo "Targets:"
+	@echo "  make              -> papers/main.pdf (shor-sim)"
+	@echo "  make ctheory      -> papers/ctheory_main.pdf (paper 01)"
+	@echo "  make series       -> paper01 + all series/paperNN_*.pdf"
+	@echo "  make series-pdf   -> series papers only (02-27)"
+
+# --- shor-sim main paper ---
 $(MAIN).pdf: $(MAIN).tex references.bib
 	$(LATEX) $(MAIN)
 	$(BIBTEX) $(MAIN)
 	$(LATEX) $(MAIN)
 	$(LATEX) $(MAIN)
 
-$(CTHEORY).pdf: $(CTHEORY).tex references.bib
+# --- C-Theory paper 01 ---
+$(CTHEORY).pdf: $(CTHEORY).tex references.bib includes/thorbeck_preamble.tex
 	$(LATEX) $(CTHEORY)
 	$(BIBTEX) $(CTHEORY)
 	$(LATEX) $(CTHEORY)
 	$(LATEX) $(CTHEORY)
 
+# --- Series papers 02-27 ---
+series/%.pdf: series/%.tex references.bib includes/thorbeck_preamble.tex
+	$(LATEX) $*
+	$(BIBTEX) $*
+	$(LATEX) $*
+	$(LATEX) $*
+
 clean:
 	rm -f $(MAIN).pdf $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out
 	rm -f $(CTHEORY).pdf $(CTHEORY).aux $(CTHEORY).bbl $(CTHEORY).blg $(CTHEORY).log $(CTHEORY).out
+	rm -f series/*.pdf series/*.aux series/*.bbl series/*.blg series/*.log series/*.out

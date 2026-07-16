@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Deterministic Anchor Towers in C-Theory: Puzzle-Tier Geometry Without Key Leakage}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study deterministic anchor towers in C-Theory: values $S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor$ for $\ell \in \{3,\ldots,8\}$ that depend only on puzzle tier $N$, not on the private key $k$. On 82 solved Bitcoin puzzle keys, anchors $S_4$--$S_8$ match exactly in 82/82 cases; $S_3$ matches in 81/82 (single miss at $N{=}63$). At $N{=}135$ the tower collapses to $\{S_3{:}31, S_4{:}3, S_5{:}1, S_6{:}1, S_7{:}1, S_8{:}1\}$, providing tier indexing without additional search freedom. We prove no key leakage from published anchors and document that puzzle~\#135 remains unsolved.
+\end{abstract}
+
+\noindent\textbf{Keywords:} C-Theory, anchor tower, Bitcoin puzzles, secp256k1, ECDLP, Tier I
+
+\noindent\textbf{Evidence tier:} I (primary)
+
+\section{Introduction}
+\label{sec:intro}
+Bitcoin puzzle private keys exhibit a five-level cubic decomposition (C-Theory) in which deep residues $S_3$ through $S_8$ follow a deterministic power-of-three scaling law.
+
+This paper isolates the \emph{anchor tower}---the sub-family of residues fixed by $N$ alone---and distinguishes it from key-derived components such as $D_1$ and $\Delta_2$.
+
+\textbf{Contributions:} (i)~empirical law $S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor$ verified on 82/82 keys for $\ell \geq 4$; (ii)~publishable anchor tables for operational hunts; (iii)~formal argument that anchors re-index search without narrowing ECDLP below brute force.
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ are explicitly \textbf{UNSOLVED} as of July~2026.
+
+\section{Background and Related Work}
+\label{sec:background}
+Prior work on Bitcoin puzzles treats bit-length $N$ as the sole public descriptor of each tier. C-Theory \cite{nakamoto2009,bitcoinpuzzle} embeds $N$ into a cubic hierarchy where each level allocates one third of the remaining bit budget.
+
+The anchor tower generalises the $S_3 = \lfloor 2^{(N-1)/27} \rfloor$ observation to arbitrary depth $\ell$, with divisor $3^\ell$.
+
+We contrast deterministic anchors with TRAILING metadata (Tier~II), which does not equal $k_{135}$.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+\begin{definition}[Deterministic anchor]
+
+For puzzle tier $N \geq 1$ and level $\ell \geq 3$, define $S_\ell(N) = \lfloor 2^{(N-1)/3^\ell} \rfloor$.
+
+\end{definition}
+
+\begin{algorithm}[ht]
+\caption{Verify anchor tower for corpus key}
+\label{alg:anchor-verify}
+\begin{algorithmic}[1]
+\Require Private key $k$, tier $N$, decomposition oracle $\mathcal{D}$
+\Ensure Per-level match flags
+\State $(R_1, C_1, D_1, \ldots) \gets \mathcal{D}(k, N)$
+\For{$\ell = 3$ \textbf{to} $8$}
+    \State $a_\ell \gets \lfloor 2^{(N-1)/3^\ell} \rfloor$
+    \State $\text{match}_\ell \gets (S_\ell = a_\ell)$
+\EndFor
+\State \Return $\{\text{match}_\ell\}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Publish anchor manifest for tier $N$}
+\label{alg:anchor-publish}
+\begin{algorithmic}[1]
+\Require Tier $N$
+\Ensure Public anchor record $\mathcal{A}(N)$
+\State $\mathcal{A} \gets \emptyset$
+\For{$\ell = 3$ \textbf{to} $8$}
+    \State $\mathcal{A}[S_\ell] \gets \lfloor 2^{(N-1)/3^\ell} \rfloor$
+\EndFor
+\State \Return $\mathcal{A}$ \Comment{No $k$ required; safe to publish pre-hunt}
+\end{algorithmic}
+\end{algorithm}
+
+Complexity: $\mathcal{O}(1)$ per level; eight floating exponentiations dominate.
+
+\section{Implementation}
+\label{sec:implementation}
+Module \texttt{kangaroo\_solver/ctheory.py} implements \texttt{s\_anchor\_deterministic}, \texttt{s3\_deterministic}--\texttt{s8\_deterministic}, and \texttt{verify\_anchor\_tower}.
+
+Validation pipeline: \texttt{backtest\_deeper\_decomposition.py} writes \texttt{papers/snapshots/deeper\_decomposition\_backtest.md}.
+
+Tests: \texttt{tests/test\_deeper\_decomposition.py} (pytest).
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved puzzle keys with known $k$ and tier $N \in [1,130]$.
+
+Protocol: decompose each key, compare $S_3$--$S_8$ against closed form.
+
+Falsification: if any $S_4$--$S_8$ mismatch appears on a newly solved key, retract Tier~I claim for that level.
+
+Snapshot hash recorded in \texttt{papers/snapshots/deeper\_decomposition\_backtest.json}.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Anchor tower exact-match rates on solved corpus (Tier~I).}
+\label{tab:anchor-rates}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Level} & \textbf{Formula} & \textbf{Exact} & \textbf{Notes} \\
+\midrule
+$S_3$ & $\lfloor 2^{(N-1)/27} \rfloor$ & 81/82 & Miss: $N{=}63$ \\
+$S_4$ & $\lfloor 2^{(N-1)/81} \rfloor$ & 82/82 & --- \\
+$S_5$ & $\lfloor 2^{(N-1)/243} \rfloor$ & 82/82 & --- \\
+$S_6$ & $\lfloor 2^{(N-1)/729} \rfloor$ & 82/82 & --- \\
+$S_7$ & $\lfloor 2^{(N-1)/2187} \rfloor$ & 82/82 & --- \\
+$S_8$ & $\lfloor 2^{(N-1)/6561} \rfloor$ & 82/82 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Deterministic anchors at $N{=}135$ (no private key required).}
+\label{tab:anchor-135}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Anchor} & \textbf{Value} & \textbf{Role} \\
+\midrule
+$S_3$ & 31 & Phase-1 lattice root \\
+$S_4$ & 3 & Deep cubic index \\
+$S_5$ & 1 & Collapsed \\
+$S_6$ & 1 & Collapsed \\
+$S_7$ & 1 & Collapsed \\
+$S_8$ & 1 & Collapsed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison: anchor vs key-derived information.}
+\label{tab:anchor-vs-key}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Quantity} & \textbf{Depends on $k$?} & \textbf{Usable pre-hunt?} & \textbf{Tier} \\
+\midrule
+$S_3$--$S_8$ & No & Yes & I \\
+$R_2$, $\gamma_3$ & Yes & No & II \\
+TRAILING 138-bit & Unknown & Metadata only & II/III \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{empirical}[Anchor tower]
+
+For all solved keys with $N \geq 40$, $S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor$ for $\ell \in \{4,\ldots,8\}$.
+
+\end{empirical}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier~I anchors are safe to publish before knowing $k$: they leak no entropy beyond $N$.
+
+Collapse at $N{=}135$ means deep anchors do not subdivide the search space further.
+
+Future work: verify $S_9$ when divisor $3^9 = 19683$ becomes testable on the next solved puzzle.
+
+Threat to validity: corpus is creator-generated puzzle keys, not uniform random scalars.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+The anchor tower is a Tier~I structural law on the puzzle corpus. It supports hunt indexing and audit manifests but does not solve puzzle~\#135.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 backtest_deeper_decomposition.py
+python3 -m pytest tests/test_deeper_decomposition.py -q
+python3 scripts/validate_ctheory_math.py
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Full per-key anchor mismatch list: see \texttt{deeper\_decomposition\_backtest.md}.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo\_solver/ctheory.py}, \texttt{backtest\_deeper\_decomposition.py}, \texttt{tests/test\_deeper\_decomposition.py}
+
+\end{document}
+
