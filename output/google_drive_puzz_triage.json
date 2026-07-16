@@ -2,25 +2,45 @@
   "source": "https://drive.google.com/drive/folders/1yCdyI4a2xUF6M8A4E67nQfs6qFbGKi6E?usp=sharing",
   "folder_name": "puzz",
   "verdict": "no_recoverable_keys",
+  "scope_note": "Full triage after skipping node_modules/.git/site-packages; includes New Folder + pattern/",
   "predictions": {
-    "file": "future_predictions/predicted_sequence.txt",
     "matches_solved_through": 66,
     "diverges_from": 67,
-    "unsolved_sampled": [67, 70, 71, 75, 80, 90, 100, 110, 120, 125, 130, 135, 140, 145, 150, 155, 160],
-    "open_balance_hits": 0,
-    "claimed_accuracy_note": "bit-agreement heuristic (~94%), not pubkey verification"
+    "unsolved_open_balance_hits": 0
+  },
+  "pattern_results": {
+    "best_candidates_empty": true,
+    "final_results_candidates_tested": 0,
+    "near_misses_open_balance": 0,
+    "term68_open_balance": 0,
+    "puzzle68_candidates_tested_approx": 83994176,
+    "puzzle68_solved": false
+  },
+  "potential_keys_hmac": {
+    "unique_valid_wifs": 26,
+    "ever_funded": 0,
+    "open_balance": 0
+  },
+  "key_md": {
+    "size_bytes": 6728102,
+    "format": "path:hex scrape from source files",
+    "wif_like": 0,
+    "sample_unknown_66_160bit_open_balance": 0
+  },
+  "pumpkin_permutations": {
+    "addresses_txt_bytes": 101811624,
+    "fixed_order_wifs_checksum_valid": false,
+    "claimed_addrs_open_balance": 0
+  },
+  "rich_address_false_positive": {
+    "address": "1GrwDkr33gT6LuumniYjKEGjTLhsL5kmqC",
+    "approx_open_sats": 31935165820,
+    "private_key_in_folder": false,
+    "note": "address-only match reports; not present in addresses.txt; no controlling key found"
   },
   "electrum_dumps": {
-    "unique_base58_addrs_approx": 212796,
     "contains_milk_sad_test_vector": true,
-    "wif_like_strings": 0,
-    "sample_base58_checked": 300,
-    "sample_ever_funded": 2,
     "sample_open_balance": 0
   },
-  "other": {
-    "blockchain_scanners": "ethereum/iotex/token — not BTC puzzle keys",
-    "audit": "unrelated Arbitrum note",
-    "wallets_dir": "empty"
-  }
+  "backend_env": "localhost placeholder credentials only"
 }

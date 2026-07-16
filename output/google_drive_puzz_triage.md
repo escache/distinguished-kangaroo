@@ -1,52 +1,49 @@
 # Google Drive folder triage — `puzz`
 
 **Source:** [Google Drive folder `1yCdyI4a2xUF6M8A4E67nQfs6qFbGKi6E`](https://drive.google.com/drive/folders/1yCdyI4a2xUF6M8A4E67nQfs6qFbGKi6E?usp=sharing)  
-**Verdict:** No recoverable private keys. Pattern-extrapolation “predictions” plus Electrum dumps from known BIP39/BIP32 test vectors.
+**Verdict:** No recoverable private keys. First pass was incomplete; full triage (skipping `node_modules` / `.git` / Python venvs) still finds nothing spendable.
 
-## What the folder contains
+## Folder shape
 
-| Path | Role |
-|------|------|
-| `future_predictions/predicted_sequence.txt` | Hex keys labeled Index 0..160 (0-based; Index N = puzzle #N+1) |
-| `optimized_prediction/analysis.txt` | Claims ~94% “accuracy” via bit-agreement heuristic |
-| `bitcoin_puzzle_analysis/`, `advanced_results/` | Same prediction family + PNG charts / CSV |
-| `electrum*`, `wallet_tools/`, `wallet_data/` | Address extractors + ~213k derived addresses |
-| `blockchain_scanners/` | Ethereum / IoTeX / token tooling (not BTC puzzle keys) |
-| `audit/audit.txt` | Unrelated Arbitrum note |
-| `Wallets/` | Empty |
+Root has only two top-level dirs:
 
-A full recursive download also pulls nested `.git` trees and `node_modules` (Truffle junk). Triage used a selective download under `/tmp/puzz/`.
+| Path | Contents |
+|------|----------|
+| `New Folder/` | Puzzle “solvers”, Electrum dumps, address perm dumps, research markdown, backend stub, quantum charts |
+| `pattern/` | More solver code, `results/`, HMAC “potential keys”, #68 search checkpoint, wizards-wallet Rust |
 
-## Puzzle predictions
+Bulk of Drive listing is junk: nested `.git`, `node_modules`, `puzzle-env`/`site-packages`, recursive `server/server/...`, PNG spam. Those were skipped.
 
-`predicted_sequence.txt` reproduces **known solved** puzzle keys through **#66**, then diverges.
+## What looked promising — and wasn’t
 
-| Puzzle | Predicted key matches known? | Derived addr funded? |
-|--------|------------------------------|----------------------|
-| #1–#66 | Yes (solved keys) | N/A (already claimed) |
-| #67 | No | Never funded (`ntx=0`) |
-| #71 | No (`1DejD75…` ≠ real `1PWo3Je…`) | Never funded |
-| #75–#160 (sampled) | No | Never funded |
-| #135 | No (`1C5ZaK8…` ≠ real `16RGFo6…`) | Never funded |
+| Artifact | Reality |
+|----------|---------|
+| `future_predictions/predicted_sequence.txt` | Known solved keys through **#66**, then wrong; predicted #71/#135 never funded |
+| `optimized_prediction/analysis.txt` | “~94% accuracy” = bit-agreement heuristic, not pubkey checks |
+| `pattern/results/*` | `best_candidates.txt` empty; `final_results.txt` says **0 candidates tested** |
+| `near_misses.txt` / `term68_best_candidate.json` | Similarity scores; claimed addresses don’t match derived keys; **0 balance** |
+| `potential_keys.json` | HMAC of words (`bitcoin`, `satoshi`, …) → 26 valid WIFs → **0 ever-funded** |
+| `KEY.MD` (6.7 MB) | `path:hex` scrape of source files (known puzzle keys + hashes); no WIFs; sample of unknown 66–160-bit values → no open balance |
+| `bitcoin_addresses_fixed_order.txt` | “pumpkin light bench…” word-order seeds; listed WIFs **fail base58 checksum**; claimed addrs **0 balance** |
+| `addresses.txt` (~102 MB) | Millions of pumpkin-permutation `seed\|address` lines — not a wallet dump |
+| `address_matches_*.txt` / `matches_found_*.txt` | Hits on `1GrwDkr33gT6LuumniYjKEGjTLhsL5kmqC` (~319 BTC open) — **address-only correlation**, no private key anywhere in the folder; address not even in `addresses.txt` line cited |
+| `scan_results.log` | Random public blob URL keyword spam |
+| `backend/.env` | Localhost postgres + placeholder JWT |
+| `optimized_68_search/search_checkpoint.json` | ~84M candidates tested for #68; no solution recorded |
+| `puzzle_solver.log` | Crashes (`KNOWN_SOLUTIONS` undefined, missing ripemd160, etc.) |
+| Electrum dumps | Milk Sad / BIP32 **test vectors**; samples **0 open balance** |
 
-Checked predicted addresses for puzzles #66–#160: **0 with open balance**.
+## Balance checks (summary)
 
-The “94.42% accuracy” in `optimized_prediction/analysis.txt` is **bit-overlap against a short training window**, not ECDSA pubkey verification. The optimized formula already treats a wrong #66→#67 transition as “current,” so later extrapolations cannot hit real puzzle pubkeys.
-
-## Electrum / wallet dumps
-
-- Logs process known seeds including BIP39 **“milk sad wage cup …”** (Milk Sad / Libbitcoin test vector) and standard BIP32 **xprv** test vectors.
-- ~212k–215k unique addresses in dumps; dumps also mix in mnemonic text lines.
-- Clean base58 sample (300 addrs): **2 ever-used, 0 open balance**.
-- Bech32 sample: a few spent dust txs (`ntx>0`, `bal=0`); **no open balance**.
-- **0 WIF-like strings** in the selectively downloaded tree.
+- Predicted unsolved puzzle addrs (#67–#160 sample): **0 open**
+- HMAC WIFs (26 unique valid): **0 ever-funded**
+- Pumpkin claimed addrs: **0**
+- Near-miss / term68 derived addrs: **0**
+- KEY.MD range sample: only known spent puzzle addrs
+- `1GrwDkr…`: funded (~319 BTC) but **no key material in this Drive**
 
 ## Bottom line
 
-This Drive share is a **false lead** for key recovery:
+Nothing in this share is a recovery lead. It is failed pattern-extrapolation, dictionary HMAC toys, seed-permutation address lists, and one misleading rich-address “match” without a key.
 
-1. Puzzle “solver” output = known keys + failed sequence extrapolation.
-2. Wallet dumps = deterministic test-vector derivatives, already empty.
-3. No live WIFs, no puzzle #71/#135 (or other unsolved) keys, no funded strays in samples.
-
-Do not spend further cycles on this folder unless new, clearly different material appears (e.g. real `wallet.dat`, non-test seeds, or keys that derive to funded unsolved-puzzle addresses).
+Do not spend further cycles here unless new, clearly different material appears (real `wallet.dat`, valid WIF/seed that derives to a funded address you control evidence for, etc.).
