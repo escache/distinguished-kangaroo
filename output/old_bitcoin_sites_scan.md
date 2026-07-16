@@ -1,57 +1,77 @@
-# Old Bitcoin sites scan (live + Wayback)
+# Old Bitcoin sites scan (expanded)
 
-Generated: 2026-07-16 — live tip-jar balances via mempool.space; pages via Wayback CDX / `id_` captures.
+Generated: 2026-07-16T16:06:58.016442+00:00
 
-Focus: tip jars, key generators, and **btcparser.com** — do any published addresses present a *key recovery* opportunity?
+Method: curated tip list + live/GitHub/known-Wayback page scrapes (CDX avoided — rate-limited 403).
+Also checked embedded demo WIFs from bitaddress.org and sequential keys from directory.io.
 
 ## Verdict
 
-**No recoverable opportunity from these sites.**
+**No recoverable opportunity** from the expanded sweep.
 
-- **btcparser.com** publishes **no tip/donation address** (live or 2020 archive). It is a whale / sleeping-wallet *intel* service (~64k monitored dormant addresses belonging to others), not a keygen or tip jar.
-- Historic tip jars (bitaddress, 1btc.org, btckeygen, bip32.org) still hold BTC, but keys are controlled by site operators / translators — not published.
-- bitaddress.org embeds **19 example WIFs** in page JS; addresses derived from those keys that ever received funds are **all spent** (0 open BTC).
+- Tip jars with balance are operator-controlled (or burn addresses).
+- bitaddress demo WIFs + directory.io sequential keys: **165** ever-funded derived addrs, **0** BTC still open.
+- **btcparser.com**: no donation address.
 
-## Site inventory
+## Coverage
 
-| Site | Archive / live | Tip / watch address | Balance (BTC) | Recovery angle |
-|------|----------------|---------------------|--------------:|----------------|
-| **btcparser.com** | live + 2020 Wayback | *(none)* | — | Monitors others’ dormant wallets; email only |
-| **bitaddress.org** | Wayback 2013–2015 | `1NiNja1bUmhSoTXozBRBEtR8LeF9TGbZBN` | **36.67692909** | Project donation — operator key |
-| bitaddress translators | same HTML footer | `1BfXayW2…`, `1JGnkKH7…`, `1LwaSNTZ…`, `1EWPcmYm…` | ~0.10 combined | Translator tips — not demo keys |
-| **1btc.org** (tip jar) | known + repo scan | `1BTCorgHwCg6u2YSAWKgS17qUad6kHmtQW` | **0.96710707** | Public tip jar; prior scan unrelated to Aranyn |
-| 1btc.org (2014–2016 page) | Wayback | `17tRW48RsZdhhDDqpzCZXhBzFqSy9u5ZHa` | 0 | Never used |
-| **btckeygen.com** | live + 2019 Wayback | `1SoDn3auKHVwmQKRaBgkPk2hMmXzCMcPw` | **0.00523454** | Visual keygen tip; campaign thematic only |
-| **bip32.org** | Wayback 2014 | `1NXvAo6tDoSxAqsrcNQ5PPJJM87gR4dHr7` | **0.01950651** | Site tip |
-| brainwallet.org | Wayback 2012 | *(no tip in capture)* | — | Dead tool class; weak-phrase hunting separate |
-| brainwallet.io | Wayback | `1G65KRrVxRw4FM8bHuiBia2CqChTeEHWuS` | 0 (was funded) | Spent |
+| Metric | Value |
+|--------|------:|
+| Published WIFs checked | 147 |
+| Derived addrs checked | 280 |
+| Demo/seq keys ever funded | 165 |
+| Demo/seq keys still open | 0 |
+| Unique open tip/page balances | 17 |
 
-## Published demo WIFs (bitaddress.org)
+## Open tip / page balances (not key-recoverable)
 
-19 WIF strings embedded in archived bitaddress JS (examples / UI fixtures). Derived compressed+uncompressed P2PKH:
+| Balance BTC | Address | Label | Notes |
+|------------:|---------|-------|-------|
+| 808.27169148 | `1111111111111111111114oLvT2` | burn 1xxx…oLvT2 | BURN / unspendable |
+| 36.67692909 | `1NiNja1bUmhSoTXozBRBEtR8LeF9TGbZBN` | bitaddress.org | operator tip |
+| 2.05302353 | `1PC9aZC4hNX2rmmrt7uHTfYAS3hRbph4UN` | FSF (page) | operator tip |
+| 0.96710707 | `1BTCorgHwCg6u2YSAWKgS17qUad6kHmtQW` | 1btc.org | operator tip |
+| 0.40000000 | `1NrVe3iENN3nJRCH4gaDwa1xBM1Gw3ddLB` | ecdsa.org demo | operator tip |
+| 0.25076227 | `1Archive1n2C579dMsAu3iC6tWzuQJz8dN` | Internet Archive | operator tip |
+| 0.20015565 | `1HB5XMLmzFVj8ALj6mfBsbifRoD4miY36v` | wikileaks historic | operator tip |
+| 0.12929655 | `33tht1bKDgZVxb39MnZsWa8oxHXHvUYE4G` | coinb.in#0 | operator tip |
+| 0.07391000 | `1BfXayW2vrj6uRpoZg3nR8rMEckLpGmaiL` | bitaddress ZH translator | operator tip |
+| 0.06301040 | `bc1qtt04zfgjxg7lpqhk9vk8hnmnwf88ucwww5arsd` | tor#0 | operator tip |
+| 0.05614307 | `1G5Tjyznf4hmWoStygje9h2u1Y7rFBjtmS` | gobittest/sample | operator tip |
+| 0.02260038 | `1JGnkKH7gJhTyAz9r47nugFM8sdrUENpJi` | bitaddress RU translator | operator tip |
+| 0.01950651 | `1NXvAo6tDoSxAqsrcNQ5PPJJM87gR4dHr7` | bip32.org | operator tip |
+| 0.01331352 | `bc1qp6ejw8ptj9l9pkscmlf8fhhkrrjeawgpyjvtq8` | bitcoin.org#0 | operator tip |
+| 0.00523454 | `1SoDn3auKHVwmQKRaBgkPk2hMmXzCMcPw` | btckeygen | operator tip |
+| 0.00397006 | `1EWPcmYmU8MamRUYMFWQa1r7A2Tskz78t5` | bitaddress DE translator | operator tip |
+| 0.00268229 | `1LwaSNTZ7xAagYKyE68gT5iqX1DmPnmJmy` | bitaddress PT translator | operator tip |
 
-| Status | Count | Open BTC |
-|--------|------:|---------:|
-| Ever funded | 7 | — |
-| Still funded | **0** | **0** |
+## Published demo / sequential WIFs
 
-Example ever-funded (all swept): `12iocUth…`, `1Cnz9ULj…`, `1Jscj8AL…`, etc.
+Open BTC: **0.00000000**
 
-## btcparser.com specifically
+Ever-funded spent: **165** (directory.io low keys + bitaddress fixtures).
 
-- Product: BTCparser1/2/3 bots (sleeping wallets ≥10 BTC, ≥200 BTC/block, ≥1000 BTC/100-blocks).
-- Contacts: `web@btcparser.com` only — **no donate address** in live HTML or Wayback 2020/2020-12 captures.
-- “Parser addresses” = **monitored dormant early-holder UTXOs**, not keys the site owns. Same hardness class as unspent early coinbases (~full ECDLP / owner still holds key).
+## Notable non-opportunities
 
-## What this does *not* unlock
+| Item | Why not recoverable |
+|------|---------------------|
+| `1111111111111111111114oLvT2` (~808 BTC) | Known burn / unspendable |
+| bitaddress `1NiNja1b…` (~36.7 BTC) | Project donation; key not published |
+| FSF `1PC9aZC4…` (~2.05 BTC) | Org donate wallet |
+| 1btc.org / btckeygen / bip32 / coinb.in tips | Operator tip jars |
+| Archive.org / Tor / bitcoin.org donate addrs | Org wallets |
+| btcparser.com | No tip address; monitors others’ dormant UTXOs |
+| directory.io keys | Novelty sequential privkeys; long since swept |
 
-Balance on a tip jar ≠ recoverable funds. Without a published private key, nonce reuse, or weak-entropy path to that specific tip address, these balances are **not** research targets in the ECDLP / Milk Sad sense.
+## Sources scraped
 
-Closest adjacent work remains: broader Milk Sad / Randstorm enumeration, or GPU kangaroo on bounded puzzle ranges — not tip-jar scraping.
+- bitaddress.org Wayback 2013/2015 + GitHub README
+- directory.io Wayback 2013 (128 sequential WIFs on page)
+- btckeygen.com, coinb.in, namecoin.org
+- donate pages: Tor, FSF, Archive.org, bitcoin.org
+- btcparser.com (0 addresses)
 
-## Sources
+Regenerate: `PYTHONPATH=. python3 research/scans/scan_old_bitcoin_sites.py`
 
-- Live: `https://btcparser.com/`, `https://btckeygen.com/`
-- Wayback CDX: `bitaddress.org`, `brainwallet.org`, `1btc.org`, `bip32.org`, `btcparser.com`, `btckeygen.com`
-- Chain: mempool.space address API (2026-07-16)
-- Prior repo: `output/btcorg_scan.md`, `output/weak_entropy_repos.md`
+Machine-readable: `output/old_bitcoin_sites_scan.json`
+

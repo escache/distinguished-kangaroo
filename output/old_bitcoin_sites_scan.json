@@ -1,55 +1,180 @@
 {
-  "generated_at": "2026-07-16",
+  "generated_at": "2026-07-16T16:06:58.016442+00:00",
   "verdict": "no_recoverable_opportunity",
-  "btcparser": {
-    "url": "https://btcparser.com/",
-    "donation_address": null,
-    "role": "whale_and_sleeping_wallet_intel",
-    "monitored_sleeping_wallets": 64529,
-    "note": "No tip address live or in Wayback 2020 captures"
-  },
-  "tip_jars": [
+  "method": "curated tips + live/GitHub/known-Wayback; directory.io sequential WIFs; bitaddress demo WIFs",
+  "tip_jars_with_balance": [
     {
-      "site": "bitaddress.org",
+      "address": "1111111111111111111114oLvT2",
+      "funded_btc": 808.27169148,
+      "balance_btc": 808.27169148,
+      "tx_count": 259459,
+      "label": "burn 1xxx\u2026oLvT2",
+      "burn": true,
+      "recoverable": false
+    },
+    {
       "address": "1NiNja1bUmhSoTXozBRBEtR8LeF9TGbZBN",
+      "funded_btc": 36.67692909,
       "balance_btc": 36.67692909,
-      "role": "project_donation",
+      "tx_count": 616,
+      "label": "bitaddress.org",
+      "burn": false,
       "recoverable": false
     },
     {
-      "site": "1btc.org",
+      "address": "1PC9aZC4hNX2rmmrt7uHTfYAS3hRbph4UN",
+      "funded_btc": 1110.22117446,
+      "balance_btc": 2.05302353,
+      "tx_count": 2580,
+      "label": "FSF (page)",
+      "burn": false,
+      "recoverable": false
+    },
+    {
       "address": "1BTCorgHwCg6u2YSAWKgS17qUad6kHmtQW",
+      "funded_btc": 5884.46968707,
       "balance_btc": 0.96710707,
-      "role": "public_tip_jar",
+      "tx_count": 1298,
+      "label": "1btc.org",
+      "burn": false,
       "recoverable": false
     },
     {
-      "site": "btckeygen.com",
-      "address": "1SoDn3auKHVwmQKRaBgkPk2hMmXzCMcPw",
-      "balance_btc": 0.00523454,
-      "role": "site_donation",
+      "address": "1NrVe3iENN3nJRCH4gaDwa1xBM1Gw3ddLB",
+      "funded_btc": 9.248,
+      "balance_btc": 0.4,
+      "tx_count": 24,
+      "label": "ecdsa.org demo",
+      "burn": false,
       "recoverable": false
     },
     {
-      "site": "bip32.org",
+      "address": "1Archive1n2C579dMsAu3iC6tWzuQJz8dN",
+      "funded_btc": 1102.50671856,
+      "balance_btc": 0.25076227,
+      "tx_count": 6858,
+      "label": "Internet Archive",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1HB5XMLmzFVj8ALj6mfBsbifRoD4miY36v",
+      "funded_btc": 4043.83359734,
+      "balance_btc": 0.20015565,
+      "tx_count": 26716,
+      "label": "wikileaks historic",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "33tht1bKDgZVxb39MnZsWa8oxHXHvUYE4G",
+      "funded_btc": 15.9031616,
+      "balance_btc": 0.12929655,
+      "tx_count": 1930,
+      "label": "coinb.in#0",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1BfXayW2vrj6uRpoZg3nR8rMEckLpGmaiL",
+      "funded_btc": 6.52401,
+      "balance_btc": 0.07391,
+      "tx_count": 23,
+      "label": "bitaddress ZH translator",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "bc1qtt04zfgjxg7lpqhk9vk8hnmnwf88ucwww5arsd",
+      "funded_btc": 17.20938315,
+      "balance_btc": 0.0630104,
+      "tx_count": 3377,
+      "label": "tor#0",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1G5Tjyznf4hmWoStygje9h2u1Y7rFBjtmS",
+      "funded_btc": 0.17187743,
+      "balance_btc": 0.05614307,
+      "tx_count": 20,
+      "label": "gobittest/sample",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1JGnkKH7gJhTyAz9r47nugFM8sdrUENpJi",
+      "funded_btc": 0.02260038,
+      "balance_btc": 0.02260038,
+      "tx_count": 3,
+      "label": "bitaddress RU translator",
+      "burn": false,
+      "recoverable": false
+    },
+    {
       "address": "1NXvAo6tDoSxAqsrcNQ5PPJJM87gR4dHr7",
+      "funded_btc": 0.02440651,
       "balance_btc": 0.01950651,
-      "role": "site_donation",
+      "tx_count": 9,
+      "label": "bip32.org",
+      "burn": false,
       "recoverable": false
     },
     {
-      "site": "1btc.org_2014_page",
-      "address": "17tRW48RsZdhhDDqpzCZXhBzFqSy9u5ZHa",
-      "balance_btc": 0.0,
-      "role": "page_address_unused",
+      "address": "bc1qp6ejw8ptj9l9pkscmlf8fhhkrrjeawgpyjvtq8",
+      "funded_btc": 0.14618123,
+      "balance_btc": 0.01331352,
+      "tx_count": 242,
+      "label": "bitcoin.org#0",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1SoDn3auKHVwmQKRaBgkPk2hMmXzCMcPw",
+      "funded_btc": 0.2413794,
+      "balance_btc": 0.00523454,
+      "tx_count": 48,
+      "label": "btckeygen",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1EWPcmYmU8MamRUYMFWQa1r7A2Tskz78t5",
+      "funded_btc": 0.02397006,
+      "balance_btc": 0.00397006,
+      "tx_count": 6,
+      "label": "bitaddress DE translator",
+      "burn": false,
+      "recoverable": false
+    },
+    {
+      "address": "1LwaSNTZ7xAagYKyE68gT5iqX1DmPnmJmy",
+      "funded_btc": 0.00268229,
+      "balance_btc": 0.00268229,
+      "tx_count": 2,
+      "label": "bitaddress PT translator",
+      "burn": false,
       "recoverable": false
     }
   ],
-  "bitaddress_demo_wifs": {
-    "embedded_wif_count": 19,
-    "derived_addrs_checked": 26,
-    "ever_funded": 7,
-    "open_balance_btc": 0.0,
-    "recoverable_open": []
-  }
+  "published_wifs": {
+    "count": 147,
+    "derived_addrs_checked": 280,
+    "ever_funded": 165,
+    "open_balance_btc": 0,
+    "open": [],
+    "spent_funded_count": 165,
+    "note": "directory.io sequential privkeys + bitaddress UI demo WIFs"
+  },
+  "btcparser": {
+    "donation_address": null,
+    "note": "No tip address on live page"
+  },
+  "burn_addresses_noted": [
+    {
+      "address": "1111111111111111111114oLvT2",
+      "note": "Provably unspendable burn; not recoverable"
+    }
+  ],
+  "tip_jars_unique_open": 17
 }
