@@ -128,17 +128,118 @@ def parse_btcparser_feed(url: str, source: str, max_blocks: int) -> list[ParserB
     return blocks
 
 
-def sweep_heights(path: Path) -> list[int]:
+def sweep_targets(path: Path) -> list[dict]:
     if not path.is_file():
         return []
     data = json.loads(path.read_text())
-    heights: set[int] = set()
+    targets: list[dict] = []
+    seen: set[str] = set()
     for key in ("spent_enriched", "spent"):
         for entry in data.get(key, []):
-            h = entry.get("spend_block_height")
-            if h is not None:
-                heights.add(int(h))
-    return sorted(heights)
+            txid = entry.get("spent_txid")
+            height = entry.get("spend_block_height") or entry.get("spent_status", {}).get("block_height")
+            if not txid or height is None:
+                continue
+            if txid in seen:
+                continue
+            seen.add(txid)
+            mega = any(
+                (o.get("value_btc") or 0) >= WHALE_BTC
+                for o in entry.get("spend_outputs_sample", [])
+            )
+            targets.append(
+                {
+                    "height": int(height),
+                    "txid": txid,
+                    "source": "sweep",
+                    "mega_output": mega,
+                    "coinbase_block": entry.get("block"),
+                }
+            )
+    return targets
+
+
+def extract_sigs_from_tx(tx: dict, block_height: int) -> list[SigHit]:
+    hits: list[SigHit] = []
+    for vi, vin in enumerate(tx.get("vin", [])):
+        if vin.get("is_coinbase"):
+            continue
+        ss = vin.get("scriptsig") or ""
+        if not ss:
+            continue
+        parsed = parse_der_sig(ss)
+        if not parsed:
+            continue
+        r, s, _ = parsed
+        pub = pubkey_from_scriptsig(ss) or ""
+        addr = ""
+        val = None
+        try:
+            prev = get_json(f"{BASE}/tx/{vin['txid']}")
+            prev_vo = prev["vout"][vin["vout"]]
+            addr = prev_vo.get("scriptpubkey_address") or ""
+            val = prev_vo.get("value", 0) / 1e8
+        except Exception:
+            pass
+        hits.append(
+            SigHit(
+                block_height=block_height,
+                txid=tx["txid"],
+                vin=vi,
+                address=addr,
+                pubkey=pub,
+                r=hex(r),
+                s=hex(s),
+                z="0x0",
+                value_btc=val,
+            )
+        )
+    return hits
+
+
+def harvest_whale_block(block: ParserBlock, walk_depth: int) -> list[SigHit]:
+    hits: list[SigHit] = []
+    seen_tx: set[str] = set()
+
+    for whale in block.whales:
+        addr = whale["address"]
+        try:
+            txs = get_json(f"{BASE}/address/{addr}/txs")
+        except Exception:
+            continue
+        if walk_depth > 0:
+            more = address_txs(addr, walk_depth)
+            txs = {t["txid"]: t for t in txs + more}
+            txs = list(txs.values())
+        for tx in txs:
+            bh = tx.get("status", {}).get("block_height")
+            if bh != block.height:
+                continue
+            if tx["txid"] in seen_tx:
+                continue
+            seen_tx.add(tx["txid"])
+            hits.extend(extract_sigs_from_tx(tx, block.height))
+        time.sleep(0.08)
+
+    # Fallback: first page of block txs if feed had Filtered>0 but no parsed whale lines
+    if not hits and block.filtered > 0:
+        cache: dict[int, str] = {}
+        try:
+            h = block_hash(block.height, cache)
+            txs = get_json(f"{BASE}/block/{h}/txs")[:25]
+            for tx in txs:
+                if tx["txid"] in seen_tx:
+                    continue
+                seen_tx.add(tx["txid"])
+                hits.extend(extract_sigs_from_tx(tx, block.height))
+        except Exception:
+            pass
+    return hits
+
+
+def harvest_sweep_tx(target: dict) -> list[SigHit]:
+    tx = get_json(f"{BASE}/tx/{target['txid']}")
+    return extract_sigs_from_tx(tx, target["height"])
 
 
 def parse_der_sig(scriptsig_hex: str) -> tuple[int, int, int] | None:
@@ -223,22 +324,6 @@ def block_hash(height: int, cache: dict[int, str]) -> str:
     return cache[height]
 
 
-def block_txs(height: int, cache: dict[int, str]) -> list[dict]:
-    h = block_hash(height, cache)
-    txs: list[dict] = []
-    url = f"{BASE}/block/{h}/txs"
-    while url:
-        batch = get_json(url)
-        if not batch:
-            break
-        txs.extend(batch)
-        if len(batch) < 25:
-            break
-        url = f"{BASE}/block/{h}/txs/{batch[-1]['txid']}"
-        time.sleep(0.08)
-    return txs
-
-
 def address_txs(address: str, depth: int) -> list[dict]:
     if depth <= 0:
         return []
@@ -255,67 +340,6 @@ def address_txs(address: str, depth: int) -> list[dict]:
         url = f"{BASE}/address/{address}/txs/chain/{batch[-1]['txid']}"
         time.sleep(0.1)
     return txs[:limit]
-
-
-def harvest_block_sigs(height: int, cache: dict[int, str], walk_depth: int) -> list[SigHit]:
-    hits: list[SigHit] = []
-    seen: set[tuple[str, int]] = set()
-    try:
-        txs = block_txs(height, cache)
-    except Exception:
-        return hits
-
-    whale_addrs: set[str] = set()
-    for tx in txs:
-        for vo in tx.get("vout", []):
-            val = vo.get("value", 0) / 1e8
-            addr = vo.get("scriptpubkey_address")
-            if addr and val >= WHALE_BTC:
-                whale_addrs.add(addr)
-
-    extra_txs: list[dict] = []
-    for addr in sorted(whale_addrs):
-        extra_txs.extend(address_txs(addr, walk_depth))
-
-    for tx in txs + extra_txs:
-        for vi, vin in enumerate(tx.get("vin", [])):
-            if vin.get("is_coinbase"):
-                continue
-            ss = vin.get("scriptsig") or ""
-            if not ss:
-                continue
-            parsed = parse_der_sig(ss)
-            if not parsed:
-                continue
-            key = (tx["txid"], vi)
-            if key in seen:
-                continue
-            seen.add(key)
-            r, s, _ = parsed
-            pub = pubkey_from_scriptsig(ss) or ""
-            addr = ""
-            try:
-                prev = get_json(f"{BASE}/tx/{vin['txid']}")
-                prev_vo = prev["vout"][vin["vout"]]
-                addr = prev_vo.get("scriptpubkey_address") or ""
-                val = prev_vo.get("value", 0) / 1e8
-            except Exception:
-                val = None
-            hits.append(
-                SigHit(
-                    block_height=height,
-                    txid=tx["txid"],
-                    vin=vi,
-                    address=addr,
-                    pubkey=pub,
-                    r=hex(r),
-                    s=hex(s),
-                    z="0x0",
-                    value_btc=val,
-                )
-            )
-        time.sleep(0.02)
-    return hits
 
 
 def analyze_sigs(sigs: list[SigHit]) -> dict:
@@ -366,7 +390,8 @@ def render_md(report: dict) -> str:
         f"| Parser2 blocks parsed | {report['parser2_blocks_parsed']} |",
         f"| Parser2 whale blocks (Filtered>0) | {report['parser2_whale_blocks']} |",
         f"| Parser3 blocks parsed | {report['parser3_blocks_parsed']} |",
-        f"| Sweep heights from early-50btc scan | {report['sweep_heights_count']} |",
+        f"| Sweep spend txs from early-50btc scan | {report['sweep_targets_count']} |",
+        f"| Mega-sweep targets (>=200 BTC out) | {report['mega_sweep_targets']} |",
         f"| Unique block targets | {report['unique_block_targets']} |",
         f"| Signatures harvested | {report['analysis']['total_signatures']} |",
         f"| Nonce reuse groups | {report['analysis']['nonce_reuse_groups']} |",
@@ -426,36 +451,50 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"parser3 feed: {exc}")
 
-    sweep = sweep_heights(args.sweep_input)
+    sweep = sweep_targets(args.sweep_input)
     whale_parser2 = [b for b in parser2_blocks if b.filtered > 0 or b.whales]
     whale_parser3 = [b for b in parser3_blocks if b.filtered > 0 or b.whales]
 
-    target_heights: list[int] = []
-    seen_h: set[int] = set()
-
-    def add_height(h: int) -> None:
-        if h not in seen_h:
-            seen_h.add(h)
-            target_heights.append(h)
-
-    for b in whale_parser2 + whale_parser3:
-        add_height(b.height)
-    for h in sweep:
-        add_height(h)
-
-    target_heights = target_heights[: args.max_blocks]
-
-    cache: dict[int, str] = {}
     all_sigs: list[SigHit] = []
-    for i, height in enumerate(target_heights):
-        print(f"scan block {height} ({i+1}/{len(target_heights)})", flush=True)
+    scanned_blocks = 0
+
+    for b in (whale_parser2 + whale_parser3)[: args.max_blocks]:
+        print(f"parser whale block {b.height} ({b.source}, filtered={b.filtered})", flush=True)
         try:
-            sigs = harvest_block_sigs(height, cache, args.walk_depth)
+            sigs = harvest_whale_block(b, args.walk_depth)
+            all_sigs.extend(sigs)
+            scanned_blocks += 1
+            print(f"  -> {len(sigs)} signatures", flush=True)
+        except Exception as exc:
+            errors.append(f"parser block {b.height}: {exc}")
+        time.sleep(args.delay)
+
+    mega_sweeps = [t for t in sweep if t.get("mega_output")]
+    sweep_scan = mega_sweeps[: max(0, args.max_blocks - scanned_blocks)]
+    for i, target in enumerate(sweep_scan):
+        print(
+            f"sweep tx {target['txid'][:16]}… block {target['height']} "
+            f"(coinbase {target.get('coinbase_block')})",
+            flush=True,
+        )
+        try:
+            sigs = harvest_sweep_tx(target)
             all_sigs.extend(sigs)
             print(f"  -> {len(sigs)} signatures", flush=True)
         except Exception as exc:
-            errors.append(f"block {height}: {exc}")
+            errors.append(f"sweep {target['txid']}: {exc}")
         time.sleep(args.delay)
+
+    # De-dupe signatures
+    deduped: list[SigHit] = []
+    seen_sig: set[tuple[str, int]] = set()
+    for sig in all_sigs:
+        key = (sig.txid, sig.vin)
+        if key in seen_sig:
+            continue
+        seen_sig.add(key)
+        deduped.append(sig)
+    all_sigs = deduped
 
     analysis = analyze_sigs(all_sigs)
     report = {
@@ -469,9 +508,9 @@ def main() -> int:
         "parser2_blocks_parsed": len(parser2_blocks),
         "parser2_whale_blocks": len(whale_parser2),
         "parser3_blocks_parsed": len(parser3_blocks),
-        "sweep_heights_count": len(sweep),
-        "unique_block_targets": len(target_heights),
-        "target_heights": target_heights,
+        "sweep_targets_count": len(sweep),
+        "mega_sweep_targets": len(mega_sweeps),
+        "unique_block_targets": scanned_blocks + len(sweep_scan),
         "parser2_whale_samples": [
             {
                 "height": b.height,
