@@ -1,15 +1,15 @@
 # Weak entropy address scan
 
-Generated: 2026-07-07T18:18:08.974383+00:00
+Generated: 2026-07-16T14:35:44.565834+00:00
 
 ## Summary
 
 | Metric | Value |
 |--------|------:|
 | Milk Sad test vector | PASS |
-| Methods | milksad, milksad_cluster, milksad_raw |
-| Seeds checked | 4 |
-| Addresses checked | 56 |
+| Methods | milksad, milksad_raw |
+| Seeds checked | 17 |
+| Addresses checked | 68 |
 | On-chain hits | 1 |
 
 ## Vulnerable / used addresses found
@@ -23,11 +23,14 @@ Generated: 2026-07-07T18:18:08.974383+00:00
 
 ## Errors
 
-- 13K9TxHNBpnZpTSdoe755JjwnTXhzTDNJb9: HTTP 400
-- 13JDNPf4pBhdUMEPnugSRFDs9ynkM2E5Cqw: HTTP 400
-- 133ohQe45ES8k9BbRNt9ZjLYBjUcnHc5o2M: HTTP 400
 - 113zdxB3mT2wkAW5BvoZpAvqv3aUNgD6LHb: HTTP 400
-- 139mCnKFEsXUSZ4XE84tEpACXUVbfSjz6P1: HTTP 400
-- 13AMmH3qUrcR5LMN2JmUBc4yoViiyC6SZAa: HTTP 400
+- 13E3621Ykc8DzpU2PR5BwFcEHLb8MR4ZHfr: HTTP 400
+- 13QiEKhn4XrQbpEhhWmKHJ1eKicoBoLkpsv: HTTP 400
+- 11Hr49Ndzf3kTtxLNCoQ3aVE4uLKB4LzMFN: HTTP 400
+- 13JGQt58LoXrpCEVZffN686y44K3Hc7Z2Dz: HTTP 400
+- 11J6DSB29gLQSCTpQoapVDeqtc3E4ZNmXj9: HTTP 400
+- 11FAhV7xFPwVSPwRodLJYFJFoNZ2FZ1ZbtR: HTTP 400
+- 13CMGd4FCS4AJgYuTjVHXqwMwj1ZzBSfbsw: HTTP 400
+- 13JF1mtbJDDjEjHuNCBgRtPa3vJLjHkoYNT: HTTP 400
 
 Machine-readable: `output/weak_entropy_address_scan.json`
