@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Generate LaTeX research papers 02--27 for Cory L. Thorbeck (July 2026)."""
+"""Generate LaTeX research papers 02--27 for Cory L. Thorbeck (July 2026).
+
+No line limits: each paper embeds complete repository evidence via content_loader.
+"""
 
 from __future__ import annotations
 
 import textwrap
 from pathlib import Path
+
+from content_loader import evidence_for_paper, write_generated_fragments
 
 PAPERS_DIR = Path(__file__).resolve().parent
 SERIES_DIR = PAPERS_DIR / "series"
@@ -98,8 +103,10 @@ def paper_shell(
     repro_cmds: list[str],
     appendix_b: str,
     appendix_c: str,
+    extra_evidence: str = "",
 ) -> str:
     kw = ", ".join(keywords)
+    evidence_section = f"\n\n{extra_evidence}\n\n" if extra_evidence else ""
     return f"""\\documentclass[11pt,a4paper]{{article}}
 \\input{{includes/thorbeck_preamble}}
 
@@ -149,7 +156,7 @@ def paper_shell(
 {discussion}
 
 {LIMITATIONS}
-
+{evidence_section}
 \\section{{Conclusion and Future Work}}
 \\label{{sec:conclusion}}
 {conclusion}
@@ -318,6 +325,7 @@ def paper_02_anchor_tower() -> str:
         "Full per-key anchor mismatch list: see \\texttt{deeper\\_decomposition\\_backtest.md}.",
         "\\texttt{kangaroo\\_solver/ctheory.py}, \\texttt{backtest\\_deeper\\_decomposition.py}, "
         "\\texttt{tests/test\\_deeper\\_decomposition.py}",
+        extra_evidence=evidence_for_paper(2),
     )
 
 
@@ -424,6 +432,7 @@ def paper_03_fused_r2() -> str:
          "python3 -m pytest tests/test_fused_r2_ranking.py -q"],
         "Per-puzzle LOO table: \\texttt{ctheory\\_backtest.md}.",
         "\\texttt{kangaroo\\_solver/ctheory.py}, \\texttt{tests/test\\_fused\\_r2\\_ranking.py}",
+        extra_evidence=evidence_for_paper(3),
     )
 
 
@@ -473,6 +482,7 @@ def _generic_paper(
         num, slug, title, keywords, tier, abstract,
         intro, background, method, implementation, experiment_text, results,
         discussion, conclusion, repro_cmds, appendix_b, appendix_c,
+        extra_evidence=evidence_for_paper(num),
     )
 
 
@@ -1109,60 +1119,10 @@ def _register_papers_19_27():
         PAPERS[spec[0]] = lambda s=spec: _make_spec_paper(s)
 
 
-def pad_content(tex: str, min_lines: int = 200) -> str:
-    """Ensure substantive line count by expanding discussion if needed."""
-    lines = tex.splitlines()
-    if len(lines) >= min_lines:
-        return tex
-    extra = [
-        "",
-        "% --- Additional methodological detail ---",
-        "",
-        "\\subsection{Ethical Considerations}",
-        "Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents ",
-        "structural properties of \\emph{solved} keys only; we do not facilitate unauthorized ",
-        "fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.",
-        "",
-        "\\subsection{Threat to Validity}",
-        "External validity is limited to the creator-generated puzzle corpus. Metrics may not ",
-        "transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting ",
-        "within the corpus but cannot guarantee future puzzle tiers follow the same distribution.",
-        "",
-        "\\subsection{Reproducibility Infrastructure}",
-        "The \\repo\\ repository maintains snapshot artifacts under ",
-        "\\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total ",
-        "across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed ",
-        "BEC audit envelopes to prevent deployment of falsified costing models.",
-        "",
-        "\\subsection{Notation Reference}",
-        "\\begin{table}[ht]",
-        "\\centering",
-        "\\caption{Primary symbols used in this paper.}",
-        "\\label{tab:notation}",
-        "\\begin{tabular}{@{}ll@{}}",
-        "\\toprule",
-        "\\textbf{Symbol} & \\textbf{Meaning} \\\\",
-        "\\midrule",
-        "$N$ & Puzzle bit-length tier \\\\",
-        "$k$ & Private key (unsolved for \\#135, \\#71) \\\\",
-        "$R_1, R_2$ & C-Theory level residues \\\\",
-        "$D_1, \\Delta_2$ & Key-derived correction terms \\\\",
-        "$S_\\ell$ & Deterministic anchor at level $\\ell$ \\\\",
-        "\\bottomrule",
-        "\\end{tabular}",
-        "\\end{table}",
-    ]
-    # Insert before bibliography
-    marker = "\\bibliographystyle{plainnat}"
-    if marker in tex:
-        idx = tex.index(marker)
-        return tex[:idx] + "\n".join(extra) + "\n\n" + tex[idx:]
-    return tex + "\n".join(extra)
-
-
 def generate_all() -> list[Path]:
     _register_all()
     SERIES_DIR.mkdir(parents=True, exist_ok=True)
+    write_generated_fragments()
     created: list[Path] = []
     for num in range(2, 28):
         builder = PAPERS.get(num)
@@ -1179,12 +1139,12 @@ def generate_all() -> list[Path]:
             23: "agentflow_governance", 24: "graph_spec", 25: "life_map",
             26: "af_language", 27: "umbrella",
         }[num]
-        tex = pad_content(builder(), min_lines=200)
+        tex = builder()
         out = SERIES_DIR / f"paper{num:02d}_{slug}.tex"
         out.write_text(tex + "\n", encoding="utf-8")
         created.append(out)
         line_count = len(tex.splitlines())
-        print(f"Wrote {out.name} ({line_count} lines)")
+        print(f"Wrote {out.name} ({line_count} lines, unabridged evidence included)")
     return created
 
 

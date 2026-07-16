@@ -29,11 +29,14 @@ pdflatex series/paper05_two_phase_narrowing
 pdflatex series/paper05_two_phase_narrowing
 ```
 
-### Regenerate series sources (02--27)
+### Regenerate series sources (01 evidence + 02--27)
 
 ```bash
-python3 papers/generate_paper_series.py
+python3 papers/generate_paper_series.py   # no line limits; embeds full snapshots + manuscript
 ```
+
+Papers include a **Complete Repository Evidence (Unabridged)** section with full
+`snapshots/`, manuscript excerpts, source code, and JSON---nothing truncated.
 
 ## shor-sim paper (`main.tex`)
 

@@ -1,0 +1,848 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# Deeper C-Theory decomposition backtest
+
+> **Tier I** = 82 solved private keys + puzzle-range constraints.
+> **Tier II** = TRAILING metadata (optional, unverified as k135).
+
+## Tier I — Anchor tower (S3..S8)
+
+- Keys tested: **82**
+- S3 = floor(2^((N-1)/3^3)): **81/82** exact
+- S4 = floor(2^((N-1)/3^4)): **82/82** exact
+- S5 = floor(2^((N-1)/3^5)): **82/82** exact
+- S6 = floor(2^((N-1)/3^6)): **82/82** exact
+- S7 = floor(2^((N-1)/3^7)): **82/82** exact
+- S8 = floor(2^((N-1)/3^8)): **82/82** exact
+- Misses: ['N=63 L3: got=5 formula=4']
+
+## Tier I — #135 deterministic anchors (no TRAILING)
+
+- Anchors: `{'S3': 31, 'S4': 3, 'S5': 1, 'S6': 1, 'S7': 1, 'S8': 1}`
+- γ5 deterministic: **2**, δ5=0
+- γ4 bands: [0], γ3 bands: [2, 1, 3]
+- FUSED R₂: **31,341.48**
+
+## Tier I — Remainder recursion (solved keys N≥67)
+
+- Keys: 16
+- D1 sub-C0: `{1: 6, 2: 8, 0: 2}` | Δ2 sub-C0: `{2: 4, 1: 9, 0: 3}`
+- δ3–δ5 sub-C0: `{'delta3': {3: 2, 6: 1, 1: 3, 2: 5, 0: 4, 4: 1}, 'delta4': {0: 13, 2: 1, 1: 2}, 'delta5': {0: 16}}`
+- ε/R0²: {'mean': 0.5199, 'min': 0.1267, 'max': 0.7898, 'std': 0.1784} | D1/R1²: {'mean': 0.4298, 'min': 0.0589, 'max': 0.7744, 'std': 0.1874}
+- Inner ε bits: {'mean': 40.125, 'min': 28.0, 'max': 57.0, 'std': 9.3733}
+
+**Result:** ε/R0² variance ≈ D1/R1² — sub-kangaroo on R0 does not beat full D1 at high-N.
+
+## Tier I — Puzzle-bounded D1 (#135, FUSED R₂ chain)
+
+| C2 | Δ2 | C1 | R1 bits | full D1 | bounded D1 | narrows? |
+|----|-----|-----|---------|---------|------------|----------|
+| 0 | 0 | 0 | 45 | 90b | 90b | False |
+| 0 | 0 | 1 | 45 | 90b | 90b | False |
+| 0 | 0 | 2 | 45 | 90b | 90b | False |
+| 1 | 0 | 0 | 45 | 90b | 90b | False |
+| 1 | 0 | 1 | 45 | 90b | 90b | False |
+| 1 | 0 | 2 | 45 | 90b | 90b | False |
+| 2 | 0 | 0 | 45 | 90b | 90b | False |
+| 2 | 0 | 1 | 45 | 90b | 90b | False |
+| 2 | 0 | 2 | 45 | 90b | 90b | False |
+
+## Tier I — Feasible R₂ lattice (#135, S3=31 fixed)
+
+- Distinct feasible R₂: **2,429**
+- R₂ range: [30339, 32767]
+- Within FUSED ±1% / ±3% / ±5%: 626 / 1880 / 2429
+- Top 12 FUSED-ranked: [{'rank': 1, 'r2': 31341, 'fused_distance': 0.4827624062927498, 'fused_distance_pct': 0.0015}, {'rank': 2, 'r2': 31342, 'fused_distance': 0.5172375937072502, 'fused_distance_pct': 0.0017}, {'rank': 3, 'r2': 31340, 'fused_distance': 1.4827624062927498, 'fused_distance_pct': 0.0047}, {'rank': 4, 'r2': 31343, 'fused_distance': 1.5172375937072502, 'fused_distance_pct': 0.0048}, {'rank': 5, 'r2': 31339, 'fused_distance': 2.48276240629275, 'fused_distance_pct': 0.0079}, {'rank': 6, 'r2': 31344, 'fused_distance': 2.51723759370725, 'fused_distance_pct': 0.008}, {'rank': 7, 'r2': 31338, 'fused_distance': 3.48276240629275, 'fused_distance_pct': 0.0111}, {'rank': 8, 'r2': 31345, 'fused_distance': 3.51723759370725, 'fused_distance_pct': 0.0112}, {'rank': 9, 'r2': 31337, 'fused_distance': 4.48276240629275, 'fused_distance_pct': 0.0143}, {'rank': 10, 'r2': 31346, 'fused_distance': 4.51723759370725, 'fused_distance_pct': 0.0144}, {'rank': 11, 'r2': 31336, 'fused_distance': 5.48276240629275, 'fused_distance_pct': 0.0175}, {'rank': 12, 'r2': 31347, 'fused_distance': 5.51723759370725, 'fused_distance_pct': 0.0176}]
+- TRAILING R₂=32,003 at rank **1324** (+2.11% from FUSED) — not search priority #1
+- Search order: FUSED distance ascending (see export_p135_r2_ranked.py)
+
+## Tier I — GLV split on D1 (N≥105 solved keys)
+
+- Both halves < 64 bits: **0/6**
+
+## Tier II — TRAILING_138 metadata (optional, NOT k135)
+
+- Hex: `0x677c41c59a37363851bba21a2db1a8eb95`
+- In #135 range: **True** | Is k135: **False**
+- If decomposed as key: R₂=32,003, C₂=0, Δ₂=55,703,163, C₁=2
+- vs FUSED R₂: **+2.11%**
+- Levels 6–8: `{'S6': 1, 'S7': 1, 'S8': 1}`
+- ⚠ Decomposition is exact for THIS integer; does not prove k135 structure
+
+## Recommended next steps (Tier I only)
+
+1. **Level 9+ anchors** when new puzzles solve (divisor 3^9 = 19683)
+2. **Rank feasible R₂ lattice** by FUSED distance — search ordered list, not TRAILING-first
+3. **GPU slots** from lattice ∩ ±3% FUSED window (~1,880 R₂ candidates)
+4. **Do not** treat TRAILING decomposition as ground truth for #135 structure
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+This section documents systematic attempts to reduce ECDLP search space below full 256-bit or full puzzle-interval complexity. Reference implementation: `ecdlp_reduction_research.py` → `output/ecdlp_reduction_research.md`.
+
+### 6.1 Implemented Techniques
+
+| Technique | Speed impact | Status |
+|-----------|-------------|--------|
+| Linear \textbackslash{}(w \textbackslash{}leftrightarrow d\textbackslash{}) binding | 2 unknowns → 1 ECDLP | implemented |
+| Trailing metadata window | \textbackslash{}(2^{256} \textbackslash{}to 2^{66}\textbackslash{}) heuristic | implemented; **CPU miss** |
+| Cached jump table | ~2–4× CPU | implemented |
+| Scaled tame herd | ~1.5–2× collision rate | implemented |
+| Adaptive DP mask | optimal √W collision | implemented |
+| BSGS ≤40-bit sub-windows | \textbackslash{}(O(\textbackslash{}sqrt{W})\textbackslash{}) deterministic | implemented |
+| GLV endomorphism | ~2× scalar mul | analysis only |
+| GLV 2D kangaroo | \textbackslash{}(2^{128} \textbackslash{}to 2^{64}\textbackslash{})/dim | **not implemented** |
+| GPU RCKangaroo export | 100–1000× vs CPU | export only |
+
+### 6.2 Complexity Estimates
+
+| Range | Bits | Est. kangaroo ops | vs full \textbackslash{}(2^{256}\textbackslash{}) |
+|-------|------|-------------------|---------------------|
+| Full secp256k1 | 256 | \textbackslash{}(7.08 \textbackslash{}times 10^{38}\textbackslash{}) | 1× |
+| Trailing-66 window | 66 | \textbackslash{}(1.79 \textbackslash{}times 10^{10}\textbackslash{}) | \textbackslash{}(3.96 \textbackslash{}times 10^{28}\textbackslash{})× faster |
+| Puzzle #135 full | 134 | \textbackslash{}(3.07 \textbackslash{}times 10^{20}\textbackslash{}) | \textbackslash{}(2.31 \textbackslash{}times 10^{18}\textbackslash{})× faster |
+
+### 6.3 Top Search Windows
+
+From `output/ecdlp_reduction_research.md` (lowest cost first):
+
+| Rank | Window | Bits | Est. ops |
+|------|--------|------|----------|
+| 1 | XOR_distances±40b | 39 | \textbackslash{}(1.54 \textbackslash{}times 10^6\textbackslash{}) |
+| 2 | TRAILING_138±40b | 40 | \textbackslash{}(2.18 \textbackslash{}times 10^6\textbackslash{}) |
+| 5 | LOW71±40b | 40 | \textbackslash{}(2.18 \textbackslash{}times 10^6\textbackslash{}) |
+
+All tested at ±40b on CPU: **miss**. See Appendix E for full cost table.
+
+### 6.5 GLV Endomorphism Analysis
+
+secp256k1 admits an efficiently computable endomorphism \textbackslash{}(\textbackslash{}phi\textbackslash{}) such that \textbackslash{}(\textbackslash{}phi(P) = \textbackslash{}lambda P\textbackslash{}) for a known scalar \textbackslash{}(\textbackslash{}lambda\textbackslash{}). GLV decomposition splits a scalar \textbackslash{}(k\textbackslash{}) into two ~128-bit components:
+
+\textbackslash{}[
+k \textbackslash{}equiv k_1 + k_2 \textbackslash{}lambda \textbackslash{}pmod{n}
+\textbackslash{}]
+
+**Potential speedup:** ~2× for scalar multiplication; 2D kangaroo could reduce effective search dimension from 128 to 64 bits per dimension.
+
+**Status in this repository:** Analysis documented in `output/ecdlp_reduction_research.md` and `kangaroo_solver/glv.py`; **2D GLV kangaroo not implemented** in export targets.
+
+**Implementation roadmap (proposed extension):**
+
+| Step | Component | Expected gain | Status |
+|------|-----------|---------------|--------|
+| 1 | GLV scalar decompose in `fast_ec.py` | ~2× scalar mul | analysis only |
+| 2 | 2D kangaroo state \textbackslash{}((d_1, d_2)\textbackslash{}) with \textbackslash{}(\textbackslash{}phi\textbackslash{})-linked jumps | \textbackslash{}(2^{128} \textbackslash{}to 2^{64}\textbackslash{}) per dim | not started |
+| 3 | Export to RCKangaroo with GLV flag | GPU throughput | not in `export.py` |
+| 4 | Trailing-66 window + GLV | compound narrowing | contingent on Tier II window |
+
+The trailing-66 window heuristic does not automatically benefit from GLV without a known decomposition of the target scalar. GLV is most relevant for **Block 1** (~256-bit \textbackslash{}(w\textbackslash{})) and late puzzles (#140–#160) where classical kangaroo dominates cost—less for #135 where C-Theory already reduces to ~2^47/slot.
+
+### 6.6 Trailing Metadata Decomposition
+
+The 138-bit TRAILING value `0x677c41c59a37363851bba21a2db1a8eb95` decomposes into interpretable segments:
+
+| Segment | Bits | Interpretation |
+|---------|------|----------------|
+| LOW71 | 71 | Lower 71 bits — maps to puzzle #71 range |
+| rest106 | 106 | Upper portion — maps to #105 solved tier |
+| TRAILING_138 | 138 | Full value — maps to #135 range |
+
+**Range applicability scan** (`output/range_applicability_scan.md`): TRAILING/LOW71 metadata applies to puzzle tiers #71, #105, #135 — **not** to arbitrary early coinbase pubkeys (0/35 direct scalar hits on genesis-era addresses).
+
+### 6.7 Attack-Class Decision Tree (Aranyn)
+
+For Block 1 / Aranyn with a single known signature \textbackslash{}((r, s)\textbackslash{}) and manual nonce \textbackslash{}(k = w\textbackslash{}):
+
+```
+Input: pubkey R, signature (r,s), message hash z
+│
+├─ w known? ──────────────────────────────► trivial recovery
+├─ d known? ──────────────────────────────► w = (z - r·d) / k mod n
+├─ second signature, same r? ─────────────► nonce reuse (ruled out: 1 sig)
+├─ biased nonce (HNP)? ───────────────────► lattice (ruled out: no bias detected)
+├─ affine nonce relation? ────────────────► polynonce (ruled out: 0 recoveries)
+├─ TRAILING as MSBs of w? ────────────────► narrowed kangaroo (heuristic, CPU miss)
+└─ default ───────────────────────────────► full ECDLP on R or narrowed window
+```
+
+**Algebraic binding** (Tier I): \textbackslash{}(w \textbackslash{}equiv A + B \textbackslash{}cdot d \textbackslash{}pmod{n}\textbackslash{}) where \textbackslash{}(A, B\textbackslash{}) derive from the signature. This reduces two unknowns to one effective ECDLP instance but provides **no closed-form solution** when the denominator structure yields zero (documented in §5.3).
+
+### 6.8 Negative Results Summary
+
+| Hypothesis | Window tested | Keys/ops scanned | Result |
+|------------|---------------|------------------|--------|
+| TRAILING_138 = k₁₃₅ | exact | 1 | **Miss** (in range, not key) |
+| LOW71 = k₇₁ | exact | 1 | **Miss** |
+| LOW71±24b | 2^24 | 16.8M | **Miss** |
+| TRAILING±40b | 2^40 | 2.18×10⁶ ops | **Miss** |
+| XOR_distances±40b | 2^39 | 1.54×10⁶ ops | **Miss** |
+| Orbit candidates | 1,800 | 1,800 | **0/1,800 hits** |
+
+These negative results are **informative**: they eliminate entire classes of "metadata equals key" hypotheses (Tier III) while preserving narrowed-window kangaroo as the remaining viable path (Tier II).
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+### 3.1 Architecture
+
+```mermaid
+flowchart TD
+    A[data/original_binary_input.txt] --> B[solve.py parse]
+    B --> C{11 DPs + TRAILING}
+    C --> D[crossref 160 puzzles]
+    C --> E[classify tame/wild]
+    C --> F[collision detect]
+    F -->|hit| G[key recover]
+    F -->|miss| H[export-kangaroo GPU config]
+```
+
+Entry point: `solve.py` with subcommands `parse`, `crossref`, `classify`, `try-all`, `solve`, `block1`, `export-kangaroo`.
+
+### 3.2 Binary Artifact Decode
+
+The binary answers "any relation?" with a **tier ladder** and **TRAILING decomposition**:
+
+```
+TRAILING_138 = (DP11_distance << 106) | rest106
+  dist32   = 0x19df1071        → puzzle #29 tier (29-bit walk distance)
+  rest106  = 0x19a37363851bba21a2db1a8eb95  → in puzzle #105 range
+  full     = 0x677c41c59a37363851bba21a2db1a8eb95  → in puzzle #135 range
+```
+
+| DP | Distance bits | Puzzle tier | Is key? |
+|----|---------------|-------------|---------|
+| 06 | 31 | #31 | **No** |
+| 08 | 31 | #31 | **No** |
+| 10 | 30 | #30 | **No** |
+| 11 | 29 | #29 | **No** |
+
+**Metadata gap encoding** (2^n tier in gap size): DP06→512=#9, DP08→1024=#10, DP10→256=#8.
+
+**Tier III (falsified):** DP distances are not puzzle private keys; XOR of four distances = `0x55536fb` does not yield a key.
+
+### 3.3 Classification and Collision
+
+`kangaroo_solver/collision.py` classifies each DP as tame or wild. With 11 DPs and no confirmed collision:
+
+```
+labeled_collisions: 0
+try_all_pairs: 0
+verified_hits: []
+```
+
+(`output/aranyn_recover_real.json`)
+
+### 3.4 GPU Export
+
+**Puzzle #135 config** (`output/puzzle135_kangaroo.txt`):
+```
+4000000000000000000000000000000000
+7fffffffffffffffffffffffffffffffff
+02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16
+```
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 4}
+\begin{lstlisting}
+#!/usr/bin/env python3
+"""
+ECDLP reduction research: rank search windows, estimate kangaroo cost,
+export GPU configs, benchmark fast kangaroo, verify GLV.
+
+Usage:
+  python ecdlp_reduction_research.py report
+  python ecdlp_reduction_research.py export --top 15
+  python ecdlp_reduction_research.py benchmark
+  python ecdlp_reduction_research.py glv-check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+from kangaroo_solver.block1 import PUBLIC_KEY_COMPRESSED, TRAILING_138, get_block1_target
+from kangaroo_solver.export import export_kangaroo_config
+from kangaroo_solver.glv import glv_decompose, glv_half_bits, verify_glv
+from kangaroo_solver.kangaroo import pollard_kangaroo, pollard_kangaroo_fast
+from kangaroo_solver.reduction import (
+    candidate_windows,
+    kangaroo_ops_estimate,
+    optimal_dp_bits,
+    rank_windows,
+    reduction_techniques,
+    trailing_bit_range,
+)
+
+OUT = Path("output")
+REPORT_MD = OUT / "ecdlp_reduction_research.md"
+REPORT_JSON = OUT / "ecdlp_reduction_research.json"
+EXPORT_DIR = OUT / "forward" / "reduction_windows"
+
+
+def cmd_report() -> int:
+    windows = candidate_windows()
+    ranked = rank_windows(windows)
+    techniques = reduction_techniques()
+
+    lo66, hi66 = trailing_bit_range(66)
+    full_ops = kangaroo_ops_estimate(256)
+    trail_ops = kangaroo_ops_estimate(66)
+    p135_ops = kangaroo_ops_estimate(134)
+
+    # GLV analysis on TRAILING center (if key were near center).
+    k1, k2 = glv_decompose(TRAILING_138)
+    glv_info = {
+        "trailing_glv_k1_bits": k1.bit_length(),
+        "trailing_glv_k2_bits": k2.bit_length(),
+        "note": "GLV splits any scalar into ~128+128; does not alone narrow interval",
+    }
+
+    payload = {
+        "techniques": techniques,
+        "glv": glv_info,
+        "complexity": {
+            "full_256bit_ops": full_ops,
+            "trailing_66bit_ops": trail_ops,
+            "puzzle135_134bit_ops": p135_ops,
+            "speedup_trailing_vs_full": full_ops / trail_ops,
+            "speedup_135_vs_full": full_ops / p135_ops,
+        },
+        "trailing_66": {"lo": hex(lo66), "hi": hex(hi66), "dp_bits": optimal_dp_bits(hi66 - lo66 + 1)},
+        "top_windows": ranked[:25],
+        "total_windows": len(ranked),
+    }
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    REPORT_JSON.write_text(json.dumps(payload, indent=2))
+
+    lines = [
+        "# ECDLP reduction research — speed & space",
+        "",
+        "## Complexity estimates (Pollard kangaroo group ops ≈ 2.08·√W)",
+        "",
+        f"| Range | Bits | Est. ops | vs full 2^256 |",
+        f"|-------|------|----------|---------------|",
+        f"| Full secp256k1 | 256 | {full_ops:.2e} | 1× |",
+        f"| Trailing-66 window | 66 | {trail_ops:.2e} | {full_ops/trail_ops:.2e}× |",
+        f"| Puzzle #135 full | 134 | {p135_ops:.2e} | {full_ops/p135_ops:.2e}× |",
+        "",
+        "## Implemented techniques",
+        "",
+        "| Technique | Space | Speed | Status |",
+        "|-----------|-------|-------|--------|",
+    ]
+    for t in techniques:
+        lines.append(
+            f"| {t['technique']} | {t['space_factor']} | {t['speed_factor']} | {t['status']} |"
+        )
+
+    lines += [
+        "",
+        "## GLV decomposition (TRAILING center)",
+        "",
+        f"- k1 bits: {glv_info['trailing_glv_k1_bits']}",
+        f"- k2 bits: {glv_info['trailing_glv_k2_bits']}",
+        f"- {glv_info['note']}",
+        "",
+        "## Top search windows (lowest estimated cost first)",
+        "",
+        "| Rank | Label | Bits | Est.ops | DP bits | #135 overlap |",
+        "|------|-------|------|---------|---------|--------------|",
+    ]
+    for i, row in enumerate(ranked[:20], 1):
+        p135 = row["puzzle135"]
+        ov = f"{p135.get('overlap_bits', 0)}b" if p135.get("overlaps") else "—"
+        lines.append(
+            f"| {i} | {row['label']} | {row['bits']} | {row['ops_2sqrt']} | {row['dp_bits']} | {ov} |"
+        )
+
+    lines += [
+        "",
+        "## Recommended next actions",
+        "",
+        "1. **GPU RCKangaroo** on top-ranked windows — export via `ecdlp_reduction_research.py export`",
+        "2. **Merge** `output/dp_set_for_merge.txt` with GPU workfiles (11 binary DPs)",
+        "3. **Sweep** untried centers: `rest106`, `dist32<<106`, `LOW71`, `XOR_distances` at 58–74 bits",
+        "4. **BSGS** any ≤40-bit sub-window inside trailing metadata",
+        "5. **GLV 2D kangaroo** (not yet coded) if trailing hypothesis fails — splits 256→128+128",
+        "",
+        f"Machine-readable: `{REPORT_JSON.name}`",
+    ]
+
+    REPORT_MD.write_text("\textbackslash{}n".join(lines) + "\textbackslash{}n")
+    print(REPORT_MD.read_text())
+    return 0
+
+
+def cmd_export(top: int) -> int:
+    ranked = rank_windows(candidate_windows())
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+    manifest: list[str] = ["# Reduction window kangaroo configs", ""]
+    for i, row in enumerate(ranked[:top], 1):
+        lo = int(row["lo"], 16)
+        hi = int(row["hi"], 16)
+        label = row["label"].replace("/", "_").replace("±", "pm")
+        fname = f"{i:02d}_{label}.txt"
+        target = get_block1_target(range_min=lo, range_max=hi)
+        export_kangaroo_config(target, EXPORT_DIR / fname)
+        manifest.append(
+            f"{fname}\textbackslash{}n"
+            f"  label={row['label']} bits={row['bits']} ops≈{row['ops_2sqrt']}\textbackslash{}n"
+            f"  rckangaroo -range {row['lo']} {row['hi']} -pub {PUBLIC_KEY_COMPRESSED}\textbackslash{}n"
+        )
+    (EXPORT_DIR / "manifest.txt").write_text("\textbackslash{}n".join(manifest) + "\textbackslash{}n")
+    print(f"Exported {min(top, len(ranked))} configs to {EXPORT_DIR}/")
+    print((EXPORT_DIR / "manifest.txt").read_text())
+    return 0
+
+
+def cmd_benchmark() -> int:
+    # Use a small window so benchmark finishes on CPU; extrapolate to trailing-66.
+    lo, hi = 1 << 23, (1 << 24) - 1
+    steps = 500_000
+    print(f"Benchmark 2^{hi.bit_length()-1} window, {steps:,} wild steps each\textbackslash{}n")
+
+    t0 = time.time()
+    pollard_kangaroo(PUBLIC_KEY_COMPRESSED, lo, hi, max_wild_steps=steps, seed=1)
+    t_std = time.time() - t0
+
+    t0 = time.time()
+    pollard_kangaroo_fast(PUBLIC_KEY_COMPRESSED, lo, hi, max_wild_steps=steps, seed=1)
+    t_fast = time.time() - t0
+
+    speedup = t_std / t_fast if t_fast > 0 else 0
+    result = {
+        "steps": steps,
+        "standard_sec": round(t_std, 2),
+        "fast_sec": round(t_fast, 2),
+        "speedup": round(speedup, 2),
+    }
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_glv_check() -> int:
+    ok = verify_glv()
+    k1, k2 = glv_decompose(TRAILING_138)
+    print(f"GLV verify: {'OK' if ok else 'FAIL'}")
+    print(f"TRAILING_138 → k1={k1.bit_length()}b k2={k2.bit_length()}b")
+    print(f"glv_half_bits: {glv_half_bits(TRAILING_138)}")
+    return 0 if ok else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="ECDLP reduction research")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("report", help="Write reduction research report")
+    ex = sub.add_parser("export", help="Export top kangaroo window configs")
+    ex.add_argument("--top", type=int, default=15)
+    sub.add_parser("benchmark", help="Compare standard vs fast kangaroo")
+    sub.add_parser("glv-check", help="Verify GLV implementation")
+    args = ap.parse_args()
+
+    if args.cmd == "report":
+        return cmd_report()
+    if args.cmd == "export":
+        return cmd_export(args.top)
+    if args.cmd == "benchmark":
+        return cmd_benchmark()
+    if args.cmd == "glv-check":
+        return cmd_glv_check()
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+\end{lstlisting}
+
+\subsection{Source excerpt 5}
+\begin{lstlisting}
+"""Range reduction analysis and search-window planning for bounded ECDLP."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from .block1 import A, B, TRAILING_138, trailing_bit_range
+from .glv import glv_decompose, glv_half_bits
+from .puzzle_db import get_puzzle, load_puzzles
+from .secp256k1 import N
+
+DIST32 = TRAILING_138 >> 106
+REST106 = TRAILING_138 & ((1 << 106) - 1)
+LOW71 = TRAILING_138 & ((1 << 71) - 1)
+XOR_DISTANCES = 0x55536FB  # XOR of DP06/08/10/11 walk distances
+
+
+@dataclass(frozen=True)
+class SearchWindow:
+    label: str
+    range_min: int
+    range_max: int
+    center: int
+    source: str
+
+    @property
+    def width(self) -> int:
+        return self.range_max - self.range_min + 1
+
+    @property
+    def bits(self) -> float:
+        return math.log2(self.width) if self.width > 0 else 0.0
+
+
+def centered_window(center: int, bits: int, label: str, source: str) -> SearchWindow:
+    half = 1 << (bits - 1)
+    lo = max(1, center - half)
+    hi = min(N - 1, center + half - 1)
+    return SearchWindow(label=label, range_min=lo, range_max=hi, center=center, source=source)
+
+
+def kangaroo_ops_estimate(bits: float) -> float:
+    """Expected group ops ≈ 2.08·√W for Pollard kangaroo (width 2^bits)."""
+    return 2.08 * (2 ** (bits / 2))
+
+
+def optimal_dp_bits(width: int) -> int:
+    """Heuristic DP mask bits: ~½·log₂(width), clamped for table size."""
+    w = max(width, 1)
+    target = max(8, int(math.log2(w) // 2) - 3)
+    return min(22, max(10, target))
+
+
+def dp_storage_key(x: int) -> int:
+    """Distinguished points are keyed by x (negation (x,y)→(x,−y) preserves x)."""
+    return x
+
+
+def linear_image(lo: int, hi: int, coeff: int, offset: int) -> tuple[int, int]:
+    """Image of [lo, hi] under k ↦ (coeff·k + offset) mod n (conservative bounds)."""
+    vals = [(coeff * k + offset) % N for k in (lo, hi)]
+    return min(vals), max(vals)
+
+
+def puzzle_overlap(lo: int, hi: int, puzzle_num: int) -> dict:
+    p = get_puzzle(puzzle_num)
+    if not p:
+        return {"error": f"no puzzle #{puzzle_num}"}
+    overlap_lo = max(lo, p.range_min)
+    overlap_hi = min(hi, p.range_max)
+    if overlap_lo > overlap_hi:
+        return {"puzzle": puzzle_num, "overlaps": False}
+    w = overlap_hi - overlap_lo + 1
+    return {
+        "puzzle": puzzle_num,
+        "overlaps": True,
+        "overlap_lo": hex(overlap_lo),
+        "overlap_hi": hex(overlap_hi),
+        "overlap_bits": round(math.log2(w), 2),
+        "solved": p.solved,
+    }
+
+
+def candidate_windows(max_center_bits: int = 80) -> list[SearchWindow]:
+    """Generate reduction windows from all metadata-derived centers."""
+    centers = [
+        ("TRAILING_138", TRAILING_138),
+        ("rest106", REST106),
+        ("dist32<<106", DIST32 << 106),
+        ("LOW71", LOW71),
+        ("XOR_distances", XOR_DISTANCES),
+        ("A_z/s", A),
+        ("B_r/s", B),
+    ]
+    windows: list[SearchWindow] = []
+    for cname, center in centers:
+        c = center % N
+        for bits in (40, 48, 52, 58, 62, 64, 66, 70, 72, 74, 80):
+            if bits > max_center_bits:
+                continue
+            windows.append(centered_window(c, bits, f"{cname}±{bits}b", cname))
+
+    # Puzzle-native full ranges (structural reduction, not trailing-centered).
+    for num in (71, 105, 135):
+        p = get_puzzle(num)
+        if p and p.public_key and not p.solved:
+            windows.append(
+                SearchWindow(
+                    label=f"puzzle#{num}-full",
+                    range_min=p.range_min,
+                    range_max=p.range_max,
+                    center=(p.range_min + p.range_max) // 2,
+                    source=f"puzzle_{num}_range",
+                )
+            )
+
+    # Trailing standard export window.
+    lo, hi = trailing_bit_range(66)
+    windows.append(
+        SearchWindow(
+            label="trailing-66-standard",
+            range_min=lo,
+            range_max=hi,
+            center=TRAILING_138,
+            source="trailing_bit_range(66)",
+        )
+    )
+    return windows
+
+
+def rank_windows(windows: list[SearchWindow]) -> list[dict]:
+    """Rank by estimated kangaroo cost (lower ops = better)."""
+    rows = []
+    for w in windows:
+        rows.append(
+            {
+                "label": w.label,
+                "bits": round(w.bits, 2),
+                "ops_2sqrt": f"{kangaroo_ops_estimate(w.bits):.2e}",
+                "dp_bits": optimal_dp_bits(w.width),
+                "center": hex(w.center),
+                "lo": hex(w.range_min),
+                "hi": hex(w.range_max),
+                "source": w.source,
+                "puzzle135": puzzle_overlap(w.range_min, w.range_max, 135),
+                "puzzle71": puzzle_overlap(w.range_min, w.range_max, 71),
+            }
+        )
+    return sorted(rows, key=lambda r: r["bits"])
+
+
+def reduction_techniques() -> list[dict]:
+    """Catalog of speed / space reduction methods and repo status."""
+    return [
+        {
+            "technique": "Linear w↔d binding (Aranyn)",
+            "space_factor": "2 unknowns → 1 ECDLP",
+            "speed_factor": "1×",
+            "status": "implemented",
+            "module": "kangaroo_solver/block1.py",
+        },
+        {
+            "technique": "Trailing metadata window",
+            "space_factor": "2^256 → 2^66 (heuristic)",
+            "speed_factor": "2^95 fewer ops vs full",
+            "status": "implemented; CPU miss",
+            "module": "trailing_bit_range()",
+        },
+        {
+            "technique": "Cached jump table (precomputed j·G)",
+            "space_factor": "1×",
+            "speed_factor": "~2–4× CPU",
+            "status": "implemented",
+            "module": "kangaroo_solver/kangaroo.py pollard_kangaroo_fast",
+        },
+        {
+            "technique": "Scaled tame herd (∝ W^¼)",
+            "space_factor": "more memory",
+            "speed_factor": "~1.5–2× collision rate",
+            "status": "implemented",
+            "module": "pollard_kangaroo_fast",
+        },
+        {
+            "technique": "Adaptive DP bit mask",
+            "space_factor": "tunable memory",
+            "speed_factor": "optimal √W collision",
+            "status": "implemented",
+            "module": "optimal_dp_bits()",
+        },
+        {
+            "technique": "BSGS for ≤40-bit sub-windows",
+            "space_factor": "√W memory",
+            "speed_factor": "O(√W) deterministic",
+            "status": "implemented",
+            "module": "hunt_block1.py bsgs()",
+        },
+        {
+            "technique": "GLV endomorphism (half-scalar mul)",
+            "space_factor": "128+128 bit decomposition",
+            "speed_factor": "~2× scalar mul",
+            "status": "implemented (analysis)",
+            "module": "kangaroo_solver/glv.py",
+        },
+        {
+            "technique": "GLV 2D kangaroo (full 256-bit)",
+            "space_factor": "2^128 → 2^64 per dim",
+            "speed_factor": "~2^32 vs naive",
+            "status": "not_implemented",
+            "module": "—",
+        },
+        {
+            "technique": "GPU RCKangaroo / JeanLucPons",
+            "space_factor": "1×",
+            "speed_factor": "100–1000× vs CPU",
+            "status": "export only",
+            "module": "export.py, run_forward.py",
+        },
+        {
+            "technique": "DP workfile merge (11 binary DPs)",
+            "space_factor": "instant if collision exists",
+            "speed_factor": "skip search",
+            "status": "partial (no GPU merge)",
+            "module": "collision.py",
+        },
+        {
+            "technique": "Puzzle-tier range overlap (#135)",
+            "space_factor": "2^256 → 2^134",
+            "speed_factor": "2^61 vs full",
+            "status": "documented",
+            "module": "puzzle_unlock_relationships",
+        },
+    ]
+\end{lstlisting}
+
+\subsection{Source excerpt 6}
+\begin{lstlisting}
+"""secp256k1 GLV endomorphism (scalar decomposition and φ map)."""
+
+from __future__ import annotations
+
+from .secp256k1 import G, N, P, point_add, scalar_mul
+
+# Field / scalar constants from libsecp256k1 (8×uint32 LE limbs).
+BETA = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [
+            0x7AE96A2B,
+            0x657C0710,
+            0x6E64479E,
+            0xAC3434E9,
+            0x9CF04975,
+            0x12F58995,
+            0xC1396C28,
+            0x719501EE,
+        ]
+    )
+)
+LAMBDA = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [
+            0x5363AD4C,
+            0xC05C30E0,
+            0xA5261C02,
+            0x8812645A,
+            0x122E22EA,
+            0x20816678,
+            0xDF02967C,
+            0x1B23BD72,
+        ]
+    )
+)
+_MINUS_B1 = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [0, 0, 0, 0, 0xE4437ED6, 0x010E8828, 0x6F547FA9, 0x0ABFE4C3]
+    )
+)
+_MINUS_B2 = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [
+            0xFFFFFFFF,
+            0xFFFFFFFF,
+            0xFFFFFFFF,
+            0xFFFFFFFE,
+            0x8A280AC5,
+            0x0774346D,
+            0xD765CDA8,
+            0x3DB1562C,
+        ]
+    )
+) % N
+_G1 = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [
+            0x3086D221,
+            0xA7D46BCD,
+            0xE86C90E4,
+            0x9284EB15,
+            0x3DAA8A14,
+            0x71E8CA7F,
+            0xE893209A,
+            0x45DBB031,
+        ]
+    )
+)
+_G2 = sum(
+    (limb & 0xFFFFFFFF) << (32 * i)
+    for i, limb in enumerate(
+        [
+            0xE4437ED6,
+            0x010E8828,
+            0x6F547FA9,
+            0x0ABFE4C4,
+            0x221208AC,
+            0x9DF506C6,
+            0x1571B4AE,
+            0x8AC47F71,
+        ]
+    )
+)
+
+
+def phi(point: tuple[int, int]) -> tuple[int, int]:
+    """Endomorphism φ(x, y) = (β·x mod p, y)."""
+    x, y = point
+    return (BETA * x % P, y)
+
+
+def glv_decompose(k: int) -> tuple[int, int]:
+    """
+    Balanced decomposition k ≡ k1 + k2·λ (mod n).
+    libsecp256k1 scalar_split_lambda (k1 + k2·λ = k).
+    """
+    k %= N
+    c1 = (k * _G1) >> 384
+    c2 = (k * _G2) >> 384
+    c1 = (c1 * _MINUS_B1) % N
+    c2 = (c2 * _MINUS_B2) % N
+    k2 = (c1 + c2) % N
+    k1 = (k - k2 * LAMBDA) % N
+    return k1, k2
+
+
+def glv_scalar_mul(k: int, point: tuple[int, int] = G) -> tuple[int, int] | None:
+    """k·P via k1·P + k2·φ(P) when decomposition is half-width."""
+    k1, k2 = glv_decompose(k)
+    return point_add(scalar_mul(k1, point), scalar_mul(k2, phi(point)))
+
+
+def _high_bits(x: int) -> int:
+    x %= N
+    return x.bit_length() if x < N // 2 else (N - x).bit_length()
+
+
+def verify_glv() -> bool:
+    """Scalar decomposition identity k1 + k2·λ ≡ k (mod n)."""
+    import random
+
+    trials = [1, 12345, 0x677C41C59A37363851BBA21A2DB1A8EB95, N // 3, N - 1]
+    trials += [random.randrange(1, N) for _ in range(30)]
+    for trial in trials:
+        k1, k2 = glv_decompose(trial)
+        if (k1 + k2 * LAMBDA) % N != trial % N:
+            return False
+    return True
+
+
+def glv_half_bits(k: int) -> tuple[int, int]:
+    """Effective bit-lengths of GLV components."""
+    k1, k2 = glv_decompose(k)
+    return _high_bits(k1), _high_bits(k2)
+\end{lstlisting}

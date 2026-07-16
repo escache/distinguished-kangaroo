@@ -165,46 +165,731 @@ C-Theory provides lossless re-encoding of known private keys; it does not break
 ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
 not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
 
-\section{Conclusion and Future Work}
-\label{sec:conclusion}
-We document shor loop with reproducible artifacts. Future work: extend validation as new puzzles solve.
 
+\section{Complete Repository Evidence (Unabridged)}
 
-% --- Additional methodological detail ---
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
 
-\subsection{Ethical Considerations}
-Bitcoin puzzle funds remain unclaimed for unsolved tiers. This research documents 
-structural properties of \emph{solved} keys only; we do not facilitate unauthorized 
-fund recovery. All hunt costing uses honest Tier~III-corrected Phase~3 estimates.
+\documentclass[11pt,a4paper]{article}
 
-\subsection{Threat to Validity}
-External validity is limited to the creator-generated puzzle corpus. Metrics may not 
-transfer to uniformly random secp256k1 scalars. LOO protocols mitigate overfitting 
-within the corpus but cannot guarantee future puzzle tiers follow the same distribution.
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
 
-\subsection{Reproducibility Infrastructure}
-The \repo\ repository maintains snapshot artifacts under 
-\texttt{papers/snapshots/} with JSON and Markdown companions. Automated tests (376 total 
-across the monorepo) guard regression on Tier~I claims. GPU fleet manifests embed 
-BEC audit envelopes to prevent deployment of falsified costing models.
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
 
-\subsection{Notation Reference}
-\begin{table}[ht]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{%
+  \textbf{Autonomous Self-Improving Classical Simulation of Shor's Algorithm:}\\[0.4em]
+  \large Bit-Length Scaling, Empirical--Mathematical Optimisation,\\
+  Quantum Resource Analysis, and Comparison with State-of-the-Art Estimates
+}
+
+\author{%
+  \textit{shor-sim Research Group}\\[0.3em]
+  \small Technical Report --- June 2026
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present an autonomous, self-improving framework for the \emph{classical} simulation
+of Shor's integer-factorisation algorithm, together with a complementary quantum
+resource and wall-clock time model.  The system couples three subprocesses---empirical
+Monte-Carlo execution, closed-form statistical analysis, and rule-based parameter
+improvement---in a closed loop that deterministically scales the bit length of the
+target semiprime by one bit per generation.  We implement and benchmark the framework
+in the open-source \texttt{shor-sim} package, introducing an optimised
+baby-step/giant-step (BSGS) order finder running in $O(\sqrt{r})$ time that
+outperforms Brent cycle detection by factors of $28$--$1{,}300\times$ at bit lengths
+$16$--$26$, and enables practical simulation to $36+$ bits on a single CPU node.
+
+Empirical measurements confirm that statistical tuning maintains aggregate
+factorisation success at $\geq 0.92$ while per-trial runtime grows exponentially
+with bit length---demonstrating that classical efficiency gains cannot remove the
+fundamental barrier.  Our quantum model, anchored to surface-code fault tolerance
+and syndrome-cycle timing, estimates that a $256$-bit semiprime factors in
+$\sim$1.2~minutes (depth-limited, superconducting) versus $\sim 10^{22}$~years
+classically.  We compare these estimates with the state of the art, including
+Gidney and Eker\aa\ (2021, 2025) for RSA-2048 and Google Quantum AI's March 2026
+whitepaper on ECDLP-256, and argue that the two lines of work are complementary:
+optimised quantum compilation establishes \emph{feasibility}, while our classical
+simulator establishes \emph{necessity} of the quantum formulation.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Shor's algorithm~\cite{shor1997} remains the canonical demonstration of quantum
+computational advantage for integer factorisation, with direct implications for
+RSA and related public-key cryptosystems.  While the quantum formulation achieves
+polynomial time in $\log N$, any classical simulation of the quantum period-finding
+oracle reduces to classical order finding, whose cost scales as
+$\Theta(\sqrt{r})$ in the best known algorithms and $\Theta(r)$ for na\"ive
+cycle detection, where $r = \mathrm{ord}_N(a)$ is the multiplicative order of a
+random base $a$ coprime to $N$.
+
+Recent advances in fault-tolerant quantum compilation have dramatically reduced
+the estimated resources for cryptographically relevant instances.  Gidney and
+Eker\aa~\cite{gidney2021} showed that RSA-2048 could be factored in $\sim$8~hours
+with $\sim$20~million physical qubits; Gidney~\cite{gidney2025} subsequently reduced
+this below one million qubits through magic-state cultivation and yoked surface
+codes.  In March 2026, Google Quantum AI~\cite{google2026crypto} reported that
+256-bit elliptic-curve discrete logarithms (ECDLP-256, the basis of Bitcoin and
+Ethereum signatures) could be solved in $\sim$9--23~minutes with fewer than
+500{,}000 physical qubits on superconducting hardware---a $\sim$20-fold reduction
+over prior ECDLP estimates~\cite{litinski2023}.
+
+These quantum resource estimates, while essential for threat modelling, do not
+address a complementary question: \emph{how far can classical simulation and
+parameter tuning be pushed before the exponential barrier becomes absolute?}
+This paper provides a quantitative answer through an autonomous self-improving
+classical simulator that:
+
+\begin{enumerate}
+  \item dynamically optimises trial counts via a closed-form reliability constraint
+        grounded in live empirical statistics;
+  \item scales problem size by exactly one bit per improvement generation;
+  \item benchmarks multiple order-finding algorithms (BSGS vs.\ Brent) with
+        reproducible timing tables; and
+  \item contrasts measured classical scaling with polynomial quantum resource
+        and wall-clock estimates, including comparison with
+        Google~\cite{google2026crypto} and Gidney~\cite{gidney2021,gidney2025}.
+\end{enumerate}
+
+\subsection{Contributions}
+
+Our contributions are fourfold:
+\begin{itemize}
+  \item \textbf{Framework.}  A formal three-subprocess architecture (empirical,
+        mathematical, improvement) with deterministic $+1$-bit-per-generation
+        scaling and reproducible pseudocode.
+  \item \textbf{Algorithms.}  An optimised iterative-deepening BSGS order finder
+        with incremental baby-table extension and provably exact first-collision
+        return; benchmarked against Brent cycle detection across bit lengths
+        $16$--$36$.
+  \item \textbf{Empirical validation.}  Monte-Carlo measurements demonstrating
+        sustained $\geq 0.92$ aggregate success while runtime grows
+        exponentially; open-source benchmark suite (\texttt{benchmarks/benchmark.py}).
+  \item \textbf{Quantum analysis.}  A surface-code resource model with per-platform
+        wall-clock estimates (superconducting, neutral atom, trapped ion), positioned
+        relative to Google (2026) and Gidney (2021, 2025).
+\end{itemize}
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Shor's Algorithm}
+
+Let $N$ be an odd composite integer.  Shor's algorithm proceeds in three steps:
+\begin{enumerate}
+  \item \textbf{Classical pre-processing.}  If $N$ is even, return $2$.  Otherwise
+        select random $a \in \{2,\ldots,N-1\}$.  If $\gcd(a,N) > 1$, return the
+        gcd.
+  \item \textbf{Quantum order finding.}  Find $r = \mathrm{ord}_N(a)$, the least
+        positive integer with $a^r \equiv 1 \pmod{N}$, via superposition,
+        coherent modular exponentiation, and the quantum Fourier transform (QFT).
+  \item \textbf{Classical post-processing.}  If $r$ is even and $a^{r/2} \not\equiv
+        \pm 1 \pmod{N}$, compute $\gcd(a^{r/2} \pm 1, N)$; at least one factor
+        is non-trivial with probability $> \tfrac{1}{2}$ over random $a$.
+\end{enumerate}
+
+In a \emph{classical simulation}, step~2 is replaced by a classical order-finding
+subroutine, which constitutes the dominant cost.
+
+\subsection{Order Finding}
+
+Given coprime $a$ and $N$, we seek $r = \mathrm{ord}_N(a)$.
+
+\paragraph{Brent's algorithm.}
+Brent's cycle detection~\cite{brent1980} on the map $x \mapsto ax \bmod N$ starting
+at $x_0 = 1$ finds the cycle length in $\Theta(r)$ modular multiplications and
+$O(1)$ memory.
+
+\paragraph{Baby-step/giant-step (BSGS).}
+Writing $r = im + j$ with $0 \leq j < m$, we have $a^j \equiv (a^{-m})^i
+\pmod{N}$.  Tabulating baby steps $\{a^0, a^1, \ldots, a^{m-1}\}$ and walking
+giant steps $(a^{-m})^i$ finds $r$ in $O(m)$ time and memory.  With
+$m = \Theta(\sqrt{r})$ (via iterative deepening that doubles $m$ until a
+collision is found), total cost is $O(\sqrt{r})$~\cite{shanks1971,pollard1978}.
+
+\begin{theorem}[Classical vs.\ quantum scaling]
+\label{thm:scaling}
+For $N$ with bit length $b$, the worst-case multiplicative order satisfies
+$r = \Theta(N)$, yielding classical costs of $O(2^{b/2})$ (BSGS) and $O(2^b)$
+(Brent), while the quantum algorithm requires $O(b^3)$ gates and $O(b)$ depth
+on a fault-tolerant machine~\cite{nielsen2010,gidney2021}.
+\end{theorem}
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Three-Subprocess Architecture}
+
+Each \emph{generation} $g = 1, 2, \ldots, G$ executes three coupled subprocesses
+on a rolling test suite $\mathcal{S}_g$ of semiprimes at the current bit length
+$b_g$.
+
+\paragraph{Empirical subprocess.}
+For each $N \in \mathcal{S}_g$, run $k_g$ independent classical Shor trials
+(optionally in parallel via a process pool with job chunking).  Record per-trial
+success, wall-clock time, observed order, and whether a classical shortcut
+(even $N$, perfect power, gcd hit) was taken.
+
+\paragraph{Mathematical analysis subprocess.}
+Aggregate statistics and derive the optimal trial count.  Let $\hat{p}$ be a
+conservative estimate of the per-trial success probability (Wilson lower bound,
+computed from genuine order-finding runs only, excluding shortcuts).  The
+minimal trial count to achieve aggregate success probability $p_{\mathrm{target}}$
+satisfies
+\begin{equation}
+  k_{\mathrm{opt}} = \left\lceil \frac{\ln(1 - p_{\mathrm{target}})}{\ln(1 - \hat{p})} \right\rceil,
+  \label{eq:kopt}
+\end{equation}
+derived from the reliability constraint $1 - (1-\hat{p})^k \geq p_{\mathrm{target}}$.
+
+\paragraph{Improvement subprocess.}
+Compare the \emph{achievable aggregate success}
+$1 - (1-\hat{p})^{k_g}$ against $p_{\mathrm{target}}$:
+\begin{itemize}
+  \item if below target: increase $k_g$ toward $k_{\mathrm{opt}}$;
+  \item if above target and mean runtime is high: relax $k_g$ toward
+        $k_{\mathrm{opt}}$;
+  \item otherwise: hold $k_g$ stable.
+\end{itemize}
+
+\subsection{Bit-Length Scaling}
+
+At the start of generation $g$, if $b_{g-1} < b_{\max}$, set
+$b_g = b_{g-1} + 1$ and generate a fresh semiprime
+$N_g = pq$ with $p, q$ primes of roughly $b_g/2$ bits each.  The test suite
+$\mathcal{S}_g$ is a rolling window of recent semiprimes, ensuring the optimiser
+continuously encounters harder instances.
+
+\subsection{BSGS Optimisations}
+
+Our default order finder applies three constant-factor optimisations over the
+textbook BSGS formulation:
+\begin{enumerate}
+  \item \textbf{Incremental baby table.}  The table $\{a^j : j\}$ is extended
+        across iterative-deepening passes rather than rebuilt, halving baby-step
+        work.
+  \item \textbf{First-collision return.}  The giant scan returns on the first
+        collision.  Since the baby phase excludes all orders $< m$, the smallest
+        $i \geq 1$ collision is provably the exact order $r$.
+  \item \textbf{gmpy2 acceleration.}  For moduli exceeding 32~bits, GMP-backed
+        \texttt{mpz} arithmetic is used in the multiply-reduce loops when
+        \texttt{gmpy2} is available.
+\end{enumerate}
+
+Algorithm~\ref{alg:loop} summarises the autonomous loop; Algorithm~\ref{alg:bsgs}
+gives the optimised BSGS finder.
+
+\begin{algorithm}[t]
+\caption{Autonomous self-improving Shor simulation}
+\label{alg:loop}
+\begin{algorithmic}[1]
+\Require Initial bit length $b_0$, target $p_{\mathrm{target}}$, max generations $G$
+\State $k \gets 30$; $b \gets b_0$; $\mathcal{H} \gets []$
+\For{$g = 1$ to $G$}
+  \If{$b < b_{\max}$} \State $b \gets b + 1$ \EndIf
+  \State Generate semiprime $N_g$ at $b$ bits; update rolling suite $\mathcal{S}_g$
+  \State $\mathcal{R} \gets \textsc{Empirical}(\mathcal{S}_g, k)$ \Comment{Monte-Carlo batch}
+  \State $\mathcal{A} \gets \textsc{Analyse}(\mathcal{R}, p_{\mathrm{target}})$ \Comment{eq.~\eqref{eq:kopt}}
+  \State $k \gets \textsc{Improve}(k, \mathcal{A})$ \Comment{hill-climb on trial count}
+  \State $\mathcal{H}.\textsc{append}(\langle g, b, k, \mathcal{A}\rangle)$
+\EndFor
+\State \Return $\mathcal{H}$, $k$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Optimised iterative-deepening BSGS order finding}
+\label{alg:bsgs}
+\begin{algorithmic}[1]
+\Require $a$, $N$, optional step cap $S$
+\Ensure $r = \mathrm{ord}_N(a)$ or $\bot$
+\If{$a \equiv 1 \pmod{N}$} \Return $1$ \EndIf
+\State $\textsc{baby} \gets \{1 : 0\}$; $\text{cur} \gets a$; $\text{built} \gets 1$; $m \gets 2$
+\Loop
+  \While{$\text{built} < m$}
+    \If{$\text{cur} = 1$} \Return $\text{built}$ \EndIf
+    \State $\textsc{baby}[\text{cur}] \gets \text{built}$; $\text{cur} \gets ac \bmod N$; $\text{built}\mathrel{+{=}}1$
+  \EndWhile
+  \State $\gamma \gets (a^{-1})^m \bmod N$
+  \For{$i = 1$ to $m$}
+    \If{$\gamma \in \textsc{baby}$} \Return $im + \textsc{baby}[\gamma]$ \EndIf
+    \State $\gamma \gets \gamma \cdot (a^{-1})^m \bmod N$
+  \EndFor
+  \If{$m^2 \geq N$} \Return $\bot$ \EndIf
+  \State $m \gets 2m$
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+\section{Quantum Resource and Time Model}
+\label{sec:quantum}
+
+\subsection{Qubit and Gate Estimates}
+
+For bit length $b$, we adopt textbook constructions~\cite{nielsen2010}:
+\begin{align}
+  Q_{\mathrm{log}} &= 2b + O(\log b) && \text{(logical qubits)}, \\
+  G_{\mathrm{mod}} &= O(b^3) && \text{(Toffoli gates, modular exponentiation)}, \\
+  G_{\mathrm{QFT}} &= O(b^2) && \text{(QFT gates)}, \\
+  D &= O(b^2) && \text{(critical-path Toffoli layers)}.
+\end{align}
+
+Physical qubits use the surface code~\cite{fowler2012} with distance
+\begin{equation}
+  d = \left\lceil \frac{2 \ln(1/\varepsilon_L)}{\ln(p_{\mathrm{th}}/p_{\mathrm{phys}})} \right\rceil,
+\end{equation}
+where $\varepsilon_L = 10^{-12}$ is the target logical error rate,
+$p_{\mathrm{phys}} = 10^{-3}$, and $p_{\mathrm{th}} \approx 10^{-2}$.
+The physical-to-logical overhead is $\approx 2d^2$ qubits per logical qubit.
+
+\subsection{Wall-Clock Time}
+
+Each logical Toffoli gate requires $\tau_T \approx 5.5d$ surface-code syndrome
+cycles~\cite{gidney2021}.  We model two execution regimes:
+\begin{itemize}
+  \item \textbf{Depth-limited} (many parallel T-factories):
+        $T_{\mathrm{depth}} = D \cdot \tau_T \cdot t_{\mathrm{cycle}}$.
+  \item \textbf{Sequential} (single T-factory):
+        $T_{\mathrm{seq}} = G_{\mathrm{total}} \cdot \tau_T \cdot t_{\mathrm{cycle}}$.
+\end{itemize}
+Platform cycle times $t_{\mathrm{cycle}}$: superconducting (1~\si{\micro\second},
+Willow-class~\cite{willow2024}), neutral atom (10~\si{\micro\second}),
+trapped ion (1~\si{\milli\second}).
+
+This model is intentionally conservative relative to optimised compilations
+that employ windowed arithmetic~\cite{gidney2021}, magic-state
+cultivation~\cite{gidney2024cultivation}, and yoked surface
+codes~\cite{gidney2023yoked}.
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+
+\subsection{Setup}
+
+All experiments were conducted on a single Linux VM (Python~3.12) using the
+\texttt{shor-sim} package~\cite{shorsim2026}.  Unless stated otherwise:
+$p_{\mathrm{target}} = 0.92$, initial trial count $k_0 = 30$, seed $= 2026$.
+Order-finding benchmarks average over 20 random coprime bases per semiprime.
+Reproducibility: \texttt{python benchmarks/benchmark.py --seed 2026}.
+
+\subsection{Order-Finding Performance: BSGS vs.\ Brent}
+
+Table~\ref{tab:order} reports mean wall-clock per order computation.  BSGS
+outperforms Brent by $28$--$1{,}303\times$ where both are tractable; beyond
+26~bits Brent becomes impractical (cycle lengths exceed $10^7$).
+
+\begin{table}[t]
 \centering
-\caption{Primary symbols used in this paper.}
-\label{tab:notation}
-\begin{tabular}{@{}ll@{}}
+\caption{Order-finding wall-clock (mean per computation, 20 coprime bases).}
+\label{tab:order}
+\begin{tabular}{@{}rrrrr@{}}
 \toprule
-\textbf{Symbol} & \textbf{Meaning} \\
+Bits & $N$ (approx.) & BSGS (ms) & Brent (ms) & Speedup \\
 \midrule
-$N$ & Puzzle bit-length tier \\
-$k$ & Private key (unsolved for \#135, \#71) \\
-$R_1, R_2$ & C-Theory level residues \\
-$D_1, \Delta_2$ & Key-derived correction terms \\
-$S_\ell$ & Deterministic anchor at level $\ell$ \\
+16   & $3.6 \times 10^4$    & 0.028  & 0.78    & $28\times$ \\
+20   & $8.7 \times 10^5$    & 0.18   & 32.0    & $183\times$ \\
+24   & $1.5 \times 10^7$    & 0.63   & 402     & $637\times$ \\
+26   & $4.3 \times 10^7$    & 1.34   & 1{,}742 & $1{,}303\times$ \\
+28   & $2.2 \times 10^8$    & 2.71   & ---     & --- \\
+32   & $2.9 \times 10^9$    & 15.4   & ---     & --- \\
+36   & $3.5 \times 10^{10}$ & 9.66   & ---     & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Self-Improving Loop Dynamics}
+
+Running 20 generations from 10 to 28~bits with 8 empirical passes per generation
+(seed~2026, parallel):
+\begin{itemize}
+  \item \textbf{Aggregate success} remained at $1.000$ for all 20 generations.
+  \item \textbf{Trial count} stabilised at $k = 30$ (well above
+        $k_{\mathrm{opt}} \in \{2, 3, 4, 5\}$), confirming the improvement
+        subprocess correctly identifies over-provisioning.
+  \item \textbf{Per-trial runtime} grew from $0.03$~ms (11~bits) to
+        $3.3$~ms (28~bits), consistent with $O(\sqrt{r})$ order-finding cost
+        as $r$ grows with $N$.
+\end{itemize}
+
+\subsection{Parallel Scaling}
+
+Table~\ref{tab:parallel} shows per-generation empirical time (30 trials
+$\times$ 5 passes).  Parallelism is counterproductive below $\sim$24~bits
+(IPC overhead dominates) but yields $2.4$--$2.8\times$ speedup at 28--34~bits.
+
+\begin{table}[t]
+\centering
+\caption{Per-generation empirical subprocess time (serial vs.\ parallel).}
+\label{tab:parallel}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Bits & Serial (ms) & Parallel (ms) & Speedup \\
+\midrule
+20 & 20.9  & 27.1  & $0.77\times$ \\
+24 & 67.7  & 42.1  & $1.61\times$ \\
+28 & 279.9 & 108.9 & $2.57\times$ \\
+32 & 878.2 & 329.4 & $2.67\times$ \\
+34 & 4{,}690 & 1{,}672 & $2.80\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Classical Intractability at Cryptographic Scale}
+
+For a 256-bit semiprime ($N \approx 6.4 \times 10^{76}$), BSGS with a
+500{,}000-step budget exhausts in 157~ms without finding the order.  Extrapolating
+from measured 36-bit timings ($\sim$10~ms/order) and the $O(\sqrt{r})$ scaling
+with $r \approx N/4 \approx 2^{254}$:
+\begin{equation}
+  T_{\mathrm{classical}}(256) \approx 10^{22}\ \text{years},
+\end{equation}
+versus the quantum estimate of $\sim$1.2~minutes (Table~\ref{tab:quantum}).
+
+\section{Comparison with State-of-the-Art Quantum Estimates}
+\label{sec:comparison}
+
+\subsection{Problem Distinction}
+
+A critical distinction must be drawn between \emph{integer factorisation}
+(RSA) and the \emph{elliptic curve discrete logarithm problem} (ECDLP).
+Google's March 2026 whitepaper~\cite{google2026crypto} targets ECDLP-256 on
+secp256k1 ($\sim$128-bit classical security), whereas our simulator and
+quantum model address integer factorisation.  Security-equivalent comparisons
+require matching classical security levels, not raw bit counts
+(Table~\ref{tab:security}).
+
+\begin{table}[t]
+\centering
+\caption{Classical security equivalence (approximate).}
+\label{tab:security}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Parameters & Classical security \\
+\midrule
+ECDLP (secp256k1) & 256-bit curve & $\sim$128-bit \\
+RSA factoring     & 2048-bit modulus & $\sim$112-bit \\
+RSA factoring     & 3072-bit modulus & $\sim$128-bit \\
+RSA factoring     & 256-bit modulus  & $\sim$40-bit (trivial) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RSA Factoring: Our Model vs.\ Gidney}
+
+Table~\ref{tab:quantum} presents our quantum estimates alongside published
+results for RSA-2048.
+
+\begin{table}[t]
+\centering
+\caption{Quantum resources for integer factorisation.}
+\label{tab:quantum}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Source & Bits & Phys.\ qubits & Toffoli gates & Time (SC) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{256-bit (32-byte) semiprime}} \\
+\quad This work (depth-lim.)  & 256  & 650K   & 17M    & 1.2 min \\
+\quad This work (sequential)   & 256  & 650K   & 17M    & 39 min \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{RSA-2048 (112-bit security)}} \\
+\quad This work (depth-lim.)  & 2048 & 5.1M   & 8.6B   & 1.3 hr \\
+\quad This work (sequential)   & 2048 & 5.1M   & 8.6B   & 13.7 day \\
+\quad Gidney \& Eker\aa\ (2021) & 2048 & 20M   & optimised & 8 hr \\
+\quad Gidney (2025)           & 2048 & $<$1M  & optimised & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our textbook $b^3$ gate model yields $\sim$4$\times$ fewer physical qubits than
+Gidney and Eker\aa\ (2021) but $\sim$5$\times$ more than Gidney (2025), reflecting
+the gap between unoptimised and state-of-the-art circuit compilation.  The
+depth-limited RSA-2048 time of 1.3~hours is consistent in order of magnitude
+with Gidney's 8~hours, given our more conservative gate count but optimistic
+parallel-factory assumption.
+
+\subsection{ECDLP-256: Google (2026) vs.\ Prior Art}
+
+Google's March 2026 results~\cite{google2026crypto} for ECDLP-256 on
+secp256k1 represent a Pareto improvement in the logical-qubit / Toffoli-gate
+tradeoff space:
+
+\begin{table}[t]
+\centering
+\caption{ECDLP-256 resource estimates (single instance).}
+\label{tab:ecdlp}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Source & Logical qubits & Toffoli gates & Phys.\ qubits \\
+\midrule
+Chevignard et al.\ (2026)~\cite{chevignard2026} & 1{,}100  & $>$100B & very large \\
+Litinski (2023)~\cite{litinski2023}             & $\sim$2{,}400 & $\sim$200M & $\sim$9M \\
+\textbf{Google (2026)}~\cite{google2026crypto}  & \textbf{1{,}200--1{,}450} & \textbf{70--90M} & \textbf{$<$500K} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Google achieves $\sim$9--23~minutes on superconducting hardware (reaction-limited
+execution, 10~\si{\micro\second} control latency per Toffoli), reducible to
+$\sim$9~minutes with \emph{priming} (precomputation of curve-independent
+circuit phases).  This places active Bitcoin transactions (10-minute average
+block time) within the on-spend attack window---a finding with immediate
+policy implications that our work does not address but whose quantum feasibility
+our polynomial-time model independently corroborates.
+
+\subsection{Complementarity}
+
+Google's work and ours answer orthogonal questions within the same research
+programme:
+
+\begin{center}
+\begin{tabular}{@{}p{0.45\linewidth}p{0.45\linewidth}@{}}
+\toprule
+\textbf{Google (2026): quantum feasibility} &
+\textbf{This work: classical necessity} \\
+\midrule
+How few qubits and how fast can a CRQC break crypto? &
+How far can classical tuning push before the exponential wall is absolute? \\
+Optimised compiled circuits; ZK-validated &
+Empirical Monte-Carlo; measured scaling \\
+ECDLP-256: $<$500K qubits, $\sim$9 min &
+256-bit factor: $\sim$10$^{22}$ yr classical vs.\ $\sim$1.2 min quantum \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{The exponential barrier is real.}
+Our self-improving loop maintains $100\%$ aggregate success across 20
+generations and bit lengths 11--28, yet per-trial runtime grows from
+0.03~ms to 3.3~ms.  No amount of trial-count optimisation alters the
+$O(\sqrt{r})$ per-trial cost; the optimiser can only trade reliability for
+speed at each fixed bit length.  This empirically confirms Theorem~\ref{thm:scaling}.
+
+\paragraph{BSGS is necessary but not sufficient.}
+Replacing Brent with BSGS yields three-order-of-magnitude speedups and extends
+the practical simulation ceiling from $\sim$28 to $\sim$36+ bits.  However,
+BSGS memory grows as $O(\sqrt{N})$, imposing a second barrier around
+40--48~bits on single-node hardware.  A Pollard-kangaroo-style $O(\sqrt{r})$
+time, $O(1)$-memory finder would be the next algorithmic advance.
+
+\paragraph{Quantum estimates are converging.}
+The gap between our textbook RSA-2048 estimate (5.1M qubits, 1.3~hr) and
+Gidney's optimised results ($<$1M qubits) quantifies the compilation headroom
+remaining in fault-tolerant Shor implementations.  Google's ECDLP-256 result
+($<$500K qubits, $\sim$9 min) demonstrates that this headroom is being closed
+rapidly for discrete-logarithm variants as well.
+
+\paragraph{Hardware assumptions matter.}
+Google's estimates assume Willow-class superconducting hardware (below-threshold
+surface-code QEC demonstrated in December 2024~\cite{willow2024}).  Our model
+uses comparable assumptions ($p_{\mathrm{phys}} = 10^{-3}$, 1~\si{\micro\second}
+cycles) but does not incorporate yoked codes or magic-state cultivation.
+Neutral-atom and trapped-ion platforms are $10$--$1{,}000\times$ slower per
+cycle, shifting the crossover between ``fast-clock'' and ``slow-clock'' attack
+scenarios that Google identifies as critical for cryptocurrency threat modelling.
+
+\paragraph{Limitations.}
+Our quantum model uses textbook gate counts without windowed arithmetic or
+approximate QFT optimisations.  Classical simulations are single-node; distributed
+period finding could extend the bit-length ceiling modestly.  We do not model
+ECDLP circuits and therefore cannot directly reproduce Google's ECDLP-256
+estimates within our framework.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have designed, implemented, and empirically validated an autonomous
+self-improving classical simulator for Shor's algorithm that couples empirical
+measurement, closed-form statistical optimisation, and deterministic bit-length
+scaling in a closed loop.  The framework demonstrates that classical parameter
+tuning sustains high reliability while problem size grows, yet cannot overcome
+the exponential cost of order finding---confirming the fundamental quantum
+advantage quantitatively.
+
+Our optimised BSGS order finder, parallel empirical subprocess, and
+reproducible benchmark suite extend practical classical simulation to 36+ bits,
+while our quantum resource model---positioned against Gidney (2021, 2025) and
+Google (2026)---shows that the polynomial quantum scaling gap widens
+dramatically at cryptographic bit lengths: $\sim$1.2~minutes quantum versus
+$\sim 10^{22}$~years classical for 256-bit factorisation.
+
+The open-source \texttt{shor-sim} package and \texttt{benchmarks/benchmark.py}
+script provide a reproducible testbed for future work on hybrid
+classical--quantum oracles, Pollard-kangaroo order finding, and integration
+with state-of-the-art quantum circuit compilation tools.
+
+\section*{Acknowledgements}
+
+This work builds on the foundational results of Shor~\cite{shor1997}, Gidney
+and Eker\aa~\cite{gidney2021,gidney2025}, and the Google Quantum AI team's
+March 2026 cryptocurrency security analysis~\cite{google2026crypto}.  The
+\texttt{shor-sim} implementation is available as open-source software.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{Reproducibility}
+\label{app:repro}
+
+\begin{verbatim}
+pip install -r requirements.txt
+python -m shor_sim.cli run --initial-bits 10 \
+    --max-bits 28 --max-gens 20 --parallel --seed 2026
+python benchmarks/benchmark.py --seed 2026 --markdown
+python -m shor_sim.cli quantum 256
+python -m pytest -q   # 45 tests
+\end{verbatim}
+
+\section{Self-Improvement Loop: Full Generation Log}
+\label{app:loop}
+
+Representative output (seed 2026, 20 generations, parallel):
+
+\begin{small}
+\begin{verbatim}
+gen  1 | bits 11 | agg-success 1.000 | per-trial 0.767 |
+       p_hat 0.691 | opt 3 | t/trial 0.03ms
+gen  8 | bits 18 | agg-success 1.000 | per-trial 0.671 |
+       p_hat 0.606 | opt 3 | t/trial 0.18ms
+gen 14 | bits 24 | agg-success 1.000 | per-trial 0.633 |
+       p_hat 0.566 | opt 4 | t/trial 1.65ms
+gen 18 | bits 28 | agg-success 1.000 | per-trial 0.787 |
+       p_hat 0.731 | opt 2 | t/trial 3.04ms
+Final trial count: 30
+\end{verbatim}
+\end{small}
+
+\section{Quantum Wall-Clock: Full Platform Table}
+\label{app:quantum}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Bits & Log.\ $Q$ & Phys.\ $Q$ & SC depth-lim. & SC sequential \\
+\midrule
+256  & 520   & 650K     & 1.2 min  & 39 min \\
+512  & 1,033 & 1.3M     & 4.8 min  & 5.1 hr \\
+1024 & 2,058 & 2.6M     & 19 min   & 1.7 day \\
+2048 & 4,107 & 5.1M     & 1.3 hr   & 13.7 day \\
+\bottomrule
+\end{tabular}
+\caption{Quantum wall-clock on superconducting hardware (1~\si{\micro\second}
+cycle).  SC = superconducting.}
+\end{table}
+
+\end{document}
+
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+Complementary workstream: `shor_sim/`, `papers/main.tex`. While not directly used in puzzle hunts, quantum threat analysis provides context for why classical ECDLP search at puzzle scale remains the only viable path today.
+
+### 10.1 Classical Shor Simulation Architecture
+
+The `shor_sim` package implements an autonomous three-subprocess loop:
+
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   EMPIRICAL     │────►│   MATHEMATICAL   │────►│  IMPROVEMENT    │
+│  Monte Carlo    │     │  reliability     │     │  rule-based     │
+│  Shor trials    │     │  constraints     │     │  tuning         │
+└────────┬────────┘     └────────┬─────────┘     └────────┬────────┘
+         │                       │                        │
+         └───────────────────────┴────────────────────────┘
+                    +1 bit per generation
+```
+
+**Subprocess 1 — Empirical:** Run Shor factorisation trials at current bit length; record success/failure, runtime, order-finding cost.
+
+**Subprocess 2 — Mathematical:** Compute reliability constraints from live statistics; derive minimum trials for target confidence.
+
+**Subprocess 3 — Improvement:** Adjust parameters (trial count, order-finder choice, parallel workers); increment bit length by exactly 1.
+
+### 10.2 BSGS vs Brent Order Finding
+
+Shor's classical simulation bottleneck is order finding: given \textbackslash{}(a, N\textbackslash{}) coprime, find \textbackslash{}(r = \textbackslash{}text{ord}_N(a)\textbackslash{}).
+
+| Algorithm | Complexity | Practical limit |
+|-----------|------------|-----------------|
+| Brent cycle detection | \textbackslash{}(\textbackslash{}Theta(r)\textbackslash{}) | ~26 bits |
+| BSGS (optimized) | \textbackslash{}(O(\textbackslash{}sqrt{r})\textbackslash{}) | 36+ bits |
+
+Benchmarked speedups (BSGS vs Brent): ~28× at 16 bits, ~100× at 20 bits, ~1,300× at 26 bits. Rust acceleration in `rust/shor_fast/`.
+
+### 10.3 Key Empirical Finding
+
+Aggregate factorisation success maintained at **≥0.92** while per-trial runtime grows **exponentially** with bit length. This demonstrates that classical efficiency engineering extends reachable problem sizes but cannot remove the fundamental exponential barrier — establishing the **necessity** of quantum approaches for cryptographic-scale factorisation.
+
+### 10.4 Quantum Resource Estimates
+
+| Target | Classical | Quantum (surface-code) |
+|--------|-----------|------------------------|
+| 256-bit semiprime | ~\textbackslash{}(10^{22}\textbackslash{}) years | ~1.2 min (superconducting) |
+| ECDLP-256 (Bitcoin) | intractable | ~9–23 min, <500k qubits (Google, March 2026) |
+| RSA-2048 | intractable | ~8 hr, ~20M qubits (Gidney & Ekerå 2021); <1M (Gidney 2025) |
+
+### 10.5 Complementarity with This Research
+
+| Question | Quantum analysis answers | This repository answers |
+|----------|-------------------------|------------------------|
+| Can Bitcoin ECDLP be broken eventually? | Yes, given sufficient qubits | Confirms long-horizon threat |
+| Can puzzle #135 be solved classically today? | Not quantum's job | Yes, at ~\textbackslash{}(2^{47}\textbackslash{})/slot with C-Theory |
+| Does classical tuning eliminate exponential cost? | No | Measured: ≥0.92 success, exponential time |
+| Is wrapped CT ~\textbackslash{}(2^{29}\textbackslash{}) valid for #135? | N/A | **No** — backtest falsified |
+
+### 10.6 Relevance to Live Bitcoin Security
+
+Puzzle hunts operate at 67–134 bit equivalent work. Live Bitcoin signatures use full 256-bit scalars. Quantum ECDLP-256 estimates (~9–23 min, <500k qubits) imply that secp256k1 may become vulnerable to nation-state quantum adversaries within a timeframe that security planners must consider — but this does not accelerate today's puzzle GPU hunts.
+
+### 10.7 Reproducibility
+
+```bash
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 2026
+python3 -m shor_sim.cli quantum 256
+python3 benchmarks/benchmark.py --seed 2026
+```
+
+Accompanying LaTeX: `papers/main.tex`.
+
+---
+\end{lstlisting}
+
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document shor loop with reproducible artifacts. Future work: extend validation as new puzzles solve.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

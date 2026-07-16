@@ -1,9 +1,11 @@
-.PHONY: all clean ctheory series series-pdf help
+.PHONY: all clean ctheory series series-pdf help generated
 
 MAIN = main
 CTHEORY = ctheory_main
 LATEX = pdflatex
 BIBTEX = bibtex
+
+GENERATED = generated/paper01_evidence.tex
 
 # Paper 01 = ctheory_main.tex; papers 02-27 in series/
 SERIES_SRCS = $(wildcard series/paper*.tex)
@@ -11,13 +13,16 @@ SERIES_PDFS = $(SERIES_SRCS:.tex=.pdf)
 
 all: $(MAIN).pdf
 
-ctheory: $(CTHEORY).pdf
+generated:
+	python3 generate_paper_series.py
+
+ctheory: $(GENERATED) $(CTHEORY).pdf
 
 # Build all 27 Thorbeck papers (01 + series 02-27)
-series: $(CTHEORY).pdf $(SERIES_PDFS)
+series: generated $(CTHEORY).pdf $(SERIES_PDFS)
 	@echo "Built paper01 ($(CTHEORY).pdf) + $(words $(SERIES_PDFS)) series papers."
 
-series-pdf: $(SERIES_PDFS)
+series-pdf: generated $(SERIES_PDFS)
 
 help:
 	@echo "Targets:"
@@ -34,7 +39,7 @@ $(MAIN).pdf: $(MAIN).tex references.bib
 	$(LATEX) $(MAIN)
 
 # --- C-Theory paper 01 ---
-$(CTHEORY).pdf: $(CTHEORY).tex references.bib includes/thorbeck_preamble.tex
+$(CTHEORY).pdf: $(CTHEORY).tex references.bib includes/thorbeck_preamble.tex $(GENERATED)
 	$(LATEX) $(CTHEORY)
 	$(BIBTEX) $(CTHEORY)
 	$(LATEX) $(CTHEORY)
