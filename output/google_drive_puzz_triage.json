@@ -1,0 +1,26 @@
+{
+  "source": "https://drive.google.com/drive/folders/1yCdyI4a2xUF6M8A4E67nQfs6qFbGKi6E?usp=sharing",
+  "folder_name": "puzz",
+  "verdict": "no_recoverable_keys",
+  "predictions": {
+    "file": "future_predictions/predicted_sequence.txt",
+    "matches_solved_through": 66,
+    "diverges_from": 67,
+    "unsolved_sampled": [67, 70, 71, 75, 80, 90, 100, 110, 120, 125, 130, 135, 140, 145, 150, 155, 160],
+    "open_balance_hits": 0,
+    "claimed_accuracy_note": "bit-agreement heuristic (~94%), not pubkey verification"
+  },
+  "electrum_dumps": {
+    "unique_base58_addrs_approx": 212796,
+    "contains_milk_sad_test_vector": true,
+    "wif_like_strings": 0,
+    "sample_base58_checked": 300,
+    "sample_ever_funded": 2,
+    "sample_open_balance": 0
+  },
+  "other": {
+    "blockchain_scanners": "ethereum/iotex/token — not BTC puzzle keys",
+    "audit": "unrelated Arbitrum note",
+    "wallets_dir": "empty"
+  }
+}
