@@ -76,5 +76,15 @@
     "Verified file magic via HTTP Range GET / Content-Type",
     "Checked Brave SERP pages claiming Parent Directory / wallet.dat",
     "Did not run masscan or password-crack third-party wallets"
+  ],
+  "unrelated_real_listings": [
+    {
+      "url": "https://www.siue.edu/its/email/BACKUP/",
+      "is_index": true,
+      "contains_wallet": false,
+      "contents": [
+        "email.shtml.20160322.081721.root"
+      ]
+    }
   ]
 }

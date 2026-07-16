@@ -20,6 +20,10 @@ Listings that advertise `wallet.dat` were **honeypots** or **SEO spam**, not spe
   - `wallet.zip` `Content-Type: image/jpeg`, length **100,413** (not a zip)
 - Classification: **FAKE_HONEYPOT**
 
+## Real Index of (unrelated)
+
+`https://www.siue.edu/its/email/BACKUP/` — genuine Apache listing, but only an old `email.shtml.*` backup. **No wallet files.**
+
 ## SERP pages checked
 
 | URL | Real Index of? | Notes |
