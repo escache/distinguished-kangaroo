@@ -85,8 +85,7 @@ def parse_der_sig(scriptsig_hex: str) -> tuple[int, int, int] | None:
     else:
         return None
     der = data[i : i + ln]
-  # pubkey follows
-    if der[0] != 0x30:
+    if not der or der[0] != 0x30:
         return None
     sighash = der[-1]
     body = der[:-1]
