@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-07-16",
+  "verdict": "no_recoverable_opportunity",
+  "btcparser": {
+    "url": "https://btcparser.com/",
+    "donation_address": null,
+    "role": "whale_and_sleeping_wallet_intel",
+    "monitored_sleeping_wallets": 64529,
+    "note": "No tip address live or in Wayback 2020 captures"
+  },
+  "tip_jars": [
+    {
+      "site": "bitaddress.org",
+      "address": "1NiNja1bUmhSoTXozBRBEtR8LeF9TGbZBN",
+      "balance_btc": 36.67692909,
+      "role": "project_donation",
+      "recoverable": false
+    },
+    {
+      "site": "1btc.org",
+      "address": "1BTCorgHwCg6u2YSAWKgS17qUad6kHmtQW",
+      "balance_btc": 0.96710707,
+      "role": "public_tip_jar",
+      "recoverable": false
+    },
+    {
+      "site": "btckeygen.com",
+      "address": "1SoDn3auKHVwmQKRaBgkPk2hMmXzCMcPw",
+      "balance_btc": 0.00523454,
+      "role": "site_donation",
+      "recoverable": false
+    },
+    {
+      "site": "bip32.org",
+      "address": "1NXvAo6tDoSxAqsrcNQ5PPJJM87gR4dHr7",
+      "balance_btc": 0.01950651,
+      "role": "site_donation",
+      "recoverable": false
+    },
+    {
+      "site": "1btc.org_2014_page",
+      "address": "17tRW48RsZdhhDDqpzCZXhBzFqSy9u5ZHa",
+      "balance_btc": 0.0,
+      "role": "page_address_unused",
+      "recoverable": false
+    }
+  ],
+  "bitaddress_demo_wifs": {
+    "embedded_wif_count": 19,
+    "derived_addrs_checked": 26,
+    "ever_funded": 7,
+    "open_balance_btc": 0.0,
+    "recoverable_open": []
+  }
+}
