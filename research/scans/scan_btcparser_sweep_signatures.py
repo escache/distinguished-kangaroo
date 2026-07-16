@@ -816,6 +816,7 @@ def main() -> int:
     ap.add_argument("--parser2-blocks", type=int, default=0, help="Also scan N recent tip blocks for parser2")
     ap.add_argument("--parser3-window-at", type=int, default=130673, help="Run parser3 100-block window ending here")
     ap.add_argument("--skip-parser3", action="store_true")
+    ap.add_argument("--skip-parser2", action="store_true", help="Skip parser2 per-block whale discovery")
     ap.add_argument("--skip-feed", action="store_true")
     ap.add_argument(
         "--api-mirrors",
@@ -850,7 +851,7 @@ def main() -> int:
     parser2_flagged: list[dict] = []
     parser3_flagged: list[dict] = []
 
-    if not args.quick:
+    if not args.quick and not args.skip_parser2:
         bh_cache: dict[int, str] = {}
         tx_cache: dict[int, list] = {}
         prev_cache: dict[str, dict] = {}
@@ -859,6 +860,7 @@ def main() -> int:
             tip = api.tip_height()
             heights.extend(range(tip - args.parser2_blocks + 1, tip + 1))
         heights = sorted(set(heights))
+        print(f"Parser2 scan: {len(heights)} block heights…", flush=True)
         p2, parser2_flagged = discover_parser2_sweeps(api, heights, bh_cache, tx_cache, prev_cache)
         sweeps = dedupe_sweeps(sweeps + p2)
         if not args.skip_parser3:

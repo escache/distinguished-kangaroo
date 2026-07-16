@@ -5,12 +5,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 
-from harvest_early_coinbase_sigs import (
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from research.harvest.harvest_early_coinbase_sigs import (
     BASE,
     SigRecord,
     analyze,
@@ -157,9 +162,10 @@ def main() -> None:
     scan = json.loads(args.input.read_text())
     wallets = scan.get("spent_enriched", scan["spent"])
 
-    from harvest_early_coinbase_graph import find_consolidation_txs
+    from research.harvest.harvest_early_coinbase_graph import find_consolidation_txs
 
     records = harvest_descendants(wallets, max_depth=args.max_depth, max_nodes=args.max_nodes)
+    print(f"Harvested {len(records)} signatures from UTXO trees", flush=True)
     analysis = analyze(records)
 
     out = {
