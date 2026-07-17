@@ -42,8 +42,25 @@ Bulk of Drive listing is junk: nested `.git`, `node_modules`, `puzzle-env`/`site
 - KEY.MD range sample: only known spent puzzle addrs
 - `1GrwDkr…`: funded (~319 BTC) but **no key material in this Drive**
 
+## Scripts (deep pass)
+
+Most `.py` files were behind Google Drive virus-scan interstitials; 22 key solvers were force-fetched and read.
+
+| Script family | Technique | Verdict |
+|---------------|-----------|---------|
+| `bitcoin_puzzle_68_solver.py` (~68KB) | Bit-flips, edge mutations, genetic-ish search, multiprocessing around #67 | Failed; ~84M trials, no hit. Not ECDLP. |
+| `constant_offset_finder.py` | Brute constant/offset bit extracts | Numerology on known sequence |
+| `shors_algorithm.py` | Toy Qiskit integer factoring demo | Not secp256k1 ECDLP |
+| `final_solver` / `crypto_master_decoder` / `path_executor` / `command_protocol` | Hash/XOR/opcode paths over internal `crypto_data` maps | Self-referential, no chain keys |
+| `combinatory_solver.py` | Hardcoded `0x79e3a8f7a8f9b3f3b72` | Address empty; ≠ puzzle #68 |
+| `private_key_decoder.py` / `x2_solver.py` | HMAC/XOR/ChatGPT hex string (`x2.md`) | No funded key |
+| `life2.py` | Diffs known puzzle addresses | Analysis only |
+| Logs claiming solutions 1–160 | Generated sequence | **Wrong even for #66**; sample #117–#160 addrs never funded |
+
+Also: “RowHammer” notes are just bit-flip metaphors; research markdown is narrative fluff (LOVE=GOD, directional patterns, etc.).
+
 ## Bottom line
 
-Nothing in this share is a recovery lead. It is failed pattern-extrapolation, dictionary HMAC toys, seed-permutation address lists, and one misleading rich-address “match” without a key.
+Nothing in this share is a recovery lead. It is failed pattern-extrapolation, dictionary HMAC toys, seed-permutation address lists, decoder theatre, and one misleading rich-address “match” without a key.
 
 Do not spend further cycles here unless new, clearly different material appears (real `wallet.dat`, valid WIF/seed that derives to a funded address you control evidence for, etc.).
