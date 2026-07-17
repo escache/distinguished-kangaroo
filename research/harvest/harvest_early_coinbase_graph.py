@@ -5,12 +5,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 
-from harvest_early_coinbase_sigs import (
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from research.harvest.harvest_early_coinbase_sigs import (
     BASE,
     BLOCK1_R,
     SigRecord,
