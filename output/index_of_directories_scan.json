@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-07-16T16:29:03.608138+00:00",
+  "verdict": "no_recoverable_opportunity",
+  "summary": "Open Index-of listings advertising wallet.dat found in this pass are honeypots or SEO spam. No spendable published keys recovered.",
+  "live_index_of_hits": [
+    {
+      "listing_url": "https://www.rpg-club.org/rpg-club.net_2018.sql?C=M;O=A",
+      "wallet_dat_url": "https://www.rpg-club.org/rpg-club.net_2018.sqlCM3BO3DA/wallet.dat",
+      "wallet_zip_url": "https://www.rpg-club.org/rpg-club.net_2018.sqlCM3BO3DA/wallet.zip",
+      "advertised_wallet_dat_bytes": 22183271,
+      "advertised_wallet_zip_bytes": 9453910,
+      "observed": {
+        "wallet_dat_head_hex": "7b0d0a2020202022616464725f686973",
+        "wallet_dat_head_ascii": "{\\r\\n    \"addr_his",
+        "wallet_dat_is_berkeley_db": false,
+        "wallet_zip_content_type": "image/jpeg",
+        "wallet_zip_content_length": 100413
+      },
+      "verdict": "FAKE_HONEYPOT",
+      "notes": [
+        "Range-GET of wallet.dat begins with JSON, not BDB magic",
+        "wallet.zip served as image/jpeg (~100KB) \u2014 not a zip",
+        "Listing pairs huge SQL dump + wallet.dat \u2014 classic bait",
+        "Site later returned HTTP 522 (unstable / Cloudflare)"
+      ]
+    }
+  ],
+  "seo_spam_pages": [
+    {
+      "url": "https://tis.edu.tj/dp8kh/parent-directory-wallet.html",
+      "ok": false,
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "url": "http://dujeschi.com/ndxca/index-of-wallet-dat.html",
+      "ok": false,
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "url": "https://adventureswitheve.co.uk/g3rexa/wallet-dat-88kb.html",
+      "ok": false,
+      "error": "<urlopen error [Errno 104] Connection reset by peer>"
+    },
+    {
+      "url": "http://printhere.us/wp-content/uploads/2021/01/0p9nsqpif/intitle-index-of-bitcoin.html",
+      "ok": false,
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "url": "https://hnhkd.jeepleasing.de/pages/parent-directory-wallet.html",
+      "ok": false,
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "url": "https://www.siue.edu/its/email/BACKUP/",
+      "title": "Index of /its/email/BACKUP",
+      "is_index": true,
+      "wallet_links": [],
+      "addrs": [],
+      "wifs": [],
+      "ok": true,
+      "spam_score": 0,
+      "content_type": "text/html;charset=ISO-8859-1"
+    },
+    {
+      "url": "https://bayes.wustl.edu/backup/",
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "real_apache_listings_with_valid_wallet_dat": 0,
+  "recoverable_open_btc": 0,
+  "methodology": [
+    "Web search dorks for intitle:Index of wallet.dat",
+    "Probed rpg-club.org Apache-style listing",
+    "Verified file magic via HTTP Range GET / Content-Type",
+    "Checked Brave SERP pages claiming Parent Directory / wallet.dat",
+    "Did not run masscan or password-crack third-party wallets"
+  ],
+  "unrelated_real_listings": [
+    {
+      "url": "https://www.siue.edu/its/email/BACKUP/",
+      "is_index": true,
+      "contains_wallet": false,
+      "contents": [
+        "email.shtml.20160322.081721.root"
+      ]
+    }
+  ]
+}
