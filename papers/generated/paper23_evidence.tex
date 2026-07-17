@@ -1,0 +1,468 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# AgentFlow: Governance-First Agentic Framework
+
+AgentFlow is a **governance-first agentic framework** for production autonomous
+systems. Models and planners are pluggable; **policy, gates, and audit are not**.
+
+Where LangGraph/CrewAI optimize for multi-agent LLM orchestration, AgentFlow
+optimizes for **verifiable autonomous execution** — every action passes through
+declarative policy, runtime gates, and a tamper-evident ledger.
+
+## The problem
+
+Teams deploying AI agents in production face the same gap:
+
+1. **No enforceable policy** — "don't run `rm -rf`" is a prompt, not a control.
+2. **No proof of what ran** — logs are mutable; compliance needs evidence.
+3. **Verification is cosmetic** — tests pass on stubs; gates aren't enforced uniformly.
+
+AgentFlow treats these as **framework primitives**, not product afterthoughts.
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Authoring: .af programs · runbooks · architecture specs      │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Compile: Spec + ProcessRegistry + guard + policy metadata  │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Plan: FlowPlanner · DagPlanner · LLMPlanner · PolicyAware   │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Execute: Harness (policy pre-check → action → gate → retry) │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Record: RunStore hash chain · policy decisions · dashboard  │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Export: compliance reports · signed evidence bundles        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Core primitives
+
+| Primitive | Role |
+| --- | --- |
+| **Policy** | Declarative allow/deny before execution (shell patterns, step types, required gates) |
+| **Gate** | Postcondition predicates enforced after every action (AND semantics) |
+| **Harness** | Unified runtime: policy → process → gate → retry → trace |
+| **Ledger** | SQLite hash chain; tamper detection via `verify_chain()` |
+| **`.af` language** | Human/agent-authored verified action graphs |
+| **Evidence bundle** | Zip export: run + integrity + policy + optional HMAC signature |
+
+## Differentiation vs "leading" agent frameworks
+
+| Capability | LangGraph / CrewAI | AgentFlow |
+| --- | --- | --- |
+| Multi-agent chat | Core focus | Not the wedge |
+| LLM integrations | Built-in | Pluggable callbacks |
+| **Runtime policy enforcement** | External / DIY | **Built-in** |
+| **Tamper-evident audit trail** | Via third parties | **Built-in** |
+| **Syntactic verification gates** | DIY | **First-class in `.af`** |
+| Dependency-free / offline CI | Rare | **Default** |
+| Ops runbooks with real shell/HTTP | DIY | **Built-in step types** |
+
+## Quick start (governed deploy)
+
+```bash
+pip install -e ".[dev]"
+
+# Run a 6-stage .af deploy pipeline (policy + gates + persistence)
+python3 -m agentflow harness examples/deploy.af
+
+# Compile-time gate validation
+python3 -m agentflow typecheck examples/deploy.af
+
+# Full governance walkthrough (deploy, fail, verify, anchor, evidence)
+bash examples/governance_demo.sh
+
+# Query the audit ledger
+python3 -m agentflow runs --limit 5
+
+# Resume a run paused for human approval
+python3 -m agentflow resume <run_id> --by oncall
+
+# Anchor chain head externally (file or HTTP POST)
+python3 -m agentflow anchor <run_id> /tmp/anchor.json
+
+# Export signed evidence (set AGENTFLOW_SIGNING_KEY for HMAC)
+python3 -m agentflow runs --id <run_id> --export reports/evidence.zip --bundle
+
+# Live governance console (enable auth in agentflow.toml for production)
+python3 -m agentflow dashboard --serve
+```
+
+## Configuration
+
+```toml
+[policy]
+path = "examples/policies/default.toml"
+
+[auth]
+require = false
+api_keys = ["change-me-in-production"]
+
+[setup]
+persist_harness = true   # .af / harness runs → audit store
+```
+
+Set `AGENTFLOW_API_KEYS=key1,key2` for dashboard admin routes.
+
+## Language + runbooks
+
+- **`.af`** — source language for verified action graphs ([`docs/LANGUAGE.md`](LANGUAGE.md))
+- **Runbook JSON** — ops recipes with shell/http/check/webhook steps
+- **TOML spec** — compiled IR (includes `impl` + `gates`)
+
+Both compile to the same harness runtime.
+
+## Roadmap (framework)
+
+1. ~~**Human-in-the-loop approval gates**~~ — pause run, record signer, `agentflow resume` (v1.1)
+2. ~~**External ledger anchor**~~ — `agentflow anchor` to file or HTTP endpoint (v1.1)
+3. ~~**Policy in `.af`**~~ — `policy:` on components
+4. ~~**Agent emission**~~ — `agentflow emit` with typecheck repair loop (v1.1)
+5. **MCP / tool adapter** — `PolicyWrappedTool` (initial); full MCP server next
+6. **Distributed workers** — harness activities on Temporal-style backends
+7. **Conditional gates** — branching workflows in `.af`
+
+## Reference: autonomous dev agent patterns
+
+[`examples/autonomous_dev_agent.py`](../examples/autonomous_dev_agent.py) demonstrates
+the same orchestration ideas applied to a TypeScript codebase:
+
+- `AgentComponent` lifecycle hooks
+- Batch fix → single compiler gate → revert on regression
+- Git branch safety net
+- `CycleEngine` with structured JSON reports
+- Pluggable external implementer via `DEV_AGENT_SPAWN_CMD` (no vendor lock-in)
+- **`--persist`** / `AGENTFLOW_PERSIST_DEV_AGENT` writes each cycle to the RunStore
+
+## Positioning
+
+> AgentFlow is the control plane for autonomous agents: every action is
+> policy-checked, gate-verified, hash-chained, and exportable as compliance
+> evidence. Use any model; trust the runtime.
+
+See also: [`README.md`](../README.md) · [`docs/TECHNICAL_GUIDE.md`](TECHNICAL_GUIDE.md) · [`docs/CLI.md`](CLI.md)
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+# AgentFlow Execution Architecture
+
+Formal execution model: every node, edge, policy, verifier, recovery action, and
+audit event is a **structured object with explicit semantics**. The framework
+compiles declarative specifications into an executable graph.
+
+For the v1 graph DSL, see [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md).
+
+---
+
+## Vision
+
+```
+Human Specification
+        │
+        ▼
+AgentFlow Execution Spec (.graph.yaml)
+        │
+        ▼
+Semantic Validator
+        │
+        ▼
+Dependency Graph Builder
+        │
+        ▼
+Policy Engine
+        │
+        ▼
+Verification Relay Generator
+        │
+        ▼
+Execution Planner
+        │
+        ▼
+Runtime Executor (Harness)
+        │
+        ▼
+Event Stream + Lifecycle State Machine
+        │
+        ▼
+Audit Ledger (hash chain)
+        │
+        ▼
+Cryptographic Verification
+```
+
+AgentFlow is an **execution operating system**: primary input is specification,
+primary output is verifiable execution trace.
+
+---
+
+## System layers
+
+```
+SYSTEM
+│
+├── GOVERNANCE LAYER
+│      ├── Mission Definition
+│      ├── Global Context
+│      └── Execution Plan
+│
+├── KNOWLEDGE GRAPH
+│      ├── NodeSpec (complete executable objects)
+│      ├── GraphEdge (typed semantic edges)
+│      ├── PolicySpec (first-class policies)
+│      ├── CheckObject (executable checks)
+│      └── BalanceObject (consensus)
+│
+├── COMPILATION
+│      ├── Verification pipeline expansion
+│      ├── Recovery wiring
+│      └── Harness Spec + Registry
+│
+└── RUNTIME
+       ├── GraphExecutor
+       ├── Node lifecycle tracker
+       ├── Event stream
+       └── Audit ledger
+```
+
+Everything below inherits **governance**.
+
+---
+
+## Complete node object
+
+A node is not a label — it is an executable object (`NodeSpec`):
+
+| Field group | Fields |
+| --- | --- |
+| **Identity** | `id`, `name`, `description`, `category`, `phase`, `owner`, `version` |
+| **I/O** | `inputs`, `outputs`, `requires`, `required_state`, `expected_state` |
+| **Policy** | `requires_policies`, `security_policies`, `check_refs`, `balance_ref` |
+| **Execution** | `executes`, `verifies`, `timeout_seconds`, `resource_requirements` |
+| **Recovery** | `recovery.retry`, `recovery.rollback`, `recovery.escalation` |
+| **Proof** | `success_criteria`, `failure_criteria`, `evidence_produced` |
+| **Audit** | `audit.*` (hash, signature, ledger, compliance) |
+| **Navigation** | `next_nodes`, `state_transitions`, `metrics` |
+
+---
+
+## Node lifecycle
+
+Every node moves through explicit states (`NodeLifecycleState`):
+
+**Happy path:** `CREATED → REGISTERED → VALIDATED → AUTHORIZED → ALLOCATED → READY → EXECUTING → CHECKPOINT → VERIFYING → CONSENSUS → COMPLETED → SEALED → ARCHIVED`
+
+**Failure path:** `FAILED → RECOVERY → ROLLBACK → RETRY → REVERIFY → CONTINUE`
+
+The `NodeLifecycleTracker` records transitions; each emits an audit event.
+
+---
+
+## Verification pipeline (directed graph)
+
+Every node automatically receives:
+
+```
+precondition → dependency → structural → semantic → security
+    → execute → output → execution_verify → runtime
+    → consensus → audit → state_update → seal
+```
+
+Layers expand into harness stages: `{NODE}__relay_{stage}` and `{NODE}__execute`.
+
+### Verification layers (taxonomy)
+
+| Layer | Sub-checks |
+| --- | --- |
+| Structural | schema, required_fields, dependencies, cycles |
+| Semantic | meaning, policies, intent, preconditions |
+| Runtime | resources, memory, cpu, gpu, network |
+| Security | signature, hash, authentication, authorization, integrity |
+| Execution | output, side_effects, state_changes, timing |
+| Consensus | verifier quorum, majority decision |
+| Audit | ledger, event, timestamp, signature, seal |
+
+---
+
+## Checks and balances
+
+### CheckObject (executable check)
+
+```yaml
+checks:
+  BufferCheck:
+    purpose: Validate buffer integrity
+    inputs: [BUFFER_VERIFY_SEQUENCE]
+    validation: ["exit == 0"]
+    evidence: [buffer_hash]
+    recovery_path: BUFFER_VERIFY_SEQUENCE
+```
+
+### BalanceObject (consensus)
+
+```yaml
+balances:
+  ProcessConsensus:
+    requires: "2 of 3 verifiers"
+    conditions: ["Memory Stable", "Gateway Alive"]
+    confidence_threshold: 0.9
+```
+
+---
+
+## Typed edges
+
+```yaml
+edges:
+  - from: BUFFER_VERIFY_SEQUENCE
+    to: PROCESS_WAIT_BUFFER_ECHO
+    relation: provides_buffer
+    data_contract: [BUFFER_READY]
+    trust_level: high
+    postconditions: ["exists BUFFER_READY"]
+    recovery_strategy: rollback
+    verification_required: true
+```
+
+---
+
+## Recovery subsystem
+
+```yaml
+recovery:
+  retry: { strategy: exponential, max_attempts: 3, backoff_factor: 2 }
+  rollback: { target: BUFFER_VERIFY_SEQUENCE, mode: snapshot }
+  alternative_path: { backup_agent: standby }
+  escalation: { human_approval: oncall }
+```
+
+Strategies: `immediate`, `delayed`, `exponential`, `adaptive`.
+
+Rollback modes: `previous_state`, `snapshot`, `transaction`, `compensation`.
+
+---
+
+## Audit subsystem
+
+```yaml
+audit:
+  hash: true
+  timestamp: true
+  signature: true
+  event_stream: true
+  verification_evidence: true
+  consensus_evidence: true
+  immutable_ledger: true
+```
+
+Produces: event stream, state history, input/output hashes, policy decisions,
+verification evidence, compliance report, ledger entries.
+
+---
+
+## Policy taxonomy
+
+Categories (`POLICY_CATEGORIES`): `security`, `privacy`, `resource`, `cost`,
+`trust`, `compliance`, `geographic`, `network`, `execution`, `memory`,
+`ai_usage`, `human_approval`, `cryptographic`, `audit`.
+
+Policies are **first-class objects** — nodes reference by name, never embed rules.
+
+---
+
+## Event stream
+
+Nothing runs silently. Events include:
+
+`created`, `registered`, `validated`, `authorized`, `started`, `checkpoint`,
+`verification_passed`, `consensus_achieved`, `completed`, `sealed`, `archived`,
+`failed`, `retry_scheduled`, `rollback`, `recovery_started`, `recovered`,
+`governance_applied`, `check_executed`, `audit_recorded`, `recovery_invoked`
+
+---
+
+## Example: full system spec
+
+[`life/spec/init_process_system.graph.yaml`](../life/spec/init_process_system.graph.yaml)
+
+```bash
+python3 -m agentflow graph validate life/spec/init_process_system.graph.yaml
+python3 -m agentflow graph run life/spec/init_process_system.graph.yaml -v
+```
+
+---
+
+## Python API
+
+```python
+from agentflow.graph_parser import parse_system_file
+from agentflow.graph_compile import compile_system, GraphExecutor
+
+system = parse_system_file("life/spec/init_process_system.graph.yaml")
+bundle = compile_system(system)
+result = GraphExecutor(bundle).run()
+print(result["lifecycle"])  # per-node lifecycle states
+print(result["events"])     # full audit event stream
+```
+
+---
+
+## Module map (packages)
+
+```
+agentflow/
+  graph_architecture.py   # SystemExecutionSpec, NodeSpec, GraphEdge, governance
+  graph_lifecycle.py      # NodeLifecycleState, tracker
+  graph_parser.py         # parse_system, parse_graph
+  graph_compile.py        # compile_system, GraphExecutor
+  graph_events.py         # event taxonomy
+  initialization/         # (roadmap) node implementations
+  memory/
+  process/
+  verification/
+  recovery/
+  auditing/
+```
+
+---
+
+## Implementation status
+
+| Capability | Status |
+| --- | --- |
+| Governance layer schema | ✅ |
+| Complete NodeSpec / GraphEdge | ✅ |
+| CheckObject / BalanceObject | ✅ |
+| Verification pipeline expansion | ✅ |
+| Node lifecycle tracker | ✅ |
+| Event stream | ✅ |
+| Recovery schema | ✅ (execution wiring partial) |
+| Policy categories | ✅ schema |
+| Category packages | ⬜ roadmap |
+| Parallelization planner | ⬜ roadmap |
+| map → system import | ⬜ roadmap |
+
+---
+
+## See also
+
+- [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md) — v1 graph DSL
+- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) — runtime architecture
+- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) — life maps
+\end{lstlisting}
