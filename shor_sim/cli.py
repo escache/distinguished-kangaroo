@@ -45,6 +45,45 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--seed", type=int, default=None)
     run.add_argument("--json", action="store_true", help="emit JSON history")
+    run.add_argument(
+        "--jsonl",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="append per-generation structured JSONL records to PATH",
+    )
+    run.add_argument(
+        "--plot",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="save trajectory plot PNG to PATH (requires matplotlib)",
+    )
+    run.add_argument(
+        "--initial-trials",
+        type=int,
+        default=30,
+        help="starting trial count (default: 30)",
+    )
+    run.add_argument(
+        "--success-margin",
+        type=float,
+        default=0.98,
+        help="fraction of p_target below which trials increase",
+    )
+    run.add_argument(
+        "--runtime-threshold",
+        type=float,
+        default=0.05,
+        dest="high_runtime_threshold",
+        help="mean per-trial seconds above which trials may decrease",
+    )
+    run.add_argument(
+        "--relax-factor",
+        type=float,
+        default=0.9,
+        help="multiplicative shrink when safely reducing trials",
+    )
 
     quantum = sub.add_parser(
         "quantum", help="print quantum resource estimates for a bit length"
@@ -100,6 +139,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res.success else 1
 
     if args.command == "run":
+        from .reporting import append_jsonl, plot_trajectories, print_trajectory_table
+
+        jsonl_buffer: list = []
+
+        def _on_generation(record) -> None:
+            if args.jsonl:
+                jsonl_buffer.append(record)
+
         history, params = self_improving_shor(
             initial_bit_length=args.initial_bits,
             p_target=args.p_target,
@@ -112,7 +159,20 @@ def main(argv: list[str] | None = None) -> int:
             order_method=args.order_method,
             seed=args.seed,
             verbose=not args.json,
+            initial_trials=args.initial_trials,
+            success_margin=args.success_margin,
+            high_runtime_threshold=args.high_runtime_threshold,
+            relax_factor=args.relax_factor,
+            on_generation=_on_generation if args.jsonl else None,
         )
+        if args.jsonl and jsonl_buffer:
+            out = append_jsonl(args.jsonl, jsonl_buffer)
+            if not args.json:
+                print(f"JSONL log written to: {out}")
+        if args.plot:
+            plot_path = plot_trajectories(history, args.plot, p_target=args.p_target)
+            if plot_path is not None and not args.json:
+                print(f"Trajectory plot saved to: {plot_path}")
         if args.json:
             payload = [
                 {
@@ -120,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
                     "bit_length": r.bit_length,
                     "primary_n": r.primary_n,
                     "trials": r.trials,
+                    "wall_time_s": r.wall_time_s,
+                    "order_method": r.order_method,
                     "analysis": asdict(r.analysis),
                     "improvement": asdict(r.improvement),
                     "quantum": asdict(r.quantum),
@@ -128,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
             ]
             print(json.dumps(payload, indent=2))
         else:
+            print_trajectory_table(history)
             print(f"\nFinal trial count: {params.trials}")
         return 0
 

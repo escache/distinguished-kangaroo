@@ -213,11 +213,16 @@ Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X
 
 ## shor-sim
 
-Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent period finding, quantum resource estimates, and optional Rust acceleration (`rust/shor_fast/`).
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent/kangaroo period finding, quantum resource estimates, optional Rust acceleration (`rust/shor_fast/`), JSONL logging, and trajectory plots.
 
 ```bash
 python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 14 --max-gens 5 --seed 0 \
+  --order-method brent --parallel \
+  --jsonl output/shor_simulation_log.jsonl \
+  --plot output/shor_simulation_trajectories.png
 python3 -m shor_sim.cli quantum 2048
+python3 -m shor_sim.cli bench --bits 24 --samples 5
 python3 benchmarks/benchmark.py
 ```
 
