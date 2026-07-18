@@ -14,11 +14,10 @@ import os
 import random
 import re
 import subprocess
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 try:
     from openai import OpenAI
@@ -26,7 +25,7 @@ except ImportError:
     print("Missing dependency: openai")
     print()
     print("Install with:")
-    print("  python3 -m pip install openai")
+    print("  python3 -m pip install -r clawbot-requirements.txt")
     print("  python3 clawbot8.py")
     raise SystemExit(1) from None
 
@@ -34,6 +33,7 @@ except ImportError:
 
 SITE_URL = "https://github.com/accessor-io/access0r"
 SITE_NAME = "Clawbot8"
+DEFAULT_SESSION_FILE = Path.home() / ".clawbot8_session.json"
 
 MAX_OUTPUT_TOKENS = 24_000
 TEMPERATURE = 0.7
@@ -44,6 +44,7 @@ MAX_AGENT_STEPS = 100
 COMMAND_TIMEOUT = 360
 MAX_FILE_BYTES = 512_000
 MAX_TOOL_OUTPUT_CHARS = 32_000
+MAX_LIST_DIR_ENTRIES = 500
 
 FREE_MODELS = {
     "1": {"id": "openrouter/free", "name": "OpenRouter Free Router"},
@@ -55,20 +56,30 @@ FREE_MODELS = {
 
 FIX_MODEL = "google/gemma-4-31b-it:free"
 
+DANGEROUS_COMMAND_PATTERNS = [
+    re.compile(r"\brm\s+(-[^\s]*\s+)*-[^\s]*r", re.IGNORECASE),
+    re.compile(r"\brm\s+-[^\s]*f", re.IGNORECASE),
+    re.compile(r":\(\)\s*\{\s*:\|\:&\s*\}\s*;", re.IGNORECASE),
+    re.compile(r"\bmkfs\.", re.IGNORECASE),
+    re.compile(r"\bdd\s+if=/dev/", re.IGNORECASE),
+    re.compile(r">\s*/dev/sd[a-z]", re.IGNORECASE),
+    re.compile(r"\bchmod\s+-R\s+777\s+/", re.IGNORECASE),
+]
+
 SYSTEM_PROMPTS = {
     "default": (
         "You are Clawbot8, a precise, professional, and highly capable AI assistant. "
-        "You have access to tools: run_shell (execute shell commands) and read_file (read file contents). "
-        "Use tools when you need to inspect the environment, read files, or run commands. "
+        "Tools: run_shell, read_file, write_file, list_dir. "
+        "Use tools to inspect the environment, read/write files, or run commands. "
         "Do not pretend to run commands in plain text — call the tools instead."
     ),
     "security": (
         "You are Clawbot8 in Security Mode. Focus on vulnerability analysis. "
-        "Use run_shell and read_file tools to inspect the system when needed."
+        "Use run_shell, read_file, write_file, and list_dir when inspecting the system."
     ),
     "coding": (
         "You are Clawbot8 in Coding Mode. Provide clean, efficient code. "
-        "Use run_shell and read_file tools to explore the codebase when needed."
+        "Use tools to explore and modify the codebase when needed."
     ),
 }
 
@@ -81,10 +92,7 @@ TOOL_DEFINITIONS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "command": {
-                        "type": "string",
-                        "description": "Shell command to execute.",
-                    }
+                    "command": {"type": "string", "description": "Shell command to execute."},
                 },
                 "required": ["command"],
             },
@@ -94,24 +102,56 @@ TOOL_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "read_file",
-            "description": "Read the contents of a file.",
+            "description": "Read file contents, optionally a line range.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "path": {
-                        "type": "string",
-                        "description": "Absolute or ~-expanded file path.",
-                    }
+                    "path": {"type": "string", "description": "Absolute or ~-expanded file path."},
+                    "offset": {"type": "integer", "description": "1-based start line (optional)."},
+                    "limit": {"type": "integer", "description": "Max lines to read (optional)."},
                 },
                 "required": ["path"],
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "write_file",
+            "description": "Write text to a file (creates parent dirs). Use append=true to append.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Target file path."},
+                    "content": {"type": "string", "description": "Text to write."},
+                    "append": {"type": "boolean", "description": "Append instead of overwrite."},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_dir",
+            "description": "List files and directories at a path.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Directory path (default: current working directory).",
+                    },
+                },
+            },
+        },
+    },
 ]
 
-TEXT_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+TEXT_TOOL_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "run_shell",
+        "command",
         re.compile(
             r"<tool_call>\s*shell\s*<arg_key>command</arg_key>\s*<arg_value>(.*?)</arg_value>\s*</tool_call>",
             re.IGNORECASE | re.DOTALL,
@@ -119,6 +159,7 @@ TEXT_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "run_shell",
+        "command",
         re.compile(
             r"<tool_call>\s*run_shell\s*<arg_key>command</arg_key>\s*<arg_value>(.*?)</arg_value>\s*</tool_call>",
             re.IGNORECASE | re.DOTALL,
@@ -126,6 +167,7 @@ TEXT_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "read_file",
+        "path",
         re.compile(
             r"<tool_call>\s*read_file\s*<arg_key>path</arg_key>\s*<arg_value>(.*?)</arg_value>\s*</tool_call>",
             re.IGNORECASE | re.DOTALL,
@@ -133,6 +175,7 @@ TEXT_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "run_shell",
+        "command",
         re.compile(
             r"<invoke\s+name=[\"']run_shell[\"']>\s*<parameter\s+name=[\"']command[\"']>(.*?)</parameter>\s*</invoke>",
             re.IGNORECASE | re.DOTALL,
@@ -140,6 +183,7 @@ TEXT_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "read_file",
+        "path",
         re.compile(
             r"<invoke\s+name=[\"']read_file[\"']>\s*<parameter\s+name=[\"']path[\"']>(.*?)</parameter>\s*</invoke>",
             re.IGNORECASE | re.DOTALL,
@@ -152,12 +196,44 @@ RUN_PREFIX_PATTERN = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+SHELL_CODE_BLOCK_PATTERN = re.compile(
+    r"```(?:bash|sh|shell|zsh|console)?\s*\n(.*?)```",
+    re.IGNORECASE | re.DOTALL,
+)
+
+JSON_TOOL_NAME_PATTERN = re.compile(
+    r'"name"\s*:\s*"(run_shell|read_file|write_file|list_dir)"',
+    re.IGNORECASE,
+)
+
+
+def iter_json_objects(text: str):
+    index = 0
+    while index < len(text):
+        start = text.find("{", index)
+        if start < 0:
+            break
+        depth = 0
+        for pos in range(start, len(text)):
+            char = text[pos]
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    yield text[start : pos + 1]
+                    index = pos + 1
+                    break
+        else:
+            break
+
 FILE_READ_PATTERNS = [
     re.compile(r"read (?:the )?file\s+([^\s]+)", re.IGNORECASE),
-    re.compile(r"read\s+([^\s]+)", re.IGNORECASE),
-    re.compile(r"cat\s+([^\s]+)", re.IGNORECASE),
     re.compile(r"show (?:me )?(?:the )?file\s+([^\s]+)", re.IGNORECASE),
+    re.compile(r"cat\s+([^\s]+)", re.IGNORECASE),
     re.compile(r"open\s+([^\s]+)", re.IGNORECASE),
+    re.compile(r"read\s+([~./][^\s]+)", re.IGNORECASE),
+    re.compile(r"read\s+(\S+\.\S+)", re.IGNORECASE),
 ]
 
 
@@ -169,6 +245,9 @@ class SessionState:
     auto_confirm_tools: bool = True
     temperature: float = TEMPERATURE
     max_output_tokens: int = MAX_OUTPUT_TOKENS
+    cwd: Path = field(default_factory=Path.cwd)
+    total_tokens: int = 0
+    session_file: Path = field(default_factory=lambda: DEFAULT_SESSION_FILE)
 
 
 @dataclass
@@ -209,6 +288,9 @@ Available Commands:
   /prompt X        - Change system prompt (default, security, coding)
   /clear           - Clear conversation history
   /info            - Show current settings
+  /cd [path]       - Show or change working directory for shell commands
+  /save [file]     - Save conversation to JSON (default: ~/.clawbot8_session.json)
+  /load [file]     - Load conversation from JSON
   /agent on|off    - Toggle agent loop (auto-continue after tool use)
   /autoconfirm on|off - Auto-confirm tool execution without prompting
   /exec <cmd>      - Execute a system command (just print output)
@@ -234,8 +316,12 @@ def trim_context(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return messages
 
 
-def expand_path(path: str) -> str:
-    return str(Path(path).expanduser().resolve())
+def expand_path(path: str, cwd: Path | None = None) -> Path:
+    raw = Path(path).expanduser()
+    if raw.is_absolute():
+        return raw.resolve()
+    base = cwd or Path.cwd()
+    return (base / raw).resolve()
 
 
 def truncate_output(text: str, limit: int = MAX_TOOL_OUTPUT_CHARS) -> str:
@@ -245,7 +331,15 @@ def truncate_output(text: str, limit: int = MAX_TOOL_OUTPUT_CHARS) -> str:
     return f"{text[:limit]}\n\n[truncated {omitted:,} characters]"
 
 
-def run_system_command(command: str, timeout: int = COMMAND_TIMEOUT) -> tuple[str, str, bool]:
+def is_dangerous_command(command: str) -> bool:
+    return any(pattern.search(command) for pattern in DANGEROUS_COMMAND_PATTERNS)
+
+
+def run_system_command(
+    command: str,
+    state: SessionState,
+    timeout: int = COMMAND_TIMEOUT,
+) -> tuple[str, str, bool]:
     try:
         result = subprocess.run(
             command,
@@ -253,6 +347,7 @@ def run_system_command(command: str, timeout: int = COMMAND_TIMEOUT) -> tuple[st
             capture_output=True,
             text=True,
             timeout=timeout,
+            cwd=state.cwd,
         )
         return result.stdout, result.stderr, True
     except subprocess.TimeoutExpired:
@@ -261,37 +356,82 @@ def run_system_command(command: str, timeout: int = COMMAND_TIMEOUT) -> tuple[st
         return "", str(exc), False
 
 
-def format_command_output(stdout: str, stderr: str) -> str:
+def format_command_output(stdout: str, stderr: str, exit_note: str = "") -> str:
     output = stdout
     if stderr:
         output += "\n[stderr]\n" + stderr
+    if exit_note:
+        output += f"\n{exit_note}"
     if not output.strip():
         return "(no output)"
     return truncate_output(output)
 
 
-def read_file_content(path: str) -> str:
-    file_path = Path(expand_path(path))
+def read_file_content(path: str, state: SessionState, offset: int = 0, limit: int = 0) -> str:
+    file_path = expand_path(path, state.cwd)
     if not file_path.is_file():
         return f"Error: not a file: {path}"
     try:
         size = file_path.stat().st_size
-        if size > MAX_FILE_BYTES:
+        if size > MAX_FILE_BYTES and offset <= 0 and limit <= 0:
             return (
                 f"Error: file too large ({size:,} bytes; limit {MAX_FILE_BYTES:,}). "
-                "Use run_shell with head/tail/sed for partial reads."
+                "Pass offset/limit or use run_shell with head/tail."
             )
-        content = file_path.read_text(encoding="utf-8", errors="replace")
-        return truncate_output(content)
+        lines = file_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        if offset > 0 or limit > 0:
+            start = max(offset - 1, 0)
+            end = start + limit if limit > 0 else len(lines)
+            selected = lines[start:end]
+            header = f"[lines {start + 1}-{min(end, len(lines))} of {len(lines)}]\n"
+            return truncate_output(header + "\n".join(selected))
+        return truncate_output("\n".join(lines))
     except OSError as exc:
         return f"Error reading file: {exc}"
 
 
-def confirm_action(prompt: str, state: SessionState) -> bool:
-    if state.auto_confirm_tools:
+def write_file_content(path: str, content: str, state: SessionState, append: bool = False) -> str:
+    file_path = expand_path(path, state.cwd)
+    try:
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        mode = "a" if append else "w"
+        with file_path.open(mode, encoding="utf-8") as handle:
+            handle.write(content)
+        action = "appended to" if append else "wrote"
+        return f"OK: {action} {file_path} ({len(content):,} bytes)"
+    except OSError as exc:
+        return f"Error writing file: {exc}"
+
+
+def list_directory(path: str, state: SessionState) -> str:
+    dir_path = expand_path(path or ".", state.cwd)
+    if not dir_path.is_dir():
+        return f"Error: not a directory: {path or '.'}"
+    try:
+        entries = sorted(dir_path.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
+        lines: list[str] = []
+        for entry in entries[:MAX_LIST_DIR_ENTRIES]:
+            suffix = "/" if entry.is_dir() else ""
+            lines.append(f"{entry.name}{suffix}")
+        if len(entries) > MAX_LIST_DIR_ENTRIES:
+            lines.append(f"... ({len(entries) - MAX_LIST_DIR_ENTRIES} more entries)")
+        return truncate_output("\n".join(lines) or "(empty directory)")
+    except OSError as exc:
+        return f"Error listing directory: {exc}"
+
+
+def confirm_action(prompt: str, state: SessionState, *, force: bool = False) -> bool:
+    if state.auto_confirm_tools and not force:
         print(f"{prompt} [auto-confirmed]")
         return True
     return input(f"{prompt} (y/N): ").strip().lower() == "y"
+
+
+def confirm_shell(command: str, state: SessionState) -> bool:
+    if is_dangerous_command(command):
+        print(f"\n⚠️  Potentially destructive command detected:\n  {command}")
+        return confirm_action("Run anyway?", state, force=True)
+    return confirm_action(f"Execute `{command}`?", state)
 
 
 def execute_tool(name: str, arguments: dict[str, Any], state: SessionState) -> str:
@@ -299,56 +439,122 @@ def execute_tool(name: str, arguments: dict[str, Any], state: SessionState) -> s
         command = str(arguments.get("command", "")).strip()
         if not command:
             return "Error: empty command"
-        if not confirm_action(f"Execute `{command}`?", state):
+        if not confirm_shell(command, state):
             return "Tool execution cancelled by user."
-        stdout, stderr, _ = run_system_command(command)
-        return format_command_output(stdout, stderr)
+        stdout, stderr, ok = run_system_command(command, state)
+        note = "" if ok else "[command failed]"
+        return format_command_output(stdout, stderr, note)
 
     if name == "read_file":
         path = str(arguments.get("path", "")).strip()
         if not path:
             return "Error: empty path"
+        offset = int(arguments.get("offset") or 0)
+        limit = int(arguments.get("limit") or 0)
         if not confirm_action(f"Read file `{path}`?", state):
             return "Tool execution cancelled by user."
-        return read_file_content(path)
+        return read_file_content(path, state, offset=offset, limit=limit)
+
+    if name == "write_file":
+        path = str(arguments.get("path", "")).strip()
+        content = str(arguments.get("content", ""))
+        append = bool(arguments.get("append"))
+        if not path:
+            return "Error: empty path"
+        verb = "Append to" if append else "Write"
+        preview = content[:120].replace("\n", "\\n")
+        if len(content) > 120:
+            preview += "..."
+        if not confirm_action(f"{verb} `{path}` ({len(content)} bytes)? Preview: {preview}", state):
+            return "Tool execution cancelled by user."
+        return write_file_content(path, content, state, append=append)
+
+    if name == "list_dir":
+        path = str(arguments.get("path", "")).strip()
+        target = path or str(state.cwd)
+        if not confirm_action(f"List directory `{target}`?", state):
+            return "Tool execution cancelled by user."
+        return list_directory(path, state)
 
     return f"Error: unknown tool `{name}`"
+
+
+def _append_call(
+    calls: list[PendingToolCall],
+    seen: set[tuple[str, str]],
+    name: str,
+    arguments: dict[str, Any],
+) -> None:
+    key = (name, json.dumps(arguments, sort_keys=True))
+    if key in seen:
+        return
+    seen.add(key)
+    calls.append(PendingToolCall(id="", name=name, arguments=arguments))
+
+
+def parse_json_tool_call(blob: str) -> PendingToolCall | None:
+    try:
+        data = json.loads(blob)
+    except json.JSONDecodeError:
+        return None
+    name = data.get("name") or data.get("tool")
+    if not isinstance(name, str):
+        return None
+    args = data.get("arguments") or data.get("parameters") or data.get("args") or {}
+    if not isinstance(args, dict):
+        return None
+    if name == "run_shell" and "command" in args:
+        return PendingToolCall(id="", name=name, arguments={"command": str(args["command"])})
+    if name == "read_file" and "path" in args:
+        payload: dict[str, Any] = {"path": str(args["path"])}
+        if args.get("offset"):
+            payload["offset"] = int(args["offset"])
+        if args.get("limit"):
+            payload["limit"] = int(args["limit"])
+        return PendingToolCall(id="", name=name, arguments=payload)
+    if name == "write_file" and "path" in args and "content" in args:
+        payload = {"path": str(args["path"]), "content": str(args["content"])}
+        if args.get("append"):
+            payload["append"] = bool(args["append"])
+        return PendingToolCall(id="", name=name, arguments=payload)
+    if name == "list_dir":
+        payload = {}
+        if args.get("path"):
+            payload["path"] = str(args["path"])
+        return PendingToolCall(id="", name=name, arguments=payload)
+    return None
 
 
 def parse_text_tool_calls(text: str) -> list[PendingToolCall]:
     calls: list[PendingToolCall] = []
     seen: set[tuple[str, str]] = set()
 
-    for tool_name, pattern in TEXT_TOOL_PATTERNS:
-        arg_key = "path" if tool_name == "read_file" else "command"
+    for tool_name, arg_key, pattern in TEXT_TOOL_PATTERNS:
         for match in pattern.finditer(text):
             value = match.group(1).strip()
-            key = (tool_name, value)
-            if key in seen:
-                continue
-            seen.add(key)
-            calls.append(
-                PendingToolCall(
-                    id="",
-                    name=tool_name,
-                    arguments={arg_key: value},
-                )
-            )
+            _append_call(calls, seen, tool_name, {arg_key: value})
+
+    for blob in iter_json_objects(text):
+        if not JSON_TOOL_NAME_PATTERN.search(blob):
+            continue
+        parsed = parse_json_tool_call(blob)
+        if parsed:
+            _append_call(calls, seen, parsed.name, parsed.arguments)
+
+    for match in SHELL_CODE_BLOCK_PATTERN.finditer(text):
+        block = match.group(1).strip()
+        if not block or block.startswith("#"):
+            continue
+        for line in block.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                _append_call(calls, seen, "run_shell", {"command": line})
+                break
 
     if "<tool_call>" in text.lower() or "run_shell" in text.lower():
         for match in RUN_PREFIX_PATTERN.finditer(text):
             command = match.group(1).strip()
-            key = ("run_shell", command)
-            if key in seen:
-                continue
-            seen.add(key)
-            calls.append(
-                PendingToolCall(
-                    id="",
-                    name="run_shell",
-                    arguments={"command": command},
-                )
-            )
+            _append_call(calls, seen, "run_shell", {"command": command})
 
     return calls
 
@@ -394,11 +600,21 @@ def parse_fix_json(reply: str) -> str | None:
         return None
 
 
+def looks_like_path(token: str) -> bool:
+    if token.startswith(("~", ".", "/")):
+        return True
+    return "." in token and not token.endswith(".")
+
+
 def detect_file_read_request(text: str) -> str | None:
+    if text.startswith("/"):
+        return None
     for pattern in FILE_READ_PATTERNS:
         match = pattern.search(text)
         if match:
-            return expand_path(match.group(1))
+            candidate = match.group(1)
+            if looks_like_path(candidate):
+                return str(expand_path(candidate))
     return None
 
 
@@ -427,13 +643,15 @@ def stream_chat_completion(
             if tools:
                 kwargs["tools"] = tools
                 kwargs["tool_choice"] = "auto"
-            if state.use_json:
+            if state.use_json and not tools:
                 kwargs["response_format"] = {"type": "json_object"}
 
             response = client.chat.completions.create(**kwargs)
             full_response = ""
             tool_calls: list[Any] = []
             for chunk in response:
+                if chunk.usage:
+                    state.total_tokens += chunk.usage.total_tokens or 0
                 if not chunk.choices:
                     continue
                 delta = chunk.choices[0].delta
@@ -488,10 +706,7 @@ def append_assistant_message(
     messages.append(message)
 
 
-def pending_from_native_calls(
-    native_tool_calls: list[Any],
-    step: int,
-) -> list[PendingToolCall]:
+def pending_from_native_calls(native_tool_calls: list[Any], step: int) -> list[PendingToolCall]:
     pending: list[PendingToolCall] = []
     for call in native_tool_calls:
         try:
@@ -556,13 +771,7 @@ def run_agent_turn(
             print(f"\n🔧 Tool: {call.name}({json.dumps(call.arguments)})")
             result = execute_tool(call.name, call.arguments, state)
             print(f"📤 Result:\n{result}\n")
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": call.id,
-                    "content": result,
-                }
-            )
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
         messages[:] = trim_context(messages)
         if step == MAX_AGENT_STEPS - 1:
@@ -573,13 +782,69 @@ def run_agent_turn(
 
 def run_confirmed_command(command: str, state: SessionState, *, action: str) -> str | None:
     print(f"\n⚠️  You are about to {action}: {command}")
-    if not confirm_action("Confirm?", state):
+    if not confirm_shell(command, state):
         print("Cancelled.")
         return None
-    stdout, stderr, _ = run_system_command(command)
-    output = format_command_output(stdout, stderr)
+    stdout, stderr, ok = run_system_command(command, state)
+    note = "" if ok else "[command failed]"
+    output = format_command_output(stdout, stderr, note)
     print(f"\n✅ {action.capitalize()}: {command}\nOutput:\n{output}\n")
     return output
+
+
+def save_session(
+    path: Path,
+    model: str,
+    messages: list[dict[str, Any]],
+    state: SessionState,
+) -> None:
+    payload = {
+        "version": 1,
+        "model": model,
+        "messages": messages,
+        "state": {
+            "current_system": state.current_system,
+            "use_json": state.use_json,
+            "agent_mode": state.agent_mode,
+            "auto_confirm_tools": state.auto_confirm_tools,
+            "temperature": state.temperature,
+            "max_output_tokens": state.max_output_tokens,
+            "cwd": str(state.cwd),
+            "total_tokens": state.total_tokens,
+        },
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"Session saved to {path}")
+
+
+def load_session(path: Path) -> tuple[str, list[dict[str, Any]], SessionState] | None:
+    if not path.is_file():
+        print(f"No session file at {path}")
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        raw_state = payload.get("state", {})
+        state = SessionState(
+            current_system=raw_state.get("current_system", "default"),
+            use_json=bool(raw_state.get("use_json")),
+            agent_mode=bool(raw_state.get("agent_mode", True)),
+            auto_confirm_tools=bool(raw_state.get("auto_confirm_tools")),
+            temperature=float(raw_state.get("temperature", TEMPERATURE)),
+            max_output_tokens=int(raw_state.get("max_output_tokens", MAX_OUTPUT_TOKENS)),
+            cwd=Path(raw_state.get("cwd", os.getcwd())).resolve(),
+            total_tokens=int(raw_state.get("total_tokens", 0)),
+            session_file=path,
+        )
+        messages = payload.get("messages", [])
+        model = payload.get("model", FREE_MODELS["1"]["id"])
+        if not messages:
+            messages = [{"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}]
+        print(f"Loaded session from {path} ({len(messages)} messages)")
+        return model, messages, state
+    except (json.JSONDecodeError, OSError, ValueError) as exc:
+        print(f"Failed to load session: {exc}")
+        return None
 
 
 def handle_file_read(
@@ -594,7 +859,7 @@ def handle_file_read(
         print("Cancelled.")
         return model
 
-    output = read_file_content(file_path)
+    output = read_file_content(file_path, state)
     print(f"\n✅ Content of {file_path}:\n{output}\n")
 
     analysis_prompt = (
@@ -604,28 +869,183 @@ def handle_file_read(
     )
     messages.append({"role": "user", "content": analysis_prompt})
     messages[:] = trim_context(messages)
-    _, model = run_agent_turn(
-        client,
-        model,
-        messages,
-        state,
-        label=f"{SITE_NAME} (analysis)",
-    )
+    _, model = run_agent_turn(client, model, messages, state, label=f"{SITE_NAME} (analysis)")
     return model
 
 
 def parse_cli() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Clawbot8 interactive AI harness")
-    parser.add_argument(
-        "--model",
-        choices=sorted(FREE_MODELS),
-        help="Default model choice (1-5) without interactive prompt",
-    )
+    parser.add_argument("--model", choices=sorted(FREE_MODELS), help="Model choice (1-5)")
     parser.add_argument("--autoconfirm", action="store_true", help="Auto-confirm tool execution")
     parser.add_argument("--no-agent", action="store_true", help="Disable agent loop on startup")
     parser.add_argument("--prompt", choices=tuple(SYSTEM_PROMPTS), default="default")
     parser.add_argument("--json", action="store_true", help="Request JSON responses from the model")
+    parser.add_argument("--load", metavar="FILE", help="Load session JSON on startup")
     return parser.parse_args()
+
+
+@dataclass
+class ChatContext:
+    client: OpenAI
+    model: str
+    messages: list[dict[str, Any]]
+    state: SessionState
+
+
+def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
+    """Handle a slash command. Returns (should_continue_loop, updated_model)."""
+    cmd = user_input.split()
+    name = cmd[0].lower()
+    model = ctx.model
+    state = ctx.state
+    messages = ctx.messages
+
+    if name in {"/quit", "/exit"}:
+        print("Goodbye.")
+        return False, model
+
+    handlers: dict[str, Callable[[], None]] = {
+        "/help": print_help,
+    }
+
+    def do_model() -> None:
+        nonlocal model
+        model = select_model()
+        print(f"Model changed to: {model}")
+
+    def do_clear() -> None:
+        messages[:] = [{"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}]
+        print("Conversation cleared.")
+
+    def do_info() -> None:
+        print(
+            f"Model: {model} | CWD: {state.cwd} | Temp: {state.temperature} | "
+            f"Max Tokens: {state.max_output_tokens} | JSON: {state.use_json} | "
+            f"Agent: {state.agent_mode} | Auto-confirm: {state.auto_confirm_tools} | "
+            f"Prompt: {state.current_system} | Tokens used: {state.total_tokens}"
+        )
+
+    handlers["/model"] = do_model
+    handlers["/clear"] = do_clear
+    handlers["/info"] = do_info
+
+    if name in handlers:
+        handlers[name]()
+        return True, model
+
+    if name == "/temperature" and len(cmd) > 1:
+        try:
+            state.temperature = float(cmd[1])
+            print(f"Temperature set to {state.temperature}")
+        except ValueError:
+            print("Invalid temperature. Example: /temperature 0.7")
+    elif name == "/maxtokens" and len(cmd) > 1:
+        try:
+            state.max_output_tokens = int(cmd[1])
+            print(f"Max tokens set to {state.max_output_tokens}")
+        except ValueError:
+            print("Invalid token count. Example: /maxtokens 24000")
+    elif name == "/json":
+        state.use_json = not state.use_json
+        print(f"JSON mode: {'ON' if state.use_json else 'OFF'}")
+    elif name == "/agent" and len(cmd) > 1:
+        state.agent_mode = cmd[1].lower() == "on"
+        print(f"Agent mode: {'ON' if state.agent_mode else 'OFF'}")
+    elif name == "/autoconfirm" and len(cmd) > 1:
+        state.auto_confirm_tools = cmd[1].lower() == "on"
+        print(f"Auto-confirm tools: {'ON' if state.auto_confirm_tools else 'OFF'}")
+    elif name == "/prompt" and len(cmd) > 1:
+        prompt_name = cmd[1].lower()
+        if prompt_name in SYSTEM_PROMPTS:
+            state.current_system = prompt_name
+            messages[0] = {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
+            print(f"System prompt changed to: {state.current_system}")
+        else:
+            print(f"Unknown prompt. Choices: {', '.join(SYSTEM_PROMPTS)}")
+    elif name == "/cd":
+        if len(cmd) == 1:
+            print(f"Current directory: {state.cwd}")
+        else:
+            raw = " ".join(cmd[1:])
+            target = expand_path(raw, state.cwd)
+            if target.is_dir():
+                state.cwd = target
+                print(f"Working directory: {state.cwd}")
+            else:
+                print(f"Not a directory: {target}")
+    elif name == "/save":
+        path = expand_path(cmd[1], state.cwd) if len(cmd) > 1 else state.session_file
+        save_session(path, model, messages, state)
+    elif name == "/load":
+        path = expand_path(cmd[1], state.cwd) if len(cmd) > 1 else state.session_file
+        loaded = load_session(path)
+        if loaded:
+            model, messages[:] = loaded[0], loaded[1]
+            for key, value in loaded[2].__dict__.items():
+                setattr(state, key, value)
+    elif name == "/exec" and len(cmd) > 1:
+        command = " ".join(cmd[1:])
+        output = run_confirmed_command(command, state, action="execute")
+        if output is not None:
+            messages.append({"role": "assistant", "content": f"Command output:\n{output}"})
+    elif name == "/run" and len(cmd) > 1:
+        command = " ".join(cmd[1:])
+        output = run_confirmed_command(command, state, action="run")
+        if output is not None:
+            analysis_prompt = (
+                f"I ran the command: `{command}`\nOutput:\n```\n{output}\n```\n"
+                "Please analyze this output, provide a summary, any notable findings, "
+                "and suggest next steps."
+            )
+            messages.append({"role": "user", "content": analysis_prompt})
+            messages[:] = trim_context(messages)
+            _, model = run_agent_turn(
+                ctx.client, model, messages, state, label=f"{SITE_NAME} (analysis)"
+            )
+    elif name == "/autofix" and len(cmd) > 1:
+        command = " ".join(cmd[1:])
+        output = run_confirmed_command(command, state, action="run")
+        if output is not None:
+            print("🤖 Asking AI for a fix...", flush=True)
+            reply = get_ai_fix(FIX_MODEL, ctx.client, command, output)
+            print(f"🤖 AI raw reply: {reply}")
+            fix_cmd = parse_fix_json(reply)
+            if fix_cmd is None:
+                print("✅ No fix needed or no valid command suggested.")
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": f"Command `{command}` output:\n{output}\nNo fix suggested.",
+                    }
+                )
+            elif confirm_shell(fix_cmd, state):
+                stdout2, stderr2, ok = run_system_command(fix_cmd, state)
+                output2 = format_command_output(stdout2, stderr2, "" if ok else "[command failed]")
+                print(f"\n✅ Fix executed: {fix_cmd}\nOutput:\n{output2}\n")
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": (
+                            f"Command `{command}` output:\n{output}\n\n"
+                            f"Fix command `{fix_cmd}` output:\n{output2}"
+                        ),
+                    }
+                )
+            else:
+                print("Fix cancelled.")
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": (
+                            f"Command `{command}` output:\n{output}\n"
+                            f"Suggested fix `{fix_cmd}` was declined."
+                        ),
+                    }
+                )
+    else:
+        print("Unknown command. Type /help for available commands.")
+
+    return True, model
 
 
 def chat_loop() -> None:
@@ -643,26 +1063,31 @@ def chat_loop() -> None:
         print("  export OPENROUTER_API_KEY='sk-or-v1-...'")
         return
 
-    model = (
-        FREE_MODELS[args.model]["id"]
-        if args.model
-        else select_model()
-    )
+    model = FREE_MODELS[args.model]["id"] if args.model else select_model()
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
+    ]
+
+    if args.load:
+        loaded = load_session(Path(args.load).expanduser())
+        if loaded:
+            model, messages = loaded[0], loaded[1]
+            state = loaded[2]
+
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
         default_headers={"HTTP-Referer": SITE_URL, "X-Title": SITE_NAME},
     )
 
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
-    ]
-
     print("\n" + "=" * 70)
     print("Clawbot8 is ready")
     print("Type /help for available commands")
-    print(f"Agent mode is {'ON' if state.agent_mode else 'OFF'}")
+    print(f"Model: {model}")
+    print(f"CWD: {state.cwd} | Agent: {'ON' if state.agent_mode else 'OFF'}")
     print("=" * 70 + "\n")
+
+    ctx = ChatContext(client=client, model=model, messages=messages, state=state)
 
     while True:
         try:
@@ -672,145 +1097,20 @@ def chat_loop() -> None:
 
             file_path = detect_file_read_request(user_input)
             if file_path:
-                model = handle_file_read(client, model, messages, state, file_path)
+                ctx.model = handle_file_read(
+                    ctx.client, ctx.model, ctx.messages, ctx.state, file_path
+                )
                 continue
 
             if user_input.startswith("/"):
-                cmd = user_input.split()
-                name = cmd[0].lower()
-                if name in {"/quit", "/exit"}:
-                    print("Goodbye.")
+                should_continue, ctx.model = handle_slash_command(ctx, user_input)
+                if not should_continue:
                     break
-                if name == "/help":
-                    print_help()
-                elif name == "/model":
-                    model = select_model()
-                    print(f"Model changed to: {model}")
-                elif name == "/temperature" and len(cmd) > 1:
-                    try:
-                        state.temperature = float(cmd[1])
-                        print(f"Temperature set to {state.temperature}")
-                    except ValueError:
-                        print("Invalid temperature. Example: /temperature 0.7")
-                elif name == "/maxtokens" and len(cmd) > 1:
-                    try:
-                        state.max_output_tokens = int(cmd[1])
-                        print(f"Max tokens set to {state.max_output_tokens}")
-                    except ValueError:
-                        print("Invalid token count. Example: /maxtokens 24000")
-                elif name == "/json":
-                    state.use_json = not state.use_json
-                    print(f"JSON mode: {'ON' if state.use_json else 'OFF'}")
-                elif name == "/agent" and len(cmd) > 1:
-                    state.agent_mode = cmd[1].lower() == "on"
-                    print(f"Agent mode: {'ON' if state.agent_mode else 'OFF'}")
-                elif name == "/autoconfirm" and len(cmd) > 1:
-                    state.auto_confirm_tools = cmd[1].lower() == "on"
-                    print(f"Auto-confirm tools: {'ON' if state.auto_confirm_tools else 'OFF'}")
-                elif name == "/prompt" and len(cmd) > 1:
-                    prompt_name = cmd[1].lower()
-                    if prompt_name in SYSTEM_PROMPTS:
-                        state.current_system = prompt_name
-                        messages[0] = {
-                            "role": "system",
-                            "content": SYSTEM_PROMPTS[state.current_system],
-                        }
-                        print(f"System prompt changed to: {state.current_system}")
-                    else:
-                        print(f"Unknown prompt. Choices: {', '.join(SYSTEM_PROMPTS)}")
-                elif name == "/clear":
-                    messages[:] = [
-                        {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
-                    ]
-                    print("Conversation cleared.")
-                elif name == "/info":
-                    print(
-                        f"Model: {model} | Temp: {state.temperature} | "
-                        f"Max Tokens: {state.max_output_tokens} | JSON: {state.use_json} | "
-                        f"Agent: {state.agent_mode} | Auto-confirm: {state.auto_confirm_tools} | "
-                        f"Prompt: {state.current_system}"
-                    )
-                elif name == "/exec" and len(cmd) > 1:
-                    command = " ".join(cmd[1:])
-                    output = run_confirmed_command(command, state, action="execute")
-                    if output is not None:
-                        messages.append(
-                            {"role": "assistant", "content": f"Command output:\n{output}"}
-                        )
-                elif name == "/run" and len(cmd) > 1:
-                    command = " ".join(cmd[1:])
-                    output = run_confirmed_command(command, state, action="run")
-                    if output is not None:
-                        analysis_prompt = (
-                            f"I ran the command: `{command}`\nOutput:\n```\n{output}\n```\n"
-                            "Please analyze this output, provide a summary, any notable findings, "
-                            "and suggest next steps."
-                        )
-                        messages.append({"role": "user", "content": analysis_prompt})
-                        messages[:] = trim_context(messages)
-                        _, model = run_agent_turn(
-                            client,
-                            model,
-                            messages,
-                            state,
-                            label=f"{SITE_NAME} (analysis)",
-                        )
-                elif name == "/autofix" and len(cmd) > 1:
-                    command = " ".join(cmd[1:])
-                    output = run_confirmed_command(command, state, action="run")
-                    if output is None:
-                        continue
-
-                    print("🤖 Asking AI for a fix...", flush=True)
-                    reply = get_ai_fix(FIX_MODEL, client, command, output)
-                    print(f"🤖 AI raw reply: {reply}")
-
-                    fix_cmd = parse_fix_json(reply)
-                    if fix_cmd is None:
-                        print("✅ No fix needed or no valid command suggested.")
-                        messages.append(
-                            {
-                                "role": "assistant",
-                                "content": (
-                                    f"Command `{command}` output:\n{output}\nNo fix suggested."
-                                ),
-                            }
-                        )
-                        continue
-
-                    print(f"\n⚠️  AI suggests running: {fix_cmd}")
-                    if not confirm_action("Execute this fix?", state):
-                        print("Fix cancelled.")
-                        messages.append(
-                            {
-                                "role": "assistant",
-                                "content": (
-                                    f"Command `{command}` output:\n{output}\n"
-                                    f"Suggested fix `{fix_cmd}` was declined."
-                                ),
-                            }
-                        )
-                        continue
-
-                    stdout2, stderr2, _ = run_system_command(fix_cmd)
-                    output2 = format_command_output(stdout2, stderr2)
-                    print(f"\n✅ Fix executed: {fix_cmd}\nOutput:\n{output2}\n")
-                    messages.append(
-                        {
-                            "role": "assistant",
-                            "content": (
-                                f"Command `{command}` output:\n{output}\n\n"
-                                f"Fix command `{fix_cmd}` output:\n{output2}"
-                            ),
-                        }
-                    )
-                else:
-                    print("Unknown command. Type /help for available commands.")
                 continue
 
-            messages.append({"role": "user", "content": user_input})
-            messages[:] = trim_context(messages)
-            _, model = run_agent_turn(client, model, messages, state)
+            ctx.messages.append({"role": "user", "content": user_input})
+            ctx.messages[:] = trim_context(ctx.messages)
+            _, ctx.model = run_agent_turn(ctx.client, ctx.model, ctx.messages, ctx.state)
 
         except KeyboardInterrupt:
             print("\n\nGoodbye.")
