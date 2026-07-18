@@ -83,6 +83,60 @@ def test_write_file_content(tmp_path: Path):
     assert (tmp_path / "out.txt").read_text(encoding="utf-8") == "hello"
 
 
+def test_path_guard_blocks_outside_workspace(tmp_path: Path):
+    workspace = tmp_path / "ws"
+    workspace.mkdir()
+    inside = workspace / "ok.txt"
+    inside.write_text("secret", encoding="utf-8")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("nope", encoding="utf-8")
+
+    state = cb.SessionState(cwd=workspace, workspace=workspace)
+    assert cb.read_file_content("ok.txt", state).startswith("secret") or "secret" in cb.read_file_content(
+        "ok.txt", state
+    )
+    blocked = cb.read_file_content(str(outside), state)
+    assert "outside workspace" in blocked
+
+
+def test_search_files(tmp_path: Path):
+    (tmp_path / "a.py").write_text("def foo():\n    pass\n", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("nothing here\n", encoding="utf-8")
+    state = cb.SessionState(cwd=tmp_path)
+    out = cb.search_files(r"def foo", state, glob_pattern="*.py")
+    assert "a.py:1" in out
+    assert "b.txt" not in out
+
+
+def test_undo_last_exchange():
+    messages = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "one"},
+        {"role": "assistant", "content": "two"},
+        {"role": "user", "content": "three"},
+        {"role": "assistant", "content": "four"},
+    ]
+    assert cb.undo_last_exchange(messages) is True
+    assert len(messages) == 3
+    assert messages[-1]["content"] == "two"
+
+
+def test_build_system_message_includes_cwd(tmp_path: Path):
+    state = cb.SessionState(cwd=tmp_path, workspace=tmp_path)
+    text = cb.build_system_message(state)
+    assert str(tmp_path) in text
+    assert "workspace=" in text
+
+
+def test_export_conversation(tmp_path: Path):
+    path = tmp_path / "out.md"
+    messages = [{"role": "user", "content": "hello"}]
+    cb.export_conversation(path, messages)
+    text = path.read_text(encoding="utf-8")
+    assert "# Clawbot8" in text
+    assert "hello" in text
+
+
 def test_save_and_load_session(tmp_path: Path):
     path = tmp_path / "session.json"
     state = cb.SessionState(cwd=tmp_path, current_system="coding")

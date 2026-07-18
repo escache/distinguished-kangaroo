@@ -9,6 +9,7 @@ and text-based tool-call parsing for models that emit shell tags in output.
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import os
 import random
@@ -34,6 +35,7 @@ except ImportError:
 SITE_URL = "https://github.com/accessor-io/access0r"
 SITE_NAME = "Clawbot8"
 DEFAULT_SESSION_FILE = Path.home() / ".clawbot8_session.json"
+HISTORY_FILE = Path.home() / ".clawbot8_history"
 
 MAX_OUTPUT_TOKENS = 24_000
 TEMPERATURE = 0.7
@@ -45,6 +47,7 @@ COMMAND_TIMEOUT = 360
 MAX_FILE_BYTES = 512_000
 MAX_TOOL_OUTPUT_CHARS = 32_000
 MAX_LIST_DIR_ENTRIES = 500
+MAX_SEARCH_RESULTS = 100
 
 FREE_MODELS = {
     "1": {"id": "openrouter/free", "name": "OpenRouter Free Router"},
@@ -69,17 +72,17 @@ DANGEROUS_COMMAND_PATTERNS = [
 SYSTEM_PROMPTS = {
     "default": (
         "You are Clawbot8, a precise, professional, and highly capable AI assistant. "
-        "Tools: run_shell, read_file, write_file, list_dir. "
-        "Use tools to inspect the environment, read/write files, or run commands. "
+        "Tools: run_shell, read_file, write_file, list_dir, search_files. "
+        "Use tools to inspect the environment, read/write files, search code, or run commands. "
         "Do not pretend to run commands in plain text — call the tools instead."
     ),
     "security": (
         "You are Clawbot8 in Security Mode. Focus on vulnerability analysis. "
-        "Use run_shell, read_file, write_file, and list_dir when inspecting the system."
+        "Use run_shell, read_file, write_file, list_dir, and search_files when inspecting the system."
     ),
     "coding": (
         "You are Clawbot8 in Coding Mode. Provide clean, efficient code. "
-        "Use tools to explore and modify the codebase when needed."
+        "Use tools to explore, search, and modify the codebase when needed."
     ),
 }
 
@@ -146,6 +149,28 @@ TOOL_DEFINITIONS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_files",
+            "description": "Search file contents under a directory using a regex pattern.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {"type": "string", "description": "Regex pattern to search for."},
+                    "path": {
+                        "type": "string",
+                        "description": "Directory to search (default: cwd).",
+                    },
+                    "glob": {
+                        "type": "string",
+                        "description": "Filename glob filter, e.g. *.py (default: *).",
+                    },
+                },
+                "required": ["pattern"],
+            },
+        },
+    },
 ]
 
 TEXT_TOOL_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
@@ -202,7 +227,7 @@ SHELL_CODE_BLOCK_PATTERN = re.compile(
 )
 
 JSON_TOOL_NAME_PATTERN = re.compile(
-    r'"name"\s*:\s*"(run_shell|read_file|write_file|list_dir)"',
+    r'"name"\s*:\s*"(run_shell|read_file|write_file|list_dir|search_files)"',
     re.IGNORECASE,
 )
 
@@ -243,9 +268,11 @@ class SessionState:
     use_json: bool = False
     agent_mode: bool = True
     auto_confirm_tools: bool = True
+    autosave: bool = False
     temperature: float = TEMPERATURE
     max_output_tokens: int = MAX_OUTPUT_TOKENS
     cwd: Path = field(default_factory=Path.cwd)
+    workspace: Path | None = None
     total_tokens: int = 0
     session_file: Path = field(default_factory=lambda: DEFAULT_SESSION_FILE)
 
@@ -291,6 +318,11 @@ Available Commands:
   /cd [path]       - Show or change working directory for shell commands
   /save [file]     - Save conversation to JSON (default: ~/.clawbot8_session.json)
   /load [file]     - Load conversation from JSON
+  /export [file]   - Export conversation as Markdown
+  /paste           - Enter multi-line input (end with a lone END line)
+  /undo            - Remove the last user exchange from history
+  /retry           - Re-run the last user message
+  /modelid <id>    - Set a custom OpenRouter model id
   /agent on|off    - Toggle agent loop (auto-continue after tool use)
   /autoconfirm on|off - Auto-confirm tool execution without prompting
   /exec <cmd>      - Execute a system command (just print output)
@@ -324,6 +356,97 @@ def expand_path(path: str, cwd: Path | None = None) -> Path:
     return (base / raw).resolve()
 
 
+def path_allowed(path: Path, state: SessionState) -> bool:
+    if state.workspace is None:
+        return True
+    try:
+        path.resolve().relative_to(state.workspace.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def path_guard(path: Path, state: SessionState) -> str | None:
+    if path_allowed(path, state):
+        return None
+    return f"Error: path outside workspace sandbox: {path}"
+
+
+def build_system_message(state: SessionState) -> str:
+    base = SYSTEM_PROMPTS[state.current_system]
+    parts = [f"cwd={state.cwd}"]
+    if state.workspace:
+        parts.append(f"workspace={state.workspace}")
+    return f"{base}\n\nCurrent environment: {', '.join(parts)}."
+
+
+def sync_system_message(messages: list[dict[str, Any]], state: SessionState) -> None:
+    if messages and messages[0].get("role") == "system":
+        messages[0]["content"] = build_system_message(state)
+
+
+def setup_readline() -> None:
+    try:
+        import readline
+
+        if HISTORY_FILE.is_file():
+            readline.read_history_file(str(HISTORY_FILE))
+        readline.set_history_length(2000)
+
+        def _save_history() -> None:
+            try:
+                readline.write_history_file(str(HISTORY_FILE))
+            except OSError:
+                pass
+
+        atexit.register(_save_history)
+    except (ImportError, AttributeError, OSError):
+        pass
+
+
+def read_multiline_input(end_marker: str = "END") -> str:
+    print(f"Paste input; finish with a line containing only {end_marker}:")
+    lines: list[str] = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        if line.strip() == end_marker:
+            break
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+def export_conversation(path: Path, messages: list[dict[str, Any]]) -> None:
+    chunks = ["# Clawbot8 conversation export\n"]
+    for msg in messages:
+        role = msg.get("role", "?")
+        content = msg.get("content", "")
+        if role == "tool":
+            tool_id = msg.get("tool_call_id", "")
+            chunks.append(f"## tool `{tool_id}`\n\n{content}\n")
+        else:
+            chunks.append(f"## {role}\n\n{content}\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(chunks), encoding="utf-8")
+    print(f"Exported conversation to {path}")
+
+
+def undo_last_exchange(messages: list[dict[str, Any]]) -> bool:
+    if len(messages) <= 1:
+        return False
+    last_user = -1
+    for index in range(len(messages) - 1, 0, -1):
+        if messages[index].get("role") == "user":
+            last_user = index
+            break
+    if last_user < 0:
+        return False
+    del messages[last_user:]
+    return True
+
+
 def truncate_output(text: str, limit: int = MAX_TOOL_OUTPUT_CHARS) -> str:
     if len(text) <= limit:
         return text
@@ -349,7 +472,7 @@ def run_system_command(
             timeout=timeout,
             cwd=state.cwd,
         )
-        return result.stdout, result.stderr, True
+        return result.stdout, result.stderr, result.returncode == 0
     except subprocess.TimeoutExpired:
         return "", f"Command timed out after {timeout} seconds", False
     except Exception as exc:
@@ -369,6 +492,9 @@ def format_command_output(stdout: str, stderr: str, exit_note: str = "") -> str:
 
 def read_file_content(path: str, state: SessionState, offset: int = 0, limit: int = 0) -> str:
     file_path = expand_path(path, state.cwd)
+    blocked = path_guard(file_path, state)
+    if blocked:
+        return blocked
     if not file_path.is_file():
         return f"Error: not a file: {path}"
     try:
@@ -392,6 +518,9 @@ def read_file_content(path: str, state: SessionState, offset: int = 0, limit: in
 
 def write_file_content(path: str, content: str, state: SessionState, append: bool = False) -> str:
     file_path = expand_path(path, state.cwd)
+    blocked = path_guard(file_path, state)
+    if blocked:
+        return blocked
     try:
         file_path.parent.mkdir(parents=True, exist_ok=True)
         mode = "a" if append else "w"
@@ -405,6 +534,9 @@ def write_file_content(path: str, content: str, state: SessionState, append: boo
 
 def list_directory(path: str, state: SessionState) -> str:
     dir_path = expand_path(path or ".", state.cwd)
+    blocked = path_guard(dir_path, state)
+    if blocked:
+        return blocked
     if not dir_path.is_dir():
         return f"Error: not a directory: {path or '.'}"
     try:
@@ -418,6 +550,59 @@ def list_directory(path: str, state: SessionState) -> str:
         return truncate_output("\n".join(lines) or "(empty directory)")
     except OSError as exc:
         return f"Error listing directory: {exc}"
+
+
+def search_files(
+    pattern: str,
+    state: SessionState,
+    path: str = "",
+    glob_pattern: str = "*",
+) -> str:
+    try:
+        regex = re.compile(pattern)
+    except re.error as exc:
+        return f"Error: invalid regex: {exc}"
+
+    base = expand_path(path or ".", state.cwd)
+    blocked = path_guard(base, state)
+    if blocked:
+        return blocked
+    if not base.is_dir():
+        return f"Error: not a directory: {path or '.'}"
+
+    matches: list[str] = []
+    try:
+        for file_path in base.rglob(glob_pattern):
+            if not file_path.is_file():
+                continue
+            if not path_allowed(file_path, state):
+                continue
+            try:
+                if file_path.stat().st_size > MAX_FILE_BYTES:
+                    continue
+                for line_no, line in enumerate(
+                    file_path.read_text(encoding="utf-8", errors="replace").splitlines(),
+                    start=1,
+                ):
+                    if regex.search(line):
+                        rel = file_path.relative_to(base)
+                        matches.append(f"{rel}:{line_no}: {line.strip()}")
+                        if len(matches) >= MAX_SEARCH_RESULTS:
+                            break
+            except OSError:
+                continue
+            if len(matches) >= MAX_SEARCH_RESULTS:
+                break
+    except OSError as exc:
+        return f"Error searching files: {exc}"
+
+    if not matches:
+        return "(no matches)"
+    header = f"[{len(matches)} match(es)"
+    if len(matches) >= MAX_SEARCH_RESULTS:
+        header += f", capped at {MAX_SEARCH_RESULTS}"
+    header += "]\n"
+    return truncate_output(header + "\n".join(matches))
 
 
 def confirm_action(prompt: str, state: SessionState, *, force: bool = False) -> bool:
@@ -476,6 +661,17 @@ def execute_tool(name: str, arguments: dict[str, Any], state: SessionState) -> s
             return "Tool execution cancelled by user."
         return list_directory(path, state)
 
+    if name == "search_files":
+        pattern = str(arguments.get("pattern", "")).strip()
+        if not pattern:
+            return "Error: empty pattern"
+        path = str(arguments.get("path", "")).strip()
+        glob_pattern = str(arguments.get("glob") or "*").strip() or "*"
+        target = path or str(state.cwd)
+        if not confirm_action(f"Search `{pattern}` under `{target}`?", state):
+            return "Tool execution cancelled by user."
+        return search_files(pattern, state, path=path, glob_pattern=glob_pattern)
+
     return f"Error: unknown tool `{name}`"
 
 
@@ -521,6 +717,13 @@ def parse_json_tool_call(blob: str) -> PendingToolCall | None:
         payload = {}
         if args.get("path"):
             payload["path"] = str(args["path"])
+        return PendingToolCall(id="", name=name, arguments=payload)
+    if name == "search_files" and "pattern" in args:
+        payload: dict[str, Any] = {"pattern": str(args["pattern"])}
+        if args.get("path"):
+            payload["path"] = str(args["path"])
+        if args.get("glob"):
+            payload["glob"] = str(args["glob"])
         return PendingToolCall(id="", name=name, arguments=payload)
     return None
 
@@ -735,6 +938,7 @@ def run_agent_turn(
     active_model = model
 
     for step in range(MAX_AGENT_STEPS):
+        sync_system_message(messages, state)
         step_label = label if step == 0 else f"{label} (step {step + 1})"
         content, native_tool_calls, active_model = stream_chat_completion(
             client,
@@ -807,9 +1011,11 @@ def save_session(
             "use_json": state.use_json,
             "agent_mode": state.agent_mode,
             "auto_confirm_tools": state.auto_confirm_tools,
+            "autosave": state.autosave,
             "temperature": state.temperature,
             "max_output_tokens": state.max_output_tokens,
             "cwd": str(state.cwd),
+            "workspace": str(state.workspace) if state.workspace else None,
             "total_tokens": state.total_tokens,
         },
     }
@@ -825,14 +1031,17 @@ def load_session(path: Path) -> tuple[str, list[dict[str, Any]], SessionState] |
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         raw_state = payload.get("state", {})
+        workspace_raw = raw_state.get("workspace")
         state = SessionState(
             current_system=raw_state.get("current_system", "default"),
             use_json=bool(raw_state.get("use_json")),
             agent_mode=bool(raw_state.get("agent_mode", True)),
             auto_confirm_tools=bool(raw_state.get("auto_confirm_tools")),
+            autosave=bool(raw_state.get("autosave")),
             temperature=float(raw_state.get("temperature", TEMPERATURE)),
             max_output_tokens=int(raw_state.get("max_output_tokens", MAX_OUTPUT_TOKENS)),
             cwd=Path(raw_state.get("cwd", os.getcwd())).resolve(),
+            workspace=Path(workspace_raw).resolve() if workspace_raw else None,
             total_tokens=int(raw_state.get("total_tokens", 0)),
             session_file=path,
         )
@@ -881,6 +1090,9 @@ def parse_cli() -> argparse.Namespace:
     parser.add_argument("--prompt", choices=tuple(SYSTEM_PROMPTS), default="default")
     parser.add_argument("--json", action="store_true", help="Request JSON responses from the model")
     parser.add_argument("--load", metavar="FILE", help="Load session JSON on startup")
+    parser.add_argument("--model-id", metavar="ID", help="Custom OpenRouter model id (skips menu)")
+    parser.add_argument("--workspace", metavar="DIR", help="Sandbox file tools to this directory")
+    parser.add_argument("--autosave", action="store_true", help="Auto-save session on exit")
     return parser.parse_args()
 
 
@@ -890,7 +1102,12 @@ class ChatContext:
     model: str
     messages: list[dict[str, Any]]
     state: SessionState
+    last_user_input: str = ""
 
+
+def maybe_autosave(ctx: ChatContext) -> None:
+    if ctx.state.autosave:
+        save_session(ctx.state.session_file, ctx.model, ctx.messages, ctx.state)
 
 def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
     """Handle a slash command. Returns (should_continue_loop, updated_model)."""
@@ -901,6 +1118,7 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
     messages = ctx.messages
 
     if name in {"/quit", "/exit"}:
+        maybe_autosave(ctx)
         print("Goodbye.")
         return False, model
 
@@ -914,14 +1132,16 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
         print(f"Model changed to: {model}")
 
     def do_clear() -> None:
-        messages[:] = [{"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}]
+        messages[:] = [{"role": "system", "content": build_system_message(state)}]
         print("Conversation cleared.")
 
     def do_info() -> None:
+        workspace = state.workspace or "(none)"
         print(
-            f"Model: {model} | CWD: {state.cwd} | Temp: {state.temperature} | "
-            f"Max Tokens: {state.max_output_tokens} | JSON: {state.use_json} | "
-            f"Agent: {state.agent_mode} | Auto-confirm: {state.auto_confirm_tools} | "
+            f"Model: {model} | CWD: {state.cwd} | Workspace: {workspace} | "
+            f"Temp: {state.temperature} | Max Tokens: {state.max_output_tokens} | "
+            f"JSON: {state.use_json} | Agent: {state.agent_mode} | "
+            f"Auto-confirm: {state.auto_confirm_tools} | Autosave: {state.autosave} | "
             f"Prompt: {state.current_system} | Tokens used: {state.total_tokens}"
         )
 
@@ -958,7 +1178,7 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
         prompt_name = cmd[1].lower()
         if prompt_name in SYSTEM_PROMPTS:
             state.current_system = prompt_name
-            messages[0] = {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
+            sync_system_message(messages, state)
             print(f"System prompt changed to: {state.current_system}")
         else:
             print(f"Unknown prompt. Choices: {', '.join(SYSTEM_PROMPTS)}")
@@ -970,12 +1190,47 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
             target = expand_path(raw, state.cwd)
             if target.is_dir():
                 state.cwd = target
+                sync_system_message(messages, state)
                 print(f"Working directory: {state.cwd}")
             else:
                 print(f"Not a directory: {target}")
     elif name == "/save":
         path = expand_path(cmd[1], state.cwd) if len(cmd) > 1 else state.session_file
         save_session(path, model, messages, state)
+    elif name == "/export":
+        default = state.cwd / "clawbot8_export.md"
+        path = expand_path(cmd[1], state.cwd) if len(cmd) > 1 else default
+        export_conversation(path, messages)
+    elif name == "/paste":
+        pasted = read_multiline_input()
+        if pasted:
+            ctx.last_user_input = pasted
+            messages.append({"role": "user", "content": pasted})
+            messages[:] = trim_context(messages)
+            sync_system_message(messages, state)
+            _, model = run_agent_turn(
+                ctx.client, model, messages, state, label=SITE_NAME
+            )
+    elif name == "/undo":
+        if undo_last_exchange(messages):
+            print("Removed last exchange.")
+        else:
+            print("Nothing to undo.")
+    elif name == "/retry":
+        if not ctx.last_user_input:
+            print("No previous user message to retry.")
+        elif undo_last_exchange(messages):
+            messages.append({"role": "user", "content": ctx.last_user_input})
+            messages[:] = trim_context(messages)
+            sync_system_message(messages, state)
+            _, model = run_agent_turn(
+                ctx.client, model, messages, state, label=f"{SITE_NAME} (retry)"
+            )
+        else:
+            print("Could not undo before retry.")
+    elif name == "/modelid" and len(cmd) > 1:
+        model = cmd[1]
+        print(f"Model set to: {model}")
     elif name == "/load":
         path = expand_path(cmd[1], state.cwd) if len(cmd) > 1 else state.session_file
         loaded = load_session(path)
@@ -983,6 +1238,7 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
             model, messages[:] = loaded[0], loaded[1]
             for key, value in loaded[2].__dict__.items():
                 setattr(state, key, value)
+            sync_system_message(messages, state)
     elif name == "/exec" and len(cmd) > 1:
         command = " ".join(cmd[1:])
         output = run_confirmed_command(command, state, action="execute")
@@ -1049,12 +1305,17 @@ def handle_slash_command(ctx: ChatContext, user_input: str) -> tuple[bool, str]:
 
 
 def chat_loop() -> None:
+    setup_readline()
     args = parse_cli()
+    workspace = Path(args.workspace).expanduser().resolve() if args.workspace else None
     state = SessionState(
         current_system=args.prompt,
         use_json=args.json,
         agent_mode=not args.no_agent,
         auto_confirm_tools=args.autoconfirm,
+        autosave=args.autosave,
+        workspace=workspace,
+        cwd=workspace or Path.cwd(),
     )
 
     api_key = load_api_key()
@@ -1063,9 +1324,14 @@ def chat_loop() -> None:
         print("  export OPENROUTER_API_KEY='sk-or-v1-...'")
         return
 
-    model = FREE_MODELS[args.model]["id"] if args.model else select_model()
+    if args.model_id:
+        model = args.model_id
+    elif args.model:
+        model = FREE_MODELS[args.model]["id"]
+    else:
+        model = select_model()
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPTS[state.current_system]}
+        {"role": "system", "content": build_system_message(state)}
     ]
 
     if args.load:
@@ -1085,6 +1351,10 @@ def chat_loop() -> None:
     print("Type /help for available commands")
     print(f"Model: {model}")
     print(f"CWD: {state.cwd} | Agent: {'ON' if state.agent_mode else 'OFF'}")
+    if state.workspace:
+        print(f"Workspace sandbox: {state.workspace}")
+    if state.autosave:
+        print(f"Autosave: {state.session_file}")
     print("=" * 70 + "\n")
 
     ctx = ChatContext(client=client, model=model, messages=messages, state=state)
@@ -1109,13 +1379,18 @@ def chat_loop() -> None:
                 continue
 
             ctx.messages.append({"role": "user", "content": user_input})
+            ctx.last_user_input = user_input
             ctx.messages[:] = trim_context(ctx.messages)
+            sync_system_message(ctx.messages, ctx.state)
             _, ctx.model = run_agent_turn(ctx.client, ctx.model, ctx.messages, ctx.state)
 
         except KeyboardInterrupt:
-            print("\n\nGoodbye.")
+            print("\n")
+            maybe_autosave(ctx)
+            print("Goodbye.")
             break
         except EOFError:
+            maybe_autosave(ctx)
             print("\nGoodbye.")
             break
 
