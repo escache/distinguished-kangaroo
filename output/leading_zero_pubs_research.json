@@ -1,0 +1,325 @@
+{
+  "catalog": [
+    {
+      "index": 0,
+      "pubkey": "02000000ac6da03e758f93262b39438d705b325743793cb2e561a693d1123160f7",
+      "prefix": "02",
+      "x_hex": "000000ac6da03e758f93262b39438d705b325743793cb2e561a693d1123160f7",
+      "y_parity": "even",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1Bx1Q41LEYPbHcbpe1DXgV5Fn7h6cy81aL",
+      "hash160": "781877ae85adae96ca61a8be9cea9ef6c08b230c",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 1,
+      "pubkey": "03000000ee9b29687ee543dfcac742a0a4eb853e9674629160b88449c1521734f3",
+      "prefix": "03",
+      "x_hex": "000000ee9b29687ee543dfcac742a0a4eb853e9674629160b88449c1521734f3",
+      "y_parity": "odd",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "19J5K7ze815NwxcybL7CPtsF5KrWfLs9oJ",
+      "hash160": "5afbad6d69f23088e05f80145a8a3f5991acb5a5",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 2,
+      "pubkey": "03000000449a7b82872774612988acfd686a1eb882bc40f81a384189dcbd87dc17",
+      "prefix": "03",
+      "x_hex": "000000449a7b82872774612988acfd686a1eb882bc40f81a384189dcbd87dc17",
+      "y_parity": "odd",
+      "leading_zero_bits": 25,
+      "x_bit_length": 231,
+      "on_curve": true,
+      "p2pkh": "165kteN79eMaXmrzsY2F7ktWNtDJgKdPxq",
+      "hash160": "37beee3e8323e328dc0c7b79f368f52d8651299d",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 3,
+      "pubkey": "020000008721f94ff9c152b5584b86fb4dd47d2937620d29a9275e2a0f44943b5f",
+      "prefix": "02",
+      "x_hex": "0000008721f94ff9c152b5584b86fb4dd47d2937620d29a9275e2a0f44943b5f",
+      "y_parity": "even",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1DFQWteBaozRqSKAFqcPRFwRf8dnq7zcsU",
+      "hash160": "865af66632f00a63391f5e0139485c1e519f6eb6",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 4,
+      "pubkey": "020000009840765b2832e32e126f32fe8ca27fdc2a4e67ba33399da2aa4a22fe17",
+      "prefix": "02",
+      "x_hex": "0000009840765b2832e32e126f32fe8ca27fdc2a4e67ba33399da2aa4a22fe17",
+      "y_parity": "even",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1JSgfDjXFp6UFVgcdCmtf2YAfnYwSkHAdi",
+      "hash160": "bf55a49b9da9532db474cf8fb532717609043cfb",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 5,
+      "pubkey": "03000000dd94a9afc4624a34cc378cdbc3eb22558f0320a2872f0c9101c65ecff1",
+      "prefix": "03",
+      "x_hex": "000000dd94a9afc4624a34cc378cdbc3eb22558f0320a2872f0c9101c65ecff1",
+      "y_parity": "odd",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1B3H1BXY1tohgAcRFCELPy1JpPZJPfDEd7",
+      "hash160": "6e1f72d0f3440529f62b6db2c17bc66316da689d",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 6,
+      "pubkey": "02000000a6d793191cdc21595f583c99d5bcc28e00691bde758ad8a27b2198dd09",
+      "prefix": "02",
+      "x_hex": "000000a6d793191cdc21595f583c99d5bcc28e00691bde758ad8a27b2198dd09",
+      "y_parity": "even",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1FNgggEd6YFxrVrm69q6DZYN8thg68QtuH",
+      "hash160": "9dab9f6dd50f41f3bb93ab8d560a6da40d6ce99f",
+      "roundtrip_ok": true
+    },
+    {
+      "index": 7,
+      "pubkey": "0200000085adb4eed82524e869915335a582b3f0018b46840d95ee5ccd808d34c8",
+      "prefix": "02",
+      "x_hex": "00000085adb4eed82524e869915335a582b3f0018b46840d95ee5ccd808d34c8",
+      "y_parity": "even",
+      "leading_zero_bits": 24,
+      "x_bit_length": 232,
+      "on_curve": true,
+      "p2pkh": "1NAR5JZn1Un44Qq41TMeamXeDoB9r5JHLz",
+      "hash160": "e8227b3232c8820696f840beba7a8af64b2d3848",
+      "roundtrip_ok": true
+    }
+  ],
+  "mask_probability": {
+    "n_keys": 8,
+    "leading_zero_bits": 24,
+    "approx_single_p": "2^-24",
+    "approx_all_independent_p": "2^-192",
+    "interpretation": "Eight independent random pubs all matching a 24-bit x-mask is astronomically unlikely; the set was mask-selected (vanity grind or kangaroo DP export)."
+  },
+  "corpus": {
+    "puzzle_hits": [],
+    "dp_dump_hits": [],
+    "is_block1": false,
+    "is_signer": false,
+    "puzzle_pubkeys_with_24plus_lz": {
+      "total_with_pubkey": 88,
+      "hits": 0,
+      "min_lz": 24
+    },
+    "dp_points_with_24plus_lz": {
+      "total": 11,
+      "hits": 0,
+      "min_lz": 24
+    }
+  },
+  "pairwise": {
+    "unique_x": true,
+    "hamming_pairs": [
+      {
+        "i": 0,
+        "j": 1,
+        "hamming_x": 104
+      },
+      {
+        "i": 0,
+        "j": 2,
+        "hamming_x": 128
+      },
+      {
+        "i": 0,
+        "j": 3,
+        "hamming_x": 122
+      },
+      {
+        "i": 0,
+        "j": 4,
+        "hamming_x": 119
+      },
+      {
+        "i": 0,
+        "j": 5,
+        "hamming_x": 107
+      },
+      {
+        "i": 0,
+        "j": 6,
+        "hamming_x": 123
+      },
+      {
+        "i": 0,
+        "j": 7,
+        "hamming_x": 110
+      },
+      {
+        "i": 1,
+        "j": 2,
+        "hamming_x": 112
+      },
+      {
+        "i": 1,
+        "j": 3,
+        "hamming_x": 116
+      },
+      {
+        "i": 1,
+        "j": 4,
+        "hamming_x": 117
+      },
+      {
+        "i": 1,
+        "j": 5,
+        "hamming_x": 111
+      },
+      {
+        "i": 1,
+        "j": 6,
+        "hamming_x": 123
+      },
+      {
+        "i": 1,
+        "j": 7,
+        "hamming_x": 110
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "hamming_x": 124
+      },
+      {
+        "i": 2,
+        "j": 4,
+        "hamming_x": 113
+      },
+      {
+        "i": 2,
+        "j": 5,
+        "hamming_x": 119
+      },
+      {
+        "i": 2,
+        "j": 6,
+        "hamming_x": 121
+      },
+      {
+        "i": 2,
+        "j": 7,
+        "hamming_x": 116
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "hamming_x": 107
+      },
+      {
+        "i": 3,
+        "j": 5,
+        "hamming_x": 107
+      },
+      {
+        "i": 3,
+        "j": 6,
+        "hamming_x": 119
+      },
+      {
+        "i": 3,
+        "j": 7,
+        "hamming_x": 114
+      },
+      {
+        "i": 4,
+        "j": 5,
+        "hamming_x": 116
+      },
+      {
+        "i": 4,
+        "j": 6,
+        "hamming_x": 116
+      },
+      {
+        "i": 4,
+        "j": 7,
+        "hamming_x": 129
+      },
+      {
+        "i": 5,
+        "j": 6,
+        "hamming_x": 128
+      },
+      {
+        "i": 5,
+        "j": 7,
+        "hamming_x": 119
+      },
+      {
+        "i": 6,
+        "j": 7,
+        "hamming_x": 123
+      }
+    ],
+    "hamming_mean": 116.89285714285714,
+    "hamming_min": 104,
+    "hamming_max": 129,
+    "expected_random_hamming": 128,
+    "glv_relations": [],
+    "sorted_by_x_indices": [
+      2,
+      7,
+      3,
+      4,
+      6,
+      0,
+      5,
+      1
+    ]
+  },
+  "linear": {
+    "hits": [],
+    "targets_checked": [
+      "block1",
+      "signer",
+      "puzzle66",
+      "puzzle125",
+      "puzzle135",
+      "puzzle160"
+    ]
+  },
+  "generation": {
+    "hits": [],
+    "skipped": true
+  },
+  "master_bsgs": {
+    "bsgs_bits": 28,
+    "elapsed_s": 5.55,
+    "Qi_eq_dG": [],
+    "Qi_eq_k_plus_dG": [],
+    "Qi_eq_k_minus_dG": [],
+    "master_pubkey": "022011a9eed57906ae8b9ed0d5890f48194841711dd1d7982cbe52792fb2f8fd2f",
+    "master_p2pkh": "11NSnFkped1Uev4A9112PstBtdgtaVhqopV"
+  },
+  "conclusions": [
+    "All eight keys are valid compressed secp256k1 pubs with a shared ~24-bit x-mask.",
+    "Mask match rate vs puzzle corpus and the repo DP dump is ~0 \u2014 not native targets.",
+    "Pairwise Hamming distances sit near the random 128-bit expectation; no GLV links.",
+    "No pair/triple linear combo equals Block1, signer, or puzzles #66/#125/#135/#160.",
+    "No toy generator hit (x-as-scalar, sha256 counters, master\u00b110k).",
+    "No BSGS hit through 2^28 for Qi=dG or Qi=(k\u00b1d)G.",
+    "Best working hypothesis: mask-selected vanity pubs or kangaroo DP exports without distance metadata.",
+    "Recovering d from these alone remains full ECDLP; need privs, distances, or a stated bridge to P/R/w."
+  ]
+}
