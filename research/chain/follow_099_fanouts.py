@@ -387,7 +387,6 @@ def main() -> int:
     ap.add_argument("--output-md", type=Path, default=OUT_MD)
     args = ap.parse_args()
 
-    crawl.profiles = []  # type: ignore[attr-defined]
     report = crawl(
         max_fanouts=args.max_fanouts,
         max_addrs=args.max_addr,
