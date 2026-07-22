@@ -1,0 +1,6720 @@
+===== puzzle 1 =====
+{
+  "puzzle": 1,
+  "bits": 1,
+  "range_min": "0x1",
+  "range_max": "0x1",
+  "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 1,
+    "logical_qubits": 3,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 3750,
+    "mod_exp_gates": 1,
+    "qft_gates": 1,
+    "total_gates": 2,
+    "circuit_depth_toffoli": 8,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.0010999999999999998,
+        "time_sequential_s": 0.00027499999999999996,
+        "time_depth_human": "1.1 ms",
+        "time_sequential_human": "275 \u00b5s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.011,
+        "time_sequential_s": 0.00275,
+        "time_depth_human": "11 ms",
+        "time_sequential_human": "2.75 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 2 =====
+{
+  "puzzle": 2,
+  "bits": 2,
+  "range_min": "0x2",
+  "range_max": "0x3",
+  "address": "1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 2,
+    "logical_qubits": 5,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 6250,
+    "mod_exp_gates": 8,
+    "qft_gates": 4,
+    "total_gates": 12,
+    "circuit_depth_toffoli": 32,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.004399999999999999,
+        "time_sequential_s": 0.00165,
+        "time_depth_human": "4.4 ms",
+        "time_sequential_human": "1.65 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.044,
+        "time_sequential_s": 0.0165,
+        "time_depth_human": "44 ms",
+        "time_sequential_human": "16.5 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 3 =====
+{
+  "puzzle": 3,
+  "bits": 3,
+  "range_min": "0x4",
+  "range_max": "0x7",
+  "address": "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 3,
+    "logical_qubits": 8,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 10000,
+    "mod_exp_gates": 27,
+    "qft_gates": 9,
+    "total_gates": 36,
+    "circuit_depth_toffoli": 72,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.009899999999999999,
+        "time_sequential_s": 0.0049499999999999995,
+        "time_depth_human": "9.9 ms",
+        "time_sequential_human": "4.95 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.09899999999999999,
+        "time_sequential_s": 0.049499999999999995,
+        "time_depth_human": "99 ms",
+        "time_sequential_human": "49.5 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 4 =====
+{
+  "puzzle": 4,
+  "bits": 4,
+  "range_min": "0x8",
+  "range_max": "0xf",
+  "address": "1EhqbyUMvvs7BfL8goY6qcPbD6YKfPqb7e",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 4,
+    "logical_qubits": 10,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 12500,
+    "mod_exp_gates": 64,
+    "qft_gates": 16,
+    "total_gates": 80,
+    "circuit_depth_toffoli": 128,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.017599999999999998,
+        "time_sequential_s": 0.011,
+        "time_depth_human": "17.6 ms",
+        "time_sequential_human": "11 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.176,
+        "time_sequential_s": 0.11,
+        "time_depth_human": "176 ms",
+        "time_sequential_human": "110 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 5 =====
+{
+  "puzzle": 5,
+  "bits": 5,
+  "range_min": "0x10",
+  "range_max": "0x1f",
+  "address": "1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 5,
+    "logical_qubits": 13,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 16250,
+    "mod_exp_gates": 125,
+    "qft_gates": 25,
+    "total_gates": 150,
+    "circuit_depth_toffoli": 200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.0275,
+        "time_sequential_s": 0.020624999999999998,
+        "time_depth_human": "27.5 ms",
+        "time_sequential_human": "20.6 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.27499999999999997,
+        "time_sequential_s": 0.20625,
+        "time_depth_human": "275 ms",
+        "time_sequential_human": "206 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 6 =====
+{
+  "puzzle": 6,
+  "bits": 6,
+  "range_min": "0x20",
+  "range_max": "0x3f",
+  "address": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 6,
+    "logical_qubits": 15,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 18750,
+    "mod_exp_gates": 216,
+    "qft_gates": 36,
+    "total_gates": 252,
+    "circuit_depth_toffoli": 288,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.039599999999999996,
+        "time_sequential_s": 0.03465,
+        "time_depth_human": "39.6 ms",
+        "time_sequential_human": "34.6 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.39599999999999996,
+        "time_sequential_s": 0.3465,
+        "time_depth_human": "396 ms",
+        "time_sequential_human": "346 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 7 =====
+{
+  "puzzle": 7,
+  "bits": 7,
+  "range_min": "0x40",
+  "range_max": "0x7f",
+  "address": "1McVt1vMtCC7yn5b9wgX1833yCcLXzueeC",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 7,
+    "logical_qubits": 17,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 21250,
+    "mod_exp_gates": 343,
+    "qft_gates": 49,
+    "total_gates": 392,
+    "circuit_depth_toffoli": 392,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.053899999999999997,
+        "time_sequential_s": 0.053899999999999997,
+        "time_depth_human": "53.9 ms",
+        "time_sequential_human": "53.9 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.5389999999999999,
+        "time_sequential_s": 0.5389999999999999,
+        "time_depth_human": "539 ms",
+        "time_sequential_human": "539 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 8 =====
+{
+  "puzzle": 8,
+  "bits": 8,
+  "range_min": "0x80",
+  "range_max": "0xff",
+  "address": "1M92tSqNmQLYw33fuBvjmeadirh1ysMBxK",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 8,
+    "logical_qubits": 19,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 23750,
+    "mod_exp_gates": 512,
+    "qft_gates": 64,
+    "total_gates": 576,
+    "circuit_depth_toffoli": 512,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.07039999999999999,
+        "time_sequential_s": 0.07919999999999999,
+        "time_depth_human": "70.4 ms",
+        "time_sequential_human": "79.2 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.704,
+        "time_sequential_s": 0.7919999999999999,
+        "time_depth_human": "704 ms",
+        "time_sequential_human": "792 ms"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 9 =====
+{
+  "puzzle": 9,
+  "bits": 9,
+  "range_min": "0x100",
+  "range_max": "0x1ff",
+  "address": "1CQFwcjw1dwhtkVWBttNLDtqL7ivBonGPV",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 9,
+    "logical_qubits": 22,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 27500,
+    "mod_exp_gates": 729,
+    "qft_gates": 81,
+    "total_gates": 810,
+    "circuit_depth_toffoli": 648,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.0891,
+        "time_sequential_s": 0.111375,
+        "time_depth_human": "89.1 ms",
+        "time_sequential_human": "111 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 0.891,
+        "time_sequential_s": 1.11375,
+        "time_depth_human": "891 ms",
+        "time_sequential_human": "1.11 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 10 =====
+{
+  "puzzle": 10,
+  "bits": 10,
+  "range_min": "0x200",
+  "range_max": "0x3ff",
+  "address": "1LeBZP5QCwwgXRtmVUvTVrraqPUokyLHqe",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 10,
+    "logical_qubits": 24,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 30000,
+    "mod_exp_gates": 1000,
+    "qft_gates": 100,
+    "total_gates": 1100,
+    "circuit_depth_toffoli": 800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.11,
+        "time_sequential_s": 0.15125,
+        "time_depth_human": "110 ms",
+        "time_sequential_human": "151 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 1.0999999999999999,
+        "time_sequential_s": 1.5125,
+        "time_depth_human": "1.1 s",
+        "time_sequential_human": "1.51 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 11 =====
+{
+  "puzzle": 11,
+  "bits": 11,
+  "range_min": "0x400",
+  "range_max": "0x7ff",
+  "address": "1PgQVLmst3Z314JrQn5TNiys8Hc38TcXJu",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 11,
+    "logical_qubits": 26,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 32500,
+    "mod_exp_gates": 1331,
+    "qft_gates": 121,
+    "total_gates": 1452,
+    "circuit_depth_toffoli": 968,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.1331,
+        "time_sequential_s": 0.19965,
+        "time_depth_human": "133 ms",
+        "time_sequential_human": "200 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 1.331,
+        "time_sequential_s": 1.9965,
+        "time_depth_human": "1.33 s",
+        "time_sequential_human": "2 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 12 =====
+{
+  "puzzle": 12,
+  "bits": 12,
+  "range_min": "0x800",
+  "range_max": "0xfff",
+  "address": "1DBaumZxUkM4qMQRt2LVWyFJq5kDtSZQot",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 12,
+    "logical_qubits": 28,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 35000,
+    "mod_exp_gates": 1728,
+    "qft_gates": 144,
+    "total_gates": 1872,
+    "circuit_depth_toffoli": 1152,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.15839999999999999,
+        "time_sequential_s": 0.25739999999999996,
+        "time_depth_human": "158 ms",
+        "time_sequential_human": "257 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 1.5839999999999999,
+        "time_sequential_s": 2.574,
+        "time_depth_human": "1.58 s",
+        "time_sequential_human": "2.57 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 13 =====
+{
+  "puzzle": 13,
+  "bits": 13,
+  "range_min": "0x1000",
+  "range_max": "0x1fff",
+  "address": "1Pie8JkxBT6MGPz9Nvi3fsPkr2D8q3GBc1",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 13,
+    "logical_qubits": 30,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 37500,
+    "mod_exp_gates": 2197,
+    "qft_gates": 169,
+    "total_gates": 2366,
+    "circuit_depth_toffoli": 1352,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.18589999999999998,
+        "time_sequential_s": 0.325325,
+        "time_depth_human": "186 ms",
+        "time_sequential_human": "325 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 1.859,
+        "time_sequential_s": 3.25325,
+        "time_depth_human": "1.86 s",
+        "time_sequential_human": "3.25 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 14 =====
+{
+  "puzzle": 14,
+  "bits": 14,
+  "range_min": "0x2000",
+  "range_max": "0x3fff",
+  "address": "1ErZWg5cFCe4Vw5BzgfzB74VNLaXEiEkhk",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 14,
+    "logical_qubits": 32,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 40000,
+    "mod_exp_gates": 2744,
+    "qft_gates": 196,
+    "total_gates": 2940,
+    "circuit_depth_toffoli": 1568,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.21559999999999999,
+        "time_sequential_s": 0.40425,
+        "time_depth_human": "216 ms",
+        "time_sequential_human": "404 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 2.1559999999999997,
+        "time_sequential_s": 4.0424999999999995,
+        "time_depth_human": "2.16 s",
+        "time_sequential_human": "4.04 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 15 =====
+{
+  "puzzle": 15,
+  "bits": 15,
+  "range_min": "0x4000",
+  "range_max": "0x7fff",
+  "address": "1QCbW9HWnwQWiQqVo5exhAnmfqKRrCRsvW",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 15,
+    "logical_qubits": 34,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 42500,
+    "mod_exp_gates": 3375,
+    "qft_gates": 225,
+    "total_gates": 3600,
+    "circuit_depth_toffoli": 1800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.2475,
+        "time_sequential_s": 0.495,
+        "time_depth_human": "248 ms",
+        "time_sequential_human": "495 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 2.475,
+        "time_sequential_s": 4.95,
+        "time_depth_human": "2.48 s",
+        "time_sequential_human": "4.95 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 16 =====
+{
+  "puzzle": 16,
+  "bits": 16,
+  "range_min": "0x8000",
+  "range_max": "0xffff",
+  "address": "1BDyrQ6WoF8VN3g9SAS1iKZcPzFfnDVieY",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 16,
+    "logical_qubits": 36,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 45000,
+    "mod_exp_gates": 4096,
+    "qft_gates": 256,
+    "total_gates": 4352,
+    "circuit_depth_toffoli": 2048,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.28159999999999996,
+        "time_sequential_s": 0.5983999999999999,
+        "time_depth_human": "282 ms",
+        "time_sequential_human": "598 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 2.816,
+        "time_sequential_s": 5.984,
+        "time_depth_human": "2.82 s",
+        "time_sequential_human": "5.98 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 17 =====
+{
+  "puzzle": 17,
+  "bits": 17,
+  "range_min": "0x10000",
+  "range_max": "0x1ffff",
+  "address": "1HduPEXZRdG26SUT5Yk83mLkPyjnZuJ7Bm",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 17,
+    "logical_qubits": 39,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 48750,
+    "mod_exp_gates": 4913,
+    "qft_gates": 289,
+    "total_gates": 5202,
+    "circuit_depth_toffoli": 2312,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.31789999999999996,
+        "time_sequential_s": 0.715275,
+        "time_depth_human": "318 ms",
+        "time_sequential_human": "715 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 3.179,
+        "time_sequential_s": 7.152749999999999,
+        "time_depth_human": "3.18 s",
+        "time_sequential_human": "7.15 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 18 =====
+{
+  "puzzle": 18,
+  "bits": 18,
+  "range_min": "0x20000",
+  "range_max": "0x3ffff",
+  "address": "1GnNTmTVLZiqQfLbAdp9DVdicEnB5GoERE",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 18,
+    "logical_qubits": 41,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 51250,
+    "mod_exp_gates": 5832,
+    "qft_gates": 324,
+    "total_gates": 6156,
+    "circuit_depth_toffoli": 2592,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.3564,
+        "time_sequential_s": 0.8464499999999999,
+        "time_depth_human": "356 ms",
+        "time_sequential_human": "846 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 3.564,
+        "time_sequential_s": 8.4645,
+        "time_depth_human": "3.56 s",
+        "time_sequential_human": "8.46 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 19 =====
+{
+  "puzzle": 19,
+  "bits": 19,
+  "range_min": "0x40000",
+  "range_max": "0x7ffff",
+  "address": "1NWmZRpHH4XSPwsW6dsS3nrNWfL1yrJj4w",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 19,
+    "logical_qubits": 43,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 53750,
+    "mod_exp_gates": 6859,
+    "qft_gates": 361,
+    "total_gates": 7220,
+    "circuit_depth_toffoli": 2888,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.3971,
+        "time_sequential_s": 0.9927499999999999,
+        "time_depth_human": "397 ms",
+        "time_sequential_human": "993 ms"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 3.9709999999999996,
+        "time_sequential_s": 9.9275,
+        "time_depth_human": "3.97 s",
+        "time_sequential_human": "9.93 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 20 =====
+{
+  "puzzle": 20,
+  "bits": 20,
+  "range_min": "0x80000",
+  "range_max": "0xfffff",
+  "address": "1HsMJxNiV7TLxmoF6uJNkydxPFDog4NQum",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 20,
+    "logical_qubits": 45,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 56250,
+    "mod_exp_gates": 8000,
+    "qft_gates": 400,
+    "total_gates": 8400,
+    "circuit_depth_toffoli": 3200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.44,
+        "time_sequential_s": 1.155,
+        "time_depth_human": "440 ms",
+        "time_sequential_human": "1.16 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 4.3999999999999995,
+        "time_sequential_s": 11.549999999999999,
+        "time_depth_human": "4.4 s",
+        "time_sequential_human": "11.5 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 21 =====
+{
+  "puzzle": 21,
+  "bits": 21,
+  "range_min": "0x100000",
+  "range_max": "0x1fffff",
+  "address": "14oFNXucftsHiUMY8uctg6N487riuyXs4h",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 21,
+    "logical_qubits": 47,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 58750,
+    "mod_exp_gates": 9261,
+    "qft_gates": 441,
+    "total_gates": 9702,
+    "circuit_depth_toffoli": 3528,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.4851,
+        "time_sequential_s": 1.334025,
+        "time_depth_human": "485 ms",
+        "time_sequential_human": "1.33 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 4.851,
+        "time_sequential_s": 13.34025,
+        "time_depth_human": "4.85 s",
+        "time_sequential_human": "13.3 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 22 =====
+{
+  "puzzle": 22,
+  "bits": 22,
+  "range_min": "0x200000",
+  "range_max": "0x3fffff",
+  "address": "1CfZWK1QTQE3eS9qn61dQjV89KDjZzfNcv",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 22,
+    "logical_qubits": 49,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 61250,
+    "mod_exp_gates": 10648,
+    "qft_gates": 484,
+    "total_gates": 11132,
+    "circuit_depth_toffoli": 3872,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.5324,
+        "time_sequential_s": 1.5306499999999998,
+        "time_depth_human": "532 ms",
+        "time_sequential_human": "1.53 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 5.324,
+        "time_sequential_s": 15.3065,
+        "time_depth_human": "5.32 s",
+        "time_sequential_human": "15.3 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 23 =====
+{
+  "puzzle": 23,
+  "bits": 23,
+  "range_min": "0x400000",
+  "range_max": "0x7fffff",
+  "address": "1L2GM8eE7mJWLdo3HZS6su1832NX2txaac",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 23,
+    "logical_qubits": 51,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 63750,
+    "mod_exp_gates": 12167,
+    "qft_gates": 529,
+    "total_gates": 12696,
+    "circuit_depth_toffoli": 4232,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.5819,
+        "time_sequential_s": 1.7457,
+        "time_depth_human": "582 ms",
+        "time_sequential_human": "1.75 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 5.819,
+        "time_sequential_s": 17.457,
+        "time_depth_human": "5.82 s",
+        "time_sequential_human": "17.5 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 24 =====
+{
+  "puzzle": 24,
+  "bits": 24,
+  "range_min": "0x800000",
+  "range_max": "0xffffff",
+  "address": "1rSnXMr63jdCuegJFuidJqWxUPV7AtUf7",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 24,
+    "logical_qubits": 53,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 66250,
+    "mod_exp_gates": 13824,
+    "qft_gates": 576,
+    "total_gates": 14400,
+    "circuit_depth_toffoli": 4608,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.6335999999999999,
+        "time_sequential_s": 1.98,
+        "time_depth_human": "634 ms",
+        "time_sequential_human": "1.98 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 6.335999999999999,
+        "time_sequential_s": 19.8,
+        "time_depth_human": "6.34 s",
+        "time_sequential_human": "19.8 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 25 =====
+{
+  "puzzle": 25,
+  "bits": 25,
+  "range_min": "0x1000000",
+  "range_max": "0x1ffffff",
+  "address": "15JhYXn6Mx3oF4Y7PcTAv2wVVAuCFFQNiP",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 25,
+    "logical_qubits": 55,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 68750,
+    "mod_exp_gates": 15625,
+    "qft_gates": 625,
+    "total_gates": 16250,
+    "circuit_depth_toffoli": 5000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.6875,
+        "time_sequential_s": 2.234375,
+        "time_depth_human": "688 ms",
+        "time_sequential_human": "2.23 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 6.875,
+        "time_sequential_s": 22.34375,
+        "time_depth_human": "6.88 s",
+        "time_sequential_human": "22.3 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 26 =====
+{
+  "puzzle": 26,
+  "bits": 26,
+  "range_min": "0x2000000",
+  "range_max": "0x3ffffff",
+  "address": "1JVnST957hGztonaWK6FougdtjxzHzRMMg",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 26,
+    "logical_qubits": 57,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 71250,
+    "mod_exp_gates": 17576,
+    "qft_gates": 676,
+    "total_gates": 18252,
+    "circuit_depth_toffoli": 5408,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.7435999999999999,
+        "time_sequential_s": 2.5096499999999997,
+        "time_depth_human": "744 ms",
+        "time_sequential_human": "2.51 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 7.436,
+        "time_sequential_s": 25.0965,
+        "time_depth_human": "7.44 s",
+        "time_sequential_human": "25.1 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 27 =====
+{
+  "puzzle": 27,
+  "bits": 27,
+  "range_min": "0x4000000",
+  "range_max": "0x7ffffff",
+  "address": "128z5d7nN7PkCuX5qoA4Ys6pmxUYnEy86k",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 27,
+    "logical_qubits": 59,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 73750,
+    "mod_exp_gates": 19683,
+    "qft_gates": 729,
+    "total_gates": 20412,
+    "circuit_depth_toffoli": 5832,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.8019,
+        "time_sequential_s": 2.80665,
+        "time_depth_human": "802 ms",
+        "time_sequential_human": "2.81 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 8.019,
+        "time_sequential_s": 28.066499999999998,
+        "time_depth_human": "8.02 s",
+        "time_sequential_human": "28.1 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 28 =====
+{
+  "puzzle": 28,
+  "bits": 28,
+  "range_min": "0x8000000",
+  "range_max": "0xfffffff",
+  "address": "12jbtzBb54r97TCwW3G1gCFoumpckRAPdY",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 28,
+    "logical_qubits": 61,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 76250,
+    "mod_exp_gates": 21952,
+    "qft_gates": 784,
+    "total_gates": 22736,
+    "circuit_depth_toffoli": 6272,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.8623999999999999,
+        "time_sequential_s": 3.1262,
+        "time_depth_human": "862 ms",
+        "time_sequential_human": "3.13 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 8.623999999999999,
+        "time_sequential_s": 31.261999999999997,
+        "time_depth_human": "8.62 s",
+        "time_sequential_human": "31.3 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 29 =====
+{
+  "puzzle": 29,
+  "bits": 29,
+  "range_min": "0x10000000",
+  "range_max": "0x1fffffff",
+  "address": "19EEC52krRUK1RkUAEZmQdjTyHT7Gp1TYT",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 29,
+    "logical_qubits": 63,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 78750,
+    "mod_exp_gates": 24389,
+    "qft_gates": 841,
+    "total_gates": 25230,
+    "circuit_depth_toffoli": 6728,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.9250999999999999,
+        "time_sequential_s": 3.469125,
+        "time_depth_human": "925 ms",
+        "time_sequential_human": "3.47 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 9.251,
+        "time_sequential_s": 34.69125,
+        "time_depth_human": "9.25 s",
+        "time_sequential_human": "34.7 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 30 =====
+{
+  "puzzle": 30,
+  "bits": 30,
+  "range_min": "0x20000000",
+  "range_max": "0x3fffffff",
+  "address": "1LHtnpd8nU5VHEMkG2TMYYNUjjLc992bps",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 30,
+    "logical_qubits": 65,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 81250,
+    "mod_exp_gates": 27000,
+    "qft_gates": 900,
+    "total_gates": 27900,
+    "circuit_depth_toffoli": 7200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 0.99,
+        "time_sequential_s": 3.8362499999999997,
+        "time_depth_human": "990 ms",
+        "time_sequential_human": "3.84 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 9.9,
+        "time_sequential_s": 38.3625,
+        "time_depth_human": "9.9 s",
+        "time_sequential_human": "38.4 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 31 =====
+{
+  "puzzle": 31,
+  "bits": 31,
+  "range_min": "0x40000000",
+  "range_max": "0x7fffffff",
+  "address": "1LhE6sCTuGae42Axu1L1ZB7L96yi9irEBE",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 31,
+    "logical_qubits": 67,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 83750,
+    "mod_exp_gates": 29791,
+    "qft_gates": 961,
+    "total_gates": 30752,
+    "circuit_depth_toffoli": 7688,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.0571,
+        "time_sequential_s": 4.2284,
+        "time_depth_human": "1.06 s",
+        "time_sequential_human": "4.23 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 10.571,
+        "time_sequential_s": 42.284,
+        "time_depth_human": "10.6 s",
+        "time_sequential_human": "42.3 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 32 =====
+{
+  "puzzle": 32,
+  "bits": 32,
+  "range_min": "0x80000000",
+  "range_max": "0xffffffff",
+  "address": "1FRoHA9xewq7DjrZ1psWJVeTer8gHRqEvR",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 32,
+    "logical_qubits": 69,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 86250,
+    "mod_exp_gates": 32768,
+    "qft_gates": 1024,
+    "total_gates": 33792,
+    "circuit_depth_toffoli": 8192,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.1263999999999998,
+        "time_sequential_s": 4.6464,
+        "time_depth_human": "1.13 s",
+        "time_sequential_human": "4.65 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 11.264,
+        "time_sequential_s": 46.464,
+        "time_depth_human": "11.3 s",
+        "time_sequential_human": "46.5 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 33 =====
+{
+  "puzzle": 33,
+  "bits": 33,
+  "range_min": "0x100000000",
+  "range_max": "0x1ffffffff",
+  "address": "187swFMjz1G54ycVU56B7jZFHFTNVQFDiu",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 33,
+    "logical_qubits": 72,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 90000,
+    "mod_exp_gates": 35937,
+    "qft_gates": 1089,
+    "total_gates": 37026,
+    "circuit_depth_toffoli": 8712,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.1979,
+        "time_sequential_s": 5.091075,
+        "time_depth_human": "1.2 s",
+        "time_sequential_human": "5.09 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 11.979,
+        "time_sequential_s": 50.91075,
+        "time_depth_human": "12 s",
+        "time_sequential_human": "50.9 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 34 =====
+{
+  "puzzle": 34,
+  "bits": 34,
+  "range_min": "0x200000000",
+  "range_max": "0x3ffffffff",
+  "address": "1PWABE7oUahG2AFFQhhvViQovnCr4rEv7Q",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 34,
+    "logical_qubits": 74,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 92500,
+    "mod_exp_gates": 39304,
+    "qft_gates": 1156,
+    "total_gates": 40460,
+    "circuit_depth_toffoli": 9248,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.2715999999999998,
+        "time_sequential_s": 5.56325,
+        "time_depth_human": "1.27 s",
+        "time_sequential_human": "5.56 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 12.716,
+        "time_sequential_s": 55.6325,
+        "time_depth_human": "12.7 s",
+        "time_sequential_human": "55.6 s"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 35 =====
+{
+  "puzzle": 35,
+  "bits": 35,
+  "range_min": "0x400000000",
+  "range_max": "0x7ffffffff",
+  "address": "1PWCx5fovoEaoBowAvF5k91m2Xat9bMgwb",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 35,
+    "logical_qubits": 76,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 95000,
+    "mod_exp_gates": 42875,
+    "qft_gates": 1225,
+    "total_gates": 44100,
+    "circuit_depth_toffoli": 9800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.3475,
+        "time_sequential_s": 6.06375,
+        "time_depth_human": "1.35 s",
+        "time_sequential_human": "6.06 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 13.475,
+        "time_sequential_s": 60.637499999999996,
+        "time_depth_human": "13.5 s",
+        "time_sequential_human": "1.01 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 36 =====
+{
+  "puzzle": 36,
+  "bits": 36,
+  "range_min": "0x800000000",
+  "range_max": "0xfffffffff",
+  "address": "1Be2UF9NLfyLFbtm3TCbmuocc9N1Kduci1",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 36,
+    "logical_qubits": 78,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 97500,
+    "mod_exp_gates": 46656,
+    "qft_gates": 1296,
+    "total_gates": 47952,
+    "circuit_depth_toffoli": 10368,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.4256,
+        "time_sequential_s": 6.5934,
+        "time_depth_human": "1.43 s",
+        "time_sequential_human": "6.59 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 14.256,
+        "time_sequential_s": 65.934,
+        "time_depth_human": "14.3 s",
+        "time_sequential_human": "1.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 37 =====
+{
+  "puzzle": 37,
+  "bits": 37,
+  "range_min": "0x1000000000",
+  "range_max": "0x1fffffffff",
+  "address": "14iXhn8bGajVWegZHJ18vJLHhntcpL4dex",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 37,
+    "logical_qubits": 80,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 100000,
+    "mod_exp_gates": 50653,
+    "qft_gates": 1369,
+    "total_gates": 52022,
+    "circuit_depth_toffoli": 10952,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.5059,
+        "time_sequential_s": 7.1530249999999995,
+        "time_depth_human": "1.51 s",
+        "time_sequential_human": "7.15 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 15.059,
+        "time_sequential_s": 71.53025,
+        "time_depth_human": "15.1 s",
+        "time_sequential_human": "1.19 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 38 =====
+{
+  "puzzle": 38,
+  "bits": 38,
+  "range_min": "0x2000000000",
+  "range_max": "0x3fffffffff",
+  "address": "1HBtApAFA9B2YZw3G2YKSMCtb3dVnjuNe2",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 38,
+    "logical_qubits": 82,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 102500,
+    "mod_exp_gates": 54872,
+    "qft_gates": 1444,
+    "total_gates": 56316,
+    "circuit_depth_toffoli": 11552,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.5884,
+        "time_sequential_s": 7.743449999999999,
+        "time_depth_human": "1.59 s",
+        "time_sequential_human": "7.74 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 15.883999999999999,
+        "time_sequential_s": 77.4345,
+        "time_depth_human": "15.9 s",
+        "time_sequential_human": "1.29 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 39 =====
+{
+  "puzzle": 39,
+  "bits": 39,
+  "range_min": "0x4000000000",
+  "range_max": "0x7fffffffff",
+  "address": "122AJhKLEfkFBaGAd84pLp1kfE7xK3GdT8",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 39,
+    "logical_qubits": 84,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 105000,
+    "mod_exp_gates": 59319,
+    "qft_gates": 1521,
+    "total_gates": 60840,
+    "circuit_depth_toffoli": 12168,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.6731,
+        "time_sequential_s": 8.365499999999999,
+        "time_depth_human": "1.67 s",
+        "time_sequential_human": "8.37 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 16.730999999999998,
+        "time_sequential_s": 83.655,
+        "time_depth_human": "16.7 s",
+        "time_sequential_human": "1.39 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 40 =====
+{
+  "puzzle": 40,
+  "bits": 40,
+  "range_min": "0x8000000000",
+  "range_max": "0xffffffffff",
+  "address": "1EeAxcprB2PpCnr34VfZdFrkUWuxyiNEFv",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 40,
+    "logical_qubits": 86,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 107500,
+    "mod_exp_gates": 64000,
+    "qft_gates": 1600,
+    "total_gates": 65600,
+    "circuit_depth_toffoli": 12800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.76,
+        "time_sequential_s": 9.02,
+        "time_depth_human": "1.76 s",
+        "time_sequential_human": "9.02 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 17.599999999999998,
+        "time_sequential_s": 90.2,
+        "time_depth_human": "17.6 s",
+        "time_sequential_human": "1.5 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 41 =====
+{
+  "puzzle": 41,
+  "bits": 41,
+  "range_min": "0x10000000000",
+  "range_max": "0x1ffffffffff",
+  "address": "1L5sU9qvJeuwQUdt4y1eiLmquFxKjtHr3E",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 41,
+    "logical_qubits": 88,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 110000,
+    "mod_exp_gates": 68921,
+    "qft_gates": 1681,
+    "total_gates": 70602,
+    "circuit_depth_toffoli": 13448,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.8491,
+        "time_sequential_s": 9.707775,
+        "time_depth_human": "1.85 s",
+        "time_sequential_human": "9.71 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 18.491,
+        "time_sequential_s": 97.07775,
+        "time_depth_human": "18.5 s",
+        "time_sequential_human": "1.62 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 42 =====
+{
+  "puzzle": 42,
+  "bits": 42,
+  "range_min": "0x20000000000",
+  "range_max": "0x3ffffffffff",
+  "address": "1E32GPWgDyeyQac4aJxm9HVoLrrEYPnM4N",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 42,
+    "logical_qubits": 90,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 112500,
+    "mod_exp_gates": 74088,
+    "qft_gates": 1764,
+    "total_gates": 75852,
+    "circuit_depth_toffoli": 14112,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 1.9404,
+        "time_sequential_s": 10.429649999999999,
+        "time_depth_human": "1.94 s",
+        "time_sequential_human": "10.4 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 19.404,
+        "time_sequential_s": 104.2965,
+        "time_depth_human": "19.4 s",
+        "time_sequential_human": "1.74 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 43 =====
+{
+  "puzzle": 43,
+  "bits": 43,
+  "range_min": "0x40000000000",
+  "range_max": "0x7ffffffffff",
+  "address": "1PiFuqGpG8yGM5v6rNHWS3TjsG6awgEGA1",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 43,
+    "logical_qubits": 92,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 115000,
+    "mod_exp_gates": 79507,
+    "qft_gates": 1849,
+    "total_gates": 81356,
+    "circuit_depth_toffoli": 14792,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.0339,
+        "time_sequential_s": 11.186449999999999,
+        "time_depth_human": "2.03 s",
+        "time_sequential_human": "11.2 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 20.339,
+        "time_sequential_s": 111.86449999999999,
+        "time_depth_human": "20.3 s",
+        "time_sequential_human": "1.86 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 44 =====
+{
+  "puzzle": 44,
+  "bits": 44,
+  "range_min": "0x80000000000",
+  "range_max": "0xfffffffffff",
+  "address": "1CkR2uS7LmFwc3T2jV8C1BhWb5mQaoxedF",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 44,
+    "logical_qubits": 94,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 117500,
+    "mod_exp_gates": 85184,
+    "qft_gates": 1936,
+    "total_gates": 87120,
+    "circuit_depth_toffoli": 15488,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.1296,
+        "time_sequential_s": 11.979,
+        "time_depth_human": "2.13 s",
+        "time_sequential_human": "12 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 21.296,
+        "time_sequential_s": 119.78999999999999,
+        "time_depth_human": "21.3 s",
+        "time_sequential_human": "2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 45 =====
+{
+  "puzzle": 45,
+  "bits": 45,
+  "range_min": "0x100000000000",
+  "range_max": "0x1fffffffffff",
+  "address": "1NtiLNGegHWE3Mp9g2JPkgx6wUg4TW7bbk",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 45,
+    "logical_qubits": 96,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 120000,
+    "mod_exp_gates": 91125,
+    "qft_gates": 2025,
+    "total_gates": 93150,
+    "circuit_depth_toffoli": 16200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.2275,
+        "time_sequential_s": 12.808124999999999,
+        "time_depth_human": "2.23 s",
+        "time_sequential_human": "12.8 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 22.275,
+        "time_sequential_s": 128.08124999999998,
+        "time_depth_human": "22.3 s",
+        "time_sequential_human": "2.13 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 46 =====
+{
+  "puzzle": 46,
+  "bits": 46,
+  "range_min": "0x200000000000",
+  "range_max": "0x3fffffffffff",
+  "address": "1F3JRMWudBaj48EhwcHDdpeuy2jwACNxjP",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 46,
+    "logical_qubits": 98,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 122500,
+    "mod_exp_gates": 97336,
+    "qft_gates": 2116,
+    "total_gates": 99452,
+    "circuit_depth_toffoli": 16928,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.3276,
+        "time_sequential_s": 13.67465,
+        "time_depth_human": "2.33 s",
+        "time_sequential_human": "13.7 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 23.276,
+        "time_sequential_s": 136.7465,
+        "time_depth_human": "23.3 s",
+        "time_sequential_human": "2.28 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 47 =====
+{
+  "puzzle": 47,
+  "bits": 47,
+  "range_min": "0x400000000000",
+  "range_max": "0x7fffffffffff",
+  "address": "1Pd8VvT49sHKsmqrQiP61RsVwmXCZ6ay7Z",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 47,
+    "logical_qubits": 100,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 125000,
+    "mod_exp_gates": 103823,
+    "qft_gates": 2209,
+    "total_gates": 106032,
+    "circuit_depth_toffoli": 17672,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.4299,
+        "time_sequential_s": 14.5794,
+        "time_depth_human": "2.43 s",
+        "time_sequential_human": "14.6 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 24.299,
+        "time_sequential_s": 145.79399999999998,
+        "time_depth_human": "24.3 s",
+        "time_sequential_human": "2.43 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 48 =====
+{
+  "puzzle": 48,
+  "bits": 48,
+  "range_min": "0x800000000000",
+  "range_max": "0xffffffffffff",
+  "address": "1DFYhaB2J9q1LLZJWKTnscPWos9VBqDHzv",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 48,
+    "logical_qubits": 102,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 127500,
+    "mod_exp_gates": 110592,
+    "qft_gates": 2304,
+    "total_gates": 112896,
+    "circuit_depth_toffoli": 18432,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.5343999999999998,
+        "time_sequential_s": 15.5232,
+        "time_depth_human": "2.53 s",
+        "time_sequential_human": "15.5 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 25.343999999999998,
+        "time_sequential_s": 155.232,
+        "time_depth_human": "25.3 s",
+        "time_sequential_human": "2.59 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 49 =====
+{
+  "puzzle": 49,
+  "bits": 49,
+  "range_min": "0x1000000000000",
+  "range_max": "0x1ffffffffffff",
+  "address": "12CiUhYVTTH33w3SPUBqcpMoqnApAV4WCF",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 49,
+    "logical_qubits": 104,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 130000,
+    "mod_exp_gates": 117649,
+    "qft_gates": 2401,
+    "total_gates": 120050,
+    "circuit_depth_toffoli": 19208,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.6411,
+        "time_sequential_s": 16.506875,
+        "time_depth_human": "2.64 s",
+        "time_sequential_human": "16.5 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 26.410999999999998,
+        "time_sequential_s": 165.06875,
+        "time_depth_human": "26.4 s",
+        "time_sequential_human": "2.75 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 50 =====
+{
+  "puzzle": 50,
+  "bits": 50,
+  "range_min": "0x2000000000000",
+  "range_max": "0x3ffffffffffff",
+  "address": "1MEzite4ReNuWaL5Ds17ePKt2dCxWEofwk",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 50,
+    "logical_qubits": 106,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 132500,
+    "mod_exp_gates": 125000,
+    "qft_gates": 2500,
+    "total_gates": 127500,
+    "circuit_depth_toffoli": 20000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.75,
+        "time_sequential_s": 17.53125,
+        "time_depth_human": "2.75 s",
+        "time_sequential_human": "17.5 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 27.5,
+        "time_sequential_s": 175.3125,
+        "time_depth_human": "27.5 s",
+        "time_sequential_human": "2.92 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 51 =====
+{
+  "puzzle": 51,
+  "bits": 51,
+  "range_min": "0x4000000000000",
+  "range_max": "0x7ffffffffffff",
+  "address": "1NpnQyZ7x24ud82b7WiRNvPm6N8bqGQnaS",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 51,
+    "logical_qubits": 108,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 135000,
+    "mod_exp_gates": 132651,
+    "qft_gates": 2601,
+    "total_gates": 135252,
+    "circuit_depth_toffoli": 20808,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.8611,
+        "time_sequential_s": 18.59715,
+        "time_depth_human": "2.86 s",
+        "time_sequential_human": "18.6 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 28.610999999999997,
+        "time_sequential_s": 185.9715,
+        "time_depth_human": "28.6 s",
+        "time_sequential_human": "3.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 52 =====
+{
+  "puzzle": 52,
+  "bits": 52,
+  "range_min": "0x8000000000000",
+  "range_max": "0xfffffffffffff",
+  "address": "15z9c9sVpu6fwNiK7dMAFgMYSK4GqsGZim",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 52,
+    "logical_qubits": 110,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 137500,
+    "mod_exp_gates": 140608,
+    "qft_gates": 2704,
+    "total_gates": 143312,
+    "circuit_depth_toffoli": 21632,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 2.9743999999999997,
+        "time_sequential_s": 19.705399999999997,
+        "time_depth_human": "2.97 s",
+        "time_sequential_human": "19.7 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 29.744,
+        "time_sequential_s": 197.054,
+        "time_depth_human": "29.7 s",
+        "time_sequential_human": "3.28 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 53 =====
+{
+  "puzzle": 53,
+  "bits": 53,
+  "range_min": "0x10000000000000",
+  "range_max": "0x1fffffffffffff",
+  "address": "15K1YKJMiJ4fpesTVUcByoz334rHmknxmT",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 53,
+    "logical_qubits": 112,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 140000,
+    "mod_exp_gates": 148877,
+    "qft_gates": 2809,
+    "total_gates": 151686,
+    "circuit_depth_toffoli": 22472,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.0898999999999996,
+        "time_sequential_s": 20.856825,
+        "time_depth_human": "3.09 s",
+        "time_sequential_human": "20.9 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 30.898999999999997,
+        "time_sequential_s": 208.56824999999998,
+        "time_depth_human": "30.9 s",
+        "time_sequential_human": "3.48 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 54 =====
+{
+  "puzzle": 54,
+  "bits": 54,
+  "range_min": "0x20000000000000",
+  "range_max": "0x3fffffffffffff",
+  "address": "1KYUv7nSvXx4642TKeuC2SNdTk326uUpFy",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 54,
+    "logical_qubits": 114,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 142500,
+    "mod_exp_gates": 157464,
+    "qft_gates": 2916,
+    "total_gates": 160380,
+    "circuit_depth_toffoli": 23328,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.2076,
+        "time_sequential_s": 22.052249999999997,
+        "time_depth_human": "3.21 s",
+        "time_sequential_human": "22.1 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 32.076,
+        "time_sequential_s": 220.52249999999998,
+        "time_depth_human": "32.1 s",
+        "time_sequential_human": "3.68 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 55 =====
+{
+  "puzzle": 55,
+  "bits": 55,
+  "range_min": "0x40000000000000",
+  "range_max": "0x7fffffffffffff",
+  "address": "1LzhS3k3e9Ub8i2W1V8xQFdB8n2MYCHPCa",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 55,
+    "logical_qubits": 116,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 145000,
+    "mod_exp_gates": 166375,
+    "qft_gates": 3025,
+    "total_gates": 169400,
+    "circuit_depth_toffoli": 24200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.3274999999999997,
+        "time_sequential_s": 23.2925,
+        "time_depth_human": "3.33 s",
+        "time_sequential_human": "23.3 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 33.275,
+        "time_sequential_s": 232.92499999999998,
+        "time_depth_human": "33.3 s",
+        "time_sequential_human": "3.88 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 56 =====
+{
+  "puzzle": 56,
+  "bits": 56,
+  "range_min": "0x80000000000000",
+  "range_max": "0xffffffffffffff",
+  "address": "17aPYR1m6pVAacXg1PTDDU7XafvK1dxvhi",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 56,
+    "logical_qubits": 118,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 147500,
+    "mod_exp_gates": 175616,
+    "qft_gates": 3136,
+    "total_gates": 178752,
+    "circuit_depth_toffoli": 25088,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.4495999999999998,
+        "time_sequential_s": 24.5784,
+        "time_depth_human": "3.45 s",
+        "time_sequential_human": "24.6 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 34.495999999999995,
+        "time_sequential_s": 245.784,
+        "time_depth_human": "34.5 s",
+        "time_sequential_human": "4.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 57 =====
+{
+  "puzzle": 57,
+  "bits": 57,
+  "range_min": "0x100000000000000",
+  "range_max": "0x1ffffffffffffff",
+  "address": "15c9mPGLku1HuW9LRtBf4jcHVpBUt8txKz",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 57,
+    "logical_qubits": 120,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 150000,
+    "mod_exp_gates": 185193,
+    "qft_gates": 3249,
+    "total_gates": 188442,
+    "circuit_depth_toffoli": 25992,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.5738999999999996,
+        "time_sequential_s": 25.910774999999997,
+        "time_depth_human": "3.57 s",
+        "time_sequential_human": "25.9 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 35.739,
+        "time_sequential_s": 259.10775,
+        "time_depth_human": "35.7 s",
+        "time_sequential_human": "4.32 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 58 =====
+{
+  "puzzle": 58,
+  "bits": 58,
+  "range_min": "0x200000000000000",
+  "range_max": "0x3ffffffffffffff",
+  "address": "1Dn8NF8qDyyfHMktmuoQLGyjWmZXgvosXf",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 58,
+    "logical_qubits": 122,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 152500,
+    "mod_exp_gates": 195112,
+    "qft_gates": 3364,
+    "total_gates": 198476,
+    "circuit_depth_toffoli": 26912,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.7003999999999997,
+        "time_sequential_s": 27.29045,
+        "time_depth_human": "3.7 s",
+        "time_sequential_human": "27.3 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 37.004,
+        "time_sequential_s": 272.9045,
+        "time_depth_human": "37 s",
+        "time_sequential_human": "4.55 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 59 =====
+{
+  "puzzle": 59,
+  "bits": 59,
+  "range_min": "0x400000000000000",
+  "range_max": "0x7ffffffffffffff",
+  "address": "1HAX2n9Uruu9YDt4cqRgYcvtGvZj1rbUyt",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 59,
+    "logical_qubits": 124,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 155000,
+    "mod_exp_gates": 205379,
+    "qft_gates": 3481,
+    "total_gates": 208860,
+    "circuit_depth_toffoli": 27848,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.8291,
+        "time_sequential_s": 28.718249999999998,
+        "time_depth_human": "3.83 s",
+        "time_sequential_human": "28.7 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 38.291,
+        "time_sequential_s": 287.1825,
+        "time_depth_human": "38.3 s",
+        "time_sequential_human": "4.79 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 60 =====
+{
+  "puzzle": 60,
+  "bits": 60,
+  "range_min": "0x800000000000000",
+  "range_max": "0xfffffffffffffff",
+  "address": "1Kn5h2qpgw9mWE5jKpk8PP4qvvJ1QVy8su",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 60,
+    "logical_qubits": 126,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 157500,
+    "mod_exp_gates": 216000,
+    "qft_gates": 3600,
+    "total_gates": 219600,
+    "circuit_depth_toffoli": 28800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 3.96,
+        "time_sequential_s": 30.195,
+        "time_depth_human": "3.96 s",
+        "time_sequential_human": "30.2 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 39.6,
+        "time_sequential_s": 301.95,
+        "time_depth_human": "39.6 s",
+        "time_sequential_human": "5.03 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 61 =====
+{
+  "puzzle": 61,
+  "bits": 61,
+  "range_min": "0x1000000000000000",
+  "range_max": "0x1fffffffffffffff",
+  "address": "1AVJKwzs9AskraJLGHAZPiaZcrpDr1U6AB",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 61,
+    "logical_qubits": 128,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 160000,
+    "mod_exp_gates": 226981,
+    "qft_gates": 3721,
+    "total_gates": 230702,
+    "circuit_depth_toffoli": 29768,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.0931,
+        "time_sequential_s": 31.721525,
+        "time_depth_human": "4.09 s",
+        "time_sequential_human": "31.7 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 40.931,
+        "time_sequential_s": 317.21524999999997,
+        "time_depth_human": "40.9 s",
+        "time_sequential_human": "5.29 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 62 =====
+{
+  "puzzle": 62,
+  "bits": 62,
+  "range_min": "0x2000000000000000",
+  "range_max": "0x3fffffffffffffff",
+  "address": "1Me6EfpwZK5kQziBwBfvLiHjaPGxCKLoJi",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 62,
+    "logical_qubits": 130,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 162500,
+    "mod_exp_gates": 238328,
+    "qft_gates": 3844,
+    "total_gates": 242172,
+    "circuit_depth_toffoli": 30752,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.2284,
+        "time_sequential_s": 33.298649999999995,
+        "time_depth_human": "4.23 s",
+        "time_sequential_human": "33.3 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 42.284,
+        "time_sequential_s": 332.9865,
+        "time_depth_human": "42.3 s",
+        "time_sequential_human": "5.55 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 63 =====
+{
+  "puzzle": 63,
+  "bits": 63,
+  "range_min": "0x4000000000000000",
+  "range_max": "0x7fffffffffffffff",
+  "address": "1NpYjtLira16LfGbGwZJ5JbDPh3ai9bjf4",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 63,
+    "logical_qubits": 132,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 165000,
+    "mod_exp_gates": 250047,
+    "qft_gates": 3969,
+    "total_gates": 254016,
+    "circuit_depth_toffoli": 31752,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.3659,
+        "time_sequential_s": 34.9272,
+        "time_depth_human": "4.37 s",
+        "time_sequential_human": "34.9 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 43.659,
+        "time_sequential_s": 349.272,
+        "time_depth_human": "43.7 s",
+        "time_sequential_human": "5.82 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 64 =====
+{
+  "puzzle": 64,
+  "bits": 64,
+  "range_min": "0x8000000000000000",
+  "range_max": "0xffffffffffffffff",
+  "address": "16jY7qLJnxb7CHZyqBP8qca9d51gAjyXQN",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 64,
+    "logical_qubits": 134,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 167500,
+    "mod_exp_gates": 262144,
+    "qft_gates": 4096,
+    "total_gates": 266240,
+    "circuit_depth_toffoli": 32768,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.505599999999999,
+        "time_sequential_s": 36.608,
+        "time_depth_human": "4.51 s",
+        "time_sequential_human": "36.6 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 45.056,
+        "time_sequential_s": 366.08,
+        "time_depth_human": "45.1 s",
+        "time_sequential_human": "6.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 65 =====
+{
+  "puzzle": 65,
+  "bits": 65,
+  "range_min": "0x10000000000000000",
+  "range_max": "0x1ffffffffffffffff",
+  "address": "18ZMbwUFLMHoZBbfpCjUJQTCMCbktshgpe",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 65,
+    "logical_qubits": 137,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 171250,
+    "mod_exp_gates": 274625,
+    "qft_gates": 4225,
+    "total_gates": 278850,
+    "circuit_depth_toffoli": 33800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.6475,
+        "time_sequential_s": 38.341875,
+        "time_depth_human": "4.65 s",
+        "time_sequential_human": "38.3 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 46.475,
+        "time_sequential_s": 383.41875,
+        "time_depth_human": "46.5 s",
+        "time_sequential_human": "6.39 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 66 =====
+{
+  "puzzle": 66,
+  "bits": 66,
+  "range_min": "0x20000000000000000",
+  "range_max": "0x3ffffffffffffffff",
+  "address": "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 66,
+    "logical_qubits": 139,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 173750,
+    "mod_exp_gates": 287496,
+    "qft_gates": 4356,
+    "total_gates": 291852,
+    "circuit_depth_toffoli": 34848,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.7916,
+        "time_sequential_s": 40.12965,
+        "time_depth_human": "4.79 s",
+        "time_sequential_human": "40.1 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 47.916,
+        "time_sequential_s": 401.2965,
+        "time_depth_human": "47.9 s",
+        "time_sequential_human": "6.69 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 67 =====
+{
+  "puzzle": 67,
+  "bits": 67,
+  "range_min": "0x40000000000000000",
+  "range_max": "0x7ffffffffffffffff",
+  "address": "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 67,
+    "logical_qubits": 141,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 176250,
+    "mod_exp_gates": 300763,
+    "qft_gates": 4489,
+    "total_gates": 305252,
+    "circuit_depth_toffoli": 35912,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 4.9379,
+        "time_sequential_s": 41.97215,
+        "time_depth_human": "4.94 s",
+        "time_sequential_human": "42 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 49.379,
+        "time_sequential_s": 419.7215,
+        "time_depth_human": "49.4 s",
+        "time_sequential_human": "7 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 68 =====
+{
+  "puzzle": 68,
+  "bits": 68,
+  "range_min": "0x80000000000000000",
+  "range_max": "0xfffffffffffffffff",
+  "address": "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 68,
+    "logical_qubits": 143,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 178750,
+    "mod_exp_gates": 314432,
+    "qft_gates": 4624,
+    "total_gates": 319056,
+    "circuit_depth_toffoli": 36992,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.086399999999999,
+        "time_sequential_s": 43.8702,
+        "time_depth_human": "5.09 s",
+        "time_sequential_human": "43.9 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 50.864,
+        "time_sequential_s": 438.702,
+        "time_depth_human": "50.9 s",
+        "time_sequential_human": "7.31 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 69 =====
+{
+  "puzzle": 69,
+  "bits": 69,
+  "range_min": "0x100000000000000000",
+  "range_max": "0x1fffffffffffffffff",
+  "address": "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 69,
+    "logical_qubits": 145,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 181250,
+    "mod_exp_gates": 328509,
+    "qft_gates": 4761,
+    "total_gates": 333270,
+    "circuit_depth_toffoli": 38088,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.2371,
+        "time_sequential_s": 45.824625,
+        "time_depth_human": "5.24 s",
+        "time_sequential_human": "45.8 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 52.370999999999995,
+        "time_sequential_s": 458.24625,
+        "time_depth_human": "52.4 s",
+        "time_sequential_human": "7.64 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 70 =====
+{
+  "puzzle": 70,
+  "bits": 70,
+  "range_min": "0x200000000000000000",
+  "range_max": "0x3fffffffffffffffff",
+  "address": "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 70,
+    "logical_qubits": 147,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 183750,
+    "mod_exp_gates": 343000,
+    "qft_gates": 4900,
+    "total_gates": 347900,
+    "circuit_depth_toffoli": 39200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.39,
+        "time_sequential_s": 47.83625,
+        "time_depth_human": "5.39 s",
+        "time_sequential_human": "47.8 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 53.9,
+        "time_sequential_s": 478.36249999999995,
+        "time_depth_human": "53.9 s",
+        "time_sequential_human": "7.97 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 71 =====
+{
+  "puzzle": 71,
+  "bits": 71,
+  "range_min": "0x400000000000000000",
+  "range_max": "0x7fffffffffffffffff",
+  "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 71,
+    "logical_qubits": 149,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 186250,
+    "mod_exp_gates": 357911,
+    "qft_gates": 5041,
+    "total_gates": 362952,
+    "circuit_depth_toffoli": 40328,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.5451,
+        "time_sequential_s": 49.905899999999995,
+        "time_depth_human": "5.55 s",
+        "time_sequential_human": "49.9 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 55.451,
+        "time_sequential_s": 499.05899999999997,
+        "time_depth_human": "55.5 s",
+        "time_sequential_human": "8.32 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 72 =====
+{
+  "puzzle": 72,
+  "bits": 72,
+  "range_min": "0x800000000000000000",
+  "range_max": "0xffffffffffffffffff",
+  "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 72,
+    "logical_qubits": 151,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 188750,
+    "mod_exp_gates": 373248,
+    "qft_gates": 5184,
+    "total_gates": 378432,
+    "circuit_depth_toffoli": 41472,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.7024,
+        "time_sequential_s": 52.0344,
+        "time_depth_human": "5.7 s",
+        "time_sequential_human": "52 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 57.024,
+        "time_sequential_s": 520.3439999999999,
+        "time_depth_human": "57 s",
+        "time_sequential_human": "8.67 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 73 =====
+{
+  "puzzle": 73,
+  "bits": 73,
+  "range_min": "0x1000000000000000000",
+  "range_max": "0x1ffffffffffffffffff",
+  "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 73,
+    "logical_qubits": 153,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 191250,
+    "mod_exp_gates": 389017,
+    "qft_gates": 5329,
+    "total_gates": 394346,
+    "circuit_depth_toffoli": 42632,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 5.8618999999999994,
+        "time_sequential_s": 54.222575,
+        "time_depth_human": "5.86 s",
+        "time_sequential_human": "54.2 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 58.619,
+        "time_sequential_s": 542.22575,
+        "time_depth_human": "58.6 s",
+        "time_sequential_human": "9.04 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 74 =====
+{
+  "puzzle": 74,
+  "bits": 74,
+  "range_min": "0x2000000000000000000",
+  "range_max": "0x3ffffffffffffffffff",
+  "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 74,
+    "logical_qubits": 155,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 193750,
+    "mod_exp_gates": 405224,
+    "qft_gates": 5476,
+    "total_gates": 410700,
+    "circuit_depth_toffoli": 43808,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.0236,
+        "time_sequential_s": 56.47125,
+        "time_depth_human": "6.02 s",
+        "time_sequential_human": "56.5 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 60.236,
+        "time_sequential_s": 564.7125,
+        "time_depth_human": "1 min",
+        "time_sequential_human": "9.41 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 75 =====
+{
+  "puzzle": 75,
+  "bits": 75,
+  "range_min": "0x4000000000000000000",
+  "range_max": "0x7ffffffffffffffffff",
+  "address": "1J36UjUByGroXcCvmj13U6uwaVv9caEeAt",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 75,
+    "logical_qubits": 157,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 196250,
+    "mod_exp_gates": 421875,
+    "qft_gates": 5625,
+    "total_gates": 427500,
+    "circuit_depth_toffoli": 45000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.1875,
+        "time_sequential_s": 58.78125,
+        "time_depth_human": "6.19 s",
+        "time_sequential_human": "58.8 s"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 61.875,
+        "time_sequential_s": 587.8125,
+        "time_depth_human": "1.03 min",
+        "time_sequential_human": "9.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 76 =====
+{
+  "puzzle": 76,
+  "bits": 76,
+  "range_min": "0x8000000000000000000",
+  "range_max": "0xfffffffffffffffffff",
+  "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 76,
+    "logical_qubits": 159,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 198750,
+    "mod_exp_gates": 438976,
+    "qft_gates": 5776,
+    "total_gates": 444752,
+    "circuit_depth_toffoli": 46208,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.3536,
+        "time_sequential_s": 61.1534,
+        "time_depth_human": "6.35 s",
+        "time_sequential_human": "1.02 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 63.535999999999994,
+        "time_sequential_s": 611.534,
+        "time_depth_human": "1.06 min",
+        "time_sequential_human": "10.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 77 =====
+{
+  "puzzle": 77,
+  "bits": 77,
+  "range_min": "0x10000000000000000000",
+  "range_max": "0x1fffffffffffffffffff",
+  "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 77,
+    "logical_qubits": 161,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 201250,
+    "mod_exp_gates": 456533,
+    "qft_gates": 5929,
+    "total_gates": 462462,
+    "circuit_depth_toffoli": 47432,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.5219,
+        "time_sequential_s": 63.588525,
+        "time_depth_human": "6.52 s",
+        "time_sequential_human": "1.06 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 65.219,
+        "time_sequential_s": 635.8852499999999,
+        "time_depth_human": "1.09 min",
+        "time_sequential_human": "10.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 78 =====
+{
+  "puzzle": 78,
+  "bits": 78,
+  "range_min": "0x20000000000000000000",
+  "range_max": "0x3fffffffffffffffffff",
+  "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 78,
+    "logical_qubits": 163,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 203750,
+    "mod_exp_gates": 474552,
+    "qft_gates": 6084,
+    "total_gates": 480636,
+    "circuit_depth_toffoli": 48672,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.6924,
+        "time_sequential_s": 66.08745,
+        "time_depth_human": "6.69 s",
+        "time_sequential_human": "1.1 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 66.92399999999999,
+        "time_sequential_s": 660.8745,
+        "time_depth_human": "1.12 min",
+        "time_sequential_human": "11 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 79 =====
+{
+  "puzzle": 79,
+  "bits": 79,
+  "range_min": "0x40000000000000000000",
+  "range_max": "0x7fffffffffffffffffff",
+  "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 79,
+    "logical_qubits": 165,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 206250,
+    "mod_exp_gates": 493039,
+    "qft_gates": 6241,
+    "total_gates": 499280,
+    "circuit_depth_toffoli": 49928,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 6.8651,
+        "time_sequential_s": 68.651,
+        "time_depth_human": "6.87 s",
+        "time_sequential_human": "1.14 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 68.651,
+        "time_sequential_s": 686.51,
+        "time_depth_human": "1.14 min",
+        "time_sequential_human": "11.4 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 80 =====
+{
+  "puzzle": 80,
+  "bits": 80,
+  "range_min": "0x80000000000000000000",
+  "range_max": "0xffffffffffffffffffff",
+  "address": "1BCf6rHUW6m3iH2ptsvnjgLruAiPQQepLe",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 80,
+    "logical_qubits": 167,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 208750,
+    "mod_exp_gates": 512000,
+    "qft_gates": 6400,
+    "total_gates": 518400,
+    "circuit_depth_toffoli": 51200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.04,
+        "time_sequential_s": 71.28,
+        "time_depth_human": "7.04 s",
+        "time_sequential_human": "1.19 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 70.39999999999999,
+        "time_sequential_s": 712.8,
+        "time_depth_human": "1.17 min",
+        "time_sequential_human": "11.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 81 =====
+{
+  "puzzle": 81,
+  "bits": 81,
+  "range_min": "0x100000000000000000000",
+  "range_max": "0x1ffffffffffffffffffff",
+  "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 81,
+    "logical_qubits": 169,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 211250,
+    "mod_exp_gates": 531441,
+    "qft_gates": 6561,
+    "total_gates": 538002,
+    "circuit_depth_toffoli": 52488,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.217099999999999,
+        "time_sequential_s": 73.975275,
+        "time_depth_human": "7.22 s",
+        "time_sequential_human": "1.23 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 72.17099999999999,
+        "time_sequential_s": 739.75275,
+        "time_depth_human": "1.2 min",
+        "time_sequential_human": "12.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 82 =====
+{
+  "puzzle": 82,
+  "bits": 82,
+  "range_min": "0x200000000000000000000",
+  "range_max": "0x3ffffffffffffffffffff",
+  "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 82,
+    "logical_qubits": 171,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 213750,
+    "mod_exp_gates": 551368,
+    "qft_gates": 6724,
+    "total_gates": 558092,
+    "circuit_depth_toffoli": 53792,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.3964,
+        "time_sequential_s": 76.73765,
+        "time_depth_human": "7.4 s",
+        "time_sequential_human": "1.28 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 73.964,
+        "time_sequential_s": 767.3765,
+        "time_depth_human": "1.23 min",
+        "time_sequential_human": "12.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 83 =====
+{
+  "puzzle": 83,
+  "bits": 83,
+  "range_min": "0x400000000000000000000",
+  "range_max": "0x7ffffffffffffffffffff",
+  "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 83,
+    "logical_qubits": 173,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 216250,
+    "mod_exp_gates": 571787,
+    "qft_gates": 6889,
+    "total_gates": 578676,
+    "circuit_depth_toffoli": 55112,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.5779,
+        "time_sequential_s": 79.56795,
+        "time_depth_human": "7.58 s",
+        "time_sequential_human": "1.33 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 75.779,
+        "time_sequential_s": 795.6795,
+        "time_depth_human": "1.26 min",
+        "time_sequential_human": "13.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 84 =====
+{
+  "puzzle": 84,
+  "bits": 84,
+  "range_min": "0x800000000000000000000",
+  "range_max": "0xfffffffffffffffffffff",
+  "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 84,
+    "logical_qubits": 175,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 218750,
+    "mod_exp_gates": 592704,
+    "qft_gates": 7056,
+    "total_gates": 599760,
+    "circuit_depth_toffoli": 56448,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.7616,
+        "time_sequential_s": 82.467,
+        "time_depth_human": "7.76 s",
+        "time_sequential_human": "1.37 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 77.616,
+        "time_sequential_s": 824.67,
+        "time_depth_human": "1.29 min",
+        "time_sequential_human": "13.7 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 85 =====
+{
+  "puzzle": 85,
+  "bits": 85,
+  "range_min": "0x1000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffff",
+  "address": "1Kh22PvXERd2xpTQk3ur6pPEqFeckCJfAr",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 85,
+    "logical_qubits": 177,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 221250,
+    "mod_exp_gates": 614125,
+    "qft_gates": 7225,
+    "total_gates": 621350,
+    "circuit_depth_toffoli": 57800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 7.9475,
+        "time_sequential_s": 85.435625,
+        "time_depth_human": "7.95 s",
+        "time_sequential_human": "1.42 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 79.475,
+        "time_sequential_s": 854.3562499999999,
+        "time_depth_human": "1.32 min",
+        "time_sequential_human": "14.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 86 =====
+{
+  "puzzle": 86,
+  "bits": 86,
+  "range_min": "0x2000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffff",
+  "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 86,
+    "logical_qubits": 179,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 223750,
+    "mod_exp_gates": 636056,
+    "qft_gates": 7396,
+    "total_gates": 643452,
+    "circuit_depth_toffoli": 59168,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 8.1356,
+        "time_sequential_s": 88.47465,
+        "time_depth_human": "8.14 s",
+        "time_sequential_human": "1.47 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 81.356,
+        "time_sequential_s": 884.7465,
+        "time_depth_human": "1.36 min",
+        "time_sequential_human": "14.7 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 87 =====
+{
+  "puzzle": 87,
+  "bits": 87,
+  "range_min": "0x4000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffff",
+  "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 87,
+    "logical_qubits": 181,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 226250,
+    "mod_exp_gates": 658503,
+    "qft_gates": 7569,
+    "total_gates": 666072,
+    "circuit_depth_toffoli": 60552,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 8.325899999999999,
+        "time_sequential_s": 91.58489999999999,
+        "time_depth_human": "8.33 s",
+        "time_sequential_human": "1.53 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 83.259,
+        "time_sequential_s": 915.8489999999999,
+        "time_depth_human": "1.39 min",
+        "time_sequential_human": "15.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 88 =====
+{
+  "puzzle": 88,
+  "bits": 88,
+  "range_min": "0x8000000000000000000000",
+  "range_max": "0xffffffffffffffffffffff",
+  "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 88,
+    "logical_qubits": 183,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 228750,
+    "mod_exp_gates": 681472,
+    "qft_gates": 7744,
+    "total_gates": 689216,
+    "circuit_depth_toffoli": 61952,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 8.5184,
+        "time_sequential_s": 94.7672,
+        "time_depth_human": "8.52 s",
+        "time_sequential_human": "1.58 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 85.184,
+        "time_sequential_s": 947.6719999999999,
+        "time_depth_human": "1.42 min",
+        "time_sequential_human": "15.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 89 =====
+{
+  "puzzle": 89,
+  "bits": 89,
+  "range_min": "0x10000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffff",
+  "address": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 89,
+    "logical_qubits": 185,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 231250,
+    "mod_exp_gates": 704969,
+    "qft_gates": 7921,
+    "total_gates": 712890,
+    "circuit_depth_toffoli": 63368,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 8.713099999999999,
+        "time_sequential_s": 98.022375,
+        "time_depth_human": "8.71 s",
+        "time_sequential_human": "1.63 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 87.131,
+        "time_sequential_s": 980.22375,
+        "time_depth_human": "1.45 min",
+        "time_sequential_human": "16.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 90 =====
+{
+  "puzzle": 90,
+  "bits": 90,
+  "range_min": "0x20000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffff",
+  "address": "1L12FHH2FHjvTviyanuiFVfmzCy46RRATU",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 90,
+    "logical_qubits": 187,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 233750,
+    "mod_exp_gates": 729000,
+    "qft_gates": 8100,
+    "total_gates": 737100,
+    "circuit_depth_toffoli": 64800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 8.91,
+        "time_sequential_s": 101.35125,
+        "time_depth_human": "8.91 s",
+        "time_sequential_human": "1.69 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 89.1,
+        "time_sequential_s": 1013.5124999999999,
+        "time_depth_human": "1.48 min",
+        "time_sequential_human": "16.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 91 =====
+{
+  "puzzle": 91,
+  "bits": 91,
+  "range_min": "0x40000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffff",
+  "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 91,
+    "logical_qubits": 189,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 236250,
+    "mod_exp_gates": 753571,
+    "qft_gates": 8281,
+    "total_gates": 761852,
+    "circuit_depth_toffoli": 66248,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 9.1091,
+        "time_sequential_s": 104.75465,
+        "time_depth_human": "9.11 s",
+        "time_sequential_human": "1.75 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 91.091,
+        "time_sequential_s": 1047.5465,
+        "time_depth_human": "1.52 min",
+        "time_sequential_human": "17.5 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 92 =====
+{
+  "puzzle": 92,
+  "bits": 92,
+  "range_min": "0x80000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffff",
+  "address": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 92,
+    "logical_qubits": 191,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 238750,
+    "mod_exp_gates": 778688,
+    "qft_gates": 8464,
+    "total_gates": 787152,
+    "circuit_depth_toffoli": 67712,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 9.3104,
+        "time_sequential_s": 108.23339999999999,
+        "time_depth_human": "9.31 s",
+        "time_sequential_human": "1.8 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 93.104,
+        "time_sequential_s": 1082.334,
+        "time_depth_human": "1.55 min",
+        "time_sequential_human": "18 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 93 =====
+{
+  "puzzle": 93,
+  "bits": 93,
+  "range_min": "0x100000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffff",
+  "address": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 93,
+    "logical_qubits": 193,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 241250,
+    "mod_exp_gates": 804357,
+    "qft_gates": 8649,
+    "total_gates": 813006,
+    "circuit_depth_toffoli": 69192,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 9.5139,
+        "time_sequential_s": 111.788325,
+        "time_depth_human": "9.51 s",
+        "time_sequential_human": "1.86 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 95.139,
+        "time_sequential_s": 1117.8832499999999,
+        "time_depth_human": "1.59 min",
+        "time_sequential_human": "18.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 94 =====
+{
+  "puzzle": 94,
+  "bits": 94,
+  "range_min": "0x200000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffff",
+  "address": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 94,
+    "logical_qubits": 195,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 243750,
+    "mod_exp_gates": 830584,
+    "qft_gates": 8836,
+    "total_gates": 839420,
+    "circuit_depth_toffoli": 70688,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 9.7196,
+        "time_sequential_s": 115.42025,
+        "time_depth_human": "9.72 s",
+        "time_sequential_human": "1.92 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 97.196,
+        "time_sequential_s": 1154.2024999999999,
+        "time_depth_human": "1.62 min",
+        "time_sequential_human": "19.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 95 =====
+{
+  "puzzle": 95,
+  "bits": 95,
+  "range_min": "0x400000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffff",
+  "address": "19eVSDuizydXxhohGh8Ki9WY9KsHdSwoQC",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 95,
+    "logical_qubits": 197,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 246250,
+    "mod_exp_gates": 857375,
+    "qft_gates": 9025,
+    "total_gates": 866400,
+    "circuit_depth_toffoli": 72200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 9.9275,
+        "time_sequential_s": 119.13,
+        "time_depth_human": "9.93 s",
+        "time_sequential_human": "1.99 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 99.27499999999999,
+        "time_sequential_s": 1191.3,
+        "time_depth_human": "1.65 min",
+        "time_sequential_human": "19.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 96 =====
+{
+  "puzzle": 96,
+  "bits": 96,
+  "range_min": "0x800000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffff",
+  "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 96,
+    "logical_qubits": 199,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 248750,
+    "mod_exp_gates": 884736,
+    "qft_gates": 9216,
+    "total_gates": 893952,
+    "circuit_depth_toffoli": 73728,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 10.137599999999999,
+        "time_sequential_s": 122.91839999999999,
+        "time_depth_human": "10.1 s",
+        "time_sequential_human": "2.05 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 101.37599999999999,
+        "time_sequential_s": 1229.184,
+        "time_depth_human": "1.69 min",
+        "time_sequential_human": "20.5 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 97 =====
+{
+  "puzzle": 97,
+  "bits": 97,
+  "range_min": "0x1000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffff",
+  "address": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 97,
+    "logical_qubits": 201,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 251250,
+    "mod_exp_gates": 912673,
+    "qft_gates": 9409,
+    "total_gates": 922082,
+    "circuit_depth_toffoli": 75272,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 10.3499,
+        "time_sequential_s": 126.78627499999999,
+        "time_depth_human": "10.3 s",
+        "time_sequential_human": "2.11 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 103.499,
+        "time_sequential_s": 1267.86275,
+        "time_depth_human": "1.72 min",
+        "time_sequential_human": "21.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 98 =====
+{
+  "puzzle": 98,
+  "bits": 98,
+  "range_min": "0x2000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffff",
+  "address": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 98,
+    "logical_qubits": 203,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 253750,
+    "mod_exp_gates": 941192,
+    "qft_gates": 9604,
+    "total_gates": 950796,
+    "circuit_depth_toffoli": 76832,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 10.5644,
+        "time_sequential_s": 130.73444999999998,
+        "time_depth_human": "10.6 s",
+        "time_sequential_human": "2.18 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 105.64399999999999,
+        "time_sequential_s": 1307.3445,
+        "time_depth_human": "1.76 min",
+        "time_sequential_human": "21.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 99 =====
+{
+  "puzzle": 99,
+  "bits": 99,
+  "range_min": "0x4000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffff",
+  "address": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 99,
+    "logical_qubits": 205,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 256250,
+    "mod_exp_gates": 970299,
+    "qft_gates": 9801,
+    "total_gates": 980100,
+    "circuit_depth_toffoli": 78408,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 10.7811,
+        "time_sequential_s": 134.76375,
+        "time_depth_human": "10.8 s",
+        "time_sequential_human": "2.25 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 107.81099999999999,
+        "time_sequential_s": 1347.6375,
+        "time_depth_human": "1.8 min",
+        "time_sequential_human": "22.5 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 100 =====
+{
+  "puzzle": 100,
+  "bits": 100,
+  "range_min": "0x8000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffff",
+  "address": "1KCgMv8fo2TPBpddVi9jqmMmcne9uSNJ5F",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 100,
+    "logical_qubits": 207,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 258750,
+    "mod_exp_gates": 1000000,
+    "qft_gates": 10000,
+    "total_gates": 1010000,
+    "circuit_depth_toffoli": 80000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 11.0,
+        "time_sequential_s": 138.875,
+        "time_depth_human": "11 s",
+        "time_sequential_human": "2.31 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 110.0,
+        "time_sequential_s": 1388.75,
+        "time_depth_human": "1.83 min",
+        "time_sequential_human": "23.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 101 =====
+{
+  "puzzle": 101,
+  "bits": 101,
+  "range_min": "0x10000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffff",
+  "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 101,
+    "logical_qubits": 209,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 261250,
+    "mod_exp_gates": 1030301,
+    "qft_gates": 10201,
+    "total_gates": 1040502,
+    "circuit_depth_toffoli": 81608,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 11.2211,
+        "time_sequential_s": 143.06902499999998,
+        "time_depth_human": "11.2 s",
+        "time_sequential_human": "2.38 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 112.211,
+        "time_sequential_s": 1430.6902499999999,
+        "time_depth_human": "1.87 min",
+        "time_sequential_human": "23.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 102 =====
+{
+  "puzzle": 102,
+  "bits": 102,
+  "range_min": "0x20000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffff",
+  "address": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 102,
+    "logical_qubits": 211,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 263750,
+    "mod_exp_gates": 1061208,
+    "qft_gates": 10404,
+    "total_gates": 1071612,
+    "circuit_depth_toffoli": 83232,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 11.4444,
+        "time_sequential_s": 147.34664999999998,
+        "time_depth_human": "11.4 s",
+        "time_sequential_human": "2.46 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 114.44399999999999,
+        "time_sequential_s": 1473.4665,
+        "time_depth_human": "1.91 min",
+        "time_sequential_human": "24.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 103 =====
+{
+  "puzzle": 103,
+  "bits": 103,
+  "range_min": "0x40000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffff",
+  "address": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 103,
+    "logical_qubits": 213,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 266250,
+    "mod_exp_gates": 1092727,
+    "qft_gates": 10609,
+    "total_gates": 1103336,
+    "circuit_depth_toffoli": 84872,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 11.6699,
+        "time_sequential_s": 151.7087,
+        "time_depth_human": "11.7 s",
+        "time_sequential_human": "2.53 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 116.699,
+        "time_sequential_s": 1517.087,
+        "time_depth_human": "1.94 min",
+        "time_sequential_human": "25.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 104 =====
+{
+  "puzzle": 104,
+  "bits": 104,
+  "range_min": "0x80000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffff",
+  "address": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 104,
+    "logical_qubits": 215,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 268750,
+    "mod_exp_gates": 1124864,
+    "qft_gates": 10816,
+    "total_gates": 1135680,
+    "circuit_depth_toffoli": 86528,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 11.897599999999999,
+        "time_sequential_s": 156.156,
+        "time_depth_human": "11.9 s",
+        "time_sequential_human": "2.6 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 118.976,
+        "time_sequential_s": 1561.56,
+        "time_depth_human": "1.98 min",
+        "time_sequential_human": "26 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 105 =====
+{
+  "puzzle": 105,
+  "bits": 105,
+  "range_min": "0x100000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffff",
+  "address": "1CMjscKB3QW7SDyQ4c3C3DEUHiHRhiZVib",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 105,
+    "logical_qubits": 217,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 271250,
+    "mod_exp_gates": 1157625,
+    "qft_gates": 11025,
+    "total_gates": 1168650,
+    "circuit_depth_toffoli": 88200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 12.1275,
+        "time_sequential_s": 160.68937499999998,
+        "time_depth_human": "12.1 s",
+        "time_sequential_human": "2.68 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 121.27499999999999,
+        "time_sequential_s": 1606.89375,
+        "time_depth_human": "2.02 min",
+        "time_sequential_human": "26.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 106 =====
+{
+  "puzzle": 106,
+  "bits": 106,
+  "range_min": "0x200000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffff",
+  "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 106,
+    "logical_qubits": 219,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 273750,
+    "mod_exp_gates": 1191016,
+    "qft_gates": 11236,
+    "total_gates": 1202252,
+    "circuit_depth_toffoli": 89888,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 12.359599999999999,
+        "time_sequential_s": 165.30965,
+        "time_depth_human": "12.4 s",
+        "time_sequential_human": "2.76 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 123.59599999999999,
+        "time_sequential_s": 1653.0964999999999,
+        "time_depth_human": "2.06 min",
+        "time_sequential_human": "27.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 107 =====
+{
+  "puzzle": 107,
+  "bits": 107,
+  "range_min": "0x400000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffff",
+  "address": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 107,
+    "logical_qubits": 221,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 276250,
+    "mod_exp_gates": 1225043,
+    "qft_gates": 11449,
+    "total_gates": 1236492,
+    "circuit_depth_toffoli": 91592,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 12.5939,
+        "time_sequential_s": 170.01765,
+        "time_depth_human": "12.6 s",
+        "time_sequential_human": "2.83 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 125.939,
+        "time_sequential_s": 1700.1765,
+        "time_depth_human": "2.1 min",
+        "time_sequential_human": "28.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 108 =====
+{
+  "puzzle": 108,
+  "bits": 108,
+  "range_min": "0x800000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffff",
+  "address": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 108,
+    "logical_qubits": 223,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 278750,
+    "mod_exp_gates": 1259712,
+    "qft_gates": 11664,
+    "total_gates": 1271376,
+    "circuit_depth_toffoli": 93312,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 12.8304,
+        "time_sequential_s": 174.8142,
+        "time_depth_human": "12.8 s",
+        "time_sequential_human": "2.91 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 128.304,
+        "time_sequential_s": 1748.1419999999998,
+        "time_depth_human": "2.14 min",
+        "time_sequential_human": "29.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 109 =====
+{
+  "puzzle": 109,
+  "bits": 109,
+  "range_min": "0x1000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffff",
+  "address": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 109,
+    "logical_qubits": 225,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 281250,
+    "mod_exp_gates": 1295029,
+    "qft_gates": 11881,
+    "total_gates": 1306910,
+    "circuit_depth_toffoli": 95048,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 13.069099999999999,
+        "time_sequential_s": 179.70012499999999,
+        "time_depth_human": "13.1 s",
+        "time_sequential_human": "3 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 130.691,
+        "time_sequential_s": 1797.00125,
+        "time_depth_human": "2.18 min",
+        "time_sequential_human": "30 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 110 =====
+{
+  "puzzle": 110,
+  "bits": 110,
+  "range_min": "0x2000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffff",
+  "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 110,
+    "logical_qubits": 227,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 283750,
+    "mod_exp_gates": 1331000,
+    "qft_gates": 12100,
+    "total_gates": 1343100,
+    "circuit_depth_toffoli": 96800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 13.309999999999999,
+        "time_sequential_s": 184.67624999999998,
+        "time_depth_human": "13.3 s",
+        "time_sequential_human": "3.08 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 133.1,
+        "time_sequential_s": 1846.7624999999998,
+        "time_depth_human": "2.22 min",
+        "time_sequential_human": "30.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 111 =====
+{
+  "puzzle": 111,
+  "bits": 111,
+  "range_min": "0x4000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffff",
+  "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 111,
+    "logical_qubits": 229,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 286250,
+    "mod_exp_gates": 1367631,
+    "qft_gates": 12321,
+    "total_gates": 1379952,
+    "circuit_depth_toffoli": 98568,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 13.553099999999999,
+        "time_sequential_s": 189.74339999999998,
+        "time_depth_human": "13.6 s",
+        "time_sequential_human": "3.16 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 135.531,
+        "time_sequential_s": 1897.434,
+        "time_depth_human": "2.26 min",
+        "time_sequential_human": "31.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 112 =====
+{
+  "puzzle": 112,
+  "bits": 112,
+  "range_min": "0x8000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffff",
+  "address": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 112,
+    "logical_qubits": 231,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 288750,
+    "mod_exp_gates": 1404928,
+    "qft_gates": 12544,
+    "total_gates": 1417472,
+    "circuit_depth_toffoli": 100352,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 13.798399999999999,
+        "time_sequential_s": 194.9024,
+        "time_depth_human": "13.8 s",
+        "time_sequential_human": "3.25 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 137.98399999999998,
+        "time_sequential_s": 1949.024,
+        "time_depth_human": "2.3 min",
+        "time_sequential_human": "32.5 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 113 =====
+{
+  "puzzle": 113,
+  "bits": 113,
+  "range_min": "0x10000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffff",
+  "address": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 113,
+    "logical_qubits": 233,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 291250,
+    "mod_exp_gates": 1442897,
+    "qft_gates": 12769,
+    "total_gates": 1455666,
+    "circuit_depth_toffoli": 102152,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 14.0459,
+        "time_sequential_s": 200.15407499999998,
+        "time_depth_human": "14 s",
+        "time_sequential_human": "3.34 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 140.459,
+        "time_sequential_s": 2001.54075,
+        "time_depth_human": "2.34 min",
+        "time_sequential_human": "33.4 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 114 =====
+{
+  "puzzle": 114,
+  "bits": 114,
+  "range_min": "0x20000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffff",
+  "address": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 114,
+    "logical_qubits": 235,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 293750,
+    "mod_exp_gates": 1481544,
+    "qft_gates": 12996,
+    "total_gates": 1494540,
+    "circuit_depth_toffoli": 103968,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 14.295599999999999,
+        "time_sequential_s": 205.49925,
+        "time_depth_human": "14.3 s",
+        "time_sequential_human": "3.42 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 142.956,
+        "time_sequential_s": 2054.9925,
+        "time_depth_human": "2.38 min",
+        "time_sequential_human": "34.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 115 =====
+{
+  "puzzle": 115,
+  "bits": 115,
+  "range_min": "0x40000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffff",
+  "address": "1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 115,
+    "logical_qubits": 237,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 296250,
+    "mod_exp_gates": 1520875,
+    "qft_gates": 13225,
+    "total_gates": 1534100,
+    "circuit_depth_toffoli": 105800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 14.5475,
+        "time_sequential_s": 210.93875,
+        "time_depth_human": "14.5 s",
+        "time_sequential_human": "3.52 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 145.475,
+        "time_sequential_s": 2109.3875,
+        "time_depth_human": "2.42 min",
+        "time_sequential_human": "35.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 116 =====
+{
+  "puzzle": 116,
+  "bits": 116,
+  "range_min": "0x80000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffff",
+  "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 116,
+    "logical_qubits": 239,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 298750,
+    "mod_exp_gates": 1560896,
+    "qft_gates": 13456,
+    "total_gates": 1574352,
+    "circuit_depth_toffoli": 107648,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 14.801599999999999,
+        "time_sequential_s": 216.4734,
+        "time_depth_human": "14.8 s",
+        "time_sequential_human": "3.61 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 148.016,
+        "time_sequential_s": 2164.734,
+        "time_depth_human": "2.47 min",
+        "time_sequential_human": "36.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 117 =====
+{
+  "puzzle": 117,
+  "bits": 117,
+  "range_min": "0x100000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffff",
+  "address": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 117,
+    "logical_qubits": 241,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 301250,
+    "mod_exp_gates": 1601613,
+    "qft_gates": 13689,
+    "total_gates": 1615302,
+    "circuit_depth_toffoli": 109512,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 15.0579,
+        "time_sequential_s": 222.10402499999998,
+        "time_depth_human": "15.1 s",
+        "time_sequential_human": "3.7 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 150.57899999999998,
+        "time_sequential_s": 2221.04025,
+        "time_depth_human": "2.51 min",
+        "time_sequential_human": "37 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 118 =====
+{
+  "puzzle": 118,
+  "bits": 118,
+  "range_min": "0x200000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffff",
+  "address": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 118,
+    "logical_qubits": 243,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 303750,
+    "mod_exp_gates": 1643032,
+    "qft_gates": 13924,
+    "total_gates": 1656956,
+    "circuit_depth_toffoli": 111392,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 15.3164,
+        "time_sequential_s": 227.83145,
+        "time_depth_human": "15.3 s",
+        "time_sequential_human": "3.8 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 153.164,
+        "time_sequential_s": 2278.3145,
+        "time_depth_human": "2.55 min",
+        "time_sequential_human": "38 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 119 =====
+{
+  "puzzle": 119,
+  "bits": 119,
+  "range_min": "0x400000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffff",
+  "address": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 119,
+    "logical_qubits": 245,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 306250,
+    "mod_exp_gates": 1685159,
+    "qft_gates": 14161,
+    "total_gates": 1699320,
+    "circuit_depth_toffoli": 113288,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 15.5771,
+        "time_sequential_s": 233.6565,
+        "time_depth_human": "15.6 s",
+        "time_sequential_human": "3.89 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 155.771,
+        "time_sequential_s": 2336.565,
+        "time_depth_human": "2.6 min",
+        "time_sequential_human": "38.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 120 =====
+{
+  "puzzle": 120,
+  "bits": 120,
+  "range_min": "0x800000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffff",
+  "address": "17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 120,
+    "logical_qubits": 247,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 308750,
+    "mod_exp_gates": 1728000,
+    "qft_gates": 14400,
+    "total_gates": 1742400,
+    "circuit_depth_toffoli": 115200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 15.84,
+        "time_sequential_s": 239.57999999999998,
+        "time_depth_human": "15.8 s",
+        "time_sequential_human": "3.99 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 158.4,
+        "time_sequential_s": 2395.7999999999997,
+        "time_depth_human": "2.64 min",
+        "time_sequential_human": "39.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 121 =====
+{
+  "puzzle": 121,
+  "bits": 121,
+  "range_min": "0x1000000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffffff",
+  "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 121,
+    "logical_qubits": 249,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 311250,
+    "mod_exp_gates": 1771561,
+    "qft_gates": 14641,
+    "total_gates": 1786202,
+    "circuit_depth_toffoli": 117128,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 16.1051,
+        "time_sequential_s": 245.60277499999998,
+        "time_depth_human": "16.1 s",
+        "time_sequential_human": "4.09 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 161.051,
+        "time_sequential_s": 2456.0277499999997,
+        "time_depth_human": "2.68 min",
+        "time_sequential_human": "40.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 122 =====
+{
+  "puzzle": 122,
+  "bits": 122,
+  "range_min": "0x2000000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffffff",
+  "address": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 122,
+    "logical_qubits": 251,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 313750,
+    "mod_exp_gates": 1815848,
+    "qft_gates": 14884,
+    "total_gates": 1830732,
+    "circuit_depth_toffoli": 119072,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 16.3724,
+        "time_sequential_s": 251.72565,
+        "time_depth_human": "16.4 s",
+        "time_sequential_human": "4.2 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 163.724,
+        "time_sequential_s": 2517.2565,
+        "time_depth_human": "2.73 min",
+        "time_sequential_human": "42 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 123 =====
+{
+  "puzzle": 123,
+  "bits": 123,
+  "range_min": "0x4000000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffffff",
+  "address": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 123,
+    "logical_qubits": 253,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 316250,
+    "mod_exp_gates": 1860867,
+    "qft_gates": 15129,
+    "total_gates": 1875996,
+    "circuit_depth_toffoli": 121032,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 16.6419,
+        "time_sequential_s": 257.94945,
+        "time_depth_human": "16.6 s",
+        "time_sequential_human": "4.3 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 166.41899999999998,
+        "time_sequential_s": 2579.4945,
+        "time_depth_human": "2.77 min",
+        "time_sequential_human": "43 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 124 =====
+{
+  "puzzle": 124,
+  "bits": 124,
+  "range_min": "0x8000000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffffff",
+  "address": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 124,
+    "logical_qubits": 255,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 318750,
+    "mod_exp_gates": 1906624,
+    "qft_gates": 15376,
+    "total_gates": 1922000,
+    "circuit_depth_toffoli": 123008,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 16.9136,
+        "time_sequential_s": 264.275,
+        "time_depth_human": "16.9 s",
+        "time_sequential_human": "4.4 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 169.136,
+        "time_sequential_s": 2642.75,
+        "time_depth_human": "2.82 min",
+        "time_sequential_human": "44 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 125 =====
+{
+  "puzzle": 125,
+  "bits": 125,
+  "range_min": "0x10000000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffffff",
+  "address": "1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 125,
+    "logical_qubits": 257,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 321250,
+    "mod_exp_gates": 1953125,
+    "qft_gates": 15625,
+    "total_gates": 1968750,
+    "circuit_depth_toffoli": 125000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 17.1875,
+        "time_sequential_s": 270.703125,
+        "time_depth_human": "17.2 s",
+        "time_sequential_human": "4.51 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 171.875,
+        "time_sequential_s": 2707.03125,
+        "time_depth_human": "2.86 min",
+        "time_sequential_human": "45.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 126 =====
+{
+  "puzzle": 126,
+  "bits": 126,
+  "range_min": "0x20000000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffffff",
+  "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 126,
+    "logical_qubits": 259,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 323750,
+    "mod_exp_gates": 2000376,
+    "qft_gates": 15876,
+    "total_gates": 2016252,
+    "circuit_depth_toffoli": 127008,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 17.4636,
+        "time_sequential_s": 277.23465,
+        "time_depth_human": "17.5 s",
+        "time_sequential_human": "4.62 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 174.636,
+        "time_sequential_s": 2772.3464999999997,
+        "time_depth_human": "2.91 min",
+        "time_sequential_human": "46.2 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 127 =====
+{
+  "puzzle": 127,
+  "bits": 127,
+  "range_min": "0x40000000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffffff",
+  "address": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 127,
+    "logical_qubits": 261,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 326250,
+    "mod_exp_gates": 2048383,
+    "qft_gates": 16129,
+    "total_gates": 2064512,
+    "circuit_depth_toffoli": 129032,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 17.741899999999998,
+        "time_sequential_s": 283.87039999999996,
+        "time_depth_human": "17.7 s",
+        "time_sequential_human": "4.73 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 177.41899999999998,
+        "time_sequential_s": 2838.7039999999997,
+        "time_depth_human": "2.96 min",
+        "time_sequential_human": "47.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 128 =====
+{
+  "puzzle": 128,
+  "bits": 128,
+  "range_min": "0x80000000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffffff",
+  "address": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 128,
+    "logical_qubits": 263,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 328750,
+    "mod_exp_gates": 2097152,
+    "qft_gates": 16384,
+    "total_gates": 2113536,
+    "circuit_depth_toffoli": 131072,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 18.022399999999998,
+        "time_sequential_s": 290.6112,
+        "time_depth_human": "18 s",
+        "time_sequential_human": "4.84 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 180.224,
+        "time_sequential_s": 2906.112,
+        "time_depth_human": "3 min",
+        "time_sequential_human": "48.4 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 129 =====
+{
+  "puzzle": 129,
+  "bits": 129,
+  "range_min": "0x100000000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffffffff",
+  "address": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 129,
+    "logical_qubits": 266,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 332500,
+    "mod_exp_gates": 2146689,
+    "qft_gates": 16641,
+    "total_gates": 2163330,
+    "circuit_depth_toffoli": 133128,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 18.3051,
+        "time_sequential_s": 297.457875,
+        "time_depth_human": "18.3 s",
+        "time_sequential_human": "4.96 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 183.051,
+        "time_sequential_s": 2974.5787499999997,
+        "time_depth_human": "3.05 min",
+        "time_sequential_human": "49.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 130 =====
+{
+  "puzzle": 130,
+  "bits": 130,
+  "range_min": "0x200000000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffffffff",
+  "address": "1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua",
+  "solved": true,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 130,
+    "logical_qubits": 268,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 335000,
+    "mod_exp_gates": 2197000,
+    "qft_gates": 16900,
+    "total_gates": 2213900,
+    "circuit_depth_toffoli": 135200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 18.59,
+        "time_sequential_s": 304.41125,
+        "time_depth_human": "18.6 s",
+        "time_sequential_human": "5.07 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 185.9,
+        "time_sequential_s": 3044.1124999999997,
+        "time_depth_human": "3.1 min",
+        "time_sequential_human": "50.7 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 131 =====
+{
+  "puzzle": 131,
+  "bits": 131,
+  "range_min": "0x400000000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffffffff",
+  "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 131,
+    "logical_qubits": 270,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 337500,
+    "mod_exp_gates": 2248091,
+    "qft_gates": 17161,
+    "total_gates": 2265252,
+    "circuit_depth_toffoli": 137288,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 18.8771,
+        "time_sequential_s": 311.47215,
+        "time_depth_human": "18.9 s",
+        "time_sequential_human": "5.19 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 188.771,
+        "time_sequential_s": 3114.7214999999997,
+        "time_depth_human": "3.15 min",
+        "time_sequential_human": "51.9 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 132 =====
+{
+  "puzzle": 132,
+  "bits": 132,
+  "range_min": "0x800000000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffffffff",
+  "address": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 132,
+    "logical_qubits": 272,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 340000,
+    "mod_exp_gates": 2299968,
+    "qft_gates": 17424,
+    "total_gates": 2317392,
+    "circuit_depth_toffoli": 139392,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 19.1664,
+        "time_sequential_s": 318.6414,
+        "time_depth_human": "19.2 s",
+        "time_sequential_human": "5.31 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 191.664,
+        "time_sequential_s": 3186.4139999999998,
+        "time_depth_human": "3.19 min",
+        "time_sequential_human": "53.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 133 =====
+{
+  "puzzle": 133,
+  "bits": 133,
+  "range_min": "0x1000000000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffffffff",
+  "address": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 133,
+    "logical_qubits": 274,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 342500,
+    "mod_exp_gates": 2352637,
+    "qft_gates": 17689,
+    "total_gates": 2370326,
+    "circuit_depth_toffoli": 141512,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 19.4579,
+        "time_sequential_s": 325.919825,
+        "time_depth_human": "19.5 s",
+        "time_sequential_human": "5.43 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 194.57899999999998,
+        "time_sequential_s": 3259.19825,
+        "time_depth_human": "3.24 min",
+        "time_sequential_human": "54.3 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 134 =====
+{
+  "puzzle": 134,
+  "bits": 134,
+  "range_min": "0x2000000000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffffffff",
+  "address": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 134,
+    "logical_qubits": 276,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 345000,
+    "mod_exp_gates": 2406104,
+    "qft_gates": 17956,
+    "total_gates": 2424060,
+    "circuit_depth_toffoli": 143648,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 19.7516,
+        "time_sequential_s": 333.30825,
+        "time_depth_human": "19.8 s",
+        "time_sequential_human": "5.56 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 197.516,
+        "time_sequential_s": 3333.0825,
+        "time_depth_human": "3.29 min",
+        "time_sequential_human": "55.6 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 135 =====
+{
+  "puzzle": 135,
+  "bits": 135,
+  "range_min": "0x4000000000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffffffff",
+  "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 135,
+    "logical_qubits": 278,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 347500,
+    "mod_exp_gates": 2460375,
+    "qft_gates": 18225,
+    "total_gates": 2478600,
+    "circuit_depth_toffoli": 145800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 20.0475,
+        "time_sequential_s": 340.8075,
+        "time_depth_human": "20 s",
+        "time_sequential_human": "5.68 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 200.475,
+        "time_sequential_s": 3408.075,
+        "time_depth_human": "3.34 min",
+        "time_sequential_human": "56.8 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 136 =====
+{
+  "puzzle": 136,
+  "bits": 136,
+  "range_min": "0x8000000000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffffffff",
+  "address": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 136,
+    "logical_qubits": 280,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 350000,
+    "mod_exp_gates": 2515456,
+    "qft_gates": 18496,
+    "total_gates": 2533952,
+    "circuit_depth_toffoli": 147968,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 20.345599999999997,
+        "time_sequential_s": 348.41839999999996,
+        "time_depth_human": "20.3 s",
+        "time_sequential_human": "5.81 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 203.456,
+        "time_sequential_s": 3484.1839999999997,
+        "time_depth_human": "3.39 min",
+        "time_sequential_human": "58.1 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 137 =====
+{
+  "puzzle": 137,
+  "bits": 137,
+  "range_min": "0x10000000000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffffffffff",
+  "address": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 137,
+    "logical_qubits": 282,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 352500,
+    "mod_exp_gates": 2571353,
+    "qft_gates": 18769,
+    "total_gates": 2590122,
+    "circuit_depth_toffoli": 150152,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 20.645899999999997,
+        "time_sequential_s": 356.141775,
+        "time_depth_human": "20.6 s",
+        "time_sequential_human": "5.94 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 206.459,
+        "time_sequential_s": 3561.4177499999996,
+        "time_depth_human": "3.44 min",
+        "time_sequential_human": "59.4 min"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 138 =====
+{
+  "puzzle": 138,
+  "bits": 138,
+  "range_min": "0x20000000000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffffffffff",
+  "address": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 138,
+    "logical_qubits": 284,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 355000,
+    "mod_exp_gates": 2628072,
+    "qft_gates": 19044,
+    "total_gates": 2647116,
+    "circuit_depth_toffoli": 152352,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 20.9484,
+        "time_sequential_s": 363.97845,
+        "time_depth_human": "20.9 s",
+        "time_sequential_human": "6.07 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 209.48399999999998,
+        "time_sequential_s": 3639.7844999999998,
+        "time_depth_human": "3.49 min",
+        "time_sequential_human": "1.01 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 139 =====
+{
+  "puzzle": 139,
+  "bits": 139,
+  "range_min": "0x40000000000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffffffffff",
+  "address": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 139,
+    "logical_qubits": 286,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 357500,
+    "mod_exp_gates": 2685619,
+    "qft_gates": 19321,
+    "total_gates": 2704940,
+    "circuit_depth_toffoli": 154568,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 21.2531,
+        "time_sequential_s": 371.92924999999997,
+        "time_depth_human": "21.3 s",
+        "time_sequential_human": "6.2 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 212.53099999999998,
+        "time_sequential_s": 3719.2925,
+        "time_depth_human": "3.54 min",
+        "time_sequential_human": "1.03 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 140 =====
+{
+  "puzzle": 140,
+  "bits": 140,
+  "range_min": "0x80000000000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffffffffff",
+  "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 140,
+    "logical_qubits": 288,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 360000,
+    "mod_exp_gates": 2744000,
+    "qft_gates": 19600,
+    "total_gates": 2763600,
+    "circuit_depth_toffoli": 156800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 21.56,
+        "time_sequential_s": 379.995,
+        "time_depth_human": "21.6 s",
+        "time_sequential_human": "6.33 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 215.6,
+        "time_sequential_s": 3799.95,
+        "time_depth_human": "3.59 min",
+        "time_sequential_human": "1.06 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 141 =====
+{
+  "puzzle": 141,
+  "bits": 141,
+  "range_min": "0x100000000000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffffffffff",
+  "address": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 141,
+    "logical_qubits": 290,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 362500,
+    "mod_exp_gates": 2803221,
+    "qft_gates": 19881,
+    "total_gates": 2823102,
+    "circuit_depth_toffoli": 159048,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 21.8691,
+        "time_sequential_s": 388.17652499999997,
+        "time_depth_human": "21.9 s",
+        "time_sequential_human": "6.47 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 218.691,
+        "time_sequential_s": 3881.76525,
+        "time_depth_human": "3.64 min",
+        "time_sequential_human": "1.08 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 142 =====
+{
+  "puzzle": 142,
+  "bits": 142,
+  "range_min": "0x200000000000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffffffffff",
+  "address": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 142,
+    "logical_qubits": 292,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 365000,
+    "mod_exp_gates": 2863288,
+    "qft_gates": 20164,
+    "total_gates": 2883452,
+    "circuit_depth_toffoli": 161312,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 22.1804,
+        "time_sequential_s": 396.47465,
+        "time_depth_human": "22.2 s",
+        "time_sequential_human": "6.61 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 221.804,
+        "time_sequential_s": 3964.7464999999997,
+        "time_depth_human": "3.7 min",
+        "time_sequential_human": "1.1 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 143 =====
+{
+  "puzzle": 143,
+  "bits": 143,
+  "range_min": "0x400000000000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffffffffff",
+  "address": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 143,
+    "logical_qubits": 294,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 367500,
+    "mod_exp_gates": 2924207,
+    "qft_gates": 20449,
+    "total_gates": 2944656,
+    "circuit_depth_toffoli": 163592,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 22.4939,
+        "time_sequential_s": 404.8902,
+        "time_depth_human": "22.5 s",
+        "time_sequential_human": "6.75 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 224.939,
+        "time_sequential_s": 4048.902,
+        "time_depth_human": "3.75 min",
+        "time_sequential_human": "1.12 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 144 =====
+{
+  "puzzle": 144,
+  "bits": 144,
+  "range_min": "0x800000000000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffffffffff",
+  "address": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 144,
+    "logical_qubits": 296,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 370000,
+    "mod_exp_gates": 2985984,
+    "qft_gates": 20736,
+    "total_gates": 3006720,
+    "circuit_depth_toffoli": 165888,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 22.8096,
+        "time_sequential_s": 413.424,
+        "time_depth_human": "22.8 s",
+        "time_sequential_human": "6.89 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 228.096,
+        "time_sequential_s": 4134.24,
+        "time_depth_human": "3.8 min",
+        "time_sequential_human": "1.15 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 145 =====
+{
+  "puzzle": 145,
+  "bits": 145,
+  "range_min": "0x1000000000000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffffffffffff",
+  "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 145,
+    "logical_qubits": 298,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 372500,
+    "mod_exp_gates": 3048625,
+    "qft_gates": 21025,
+    "total_gates": 3069650,
+    "circuit_depth_toffoli": 168200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 23.127499999999998,
+        "time_sequential_s": 422.076875,
+        "time_depth_human": "23.1 s",
+        "time_sequential_human": "7.03 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 231.27499999999998,
+        "time_sequential_s": 4220.76875,
+        "time_depth_human": "3.85 min",
+        "time_sequential_human": "1.17 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 146 =====
+{
+  "puzzle": 146,
+  "bits": 146,
+  "range_min": "0x2000000000000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffffffffffff",
+  "address": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 146,
+    "logical_qubits": 300,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 375000,
+    "mod_exp_gates": 3112136,
+    "qft_gates": 21316,
+    "total_gates": 3133452,
+    "circuit_depth_toffoli": 170528,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 23.447599999999998,
+        "time_sequential_s": 430.84965,
+        "time_depth_human": "23.4 s",
+        "time_sequential_human": "7.18 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 234.476,
+        "time_sequential_s": 4308.4965,
+        "time_depth_human": "3.91 min",
+        "time_sequential_human": "1.2 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 147 =====
+{
+  "puzzle": 147,
+  "bits": 147,
+  "range_min": "0x4000000000000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffffffffffff",
+  "address": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 147,
+    "logical_qubits": 302,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 377500,
+    "mod_exp_gates": 3176523,
+    "qft_gates": 21609,
+    "total_gates": 3198132,
+    "circuit_depth_toffoli": 172872,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 23.7699,
+        "time_sequential_s": 439.74314999999996,
+        "time_depth_human": "23.8 s",
+        "time_sequential_human": "7.33 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 237.69899999999998,
+        "time_sequential_s": 4397.4315,
+        "time_depth_human": "3.96 min",
+        "time_sequential_human": "1.22 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 148 =====
+{
+  "puzzle": 148,
+  "bits": 148,
+  "range_min": "0x8000000000000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffffffffffff",
+  "address": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 148,
+    "logical_qubits": 304,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 380000,
+    "mod_exp_gates": 3241792,
+    "qft_gates": 21904,
+    "total_gates": 3263696,
+    "circuit_depth_toffoli": 175232,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 24.0944,
+        "time_sequential_s": 448.7582,
+        "time_depth_human": "24.1 s",
+        "time_sequential_human": "7.48 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 240.944,
+        "time_sequential_s": 4487.581999999999,
+        "time_depth_human": "4.02 min",
+        "time_sequential_human": "1.25 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 149 =====
+{
+  "puzzle": 149,
+  "bits": 149,
+  "range_min": "0x10000000000000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffffffffffff",
+  "address": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 149,
+    "logical_qubits": 306,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 382500,
+    "mod_exp_gates": 3307949,
+    "qft_gates": 22201,
+    "total_gates": 3330150,
+    "circuit_depth_toffoli": 177608,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 24.4211,
+        "time_sequential_s": 457.895625,
+        "time_depth_human": "24.4 s",
+        "time_sequential_human": "7.63 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 244.21099999999998,
+        "time_sequential_s": 4578.95625,
+        "time_depth_human": "4.07 min",
+        "time_sequential_human": "1.27 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 150 =====
+{
+  "puzzle": 150,
+  "bits": 150,
+  "range_min": "0x20000000000000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffffffffffff",
+  "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 150,
+    "logical_qubits": 308,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 385000,
+    "mod_exp_gates": 3375000,
+    "qft_gates": 22500,
+    "total_gates": 3397500,
+    "circuit_depth_toffoli": 180000,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 24.75,
+        "time_sequential_s": 467.15625,
+        "time_depth_human": "24.8 s",
+        "time_sequential_human": "7.79 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 247.5,
+        "time_sequential_s": 4671.5625,
+        "time_depth_human": "4.12 min",
+        "time_sequential_human": "1.3 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 151 =====
+{
+  "puzzle": 151,
+  "bits": 151,
+  "range_min": "0x40000000000000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffffffffffff",
+  "address": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 151,
+    "logical_qubits": 310,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 387500,
+    "mod_exp_gates": 3442951,
+    "qft_gates": 22801,
+    "total_gates": 3465752,
+    "circuit_depth_toffoli": 182408,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 25.0811,
+        "time_sequential_s": 476.54089999999997,
+        "time_depth_human": "25.1 s",
+        "time_sequential_human": "7.94 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 250.81099999999998,
+        "time_sequential_s": 4765.409,
+        "time_depth_human": "4.18 min",
+        "time_sequential_human": "1.32 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 152 =====
+{
+  "puzzle": 152,
+  "bits": 152,
+  "range_min": "0x80000000000000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffffffffffff",
+  "address": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 152,
+    "logical_qubits": 312,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 390000,
+    "mod_exp_gates": 3511808,
+    "qft_gates": 23104,
+    "total_gates": 3534912,
+    "circuit_depth_toffoli": 184832,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 25.4144,
+        "time_sequential_s": 486.05039999999997,
+        "time_depth_human": "25.4 s",
+        "time_sequential_human": "8.1 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 254.14399999999998,
+        "time_sequential_s": 4860.504,
+        "time_depth_human": "4.24 min",
+        "time_sequential_human": "1.35 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 153 =====
+{
+  "puzzle": 153,
+  "bits": 153,
+  "range_min": "0x100000000000000000000000000000000000000",
+  "range_max": "0x1ffffffffffffffffffffffffffffffffffffff",
+  "address": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 153,
+    "logical_qubits": 314,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 392500,
+    "mod_exp_gates": 3581577,
+    "qft_gates": 23409,
+    "total_gates": 3604986,
+    "circuit_depth_toffoli": 187272,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 25.7499,
+        "time_sequential_s": 495.685575,
+        "time_depth_human": "25.7 s",
+        "time_sequential_human": "8.26 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 257.49899999999997,
+        "time_sequential_s": 4956.85575,
+        "time_depth_human": "4.29 min",
+        "time_sequential_human": "1.38 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 154 =====
+{
+  "puzzle": 154,
+  "bits": 154,
+  "range_min": "0x200000000000000000000000000000000000000",
+  "range_max": "0x3ffffffffffffffffffffffffffffffffffffff",
+  "address": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 154,
+    "logical_qubits": 316,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 395000,
+    "mod_exp_gates": 3652264,
+    "qft_gates": 23716,
+    "total_gates": 3675980,
+    "circuit_depth_toffoli": 189728,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 26.0876,
+        "time_sequential_s": 505.44725,
+        "time_depth_human": "26.1 s",
+        "time_sequential_human": "8.42 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 260.876,
+        "time_sequential_s": 5054.4725,
+        "time_depth_human": "4.35 min",
+        "time_sequential_human": "1.4 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 155 =====
+{
+  "puzzle": 155,
+  "bits": 155,
+  "range_min": "0x400000000000000000000000000000000000000",
+  "range_max": "0x7ffffffffffffffffffffffffffffffffffffff",
+  "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 155,
+    "logical_qubits": 318,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 397500,
+    "mod_exp_gates": 3723875,
+    "qft_gates": 24025,
+    "total_gates": 3747900,
+    "circuit_depth_toffoli": 192200,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 26.4275,
+        "time_sequential_s": 515.33625,
+        "time_depth_human": "26.4 s",
+        "time_sequential_human": "8.59 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 264.275,
+        "time_sequential_s": 5153.3625,
+        "time_depth_human": "4.4 min",
+        "time_sequential_human": "1.43 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 156 =====
+{
+  "puzzle": 156,
+  "bits": 156,
+  "range_min": "0x800000000000000000000000000000000000000",
+  "range_max": "0xfffffffffffffffffffffffffffffffffffffff",
+  "address": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 156,
+    "logical_qubits": 320,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 400000,
+    "mod_exp_gates": 3796416,
+    "qft_gates": 24336,
+    "total_gates": 3820752,
+    "circuit_depth_toffoli": 194688,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 26.7696,
+        "time_sequential_s": 525.3534,
+        "time_depth_human": "26.8 s",
+        "time_sequential_human": "8.76 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 267.69599999999997,
+        "time_sequential_s": 5253.534,
+        "time_depth_human": "4.46 min",
+        "time_sequential_human": "1.46 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 157 =====
+{
+  "puzzle": 157,
+  "bits": 157,
+  "range_min": "0x1000000000000000000000000000000000000000",
+  "range_max": "0x1fffffffffffffffffffffffffffffffffffffff",
+  "address": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 157,
+    "logical_qubits": 322,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 402500,
+    "mod_exp_gates": 3869893,
+    "qft_gates": 24649,
+    "total_gates": 3894542,
+    "circuit_depth_toffoli": 197192,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 27.113899999999997,
+        "time_sequential_s": 535.499525,
+        "time_depth_human": "27.1 s",
+        "time_sequential_human": "8.92 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 271.139,
+        "time_sequential_s": 5354.99525,
+        "time_depth_human": "4.52 min",
+        "time_sequential_human": "1.49 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 158 =====
+{
+  "puzzle": 158,
+  "bits": 158,
+  "range_min": "0x2000000000000000000000000000000000000000",
+  "range_max": "0x3fffffffffffffffffffffffffffffffffffffff",
+  "address": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 158,
+    "logical_qubits": 324,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 405000,
+    "mod_exp_gates": 3944312,
+    "qft_gates": 24964,
+    "total_gates": 3969276,
+    "circuit_depth_toffoli": 199712,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 27.4604,
+        "time_sequential_s": 545.77545,
+        "time_depth_human": "27.5 s",
+        "time_sequential_human": "9.1 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 274.604,
+        "time_sequential_s": 5457.7545,
+        "time_depth_human": "4.58 min",
+        "time_sequential_human": "1.52 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 159 =====
+{
+  "puzzle": 159,
+  "bits": 159,
+  "range_min": "0x4000000000000000000000000000000000000000",
+  "range_max": "0x7fffffffffffffffffffffffffffffffffffffff",
+  "address": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5",
+  "solved": false,
+  "kangaroo_eligible": false,
+  "circuit": {
+    "bit_length": 159,
+    "logical_qubits": 326,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 407500,
+    "mod_exp_gates": 4019679,
+    "qft_gates": 25281,
+    "total_gates": 4044960,
+    "circuit_depth_toffoli": 202248,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 27.809099999999997,
+        "time_sequential_s": 556.182,
+        "time_depth_human": "27.8 s",
+        "time_sequential_human": "9.27 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 278.091,
+        "time_sequential_s": 5561.82,
+        "time_depth_human": "4.63 min",
+        "time_sequential_human": "1.54 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
+===== puzzle 160 =====
+{
+  "puzzle": 160,
+  "bits": 160,
+  "range_min": "0x8000000000000000000000000000000000000000",
+  "range_max": "0xffffffffffffffffffffffffffffffffffffffff",
+  "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+  "solved": false,
+  "kangaroo_eligible": true,
+  "circuit": {
+    "bit_length": 160,
+    "logical_qubits": 328,
+    "code_distance": 25,
+    "physical_per_logical": 1250,
+    "physical_qubits": 410000,
+    "mod_exp_gates": 4096000,
+    "qft_gates": 25600,
+    "total_gates": 4121600,
+    "circuit_depth_toffoli": 204800,
+    "toffoli_cycles": 137.5,
+    "platforms": {
+      "superconducting": {
+        "name": "superconducting",
+        "cycle_time_us": 1.0,
+        "toffoli_time_us": 137.5,
+        "time_depth_s": 28.16,
+        "time_sequential_s": 566.72,
+        "time_depth_human": "28.2 s",
+        "time_sequential_human": "9.45 min"
+      },
+      "neutral_atom": {
+        "name": "neutral_atom",
+        "cycle_time_us": 10.0,
+        "toffoli_time_us": 1375.0,
+        "time_depth_s": 281.59999999999997,
+        "time_sequential_s": 5667.2,
+        "time_depth_human": "4.69 min",
+        "time_sequential_human": "1.57 hr"
+      },
+      "trapped_ion": {
+        "name": "trapped_ion",
+
