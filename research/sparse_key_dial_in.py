@@ -2,10 +2,14 @@
 """
 Dial-in refinement for sparse key program models.
 
-Tunes the combo family:
-  offset(n) = (rel_slots(bits, anchor_off) XOR (n * xor_k) | orig_low(low_w)) + add_c
+Oracle modes (the known-key reference sequence):
+  co_scale   — 2^(252-k) + 0x38·2^(124-k) + 0x31  (k=4 is ORIG)
+  slot_rotate — set bits at (slot + k) mod 256
+  nibble_rotate — 64-nibble rotate of ORIG hex
+  bit_rotate — bit-rotate ORIG by k mod 256
+  btc        — Bitcoin puzzle private keys (82 solved; different object)
 
-Scores exact hits and total Hamming distance; hill-climbs from seed params.
+Default: co_scale (the natural program family for the sparse hex).
 """
 
 from __future__ import annotations
@@ -16,31 +20,39 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
-from kangaroo_solver.secp256k1 import compress_pubkey, scalar_mul
+from kangaroo_solver.secp256k1 import N as CURVE_N, compress_pubkey, scalar_mul, verify_private_key
 
 ORIG_HEX = "1000000000000000000000000000000380000000000000000000000000000031"
 ORIG = int(ORIG_HEX, 16)
 SLOTS = [0, 4, 5, 127, 128, 129, 252]
+MID, LOW = 0x38, 0x31
 REL_FROM_TOP = [252 - p for p in SLOTS]
 
-# Seeds from maximal sweep + fine grid
-SEEDS = [
-    {"anchor_off": -3, "xor_k": 55, "low_w": 0, "add_c": 3, "label": "exact_5hit"},
-    {"anchor_off": -3, "xor_k": 80, "low_w": 5, "add_c": 3, "label": "soft_min_ham"},
-    {"anchor_off": -1, "xor_k": 0, "low_w": 4, "add_c": 0, "label": "rel_or_orig4"},
-    {"anchor_off": -1, "xor_k": 0, "low_w": 0, "add_c": 0, "label": "rel_slots"},
-    {"anchor_off": 0, "xor_k": 0, "low_w": 0, "add_c": 0, "width_off": -1, "label": "offset_orig_b-1"},
-]
+# co_scale is valid for k in [0, 124]; ORIG sits at k=4 (and k=132, etc. mod period)
+CO_SCALE_MAX_K = 124
+
+
+@dataclass
+class KnownKey:
+    index: int
+    value: int
+    label: str = ""
+
+    @property
+    def popcount(self) -> int:
+        return self.value.bit_count()
 
 
 @dataclass
 class FitResult:
+    name: str
     params: dict
+    oracle: str
     hits: int = 0
     total: int = 0
     total_hamming: int = 0
-    hit_puzzles: list[int] = field(default_factory=list)
-    per_puzzle: list[dict] = field(default_factory=list)
+    hit_indices: list[int] = field(default_factory=list)
+    per_index: list[dict] = field(default_factory=list)
 
     @property
     def rate(self) -> float:
@@ -51,7 +63,73 @@ class FitResult:
         return self.total_hamming / self.total if self.total else 0.0
 
 
-def rel_slots(bits: int, anchor_off: int = 0) -> int:
+# ---------------------------------------------------------------------------
+# Oracle loaders
+# ---------------------------------------------------------------------------
+
+def load_oracle_co_scale(k_min: int, k_max: int) -> list[KnownKey]:
+    out: list[KnownKey] = []
+    for k in range(k_min, k_max + 1):
+        a, b = 252 - k, 124 - k
+        if a < 0 or b < 0:
+            continue
+        v = (1 << a) + MID * (1 << b) + LOW
+        label = "ORIG" if v == ORIG else ""
+        out.append(KnownKey(k, v, label))
+    return out
+
+
+def load_oracle_slot_rotate(k_min: int, k_max: int) -> list[KnownKey]:
+    out: list[KnownKey] = []
+    for k in range(k_min, k_max + 1):
+        v = sum(1 << ((p + k) % 256) for p in SLOTS)
+        out.append(KnownKey(k, v, "ORIG" if v == ORIG else ""))
+    return out
+
+
+def load_oracle_nibble_rotate(k_min: int, k_max: int) -> list[KnownKey]:
+    hx = ORIG_HEX
+    out: list[KnownKey] = []
+    for k in range(k_min, k_max + 1):
+        rot = k % 64
+        v = int(hx[rot:] + hx[:rot], 16)
+        out.append(KnownKey(k, v, "ORIG" if v == ORIG else ""))
+    return out
+
+
+def load_oracle_bit_rotate(k_min: int, k_max: int) -> list[KnownKey]:
+    out: list[KnownKey] = []
+    mask = (1 << 256) - 1
+    for k in range(k_min, k_max + 1):
+        rot = k % 256
+        v = ((ORIG >> rot) | (ORIG << (256 - rot))) & mask
+        out.append(KnownKey(k, v, "ORIG" if v == ORIG else ""))
+    return out
+
+
+def load_oracle_btc(k_min: int, k_max: int) -> list[KnownKey]:
+    out: list[KnownKey] = []
+    for p in load_puzzles():
+        if not p.private_key or p.number < k_min or p.number > k_max:
+            continue
+        out.append(KnownKey(p.number, int(p.private_key, 16), f"puzzle#{p.number}"))
+    return sorted(out, key=lambda x: x.index)
+
+
+ORACLES = {
+    "co_scale": load_oracle_co_scale,
+    "slot_rotate": load_oracle_slot_rotate,
+    "nibble_rotate": load_oracle_nibble_rotate,
+    "bit_rotate": load_oracle_bit_rotate,
+    "btc": load_oracle_btc,
+}
+
+
+# ---------------------------------------------------------------------------
+# Generators (predict value at index k)
+# ---------------------------------------------------------------------------
+
+def rel_slots_abs(bits: int = 256, anchor_off: int = 0) -> int:
     anchor = bits - 1 + anchor_off
     val = 0
     for rel in REL_FROM_TOP:
@@ -61,130 +139,135 @@ def rel_slots(bits: int, anchor_off: int = 0) -> int:
     return val
 
 
-def predict_offset(
-    n: int,
-    bits: int,
-    *,
-    anchor_off: int = 0,
-    xor_k: int = 0,
-    low_w: int = 0,
-    add_c: int = 0,
-    width_off: int | None = None,
-) -> int:
-    mask = (1 << bits) - 1
-    if width_off is not None:
-        w = bits + width_off
-        if w <= 0:
-            return -1
-        return ORIG & ((1 << w) - 1)
+def gen_co_scale(k: int, delta: int = 1, mid: int = MID, low: int = LOW, **_kw: int) -> int:
+    a, b = 252 - k * delta, 124 - k * delta
+    if a < 0 or b < 0:
+        return -1
+    return (1 << a) + mid * (1 << b) + low
 
-    val = rel_slots(bits, anchor_off) ^ (n * xor_k)
+
+def gen_co_scale_shift_prev(keys: dict[int, int], k: int, **_kw: int) -> int:
+    """Predict k from k-1: co_scale(k) = co_scale(k-1) >> 1."""
+    prev = keys.get(k - 1)
+    if prev is None or prev <= 0:
+        return -1
+    return prev >> 1
+
+
+def gen_slot_rotate(k: int, mod: int = 256, **_kw: int) -> int:
+    return sum(1 << ((p + k) % mod) for p in SLOTS)
+
+
+def gen_nibble_rotate(k: int, **_kw: int) -> int:
+    rot = k % 64
+    return int(ORIG_HEX[rot:] + ORIG_HEX[:rot], 16)
+
+
+def gen_bit_rotate(k: int, **_kw: int) -> int:
+    rot = k % 256
+    return ((ORIG >> rot) | (ORIG << (256 - rot))) & ((1 << 256) - 1)
+
+
+def gen_combo(k: int, anchor_off: int = 0, xor_k: int = 0, low_w: int = 0, add_c: int = 0, **_kw: int) -> int:
+    val = rel_slots_abs(256, anchor_off) ^ (k * xor_k)
     if low_w > 0:
         val |= ORIG & ((1 << low_w) - 1)
-    return (val + add_c) & mask
+    return (val + add_c) & ((1 << 256) - 1)
 
 
-def predict_key(n: int, params: dict) -> int | None:
-    p = get_puzzle(n)
-    if not p:
-        return None
-    width_off = params.get("width_off")
-    if width_off is not None:
-        off = predict_offset(n, p.bits, width_off=width_off)
-    else:
-        off = predict_offset(
-            n,
-            p.bits,
-            anchor_off=params.get("anchor_off", 0),
-            xor_k=params.get("xor_k", 0),
-            low_w=params.get("low_w", 0),
-            add_c=params.get("add_c", 0),
-        )
-    if off < 0:
-        return None
-    key = p.range_min + off
-    if not (p.range_min <= key <= p.range_max):
-        return None
-    return key
+def gen_shift_prev(keys: dict[int, int], k: int, shift: int = 1, **_kw: int) -> int:
+    prev = keys.get(k - 1)
+    if prev is None:
+        return -1
+    return prev >> shift
 
 
-def evaluate(params: dict, *, min_n: int = 1) -> FitResult:
-    solved = [p for p in load_puzzles() if p.private_key and p.number >= min_n]
-    res = FitResult(params=dict(params), total=len(solved))
+def gen_double_prev_plus1(keys: dict[int, int], k: int, **_kw: int) -> int:
+    prev = keys.get(k - 1)
+    if prev is None:
+        return -1
+    return prev * 2 + 1
 
-    for p in solved:
-        k = int(p.private_key, 16)
-        off = k - p.range_min
-        if "width_off" in params:
-            pred_off = predict_offset(p.number, p.bits, width_off=params["width_off"])
+
+# ---------------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------------
+
+def evaluate(
+    name: str,
+    gen,
+    known: list[KnownKey],
+    *,
+    params: dict | None = None,
+    seq: bool = False,
+) -> FitResult:
+    params = params or {}
+    key_map = {k.index: k.value for k in known}
+    res = FitResult(name=name, params=params, oracle="")
+    res.total = len(known)
+
+    for item in known:
+        try:
+            if seq:
+                pred = gen(key_map, item.index, **params)
+            else:
+                pred = gen(item.index, **params)
+        except Exception:
+            pred = -1
+
+        if pred < 0:
+            ham = item.value.bit_count()
         else:
-            pred_off = predict_offset(
-                p.number,
-                p.bits,
-                anchor_off=params.get("anchor_off", 0),
-                xor_k=params.get("xor_k", 0),
-                low_w=params.get("low_w", 0),
-                add_c=params.get("add_c", 0),
-            )
-        if pred_off < 0:
-            ham = off.bit_count()
-        else:
-            ham = (off ^ pred_off).bit_count()
+            ham = (item.value ^ pred).bit_count()
+
         res.total_hamming += ham
-        match = pred_off == off
+        match = pred == item.value
         if match:
             res.hits += 1
-            res.hit_puzzles.append(p.number)
-        res.per_puzzle.append({
-            "puzzle": p.number,
-            "bits": p.bits,
-            "offset_hex": f"{off:x}",
-            "pred_hex": f"{pred_off:x}" if pred_off >= 0 else None,
+            res.hit_indices.append(item.index)
+        res.per_index.append({
+            "index": item.index,
+            "label": item.label,
+            "true_hex": f"{item.value:064x}",
+            "pred_hex": f"{pred:064x}" if pred >= 0 else None,
+            "popcount": item.popcount,
             "hamming": ham,
             "match": match,
         })
     return res
 
 
-def hill_climb(
-    start: dict,
-    *,
-    max_iters: int = 200,
-    min_n: int = 1,
-) -> FitResult:
-    """Coordinate descent on combo params."""
-    if "width_off" in start:
-        return evaluate(start, min_n=min_n)
+def predict_at(gen, k: int, key_map: dict[int, int], params: dict, seq: bool) -> int | None:
+    try:
+        if seq:
+            pred = gen(key_map, k, **params)
+        else:
+            pred = gen(k, **params)
+    except Exception:
+        return None
+    if pred < 0 or not (0 < pred < CURVE_N):
+        return None
+    return pred
 
-    cur = {k: v for k, v in start.items() if k != "label"}
-    best = evaluate(cur, min_n=min_n)
 
-    ranges = {
-        "anchor_off": range(-8, 9),
-        "xor_k": range(0, 256),
-        "low_w": range(0, 9),
-        "add_c": range(-16, 17),
-    }
+def hill_climb_combo(known: list[KnownKey], start: dict, *, max_iters: int = 100) -> FitResult:
+    cur = dict(start)
+    best = evaluate("combo", gen_combo, known, params=cur)
 
     for _ in range(max_iters):
         improved = False
-        for key in ("anchor_off", "xor_k", "low_w", "add_c"):
-            base = cur[key]
+        for key, lo, hi in [
+            ("anchor_off", -8, 8),
+            ("xor_k", 0, 255),
+            ("low_w", 0, 8),
+            ("add_c", -16, 16),
+        ]:
             for delta in (-1, 1):
                 trial = dict(cur)
-                nv = base + delta
-                if key == "xor_k":
-                    nv = (nv) % 256
-                elif key == "low_w":
-                    nv = max(0, min(8, nv))
-                elif key == "anchor_off":
-                    nv = max(-8, min(8, nv))
-                elif key == "add_c":
-                    nv = max(-16, min(16, nv))
-                if nv == cur[key]:
+                nv = trial[key] + delta
+                if nv < lo or nv > hi:
                     continue
-                trial[key] = nv
-                fit = evaluate(trial, min_n=min_n)
+                fit = evaluate("combo", gen_combo, known, params=trial)
                 if (fit.hits, -fit.total_hamming) > (best.hits, -best.total_hamming):
                     best = fit
                     cur = trial
@@ -194,137 +277,145 @@ def hill_climb(
                 break
         if not improved:
             break
-    best.params["label"] = start.get("label", "hill_climbed")
-    return best
-
-
-def grid_refine(center: dict, *, radius: int = 5, min_n: int = 1) -> FitResult:
-    """Small grid around center params."""
-    if "width_off" in center:
-        best = evaluate(center, min_n=min_n)
-        for w in range(center["width_off"] - 2, center["width_off"] + 3):
-            fit = evaluate({"width_off": w, "label": center.get("label", "")}, min_n=min_n)
-            if (fit.hits, -fit.total_hamming) > (best.hits, -best.total_hamming):
-                best = fit
-        return best
-
-    best = evaluate(center, min_n=min_n)
-    ao0 = center.get("anchor_off", 0)
-    xk0 = center.get("xor_k", 0)
-    lw0 = center.get("low_w", 0)
-    ac0 = center.get("add_c", 0)
-
-    for ao in range(ao0 - radius, ao0 + radius + 1):
-        for xk in range(max(0, xk0 - radius), min(256, xk0 + radius + 1)):
-            for lw in range(max(0, lw0 - 2), min(9, lw0 + 3)):
-                for ac in range(ac0 - radius, ac0 + radius + 1):
-                    fit = evaluate({
-                        "anchor_off": ao,
-                        "xor_k": xk,
-                        "low_w": lw,
-                        "add_c": ac,
-                        "label": center.get("label", ""),
-                    }, min_n=min_n)
-                    if (fit.hits, -fit.total_hamming) > (best.hits, -best.total_hamming):
-                        best = fit
+    best.params = cur
     return best
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--oracle", choices=list(ORACLES), default="co_scale",
+                    help="known-key reference sequence (default: co_scale program output)")
+    ap.add_argument("--k-min", type=int, default=0)
+    ap.add_argument("--k-max", type=int, default=124)
+    ap.add_argument("--next", type=int, nargs="+", default=None, help="indices to predict (default: after ORIG)")
+    ap.add_argument("--hill", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--next", type=int, nargs="+", default=[83, 84, 85, 86, 87, 88, 89, 90, 131])
-    ap.add_argument("--min-n", type=int, default=1, help="only score puzzles >= this number")
-    ap.add_argument("--hill", action="store_true", help="run hill-climb from seeds")
-    ap.add_argument("--grid", action="store_true", help="run grid refine around seeds")
     args = ap.parse_args()
 
-    results: list[FitResult] = []
+    known = ORACLES[args.oracle](args.k_min, args.k_max)
+    if not known:
+        raise SystemExit(f"No known keys for oracle={args.oracle} k=[{args.k_min},{args.k_max}]")
 
-    for seed in SEEDS:
-        if args.grid and "width_off" not in seed:
-            results.append(grid_refine(seed, radius=8, min_n=args.min_n))
-        elif args.hill:
-            results.append(hill_climb(seed, min_n=args.min_n))
-        else:
-            results.append(evaluate(seed, min_n=args.min_n))
+    orig_indices = [k.index for k in known if k.value == ORIG]
+    next_indices = args.next
+    if next_indices is None:
+        anchor = orig_indices[0] if orig_indices else known[-1].index
+        next_indices = [anchor + i for i in range(1, 6)]
+
+    key_map = {k.index: k.value for k in known}
+
+    models: list[tuple[str, object, dict, bool]] = [
+        ("co_scale_delta1", gen_co_scale, {"delta": 1}, False),
+        ("slot_rotate", gen_slot_rotate, {}, False),
+        ("nibble_rotate", gen_nibble_rotate, {}, False),
+        ("bit_rotate", gen_bit_rotate, {}, False),
+        ("co_scale_shift_prev", gen_co_scale_shift_prev, {}, True),
+        ("shift_prev_1", gen_shift_prev, {"shift": 1}, True),
+        ("double_prev_plus1", gen_double_prev_plus1, {}, True),
+    ]
+
+    results: list[FitResult] = []
+    for name, gen, params, seq in models:
+        r = evaluate(name, gen, known, params=params, seq=seq)
+        r.oracle = args.oracle
+        results.append(r)
+
+    if args.hill:
+        hc = hill_climb_combo(known, {"anchor_off": -3, "xor_k": 55, "low_w": 0, "add_c": 3})
+        hc.name = "combo_hill"
+        hc.oracle = args.oracle
+        results.append(hc)
 
     results.sort(key=lambda r: (-r.hits, r.mean_hamming))
 
     predictions: list[dict] = []
-    for r in results[:5]:
-        for n in args.next:
-            key = predict_key(n, r.params)
-            if key is None:
+    for r in results[:6]:
+        seq = r.name.endswith("_prev") or "prev" in r.name
+        for nk in next_indices:
+            pred = predict_at(
+                next(g for n, g, _, _ in models if n == r.name) if r.name != "combo_hill" else gen_combo,
+                nk, key_map, r.params, seq,
+            )
+            if pred is None:
                 continue
             predictions.append({
-                "model": r.params.get("label", "combo"),
-                "params": {k: v for k, v in r.params.items() if k != "label"},
+                "model": r.name,
+                "params": r.params,
                 "hits": r.hits,
+                "total": r.total,
                 "rate": round(r.rate, 4),
-                "mean_hamming": round(r.mean_hamming, 2),
-                "puzzle": n,
-                "offset_hex": f"{key - get_puzzle(n).range_min:x}",
-                "key_hex": f"{key:064x}",
-                "popcount": key.bit_count(),
-                "pubkey": compress_pubkey(scalar_mul(key)),
+                "index": nk,
+                "key_hex": f"{pred:064x}",
+                "popcount": pred.bit_count(),
+                "pubkey": compress_pubkey(scalar_mul(pred)),
             })
 
-    # Deduplicate predictions by key_hex, keep best hit rate
-    seen: dict[str, dict] = {}
-    for p in sorted(predictions, key=lambda x: (-x["hits"], x["mean_hamming"])):
-        h = p["key_hex"]
-        if h not in seen:
-            seen[h] = p
+    # BTC cross-check: does prediction fall in puzzle range / verify pubkey?
+    for p in predictions[:]:
+        pu = get_puzzle(p["index"])
+        if not pu:
+            continue
+        k = int(p["key_hex"], 16)
+        p["btc_range"] = pu.range_min <= k <= pu.range_max
+        if pu.public_key:
+            p["btc_pubkey_match"] = verify_private_key(k, pu.public_key)
+        if pu.private_key:
+            p["btc_key_match"] = k == int(pu.private_key, 16)
 
     report = {
         "orig_hex": ORIG_HEX,
         "slots": SLOTS,
-        "min_puzzle": args.min_n,
-        "tuned_models": [
+        "oracle": args.oracle,
+        "oracle_description": {
+            "co_scale": "2^(252-k) + 0x38·2^(124-k) + 0x31; ORIG at k=0",
+            "slot_rotate": "bits at (slot+k) mod 256; ORIG at k=0",
+            "nibble_rotate": "64-nibble rotation of ORIG",
+            "bit_rotate": "256-bit rotation of ORIG",
+            "btc": "Bitcoin puzzle CSV private keys (different object)",
+        }[args.oracle],
+        "k_range": [args.k_min, args.k_max],
+        "known_count": len(known),
+        "orig_at_indices": orig_indices,
+        "top_models": [
             {
-                "label": r.params.get("label"),
-                "params": {k: v for k, v in r.params.items() if k != "label"},
+                "name": r.name,
+                "params": r.params,
                 "hits": r.hits,
                 "total": r.total,
                 "rate": round(r.rate, 4),
                 "mean_hamming": round(r.mean_hamming, 2),
-                "hit_puzzles": r.hit_puzzles,
-                "worst_mismatches": sorted(
-                    [x for x in r.per_puzzle if not x["match"]],
-                    key=lambda x: -x["hamming"],
-                )[:8],
-                "best_near_misses": sorted(
-                    [x for x in r.per_puzzle if not x["match"]],
-                    key=lambda x: x["hamming"],
-                )[:8],
+                "hit_indices": r.hit_indices[:30],
+                "sample_misses": [x for x in r.per_index if not x["match"]][:5],
             }
-            for r in results[:8]
+            for r in results[:10]
         ],
-        "unique_next_predictions": list(seen.values()),
+        "next_predictions": predictions,
     }
 
     out = Path("output/sparse_key_dial_in.json")
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
 
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("Sparse key dial-in refinement")
+        print("Sparse key program dial-in")
         print(f"  ORIG: {ORIG_HEX}")
-        print(f"  Scoring puzzles >= #{args.min_n}\n")
-        for r in results[:6]:
-            label = r.params.get("label", "?")
-            p = {k: v for k, v in r.params.items() if k != "label"}
-            print(f"  [{label}] hits={r.hits}/{r.total} ({r.rate:.1%})  mean_ham={r.mean_hamming:.1f}")
-            print(f"    params={p}")
-            print(f"    exact: {r.hit_puzzles}")
-        print(f"\nUnique next-key predictions ({len(seen)}):")
-        for p in list(seen.values())[:12]:
-            print(f"  #{p['puzzle']} [{p['model']}] hits={p['hits']} pop={p['popcount']}")
-            print(f"    key={p['key_hex']}")
-            print(f"    pub={p['pubkey']}")
+        print(f"  Oracle: {args.oracle} — {report['oracle_description']}")
+        print(f"  Known keys: {len(known)} indices [{args.k_min}..{args.k_max}]")
+        print(f"  ORIG at k = {orig_indices}")
+        print(f"\nTop models vs {args.oracle} sequence:")
+        for r in results[:8]:
+            print(f"  {r.rate:6.1%}  {r.hits:3d}/{r.total:3d}  ham={r.mean_hamming:.1f}  {r.name}  {r.params}")
+        print(f"\nNext-key predictions at k = {next_indices}:")
+        for p in predictions[:12]:
+            extra = ""
+            if "btc_key_match" in p:
+                extra = f" btc_match={p['btc_key_match']}"
+            elif "btc_range" in p:
+                extra = f" in_btc_range={p['btc_range']}"
+            print(f"  k={p['index']} [{p['model']}] pop={p['popcount']}{extra}")
+            print(f"    {p['key_hex']}")
+            print(f"    {p['pubkey']}")
         print(f"\nWrote {out}")
 
     return 0
