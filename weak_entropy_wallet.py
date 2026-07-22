@@ -157,26 +157,44 @@ def derive_path(seed: bytes, path: str) -> bytes:
     return k
 
 
-def milksad_addresses(seed_u32: int) -> dict[str, str]:
-    """Derive common Milk Sad wallet addresses from libbitcoin bx seed."""
+def milksad_addresses(
+    seed_u32: int,
+    *,
+    receive_count: int = 1,
+    change_count: int = 0,
+) -> dict[str, str]:
+    """Derive Milk Sad wallet addresses from libbitcoin bx seed (CVE-2023-39910).
+
+    Default: account 0, first receive address for BIP44/49/84.
+    Set receive_count/change_count > 1 to expand the gap-limit style set.
+    """
     from weak_entropy_prng import libbitcoin_v36_entropy
 
     entropy = libbitcoin_v36_entropy(seed_u32)
     mnemonic = entropy_to_mnemonic(entropy)
     bseed = mnemonic_to_seed(mnemonic)
     addrs: dict[str, str] = {"mnemonic_prefix": " ".join(mnemonic.split()[:3])}
-    for label, path in (
-        ("bip44_p2pkh", "m/44'/0'/0'/0/0"),
-        ("bip49_p2sh", "m/49'/0'/0'/0/0"),
-        ("bip84_bech32", "m/84'/0'/0'/0/0"),
-    ):
-        priv = derive_path(bseed, path)
-        if label == "bip44_p2pkh":
-            addrs[label] = p2pkh_from_privkey(priv)
-        elif label == "bip49_p2sh":
-            addrs[label] = p2sh_p2wpkh_from_privkey(priv)
-        else:
-            addrs[label] = bech32_p2wpkh_from_privkey(priv)
+
+    specs = (
+        ("bip44", "44'", p2pkh_from_privkey),
+        ("bip49", "49'", p2sh_p2wpkh_from_privkey),
+        ("bip84", "84'", bech32_p2wpkh_from_privkey),
+    )
+    for label, purpose, formatter in specs:
+        for chain, count in ((0, receive_count), (1, change_count)):
+            for idx in range(count):
+                path = f"m/{purpose}/0'/0'/{chain}/{idx}"
+                priv = derive_path(bseed, path)
+                if chain == 0 and idx == 0:
+                    if label == "bip44":
+                        key = "bip44_p2pkh"
+                    elif label == "bip49":
+                        key = "bip49_p2sh"
+                    else:
+                        key = "bip84_bech32"
+                else:
+                    key = f"{label}_c{chain}_{idx}"
+                addrs[key] = formatter(priv)
     return addrs
 
 

@@ -56,36 +56,44 @@ class StdMT19937:
         return y & 0xFFFFFFFF
 
     def uniform_u16(self, lo: int, hi: int) -> int:
-        """std::uniform_int_distribution<uint16_t>(lo, hi)."""
+        """std::uniform_int_distribution<uint16_t>(lo, hi) via Lemire (libstdc++-compatible)."""
         span = hi - lo + 1
-        threshold = (-span) % span  # 2^32 % span rejection
         while True:
-            r = self._gen_int32()
-            if r >= threshold:
-                return lo + (r % span)
+            x = self._gen_int32()
+            m = x * span
+            l = m & 0xFFFFFFFF
+            if l < span:
+                t = (-span) & 0xFFFFFFFF
+                if l < t:
+                    continue
+            return lo + (m >> 32)
+
+
+def mt19937_bytes_pure(seed_u32: int, nbytes: int = 32, skip: int = 0) -> bytes:
+    """In-process C++11 mt19937 + uniform_int_distribution<uint16_t>(0, 255)."""
+    rng = StdMT19937(seed_u32 & 0xFFFFFFFF)
+    for _ in range(skip):
+        rng.uniform_u16(0, 255)
+    return bytes(rng.uniform_u16(0, 255) for _ in range(nbytes))
 
 
 @lru_cache(maxsize=4096)
 def mt19937_stream(seed_u32: int, nbytes: int) -> bytes:
-    ensure_gen_binary()
-    out = subprocess.check_output(
-        [str(_GEN_BIN), "--stream", str(nbytes), str(seed_u32)],
-        text=True,
-    ).strip()
-    return bytes(int(x) for x in out.split(","))
+    """Prefer pure Python; fall back to C++ helper for cross-check builds."""
+    try:
+        return mt19937_bytes_pure(seed_u32, nbytes, 0)
+    except Exception:
+        ensure_gen_binary()
+        out = subprocess.check_output(
+            [str(_GEN_BIN), "--stream", str(nbytes), str(seed_u32)],
+            text=True,
+        ).strip()
+        return bytes(int(x) for x in out.split(","))
 
 
 def mt19937_bytes(seed_u32: int, nbytes: int = 32, skip: int = 0) -> bytes:
     """C++ std::mt19937 + uniform_int(0,255); skip = prior output rounds."""
-    if skip == 0 and nbytes <= 320:
-        stream = mt19937_stream(seed_u32, skip + nbytes)
-        return stream[skip : skip + nbytes]
-    ensure_gen_binary()
-    out = subprocess.check_output(
-        [str(_GEN_BIN), "--bytes", str(nbytes), "--skip", str(skip), str(seed_u32)],
-        text=True,
-    ).strip()
-    return bytes(int(x) for x in out.split(","))
+    return mt19937_bytes_pure(seed_u32, nbytes, skip)
 
 
 @lru_cache(maxsize=65536)
