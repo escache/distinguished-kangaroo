@@ -23,11 +23,37 @@ Sparse ORIG is the special case:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
 from kangaroo_solver.secp256k1 import N as CURVE_N, compress_pubkey, scalar_mul, verify_private_key
+
+_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def priv_to_p2pkh(priv: int) -> str | None:
+    """Compressed P2PKH address for a private key (puzzle targets use this)."""
+    if not (0 < priv < CURVE_N):
+        return None
+    pub = compress_pubkey(scalar_mul(priv))
+    h160 = hashlib.new("ripemd160", hashlib.sha256(bytes.fromhex(pub)).digest()).digest()
+    payload = b"\x00" + h160
+    chk = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    data = payload + chk
+    n = int.from_bytes(data, "big")
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = _B58[r] + out
+    pad = 0
+    for b in data:
+        if b == 0:
+            pad += 1
+        else:
+            break
+    return ("1" * pad) + out
 
 ORIG_HEX = "1000000000000000000000000000000380000000000000000000000000000031"
 ORIG = int(ORIG_HEX, 16)
@@ -105,7 +131,10 @@ def main() -> int:
         (reproduced if ok else missed).append(row)
 
     # --- generate unknowns: unsolved n with known n-1 ---
+    # These puzzles publish an address but usually NO pubkey, so the real
+    # check is derived P2PKH vs target address (not pub_match).
     generated = []
+    addr_hits = 0
     for p in puzzles:
         n = p.number
         if p.private_key or n - 1 not in solved:
@@ -116,6 +145,10 @@ def main() -> int:
         pub_match = None
         if p.public_key and 0 < pred < CURVE_N:
             pub_match = verify_private_key(pred, p.public_key)
+        derived_addr = priv_to_p2pkh(pred)
+        addr_match = bool(p.address) and derived_addr == p.address
+        if addr_match:
+            addr_hits += 1
         generated.append({
             "puzzle": n,
             "from_prev": n - 1,
@@ -125,8 +158,14 @@ def main() -> int:
             **describe(pred),
             "in_range": in_range,
             "pubkey_match": pub_match,
-            "address": p.address,
+            "derived_address": derived_addr,
+            "target_address": p.address,
+            "address_match": addr_match,
             "target_pubkey": p.public_key or None,
+            "note": (
+                "in_range only means MSB+prev sits in [2^(n-1), 2^n); "
+                "address_match is the correctness check (these gaps have no pubkey)."
+            ),
         })
 
     # --- sparse unknowns after ORIG (prev = ORIG, not 0x31) ---
@@ -159,6 +198,17 @@ def main() -> int:
             "note": "Only early puzzles match exactly; formula still used to GENERATE unknowns from last known prev",
         },
         "generated_unknown_puzzles": generated,
+        "address_verification": {
+            "derived_address_matches_target": addr_hits,
+            "total_generated": len(generated),
+            "verdict": (
+                "NONE of the generated candidates produce the puzzle address. "
+                "They look 'close' because 2^(n-1)+key(n-1) is always in-range and "
+                "reuses the previous key's low bits, but on known consecutive puzzles "
+                "the same formula only matches #2 and #3 — error is ~n bits, so the "
+                "address (hash of pubkey) cannot match."
+            ),
+        },
         "sparse_after_ORIG": {
             "note": "tail = ORIG (previous key), not 0x31",
             "next": describe(sparse_next, label="next_after_ORIG", prev_tail="ORIG"),
@@ -176,15 +226,21 @@ def main() -> int:
         "",
         f"Known consecutive exact matches: {len(reproduced)}/{len(reproduced)+len(missed)} → {[r['puzzle'] for r in reproduced]}",
         "",
+        f"ADDRESS CHECK: {addr_hits}/{len(generated)} generated keys match target address",
+        "  (in_range=True is NOT a solve — only address/pubkey match is)",
+        "",
         f"=== GENERATED UNKNOWN PUZZLES ({len(generated)}) from previous key ===",
     ]
     for g in generated:
         lines.append(
-            f"  #{g['puzzle']:3d} ← #{g['from_prev']}  mid={g['mid']}  in_range={g['in_range']}  pub_match={g['pubkey_match']}"
+            f"  #{g['puzzle']:3d} ← #{g['from_prev']}  mid={g['mid']}  "
+            f"in_range={g['in_range']}  addr_match={g['address_match']}"
         )
-        lines.append(f"       {g['key_hex']}")
+        lines.append(f"       key={g['key_hex']}")
         if g["pubkey"]:
             lines.append(f"       pub={g['pubkey']}")
+        lines.append(f"       derived_addr={g['derived_address']}")
+        lines.append(f"       target_addr ={g['target_address']}")
 
     lines += [
         "",
@@ -203,11 +259,13 @@ def main() -> int:
         print(f"  ORIG = next(key#6) ✓   prev(ORIG) = #6 ✓")
         print(f"  Known consecutive exact fits: {len(reproduced)}/{len(reproduced)+len(missed)}")
         print()
-        print(f"  Generated {len(generated)} unknown puzzle keys from previous:")
-        for g in generated[:8]:
-            print(f"    #{g['puzzle']} ← #{g['from_prev']}: {g['key_hex']}")
-        if len(generated) > 8:
-            print(f"    ... {len(generated)-8} more")
+        print(f"  Generated {len(generated)} candidates; address matches: {addr_hits}/{len(generated)}")
+        for g in generated[:4]:
+            print(f"    #{g['puzzle']}: addr_match={g['address_match']}")
+            print(f"      derived={g['derived_address']}")
+            print(f"      target ={g['target_address']}")
+        if len(generated) > 4:
+            print(f"    ... {len(generated)-4} more (all addr_match=False)")
         print()
         print("  Sparse next (prev=ORIG, not 0x31):")
         print(f"    {sparse_next:064x}")

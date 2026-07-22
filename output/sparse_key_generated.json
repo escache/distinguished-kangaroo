@@ -28,8 +28,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
-      "target_pubkey": null
+      "derived_address": "1Dnj8Ks3iWwggpp1YKmZBV1ArmsM5TPL1M",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 76,
@@ -44,8 +47,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
-      "target_pubkey": null
+      "derived_address": "19mduQbv324zWtKWJFHggrMwicdy8QcvCr",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 81,
@@ -60,8 +66,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
-      "target_pubkey": null
+      "derived_address": "1Lnrt4c9RVsLKiYjbm2yM814iVSrAbXqKP",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 86,
@@ -76,8 +85,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
-      "target_pubkey": null
+      "derived_address": "1EoR2MtB91WPY56M4RvBk2f7gkzsyxx6BV",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 91,
@@ -92,8 +104,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
-      "target_pubkey": null
+      "derived_address": "1DJEmzbFigagNoUkDmEvLEZnU4rdZpnuTp",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 96,
@@ -108,8 +123,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
-      "target_pubkey": null
+      "derived_address": "12rWdd4gGHqsp5KMsywPRDiyk2xMvDRB7d",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 101,
@@ -124,8 +142,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
-      "target_pubkey": null
+      "derived_address": "1MaiwT4varJErs3BY8ynndwKtPdPqAXKDt",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 106,
@@ -140,8 +161,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
-      "target_pubkey": null
+      "derived_address": "1GFufzUFUGwnbYZdCZAigUAaU83LUjuFu2",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 111,
@@ -156,8 +180,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
-      "target_pubkey": null
+      "derived_address": "12e1Jj4F4x3VF8ySAWMVsYGLn9qPCx4KMS",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 116,
@@ -172,8 +199,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
-      "target_pubkey": null
+      "derived_address": "1NTegQ1bWJnDwuKAfyQvein3md9Zvov53H",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 121,
@@ -188,8 +218,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
-      "target_pubkey": null
+      "derived_address": "1NmFW2AZLMVbVgJqNVZdDXsCtW9bghgYP2",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 126,
@@ -204,8 +237,11 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
-      "target_pubkey": null
+      "derived_address": "19TxEc3z98io885tupCHzsbaZ1SbydwCR",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     },
     {
       "puzzle": 131,
@@ -220,10 +256,18 @@
       "valid_scalar": true,
       "in_range": true,
       "pubkey_match": null,
-      "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
-      "target_pubkey": null
+      "derived_address": "1FrrtTQJr9xpUbhCdhMMUxczavVbG1uiHV",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false,
+      "target_pubkey": null,
+      "note": "in_range only means MSB+prev sits in [2^(n-1), 2^n); address_match is the correctness check (these gaps have no pubkey)."
     }
   ],
+  "address_verification": {
+    "derived_address_matches_target": 0,
+    "total_generated": 13,
+    "verdict": "NONE of the generated candidates produce the puzzle address. They look 'close' because 2^(n-1)+key(n-1) is always in-range and reuses the previous key's low bits, but on known consecutive puzzles the same formula only matches #2 and #3 \u2014 error is ~n bits, so the address (hash of pubkey) cannot match."
+  },
   "sparse_after_ORIG": {
     "note": "tail = ORIG (previous key), not 0x31",
     "next": {
