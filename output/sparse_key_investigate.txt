@@ -1,0 +1,30 @@
+SPARSE KEY INVESTIGATION
+
+CONFIRMED
+  ORIG = 1000000000000000000000000000000380000000000000000000000000000031
+  = 2^252 + 0x38·2^124 + 0x31
+  pub  = 024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2
+  peel: ORIG → 0x31 (#6) → 0x11 → 0x1 (#1) → 0
+
+RULED OUT (BTC consecutive)
+  msb+prev exact: 2/69
+  low bits == prev: 2/69
+  prior grid/bloom: max ~2–6/69 exact; 0 unknown address hits
+
+CHANCE ≠ SIGNAL
+  #70 low6==0x31: actual=[70] expected≈1.19
+  range u mean=0.501 stdev=0.270 (uniform≈0.5/0.289)
+  ORIG windows: [1, 2, 3, 4, 6, 8] (tiny n only)
+  sha256(ORIG) window: [{'puzzle': 7, 'which': 'low'}]
+
+GAP TAXONOMY
+  unsolved with prev known (address-only): [71, 76, 81, 86, 91, 96, 101, 106, 111, 116, 121, 126, 131]
+  unsolved with pubkey: [135, 140, 145, 150, 155, 160]
+  both prev+pubkey: NONE
+
+CONCLUSION
+  • ORIG is a real sparse bit-program; peel→#6 is verified.
+  • BTC puzzle privkeys behave like uniform random n-bit range secrets.
+  • #70 low6=0x31 is chance, not inheritance from #6/ORIG.
+  • No tested prev→next algebraic/XOR/frame family derives puzzle keys or addresses.
+  • Next productive work: either (a) treat sparse chain as its own object, or (b) kangaroo/search on pubkeyed puzzles — not more mid/gap grids on consecutives.
