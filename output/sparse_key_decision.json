@@ -1,88 +1,63 @@
 {
-  "decision": "backward_from_key70_and_ORIG",
-  "discoveries": {
-    "ORIG_peels_to": {
-      "value": "0x31",
-      "bitcoin_puzzle": 6,
-      "formula": "ORIG - 2^252 - 0x38\u00b72^124 = 0x31 = key#6"
-    },
-    "grow_70_walks_back": {
-      "recurrence": "key(t) = (key(t+1) + 0x31) / 2",
-      "from_t": 70,
-      "to_t": 0,
-      "verified_steps": 70
-    },
-    "btc_70_low6": {
-      "note": "Bitcoin puzzle #70 also has low 6 bits = 0x31 (same tail fingerprint)",
-      "key": "0000000000000000000000000000000000000000000000349b84b6431a6c4ef1"
+  "decision": "kill_one_bit_next_becomes_prev_msb",
+  "bit_operation": {
+    "rule": "kill one bit; the next bit := first MSB of prev key (=1)",
+    "streams": [
+      "MSB stream",
+      "center 0x38 stream"
+    ],
+    "detail": {
+      "msb": "kill msb; set msb+1 := 1",
+      "center": "kill mid_lo (center+3); set mid_hi+1 (center+6) := 1",
+      "tail": "0x31 = Bitcoin key #6 kept until ORIG"
     }
   },
-  "process": {
-    "seed_tail": "Bitcoin key #6 = 0x31",
-    "phase1_fixed_tail": "key(t)=2^(128+t)+0x38\u00b72^t+0x31 ; center starts RIGHT, slides LEFT; +1 bit",
-    "ORIG_at": "t=124",
-    "phase2_nested_tail": "after ORIG: next=2^(msb+1)+0x38\u00b72^(center+1)+prev  (prev = full previous key)"
-  },
-  "grow_at_70": {
-    "t": 70,
-    "key_hex": "000000000000004000000000000000000000000000000e000000000000000031",
-    "bit_length": 199
+  "example_t70": {
+    "prev": "000000000000004000000000000000000000000000000e000000000000000031",
+    "next": "000000000000008000000000000000000000000000001c000000000000000031",
+    "transition": {
+      "prev_bits": [
+        0,
+        4,
+        5,
+        73,
+        74,
+        75,
+        198
+      ],
+      "next_bits": [
+        0,
+        4,
+        5,
+        74,
+        75,
+        76,
+        199
+      ],
+      "killed": [
+        73,
+        198
+      ],
+      "born": [
+        76,
+        199
+      ],
+      "prev_msb": 198,
+      "next_msb": 199
+    },
+    "explanation": "kill MSB 198 \u2192 set next bit 199 := prev MSB; kill mid 73 \u2192 set next bit 76 := prev MSB"
   },
   "ORIG": {
-    "t": 124,
+    "peels_to": "0x31 = Bitcoin key #6",
     "key_hex": "1000000000000000000000000000000380000000000000000000000000000031",
-    "bit_length": 253,
     "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2"
   },
   "next_after_ORIG": {
     "key_hex": "3000000000000000000000000000000a80000000000000000000000000000031",
     "bit_length": 254,
     "popcount": 8,
-    "tail": "entire ORIG",
     "pubkey": "02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d",
+    "tail": "entire ORIG",
     "valid_scalar": true
-  },
-  "walkback_from_70": [
-    {
-      "t": 70,
-      "key_hex": "000000000000004000000000000000000000000000000e000000000000000031",
-      "bit_length": 199
-    },
-    {
-      "t": 69,
-      "key_hex": "0000000000000020000000000000000000000000000007000000000000000031",
-      "bit_length": 198
-    },
-    {
-      "t": 68,
-      "key_hex": "0000000000000010000000000000000000000000000003800000000000000031",
-      "bit_length": 197
-    },
-    {
-      "t": 67,
-      "key_hex": "0000000000000008000000000000000000000000000001c00000000000000031",
-      "bit_length": 196
-    },
-    {
-      "t": 66,
-      "key_hex": "0000000000000004000000000000000000000000000000e00000000000000031",
-      "bit_length": 195
-    },
-    "...",
-    {
-      "t": 2,
-      "key_hex": "0000000000000000000000000000000400000000000000000000000000000111",
-      "bit_length": 131
-    },
-    {
-      "t": 1,
-      "key_hex": "00000000000000000000000000000002000000000000000000000000000000a1",
-      "bit_length": 130
-    },
-    {
-      "t": 0,
-      "key_hex": "0000000000000000000000000000000100000000000000000000000000000069",
-      "bit_length": 129
-    }
-  ]
+  }
 }

@@ -1,45 +1,37 @@
-# Sparse key program — derived backwards
+# Sparse key — kill one bit, next bit := prev MSB
 
-## Working backwards
-
-### From ORIG
+## Bit operation
 
 ```
-ORIG - 2^252 - 0x38·2^124  =  0x31  =  Bitcoin puzzle #6
+kill one bit
+the NEXT bit := first MSB of previous key  (always 1)
 ```
 
-So **previous key (tail) = #6**.
+Applied to two streams in parallel:
+
+| stream | kill | next bit becomes prev MSB |
+|--------|------|---------------------------|
+| MSB    | `msb` | `msb+1 := 1` |
+| center (`0x38`) | `mid_lo = center+3` | `mid_hi+1 := 1` |
+
+Tail `0x31` (= Bitcoin key **#6**) stays put. Bit-length **+1**.
+
+## Example at t=70
+
+```
+prev bits: [0, 4, 5, 73, 74, 75, 198]
+kill:      [73, 198]
+born:      [76, 199]   # each is 'next bit' after a kill, value = prev MSB
+next bits: [0, 4, 5, 74, 75, 76, 199]
+```
+
+## ORIG / next
 
 ```
 ORIG = 2^252 + 0x38·2^124 + key#6
 ```
 
-### From the 70th grow-key
+After ORIG, nest full previous key as tail:
 
-```
-key(t) = (key(t+1) + 0x31) / 2
-```
-
-Walking back from `grow(70)` → `grow(0)` verifies **70 steps**.
-Center marker moves toward the right when going back; toward the left when going forward.
-Bit-length changes by ±1 each step. Tail stays `0x31` (= key #6).
-
-Note: Bitcoin puzzle **#70** also ends with low-6 bits `0x31` (same fingerprint).
-
-## Process (forward)
-
-```
-LEFT (MSB)                              RIGHT (LSB)
-
-t=0     [MSB@128] .................... [0x38@0]  tail=key#6=0x31
-t=70    [MSB@198] .......... [0x38@70] ........ 0x31
-t=124   [MSB@252] .... [0x38@124] ............ 0x31  ← ORIG
-NEXT    [MSB@253] ... [0x38@125] .... [===== entire ORIG =====]
-```
-
-## Next key after ORIG
-
-- hex: `3000000000000000000000000000000a80000000000000000000000000000031`
-- bits: 254 (+1)
-- tail: entire ORIG (nested previous key)
+- next: `3000000000000000000000000000000a80000000000000000000000000000031`
 - pubkey: `02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d`
