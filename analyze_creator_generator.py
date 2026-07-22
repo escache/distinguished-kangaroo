@@ -26,6 +26,10 @@ break. As of this writing, no generator in the catalog does that -- which is
 itself evidence: "created quickly" is perfectly compatible with *independent*
 uniform draws in each range ``[2**(n-1), 2**n)``, which is still "fast"
 (160 calls to a CSPRNG) but gives *no shared chain* to recover.
+
+With ``--coinvault``, the catalog also tests Ciphrex CoinVault / mSIGNA-style
+BIP32 paths (``m/n``, Electrum ``m/0'/0/n``, BIP44, …) plus the creator's
+leading-bit mask — the generation method named in saatoshi_rising's 2017 post.
 """
 
 from __future__ import annotations
@@ -472,6 +476,101 @@ def gen_counter_increment(puzzles: list[Puzzle]) -> FitResult:
     )
 
 
+def gen_bip32_mask(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    train_max: int = 70,
+    significant_n: int = 16,
+    path_templates: tuple[tuple[str, str], ...] | None = None,
+) -> list[FitResult]:
+    """CoinVault / BIP32 consecutive keys + creator bit-mask.
+
+    For each catalog seed and each path template, derive BIP32 children and
+    apply ``k = 2**(n-1) + (child & (2**(n-1)-1))``, then score against known
+    puzzle private keys (train ≤ train_max, hold-out later known keys).
+    """
+    from kangaroo_solver.bip32 import (
+        PATH_TEMPLATES,
+        master_from_seed,
+        masked_key_at,
+        seed_material_variants,
+    )
+
+    templates = path_templates if path_templates is not None else PATH_TEMPLATES
+    solved = [p for p in puzzles if p.solved]
+    results: list[FitResult] = []
+
+    for seed in seeds:
+        for mat_label, material in seed_material_variants(seed):
+            try:
+                master = master_from_seed(material)
+            except ValueError:
+                continue
+            seed_label = (
+                seed.hex()
+                if isinstance(seed, bytes)
+                else (seed if isinstance(seed, str) else hex(seed))
+            )
+            for path_name, template in templates:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                ok = True
+                for p in solved:
+                    try:
+                        cand = masked_key_at(master, template, p.bits)
+                    except (ValueError, KeyError):
+                        ok = False
+                        break
+                    predicted[p.bits] = cand
+                    hit = cand == p.private_key
+                    if p.bits <= train_max:
+                        (matched_train if hit else mismatched_train).append(p.bits)
+                    else:
+                        (matched_test if hit else mismatched_test).append(p.bits)
+                    if hit and p.bits >= significant_n:
+                        significant.append(p.bits)
+                if not ok:
+                    continue
+                results.append(
+                    FitResult(
+                        name=f"bip32/{path_name}/{mat_label}/{seed_label}",
+                        description=(
+                            f"CoinVault/BIP32 {template} then mask "
+                            f"k=2^(n-1)+(child&(2^(n-1)-1))"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "material": mat_label,
+                            "path": path_name,
+                            "template": template,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
 def gen_double_plus(puzzles: list[Puzzle]) -> FitResult:
     """k_n = 2*k_{n-1}  or  2*k_{n-1}+1  (bit-shift chain)."""
     by_n = {p.bits: p for p in puzzles}
@@ -703,6 +802,7 @@ def run_oracle(
     *,
     sweep: int = 0,
     lore: bool = False,
+    coinvault: bool = False,
     encodings: tuple[str, ...] = ("int", "be4", "ascii"),
     modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
 ) -> int:
@@ -738,6 +838,28 @@ def run_oracle(
     else:
         interesting = interesting + [r for r in seed_results[:top_k] if r not in interesting]
     results.extend(interesting)
+
+    if coinvault:
+        from kangaroo_solver.bip32 import PATH_TEMPLATES
+
+        n_mat = 4  # typical variants per seed (utf8/sha256/electrum/bip39 or int widths)
+        print(
+            f"\nScoring CoinVault/BIP32+mask: ~{len(seeds)} seeds × "
+            f"~{n_mat} materials × {len(PATH_TEMPLATES)} paths..."
+        )
+        bip_results = gen_bip32_mask(puzzles, seeds)
+        bip_interesting = [r for r in bip_results if r.params.get("significant_matched")]
+        if not bip_interesting:
+            bip_interesting = bip_results[:top_k]
+        else:
+            bip_interesting = bip_interesting + [
+                r for r in bip_results[:top_k] if r not in bip_interesting
+            ]
+        results.extend(bip_interesting)
+        _print_results(
+            bip_interesting,
+            title="CoinVault / BIP32 + creator mask vs known keys",
+        )
 
     results.sort(
         key=lambda r: (
@@ -816,6 +938,7 @@ def run_oracle(
     print("Re-run examples:")
     print("  python3 analyze_creator_generator.py --lore")
     print("  python3 analyze_creator_generator.py --lore --sweep 1000000")
+    print("  python3 analyze_creator_generator.py --coinvault --lore")
     print("  python3 analyze_creator_generator.py --seed 'your-hypothesis'")
     return 1
 
@@ -825,6 +948,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", action="append", default=[], help="extra seed string or 0xHEX (repeatable)")
     ap.add_argument("--top-k", type=int, default=12, help="how many seeded hash variants to print")
     ap.add_argument("--lore", action="store_true", help="use the large puzzle-lore / repo-constant seed catalog")
+    ap.add_argument(
+        "--coinvault",
+        action="store_true",
+        help="also test Ciphrex CoinVault/mSIGNA BIP32 paths + creator bit-mask",
+    )
     ap.add_argument("--sweep", type=int, default=0, metavar="N",
                     help="also brute integer seeds 0..N-1 (e.g. 1000000)")
     ap.add_argument("--encodings", default="int,be4,ascii",
@@ -839,6 +967,7 @@ def main(argv: list[str] | None = None) -> int:
         top_k=args.top_k,
         sweep=args.sweep,
         lore=args.lore,
+        coinvault=args.coinvault,
         encodings=enc,
         modes=modes,
     )
