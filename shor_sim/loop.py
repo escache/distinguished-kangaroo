@@ -15,8 +15,10 @@ accumulated and returned.
 from __future__ import annotations
 
 import random
+import time
 from collections import deque
 from dataclasses import dataclass, field
+from typing import Callable
 
 from .analysis import AnalysisResult, analyse
 from .core import generate_semiprime
@@ -44,6 +46,8 @@ class GenerationRecord:
     improvement: ImprovementResult
     quantum: QuantumResourceEstimate
     test_suite: list[int] = field(default_factory=list)
+    wall_time_s: float = 0.0
+    order_method: str = "auto"
 
 
 def self_improving_shor(
@@ -59,6 +63,13 @@ def self_improving_shor(
     order_method: str = "auto",
     seed: int | None = None,
     verbose: bool = False,
+    initial_trials: int = 30,
+    success_margin: float = 0.98,
+    high_runtime_threshold: float = 0.05,
+    min_trials: int = 1,
+    max_trials: int = 100_000,
+    relax_factor: float = 0.9,
+    on_generation: Callable[[GenerationRecord], None] | None = None,
 ) -> tuple[list[GenerationRecord], Parameters]:
     """Run the autonomous self-improving Shor simulation.
 
@@ -82,14 +93,21 @@ def self_improving_shor(
     max_order_steps:
         Optional cap on period-finding work per trial.
     order_method:
-        Order-finding algorithm to use (``"bsgs"`` or ``"brent"``).
+        Order-finding algorithm (``"auto"``, ``"bsgs"``, ``"brent"``,
+        ``"kangaroo"``, or ``"rust"``).
     seed:
         Base RNG seed for reproducibility.
     verbose:
         Print a one-line summary per generation.
+    initial_trials:
+        Starting trial count for generation 1.
+    success_margin / high_runtime_threshold / min_trials / max_trials / relax_factor:
+        Forwarded to :func:`improve_parameters`.
+    on_generation:
+        Optional callback invoked after each generation (e.g. JSONL logger).
     """
     rng = random.Random(seed)
-    params = Parameters()
+    params = Parameters(trials=max(1, initial_trials))
     current_bit = initial_bit_length
     suite: deque[int] = deque(maxlen=max(1, suite_window))
     history: list[GenerationRecord] = []
@@ -106,6 +124,7 @@ def self_improving_shor(
         while len(test_suite) < empirical_passes:
             test_suite.append(generate_semiprime(current_bit, rng=rng))
 
+        t0 = time.perf_counter()
         records = run_empirical_subprocess(
             test_suite,
             params.trials,
@@ -114,8 +133,17 @@ def self_improving_shor(
             order_method=order_method,
             seed=rng.randrange(2**31),
         )
+        wall_time_s = time.perf_counter() - t0
         analysis = analyse(records, p_target=p_target)
-        improvement = improve_parameters(params.trials, analysis)
+        improvement = improve_parameters(
+            params.trials,
+            analysis,
+            success_margin=success_margin,
+            high_runtime_threshold=high_runtime_threshold,
+            min_trials=min_trials,
+            max_trials=max_trials,
+            relax_factor=relax_factor,
+        )
         params.trials = improvement.new_trials
         quantum = estimate_quantum_resources(current_bit)
 
@@ -128,8 +156,12 @@ def self_improving_shor(
             improvement=improvement,
             quantum=quantum,
             test_suite=test_suite,
+            wall_time_s=wall_time_s,
+            order_method=order_method,
         )
         history.append(record)
+        if on_generation is not None:
+            on_generation(record)
 
         if verbose:
             aggregate = 1.0 - (1.0 - analysis.p_hat) ** improvement.old_trials
@@ -141,6 +173,7 @@ def self_improving_shor(
                 f"p_hat {analysis.p_hat:.3f} | "
                 f"opt {analysis.optimal_trials} | "
                 f"t/trial {analysis.mean_time*1e3:.2f}ms | "
+                f"wall {wall_time_s:.3f}s | "
                 f"logical-qubits {quantum.logical_qubits}"
             )
 
