@@ -1,37 +1,25 @@
-# Reverse chain — all known keys
+# Sparse ORIG peel/grow tree
 
-Outputs **all 82 known Bitcoin puzzle private keys** in reverse order
-(#130 → … → #1).
+Rule: `next(prev) = 2^msb + mid + prev` (previous key as tail).
 
-## Known-key reverse chain (head)
-
-| puzzle | bits | key | notes |
-|--------|------|-----|-------|
-| 130 | 130 | `00000000000000000000…` |  |
-| 125 | 125 | `00000000000000000000…` |  |
-| 120 | 120 | `00000000000000000000…` |  |
-| 115 | 115 | `00000000000000000000…` |  |
-| 110 | 110 | `00000000000000000000…` |  |
-| 105 | 105 | `00000000000000000000…` |  |
-| 100 | 100 | `00000000000000000000…` |  |
-| 95 | 95 | `00000000000000000000…` |  |
-| 90 | 90 | `00000000000000000000…` |  |
-| 85 | 85 | `00000000000000000000…` |  |
-| 80 | 80 | `00000000000000000000…` |  |
-| 75 | 75 | `00000000000000000000…` |  |
-| … | … | … | … |
-| 6 | 6 | `00000000000000000000…` | SEED tail of ORIG / grow chain; low6=0x31 (same fingerprint as seed) |
-| 5 | 5 | `00000000000000000000…` |  |
-| 4 | 4 | `00000000000000000000…` |  |
-| 3 | 3 | `00000000000000000000…` |  |
-| 2 | 2 | `00000000000000000000…` |  |
-| 1 | 1 | `00000000000000000000…` |  |
-
-## Sparse grow reverse (linked)
+## Reverse (ORIG → 0)
 
 ```
-tip → ORIG → grow(123) → … → grow(0) → seed key#6=0x31
-reverse_step: (k + 0x31) / 2
+ORIG → 0x31 (= BTC #6) → 0x11 → 0x1 → 0
 ```
 
-Full dump: `output/sparse_key_reverse_chain.txt`
+## Forward (ORIG → overflow)
+
+Each step nests the full previous sparse key; first step after ORIG:
+
+```
+3000000000000000000000000000000a80000000000000000000000000000031
+```
+
+Full dump: `output/sparse_key_peel_tree.txt`
+
+## vs Bitcoin puzzles
+
+- Sparse tree hits known puzzle key(s): [1, 6]
+- peel(key n)==key(n-1) on solved BTC set: [2, 3]
+- Do not treat CSV puzzle listings as sparse derivation.

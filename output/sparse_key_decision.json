@@ -1,63 +1,15 @@
 {
-  "decision": "kill_one_bit_next_becomes_prev_msb",
-  "bit_operation": {
-    "rule": "kill one bit; the next bit := first MSB of prev key (=1)",
-    "streams": [
-      "MSB stream",
-      "center 0x38 stream"
-    ],
-    "detail": {
-      "msb": "kill msb; set msb+1 := 1",
-      "center": "kill mid_lo (center+3); set mid_hi+1 (center+6) := 1",
-      "tail": "0x31 = Bitcoin key #6 kept until ORIG"
-    }
-  },
-  "example_t70": {
-    "prev": "000000000000004000000000000000000000000000000e000000000000000031",
-    "next": "000000000000008000000000000000000000000000001c000000000000000031",
-    "transition": {
-      "prev_bits": [
-        0,
-        4,
-        5,
-        73,
-        74,
-        75,
-        198
-      ],
-      "next_bits": [
-        0,
-        4,
-        5,
-        74,
-        75,
-        76,
-        199
-      ],
-      "killed": [
-        73,
-        198
-      ],
-      "born": [
-        76,
-        199
-      ],
-      "prev_msb": 198,
-      "next_msb": 199
-    },
-    "explanation": "kill MSB 198 \u2192 set next bit 199 := prev MSB; kill mid 73 \u2192 set next bit 76 := prev MSB"
-  },
-  "ORIG": {
-    "peels_to": "0x31 = Bitcoin key #6",
-    "key_hex": "1000000000000000000000000000000380000000000000000000000000000031",
-    "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2"
-  },
-  "next_after_ORIG": {
-    "key_hex": "3000000000000000000000000000000a80000000000000000000000000000031",
-    "bit_length": 254,
-    "popcount": 8,
-    "pubkey": "02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d",
-    "tail": "entire ORIG",
-    "valid_scalar": true
-  }
+  "focus": "sparse_ORIG_peel_grow_tree",
+  "puzzle_hits_in_tree": [
+    1,
+    6
+  ],
+  "exact_btc_consecutive_peels": [
+    2,
+    3
+  ],
+  "artifacts": [
+    "output/sparse_key_peel_tree.json",
+    "output/sparse_key_peel_tree.txt"
+  ]
 }
