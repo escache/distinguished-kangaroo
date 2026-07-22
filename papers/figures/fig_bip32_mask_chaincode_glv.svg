@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">Bitcoin Puzzle  mask, chain-code wall, GLV</title>
+  <desc id="desc">Flow from deterministic wallet through bit-mask to puzzle keys, showing recoverable lower limbs, the BIP32 chain-code barrier, and GLV lattice structure.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/>
+    </marker>
+    <style>
+      .bg { fill: #f7f4ef; }
+      .panel { fill: #fffdf8; stroke: #1a1a1a; stroke-width: 1.5; }
+      .panel-block { fill: #f3ebe3; stroke: #1a1a1a; stroke-width: 1.5; }
+      .panel-ok { fill: #e8f0e6; stroke: #1a1a1a; stroke-width: 1.5; }
+      .panel-warn { fill: #f5e6d8; stroke: #1a1a1a; stroke-width: 1.5; }
+      .title { font: 700 22px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1a1a1a; }
+      .h { font: 650 14px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1a1a1a; }
+      .b { font: 400 12px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #2a2a2a; }
+      .mono { font: 500 11px "IBM Plex Mono", "Menlo", monospace; fill: #1a1a1a; }
+      .muted { font: 400 11px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #5b5b5b; }
+      .bit-known { fill: #2f6f4e; }
+      .bit-forced { fill: #b45309; }
+      .bit-gone { fill: #c4c0b8; }
+      .wall { stroke: #7c2d12; stroke-width: 3; stroke-dasharray: 6 4; }
+      .flow { stroke: #1a1a1a; stroke-width: 1.75; fill: none; marker-end: url(#arrow); }
+      .flow-muted { stroke: #6b7280; stroke-width: 1.5; fill: none; marker-end: url(#arrow-muted); stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="640"/>
+  <text class="title" x="40" y="42">Bitcoin Puzzle  what the known keys actually give you</text>
+  <text class="muted" x="40" y="64">Mask model ∑ BIP32 chain-code wall ∑ GLV lattice (82 solved)</text>
+
+  <!-- Column 1: Wallet -->
+  <rect class="panel" x="40" y="90" width="220" height="200" rx="4"/>
+  <text class="h" x="56" y="116">1. Deterministic wallet</text>
+  <text class="b" x="56" y="140">seed í master key + chain code</text>
+  <text class="mono" x="56" y="162">HMAC-SHA512("Bitcoin seed", &)</text>
+  <text class="b" x="56" y="188">consecutive children</text>
+  <text class="mono" x="56" y="210">wÅ, wÇ, & wÅÜÄ</text>
+  <text class="muted" x="56" y="236">full 256-bit wallet scalars</text>
+  <text class="muted" x="56" y="256">(unknown to solvers)</text>
+
+  <!-- Arrow to mask -->
+  <path class="flow" d="M 270 190 L 330 190"/>
+
+  <!-- Column 2: Mask -->
+  <rect class="panel-warn" x="340" y="90" width="280" height="200" rx="4"/>
+  <text class="h" x="356" y="116">2. Difficulty mask</text>
+  <text class="mono" x="356" y="142">kô = 2{π | (wô &amp; (2{π  1))</text>
+  <text class="b" x="356" y="168">Keep lower n1 bits of wô</text>
+  <text class="b" x="356" y="188">Force bit n1 = 1</text>
+  <text class="b" x="356" y="208">Discard upper wallet bits</text>
+
+  <!-- bit legend strip -->
+  <rect class="bit-gone" x="356" y="230" width="72" height="18" rx="2"/>
+  <rect class="bit-forced" x="436" y="230" width="48" height="18" rx="2"/>
+  <rect class="bit-known" x="492" y="230" width="100" height="18" rx="2"/>
+  <text class="muted" x="356" y="268">gone ∑ forced 1 ∑ known lower</text>
+
+  <!-- Arrow to puzzle key -->
+  <path class="flow" d="M 630 190 L 690 190"/>
+
+  <!-- Column 3: Puzzle key -->
+  <rect class="panel-ok" x="700" y="90" width="220" height="200" rx="4"/>
+  <text class="h" x="716" y="116">3. On-chain puzzle key</text>
+  <text class="b" x="716" y="142">private key in</text>
+  <text class="mono" x="716" y="162">[2{π , 2)</text>
+  <text class="b" x="716" y="188">address = hash(kô∑G)</text>
+  <text class="b" x="716" y="216">Solved “ recover</text>
+  <text class="mono" x="716" y="238">wô mod 2{π</text>
+  <text class="muted" x="716" y="264">exact lower limb only</text>
+
+  <!-- Wall section -->
+  <rect class="panel-block" x="40" y="320" width="560" height="150" rx="4"/>
+  <text class="h" x="56" y="348">4. Chain-code wall (why siblings stay locked)</text>
+  <text class="b" x="56" y="374">Non-hardened:  k_child a k_parent + IL   (mod n)</text>
+  <text class="mono" x="56" y="396">IL = HMAC-SHA512(chain_code, serP(K_parent)  index)[:32]</text>
+  <text class="b" x="56" y="422">Known lower limbs do not invert HMAC. Chain code H 2≤uv.</text>
+  <text class="b" x="56" y="444">Distinct keys per puzzle (not one value re-masked).</text>
+  <line class="wall" x1="40" y1="320" x2="600" y2="320"/>
+
+  <!-- Blocked arrow -->
+  <path class="flow-muted" d="M 620 395 L 690 395"/>
+  <text class="muted" x="630" y="385">blocked</text>
+
+  <rect class="panel" x="700" y="320" width="220" height="150" rx="4"/>
+  <text class="h" x="716" y="348">Not recovered</text>
+  <text class="b" x="716" y="374">" master seed</text>
+  <text class="b" x="716" y="394">" chain code</text>
+  <text class="b" x="716" y="414">" unsolved wô</text>
+  <text class="b" x="716" y="434">" parent private key</text>
+  <text class="muted" x="716" y="456">from known set alone</text>
+
+  <!-- GLV strip -->
+  <rect class="panel" x="40" y="500" width="880" height="110" rx="4"/>
+  <text class="h" x="56" y="528">5. GLV lattice on masked puzzle scalars</text>
+  <text class="b" x="56" y="552">k a kÅ + ª∑kÇ  (mod n)   ∑   End(E) É $[…]   ∑   hexagonal CM, not a cardioid</text>
+  <text class="b" x="56" y="576">81 / 82 solved keys have kÇ = 0 (scalar j lattice). Only #130 is nontrivial.</text>
+  <text class="muted" x="56" y="598">GLV speeds kangaroo / scalar mul  it does not expose a pattern among solved keys.</text>
+</svg>
