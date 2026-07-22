@@ -82,9 +82,9 @@ def puzzle_overlap(lo: int, hi: int, puzzle_num: int) -> dict:
     }
 
 
-def candidate_windows(max_center_bits: int = 80) -> list[SearchWindow]:
-    """Generate reduction windows from all metadata-derived centers."""
-    centers = [
+def metadata_centers() -> list[tuple[str, int]]:
+    """Known metadata-derived scalar centers (TRAILING, Aranyn coeffs, etc.)."""
+    return [
         ("TRAILING_138", TRAILING_138),
         ("rest106", REST106),
         ("dist32<<106", DIST32 << 106),
@@ -93,13 +93,39 @@ def candidate_windows(max_center_bits: int = 80) -> list[SearchWindow]:
         ("A_z/s", A),
         ("B_r/s", B),
     ]
+
+
+def gap_metadata_centers(gap_file: str | None = None) -> list[tuple[str, int]]:
+    """Centers decoded from DP metadata gaps (512/1024/256/138 bits)."""
+    if gap_file is None:
+        return []
+    from .dp_gap_decoder import decode_gap_file
+
+    return decode_gap_file(gap_file).centers
+
+
+def candidate_windows(
+    max_center_bits: int = 80,
+    *,
+    gap_file: str | None = None,
+    gap_bit_widths: tuple[int, ...] = (40, 48, 52, 58, 62, 64, 66, 70, 72, 74),
+) -> list[SearchWindow]:
+    """Generate reduction windows from metadata-derived and gap-decoded centers."""
+    centers = list(metadata_centers())
+    centers.extend(gap_metadata_centers(gap_file))
+
     windows: list[SearchWindow] = []
+    seen_labels: set[str] = set()
     for cname, center in centers:
         c = center % N
-        for bits in (40, 48, 52, 58, 62, 64, 66, 70, 72, 74, 80):
+        for bits in gap_bit_widths:
             if bits > max_center_bits:
                 continue
-            windows.append(centered_window(c, bits, f"{cname}±{bits}b", cname))
+            label = f"{cname}±{bits}b"
+            if label in seen_labels:
+                continue
+            seen_labels.add(label)
+            windows.append(centered_window(c, bits, label, cname))
 
     # Puzzle-native full ranges (structural reduction, not trailing-centered).
     for num in (71, 105, 135):
@@ -229,6 +255,20 @@ def reduction_techniques() -> list[dict]:
             "speed_factor": "2^61 vs full",
             "status": "documented",
             "module": "puzzle_unlock_relationships",
+        },
+        {
+            "technique": "DP metadata gap decode (512/1024/256b)",
+            "space_factor": "new centers from binary gaps",
+            "speed_factor": "enables ±40–58b gap windows",
+            "status": "implemented",
+            "module": "kangaroo_solver/dp_gap_decoder.py",
+        },
+        {
+            "technique": "Multi-target 58–74b window export",
+            "space_factor": "Block1 + signer + #135",
+            "speed_factor": "GPU-ready configs",
+            "status": "implemented",
+            "module": "kangaroo_solver/reduction_export.py",
         },
     ]
 
