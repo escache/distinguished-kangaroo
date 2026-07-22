@@ -1,0 +1,149 @@
+{
+  "templates_used": 40,
+  "known_pairs": 69,
+  "bloom_recall_hits": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    10
+  ],
+  "bloom_recall_count": 6,
+  "bloom_recall_rate": 0.08695652173913043,
+  "structural_recall_hits": [
+    2,
+    3,
+    5,
+    6
+  ],
+  "structural_recall_count": 4,
+  "mean_bloom_size": 298.30434782608694,
+  "label_win_counts": {
+    "scaled_orig_slots": 3,
+    "msb_plus_scaled_slots": 3,
+    "msb_plus_prev": 2,
+    "msb_xor_prev": 2,
+    "msb_or_prev": 2,
+    "add_g0": 2,
+    "xor_g0": 2,
+    "xor_g0_31": 2,
+    "frame_g0_xor_prev": 2,
+    "add_g1": 2,
+    "xor_g1": 2,
+    "xor_g1_31": 2,
+    "frame_g1_xor_prev": 2,
+    "add_m1_g0": 2,
+    "xor_m1_g0": 2,
+    "add_m7_g0": 2,
+    "xor_m7_g0": 2,
+    "add_mf_g0": 2,
+    "xor_mf_g0": 2,
+    "add_m1f_g0": 2,
+    "xor_m1f_g0": 2,
+    "add_m31_g0": 2,
+    "xor_m31_g0": 2,
+    "add_m38_g0": 2,
+    "xor_m38_g0": 2,
+    "add_m3f_g0": 2,
+    "xor_m3f_g0": 2,
+    "add_m48_g0": 2,
+    "xor_m48_g0": 2,
+    "add_m70_g0": 2
+  },
+  "unknowns": [
+    {
+      "puzzle": 71,
+      "bloom_size": 447,
+      "in_range_candidates": 447,
+      "address_matches": [],
+      "target": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU"
+    },
+    {
+      "puzzle": 76,
+      "bloom_size": 489,
+      "in_range_candidates": 489,
+      "address_matches": [],
+      "target": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF"
+    },
+    {
+      "puzzle": 81,
+      "bloom_size": 511,
+      "in_range_candidates": 511,
+      "address_matches": [],
+      "target": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ"
+    },
+    {
+      "puzzle": 86,
+      "bloom_size": 359,
+      "in_range_candidates": 359,
+      "address_matches": [],
+      "target": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK"
+    },
+    {
+      "puzzle": 91,
+      "bloom_size": 371,
+      "in_range_candidates": 371,
+      "address_matches": [],
+      "target": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74"
+    },
+    {
+      "puzzle": 96,
+      "bloom_size": 379,
+      "in_range_candidates": 379,
+      "address_matches": [],
+      "target": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b"
+    },
+    {
+      "puzzle": 101,
+      "bloom_size": 411,
+      "in_range_candidates": 411,
+      "address_matches": [],
+      "target": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n"
+    },
+    {
+      "puzzle": 106,
+      "bloom_size": 421,
+      "in_range_candidates": 421,
+      "address_matches": [],
+      "target": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB"
+    },
+    {
+      "puzzle": 111,
+      "bloom_size": 433,
+      "in_range_candidates": 433,
+      "address_matches": [],
+      "target": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3"
+    },
+    {
+      "puzzle": 116,
+      "bloom_size": 441,
+      "in_range_candidates": 441,
+      "address_matches": [],
+      "target": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV"
+    },
+    {
+      "puzzle": 121,
+      "bloom_size": 473,
+      "in_range_candidates": 473,
+      "address_matches": [],
+      "target": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh"
+    },
+    {
+      "puzzle": 126,
+      "bloom_size": 505,
+      "in_range_candidates": 505,
+      "address_matches": [],
+      "target": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz"
+    },
+    {
+      "puzzle": 131,
+      "bloom_size": 517,
+      "in_range_candidates": 517,
+      "address_matches": [],
+      "target": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy"
+    }
+  ],
+  "unknown_address_hit_puzzles": [],
+  "verdict": "Leave-one-out bloom recall: 6/69; structural (no templates): 4/69. Unknown address hits: 0."
+}

@@ -1,0 +1,37 @@
+STRUCTURED CANDIDATE BLOOM → address check
+templates from train n<= 60: 40
+mean bloom size: 298
+known consecutive LOO recall: 6/69 → [2, 3, 4, 5, 6, 10]
+structural only (no templates): 4/69 → [2, 3, 5, 6]
+
+Top winning labels on known keys:
+  3×  scaled_orig_slots
+  3×  msb_plus_scaled_slots
+  2×  msb_plus_prev
+  2×  msb_xor_prev
+  2×  msb_or_prev
+  2×  add_g0
+  2×  xor_g0
+  2×  xor_g0_31
+  2×  frame_g0_xor_prev
+  2×  add_g1
+  2×  xor_g1
+  2×  xor_g1_31
+
+Unknowns:
+  # 71  bloom=447  in_range=447  miss
+  # 76  bloom=489  in_range=489  miss
+  # 81  bloom=511  in_range=511  miss
+  # 86  bloom=359  in_range=359  miss
+  # 91  bloom=371  in_range=371  miss
+  # 96  bloom=379  in_range=379  miss
+  #101  bloom=411  in_range=411  miss
+  #106  bloom=421  in_range=421  miss
+  #111  bloom=433  in_range=433  miss
+  #116  bloom=441  in_range=441  miss
+  #121  bloom=473  in_range=473  miss
+  #126  bloom=505  in_range=505  miss
+  #131  bloom=517  in_range=517  miss
+
+VERDICT:
+Leave-one-out bloom recall: 6/69; structural (no templates): 4/69. Unknown address hits: 0.
