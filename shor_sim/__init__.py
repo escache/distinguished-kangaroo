@@ -30,6 +30,16 @@ from .analysis import AnalysisResult, analyse, optimal_trial_count
 from .improvement import ImprovementResult, improve_parameters
 from .quantum import QuantumResourceEstimate, estimate_quantum_resources
 from .loop import GenerationRecord, Parameters, self_improving_shor
+from .bitcoin import BitcoinKeyTarget, get_key_target, load_known_keys, semiprime_from_private_key
+from .circuit import (
+    Gate,
+    ShorCircuit,
+    build_bitcoin_shor_circuit,
+    build_shor_circuit,
+    circuit_manifest,
+    export_openqasm,
+    manifest_json,
+)
 
 __all__ = [
     "ShorResult",
@@ -50,6 +60,17 @@ __all__ = [
     "GenerationRecord",
     "Parameters",
     "self_improving_shor",
+    "BitcoinKeyTarget",
+    "get_key_target",
+    "load_known_keys",
+    "semiprime_from_private_key",
+    "Gate",
+    "ShorCircuit",
+    "build_bitcoin_shor_circuit",
+    "build_shor_circuit",
+    "circuit_manifest",
+    "export_openqasm",
+    "manifest_json",
 ]
 
 __version__ = "0.1.0"
