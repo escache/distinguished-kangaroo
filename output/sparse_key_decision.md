@@ -1,41 +1,45 @@
-# Sparse key program — locked decision
+# Sparse key program — derived backwards
 
-**Rule:** center slides left; **new tail = previous key**; bit-length +1
+## Working backwards
+
+### From ORIG
 
 ```
-next(prev) = 2^(msb+1) + 0x38·2^(center+1) + prev
-  msb    = bit_length(prev) - 1
-  center = msb - 128
+ORIG - 2^252 - 0x38·2^124  =  0x31  =  Bitcoin puzzle #6
 ```
 
-## Process
+So **previous key (tail) = #6**.
 
-1. Center marker (`0x38`) sits GAP=128 bits below the MSB.
-2. Each step: MSB and center move **one bit left**.
-3. **New tail = the entire previous key** (nested under the new structure).
-4. Bit-length grows by **+1**.
+```
+ORIG = 2^252 + 0x38·2^124 + key#6
+```
+
+### From the 70th grow-key
+
+```
+key(t) = (key(t+1) + 0x31) / 2
+```
+
+Walking back from `grow(70)` → `grow(0)` verifies **70 steps**.
+Center marker moves toward the right when going back; toward the left when going forward.
+Bit-length changes by ±1 each step. Tail stays `0x31` (= key #6).
+
+Note: Bitcoin puzzle **#70** also ends with low-6 bits `0x31` (same fingerprint).
+
+## Process (forward)
 
 ```
 LEFT (MSB)                              RIGHT (LSB)
 
-ORIG:   [1 @ 252] .... [0x38 @ 124] .... [0x31]
-NEXT:   [1 @ 253] ... [0x38 @ 125] .... [===== entire ORIG =====]
- +2:    [1 @ 254] .. [0x38 @ 126] .... [===== entire NEXT =====]
+t=0     [MSB@128] .................... [0x38@0]  tail=key#6=0x31
+t=70    [MSB@198] .......... [0x38@70] ........ 0x31
+t=124   [MSB@252] .... [0x38@124] ............ 0x31  ← ORIG
+NEXT    [MSB@253] ... [0x38@125] .... [===== entire ORIG =====]
 ```
 
 ## Next key after ORIG
 
-- bit_length: 254 (ORIG was 253, +1)
-- popcount: 8
 - hex: `3000000000000000000000000000000a80000000000000000000000000000031`
+- bits: 254 (+1)
+- tail: entire ORIG (nested previous key)
 - pubkey: `02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d`
-
-## Chain
-
-| step | bits | pop | key (short) |
-|------|------|-----|-------------|
-| ORIG | 253 | 7 | `100000000000000000…0000000031` |
-| +1 | 254 | 8 | `300000000000000000…0000000031` |
-| +2 | 255 | 9 | `700000000000000000…0000000031` |
-| +3 | 256 | 11 | `f00000000000000000…0000000031` |
-
