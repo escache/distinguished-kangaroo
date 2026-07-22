@@ -1,0 +1,3583 @@
+{
+  "orig_hex": "1000000000000000000000000000000380000000000000000000000000000031",
+  "slots": [
+    0,
+    4,
+    5,
+    127,
+    128,
+    129,
+    252
+  ],
+  "rel_from_top": [
+    252,
+    248,
+    247,
+    125,
+    124,
+    123,
+    0
+  ],
+  "solved_count": 82,
+  "tested_models": 617,
+  "top_models": [
+    {
+      "name": "seq_2xoffset_plus1",
+      "params": {
+        "c": 1
+      },
+      "hits": 2,
+      "total": 69,
+      "rate": 0.029,
+      "sample_misses": [
+        {
+          "puzzle": 4,
+          "pred": "0xf",
+          "true": "0x8"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x11",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x2b",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x63",
+          "true": "0x4c"
+        },
+        {
+          "puzzle": 8,
+          "pred": "0x99",
+          "true": "0xe0"
+        }
+      ]
+    },
+    {
+      "name": "seq_double_prev_plus1",
+      "params": {},
+      "hits": 2,
+      "total": 69,
+      "rate": 0.029,
+      "sample_misses": [
+        {
+          "puzzle": 4,
+          "pred": "0xf",
+          "true": "0x8"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x11",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x2b",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x63",
+          "true": "0x4c"
+        },
+        {
+          "puzzle": 8,
+          "pred": "0x99",
+          "true": "0xe0"
+        }
+      ]
+    },
+    {
+      "name": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hits": 2,
+      "total": 81,
+      "rate": 0.0247,
+      "sample_misses": [
+        {
+          "puzzle": 3,
+          "pred": "0x5",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 4,
+          "pred": "0x9",
+          "true": "0x8"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x11",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x71",
+          "true": "0x4c"
+        },
+        {
+          "puzzle": 8,
+          "pred": "0xb1",
+          "true": "0xe0"
+        }
+      ]
+    },
+    {
+      "name": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 3,
+          "pred": "0x6",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 4,
+          "pred": "0xc",
+          "true": "0x8"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x18",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x30",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x60",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x8",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 4,
+          "pred": "0x14",
+          "true": "0x8"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x1c",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x2c",
+          "true": "0x31"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    },
+    {
+      "name": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hits": 2,
+      "total": 82,
+      "rate": 0.0244,
+      "sample_misses": [
+        {
+          "puzzle": 2,
+          "pred": "0x2",
+          "true": "0x3"
+        },
+        {
+          "puzzle": 3,
+          "pred": "0x4",
+          "true": "0x7"
+        },
+        {
+          "puzzle": 5,
+          "pred": "0x10",
+          "true": "0x15"
+        },
+        {
+          "puzzle": 6,
+          "pred": "0x20",
+          "true": "0x31"
+        },
+        {
+          "puzzle": 7,
+          "pred": "0x40",
+          "true": "0x4c"
+        }
+      ]
+    }
+  ],
+  "models_with_any_hit": 47,
+  "best_hit_rate": 0.029,
+  "next_key_candidates": [
+    {
+      "model": "seq_2xoffset_plus1",
+      "params": {
+        "c": 1
+      },
+      "hit_rate": 0.029,
+      "hits": 2,
+      "total": 69,
+      "next_puzzle": 86,
+      "predicted_key_hex": "00000000000000000000000000000000000000000022e4189e031aa3719d7751",
+      "predicted_popcount": 40,
+      "pubkey": "02acfe58a68359b1e17a7257b22ba56fd443fc7fba9d6f75b85f2181aa49ca6e3a"
+    },
+    {
+      "model": "seq_double_prev_plus1",
+      "params": {},
+      "hit_rate": 0.029,
+      "hits": 2,
+      "total": 69,
+      "next_puzzle": 86,
+      "predicted_key_hex": "00000000000000000000000000000000000000000022e4189e031aa3719d7751",
+      "predicted_popcount": 40,
+      "pubkey": "02acfe58a68359b1e17a7257b22ba56fd443fc7fba9d6f75b85f2181aa49ca6e3a"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "03e32776cf3aea1be6f1522b82e18a837b187b396024c90914c41dde744bd19bdc"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "032eb4c97d209b5a9da9b286eae0e7be201a842d2efebd74b46c8548fea7c06cf2"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "0280cfe129b3a67eb39fa79bd60c614b609387cd12f937a4210a01aa8efbbadb93"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "02c245071ce7df1f35e40189728cbe24ef757443cd454bf77e4ce4210d011c3a7b"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "02266daaa02f206b2c12272c2a6ecdbf27b7d6ab70b226debe868c782a2cb72fa9"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "0236c21f9a493313e9266a54722f73230fa268e0da0abcbd3f70dae49aabca4070"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "02ebfd2c858c252ade7e14d95ccd75fda9f8ce8d8e6db691f0cc83f60c30a8a4d9"
+    },
+    {
+      "model": "offset_orig_width_off-1",
+      "params": {
+        "width_off": -1
+      },
+      "hit_rate": 0.0247,
+      "hits": 2,
+      "total": 81,
+      "next_puzzle": 90,
+      "predicted_key_hex": "0000000000000000000000000000000000000000020000000000000000000031",
+      "predicted_popcount": 4,
+      "pubkey": "0369c72c3c4f3a466c665f677b8e2dcd35a6fb8bea48cab5e614bc025f98764a23"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000600000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "0300cf8c2d2db818dff97f8e6431272384df2a74589058578415957f1e8c904ed3"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "000000000000000000000000000000000000000000040000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "02c04b3629c602dab9064b544af0b1fb43137f04f81a16381c78a33cc41d55dc9e"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 83,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02a99415f5ef3a2b403519f4bb1c9bfbc46d4afd2e4477572ae6737160d7b91252"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000c00000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "0300809b7f1fe78c1bd45afb88f79bdd89432e6b15b7a45ae61b2b59888cf8cffd"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "000000000000000000000000000000000000000000080000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "031624b5fa0b88beacecd4a18cf8a3a9013bd86e4b81c556452058e398fe0239de"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 84,
+      "predicted_key_hex": "0000000000000000000000000000000000000000000800000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03b56f4e9f9e4fd1fc7d8edde098f935f84c750d705f0c132bd8c465b66a540f17"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001800000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "022f456ca2c4f8806bce4caf1232446b073405dcab7b3cdcc0247dd079adc7a626"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "000000000000000000000000000000000000000000100000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "02d394d35026bbb355ee25a7322ef23e477e3c5054357119a948c2255b63457786"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 85,
+      "predicted_key_hex": "0000000000000000000000000000000000000000001000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "03e06372b0f4a207adf5ea905e8f1771b4e7e8dbd1c6a6c5b725866a0ae4fce725"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000003000000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "02c663c05ba6234e00a346899185b08fa7b24d773a95adc18bdbaa8188da328d6a"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "000000000000000000000000000000000000000000200000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "02dd32cdfb5fd3dd831a673ae932922e8261ad275503f2c371234d4e00de776830"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 86,
+      "predicted_key_hex": "0000000000000000000000000000000000000000002000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "020eac134ca2046b8f9c8dbd304fad3f3c045ebfdb4ec6ed3cfe09aee43ed2ff3e"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000006000000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "02292adc1c33af83790cfaff3394799597a9fb92830bc205dd6dc35a6562143fb0"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "000000000000000000000000000000000000000000400000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "032da8822f39e49d43ba09861d24b5ae595e5352682bb3e70d0149156e81bf1d26"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 87,
+      "predicted_key_hex": "0000000000000000000000000000000000000000004000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02d6788590731fea198392119d7adbb41ff5948a7804c85b17476706e4dfbfa4dc"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "000000000000000000000000000000000000000000c000000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "02a43507f9ad5467d3fedc804a59c675b3d6ff1d39fb094a4589ec1e6c30b90e0b"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s17",
+      "params": {
+        "shift": 17
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s18",
+      "params": {
+        "shift": 18
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s19",
+      "params": {
+        "shift": 19
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s2",
+      "params": {
+        "shift": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "000000000000000000000000000000000000000000800000000000000000000c",
+      "predicted_popcount": 3,
+      "pubkey": "03b73d0295df5611b90879efa7bd3f251bbe83c3e9fa269e19ff9547e5229ec9c7"
+    },
+    {
+      "model": "shift_offset_s20",
+      "params": {
+        "shift": 20
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s21",
+      "params": {
+        "shift": 21
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s22",
+      "params": {
+        "shift": 22
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s23",
+      "params": {
+        "shift": 23
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s24",
+      "params": {
+        "shift": 24
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s25",
+      "params": {
+        "shift": 25
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s26",
+      "params": {
+        "shift": 26
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s27",
+      "params": {
+        "shift": 27
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s28",
+      "params": {
+        "shift": 28
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s29",
+      "params": {
+        "shift": 29
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s30",
+      "params": {
+        "shift": 30
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s31",
+      "params": {
+        "shift": 31
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s6",
+      "params": {
+        "shift": 6
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s7",
+      "params": {
+        "shift": 7
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s8",
+      "params": {
+        "shift": 8
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "shift_offset_s9",
+      "params": {
+        "shift": 9
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 88,
+      "predicted_key_hex": "0000000000000000000000000000000000000000008000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "026930fccbd9a040974abf210f12b71d4bc7b1a6205599b01a7275fb40e48ff9b3"
+    },
+    {
+      "model": "rel_slots_off-1",
+      "params": {
+        "anchor_off": -1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000018000000000000000000000",
+      "predicted_popcount": 2,
+      "pubkey": "036dd5599706e5c515b0e5c3026c21d6fcaf264dd9d959204acb9d1d2b588f4d82"
+    },
+    {
+      "model": "rel_slots_off1",
+      "params": {
+        "anchor_off": 1
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "rel_slots_off2",
+      "params": {
+        "anchor_off": 2
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s10",
+      "params": {
+        "shift": 10
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s11",
+      "params": {
+        "shift": 11
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s12",
+      "params": {
+        "shift": 12
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s13",
+      "params": {
+        "shift": 13
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s14",
+      "params": {
+        "shift": 14
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s15",
+      "params": {
+        "shift": 15
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    },
+    {
+      "model": "shift_offset_s16",
+      "params": {
+        "shift": 16
+      },
+      "hit_rate": 0.0244,
+      "hits": 2,
+      "total": 82,
+      "next_puzzle": 89,
+      "predicted_key_hex": "0000000000000000000000000000000000000000010000000000000000000000",
+      "predicted_popcount": 1,
+      "pubkey": "02213c7a715cd5d45358d0bbf9dc0ce02204b10bdde2a3f58540ad6908d0559754"
+    }
+  ],
+  "unique_predictions_puzzle_83": [
+    {
+      "key_hex": "0000000000000000000000000000000000000000000400000000000000000000",
+      "popcount": 1,
+      "models": [
+        "rel_slots_off1",
+        "rel_slots_off2",
+        "shift_offset_s10",
+        "shift_offset_s11",
+        "shift_offset_s12",
+        "shift_offset_s13",
+        "shift_offset_s14",
+        "shift_offset_s15",
+        "shift_offset_s16",
+        "shift_offset_s17",
+        "shift_offset_s18",
+        "shift_offset_s19",
+        "shift_offset_s20",
+        "shift_offset_s21",
+        "shift_offset_s22",
+        "shift_offset_s23",
+        "shift_offset_s24",
+        "shift_offset_s25",
+        "shift_offset_s26",
+        "shift_offset_s27",
+        "shift_offset_s28",
+        "shift_offset_s29",
+        "shift_offset_s30",
+        "shift_offset_s31",
+        "shift_offset_s6",
+        "shift_offset_s7",
+        "shift_offset_s8",
+        "shift_offset_s9"
+      ]
+    },
+    {
+      "key_hex": "0000000000000000000000000000000000000000000400000000000000000031",
+      "popcount": 4,
+      "models": [
+        "offset_orig_width_off-1"
+      ]
+    },
+    {
+      "key_hex": "0000000000000000000000000000000000000000000600000000000000000000",
+      "popcount": 2,
+      "models": [
+        "rel_slots_off-1"
+      ]
+    },
+    {
+      "key_hex": "000000000000000000000000000000000000000000040000000000000000000c",
+      "popcount": 3,
+      "models": [
+        "shift_offset_s2"
+      ]
+    }
+  ],
+  "brute_co_scale_hits_ge_2": []
+}
