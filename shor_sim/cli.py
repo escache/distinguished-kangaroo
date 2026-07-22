@@ -5,11 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 import time
 from dataclasses import asdict
+from pathlib import Path
 
+from .circuit import all_puzzle_circuit_reports, puzzle_circuit_report_by_number
 from .core import ORDER_METHODS, factor_fast, generate_semiprime, multiplicative_order, rust_available
 from .loop import self_improving_shor
+from .manifest import all_manifests256, manifest256_by_number
 from .quantum import estimate_quantum_resources
 
 
@@ -45,6 +49,45 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--seed", type=int, default=None)
     run.add_argument("--json", action="store_true", help="emit JSON history")
+    run.add_argument(
+        "--jsonl",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="append per-generation structured JSONL records to PATH",
+    )
+    run.add_argument(
+        "--plot",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="save trajectory plot PNG to PATH (requires matplotlib)",
+    )
+    run.add_argument(
+        "--initial-trials",
+        type=int,
+        default=30,
+        help="starting trial count (default: 30)",
+    )
+    run.add_argument(
+        "--success-margin",
+        type=float,
+        default=0.98,
+        help="fraction of p_target below which trials increase",
+    )
+    run.add_argument(
+        "--runtime-threshold",
+        type=float,
+        default=0.05,
+        dest="high_runtime_threshold",
+        help="mean per-trial seconds above which trials may decrease",
+    )
+    run.add_argument(
+        "--relax-factor",
+        type=float,
+        default=0.9,
+        help="multiplicative shrink when safely reducing trials",
+    )
 
     quantum = sub.add_parser(
         "quantum", help="print quantum resource estimates for a bit length"
@@ -68,6 +111,35 @@ def _build_parser() -> argparse.ArgumentParser:
         default="fast",
         help="fast = Pollard rho + Shor fallback; shor = single Shor trial",
     )
+
+    circuit = sub.add_parser(
+        "circuit",
+        help="quantum Shor circuit resource estimate for a Bitcoin puzzle",
+    )
+    circuit.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (1-160)")
+    circuit.add_argument(
+        "--all",
+        action="store_true",
+        help="emit reports for every puzzle in puzzle_targets.csv",
+    )
+    circuit.add_argument("--json", action="store_true", help="emit JSON")
+
+    manifest = sub.add_parser(
+        "manifest",
+        help="256-bit Shor factoring circuit manifest for a Bitcoin puzzle",
+    )
+    manifest.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (1-160)")
+    manifest.add_argument(
+        "--all",
+        action="store_true",
+        help="emit manifests for every puzzle in puzzle_targets.csv",
+    )
+    manifest.add_argument(
+        "--out-dir",
+        type=Path,
+        help="write per-puzzle JSON files to this directory",
+    )
+    manifest.add_argument("--json", action="store_true", help="emit JSON to stdout")
 
     return parser
 
@@ -99,7 +171,21 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0 if res.success else 1
 
+    if args.command == "circuit":
+        return _circuit(args)
+
+    if args.command == "manifest":
+        return _manifest(args)
+
     if args.command == "run":
+        from .reporting import append_jsonl, plot_trajectories, print_trajectory_table
+
+        jsonl_buffer: list = []
+
+        def _on_generation(record) -> None:
+            if args.jsonl:
+                jsonl_buffer.append(record)
+
         history, params = self_improving_shor(
             initial_bit_length=args.initial_bits,
             p_target=args.p_target,
@@ -112,7 +198,20 @@ def main(argv: list[str] | None = None) -> int:
             order_method=args.order_method,
             seed=args.seed,
             verbose=not args.json,
+            initial_trials=args.initial_trials,
+            success_margin=args.success_margin,
+            high_runtime_threshold=args.high_runtime_threshold,
+            relax_factor=args.relax_factor,
+            on_generation=_on_generation if args.jsonl else None,
         )
+        if args.jsonl and jsonl_buffer:
+            out = append_jsonl(args.jsonl, jsonl_buffer)
+            if not args.json:
+                print(f"JSONL log written to: {out}")
+        if args.plot:
+            plot_path = plot_trajectories(history, args.plot, p_target=args.p_target)
+            if plot_path is not None and not args.json:
+                print(f"Trajectory plot saved to: {plot_path}")
         if args.json:
             payload = [
                 {
@@ -120,6 +219,8 @@ def main(argv: list[str] | None = None) -> int:
                     "bit_length": r.bit_length,
                     "primary_n": r.primary_n,
                     "trials": r.trials,
+                    "wall_time_s": r.wall_time_s,
+                    "order_method": r.order_method,
                     "analysis": asdict(r.analysis),
                     "improvement": asdict(r.improvement),
                     "quantum": asdict(r.quantum),
@@ -128,11 +229,98 @@ def main(argv: list[str] | None = None) -> int:
             ]
             print(json.dumps(payload, indent=2))
         else:
+            print_trajectory_table(history)
             print(f"\nFinal trial count: {params.trials}")
         return 0
 
     parser.error("unknown command")
     return 2
+
+
+def _circuit(args) -> int:
+    if args.all:
+        reports = all_puzzle_circuit_reports()
+        if args.json:
+            print(json.dumps(reports, indent=2))
+        else:
+            for report in reports:
+                _print_circuit_summary(report)
+        return 0
+
+    if args.puzzle is None:
+        print("Specify --puzzle N or --all", file=sys.stderr)
+        return 2
+
+    try:
+        report = puzzle_circuit_report_by_number(args.puzzle)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        _print_circuit_summary(report)
+    return 0
+
+
+def _print_circuit_summary(report: dict) -> None:
+    circuit = report["circuit"]
+    print(
+        f"puzzle {report['puzzle']:>3}  bits={report['bits']:>3}  "
+        f"solved={str(report['solved']):<5}  "
+        f"logical_qubits={circuit['logical_qubits']:>6,}  "
+        f"physical_qubits={circuit['physical_qubits']:>10,}  "
+        f"depth={circuit['circuit_depth_toffoli']:>8,}"
+    )
+
+
+def _manifest(args) -> int:
+    if args.all:
+        manifests = all_manifests256()
+        if args.out_dir is not None:
+            args.out_dir.mkdir(parents=True, exist_ok=True)
+            for manifest in manifests:
+                path = args.out_dir / f"puzzle_{manifest['puzzle']:03d}.json"
+                path.write_text(json.dumps(manifest, indent=2))
+            print(f"wrote {len(manifests)} manifests to {args.out_dir}", file=sys.stderr)
+        if args.json:
+            print(json.dumps(manifests, indent=2))
+        elif args.out_dir is None:
+            for manifest in manifests:
+                _print_manifest_summary(manifest)
+        return 0
+
+    if args.puzzle is None:
+        print("Specify --puzzle N or --all", file=sys.stderr)
+        return 2
+
+    try:
+        manifest = manifest256_by_number(args.puzzle)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    if args.out_dir is not None:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        path = args.out_dir / f"puzzle_{manifest['puzzle']:03d}.json"
+        path.write_text(json.dumps(manifest, indent=2))
+        print(f"wrote {path}", file=sys.stderr)
+
+    if args.json or args.out_dir is None:
+        print(json.dumps(manifest, indent=2))
+    return 0
+
+
+def _print_manifest_summary(manifest: dict) -> None:
+    qr = manifest["quantum_resources"]
+    print(
+        f"puzzle {manifest['puzzle']:>3}  "
+        f"bit_length={manifest['bit_length']:>3}  "
+        f"n_bits={manifest['n'].bit_length():>3}  "
+        f"logical_qubits={qr['logical_qubits']:>6,}  "
+        f"counting={manifest['registers']['counting_qubits']:>3}"
+    )
 
 
 def _print_quantum(est) -> None:

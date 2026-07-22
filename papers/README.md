@@ -1,8 +1,44 @@
 # Research Paper
 
-Academic paper accompanying the `shor_sim` package.
+Academic papers for the `distinguished-kangaroo` repository.
 
-## Build
+## Cory L. Thorbeck Research Series (Papers 1--27)
+
+| # | LaTeX source | Topic |
+|---|--------------|-------|
+| 01 | `ctheory_main.tex` | C-Theory five-level cubic hierarchy |
+| 02--27 | `series/paperNN_*.tex` | See `RESEARCH_PAPER_PROMPTS.md` |
+
+**Author:** Cory L. Thorbeck · **Date:** July 2026
+
+### Build entire series
+
+```bash
+cd papers
+make series    # paper01 + papers 02-27 → PDFs
+```
+
+### Build individual papers
+
+```bash
+cd papers
+make ctheory                              # paper 01
+pdflatex series/paper05_two_phase_narrowing
+bibtex series/paper05_two_phase_narrowing
+pdflatex series/paper05_two_phase_narrowing
+pdflatex series/paper05_two_phase_narrowing
+```
+
+### Regenerate series sources (01 evidence + 02--27)
+
+```bash
+python3 papers/generate_paper_series.py   # no line limits; embeds full snapshots + manuscript
+```
+
+Papers include a **Complete Repository Evidence (Unabridged)** section with full
+`snapshots/`, manuscript excerpts, source code, and JSON---nothing truncated.
+
+## shor-sim paper (`main.tex`)
 
 Requires a LaTeX distribution with `pdflatex` and `bibtex`:
 

@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Load repository evidence without truncation for LaTeX paper generation."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAPERS = ROOT / "papers"
+SNAPSHOTS = PAPERS / "snapshots"
+GENERATED = PAPERS / "generated"
+
+
+def read_text(path: Path) -> str:
+    if not path.exists():
+        return f"% MISSING: {path}\n"
+    return path.read_text(encoding="utf-8")
+
+
+def escape_latex_verbatim(text: str) -> str:
+    """Escape text for lstlisting environment."""
+    return text.replace("\\", "\\textbackslash{}")
+
+
+def verbatim_block(title: str, body: str, label: str | None = None) -> str:
+    lbl = f"\\label{{{label}}}\n" if label else ""
+    safe = escape_latex_verbatim(body.rstrip())
+    return f"""
+\\subsection{{{title}}}
+{lbl}\\begin{{lstlisting}}
+{safe}
+\\end{{lstlisting}}
+""".strip()
+
+
+def md_table_to_latex(md: str) -> str:
+    """Convert markdown pipe tables in *md* to LaTeX tabular blocks."""
+    lines = md.splitlines()
+    out: list[str] = []
+    i = 0
+    table_idx = 0
+    while i < len(lines):
+        line = lines[i]
+        if "|" in line and i + 1 < len(lines) and re.match(r"^\|?[\s\-:|]+\|?$", lines[i + 1]):
+            header = [c.strip() for c in line.strip().strip("|").split("|")]
+            i += 2
+            rows: list[list[str]] = []
+            while i < len(lines) and "|" in lines[i]:
+                row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if row:
+                    rows.append(row)
+                i += 1
+            cols = "l" * len(header)
+            hdr = " & ".join(f"\\textbf{{{h}}}" for h in header) + r" \\"
+            body = "\n".join(" & ".join(cells) + r" \\" for cells in rows)
+            table_idx += 1
+            out.append(f"""
+\\begin{{table}}[ht]
+\\centering
+\\caption{{Extracted table {table_idx}.}}
+\\begin{{tabular}}{{@{{}}{cols}@{{}}}}
+\\toprule
+{hdr}
+\\midrule
+{body}
+\\bottomrule
+\\end{{tabular}}
+\\end{{table}}
+""".strip())
+            continue
+        out.append(line)
+        i += 1
+    return "\n\n".join(out)
+
+
+def extract_manuscript_section(start: str, end: str | None = None) -> str:
+    """Extract markdown from ## *start* until next ## at same/higher level or *end*."""
+    md = read_text(PAPERS / "bitcoin_research_manuscript.md")
+    pattern = re.compile(rf"^##\s+{re.escape(start)}\s*$", re.MULTILINE)
+    m = pattern.search(md)
+    if not m:
+        return f"% Section not found: {start}\n"
+    start_pos = m.end()
+    if end:
+        end_pat = re.compile(rf"^##\s+{re.escape(end)}\s*$", re.MULTILINE)
+        em = end_pat.search(md, start_pos)
+        chunk = md[start_pos : em.start() if em else len(md)]
+    else:
+        rest = md[start_pos:]
+        em = re.search(r"^##\s+", rest, re.MULTILINE)
+        chunk = rest[: em.start() if em else len(rest)]
+    return chunk.strip()
+
+
+def extract_manuscript_range(start: str, end: str) -> str:
+    return extract_manuscript_section(start, end)
+
+
+def snapshot(name: str) -> str:
+    return read_text(SNAPSHOTS / name)
+
+
+def cheatsheet() -> str:
+    return read_text(PAPERS / "CTHEORY_CHEATSHEET.md")
+
+
+def cubic_layers() -> str:
+    return read_text(PAPERS / "cubic_primitive_layers.md")
+
+
+def manuscript_full() -> str:
+    return read_text(PAPERS / "bitcoin_research_manuscript.md")
+
+
+def json_pretty(name: str) -> str:
+    path = SNAPSHOTS / name
+    if not path.exists():
+        return f"% MISSING JSON: {name}\n"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return json.dumps(data, indent=2)
+
+
+def build_evidence_block(title: str, parts: list[str]) -> str:
+    """Unlimited-length evidence section: all *parts* included verbatim."""
+    blocks = [f"\\section{{{title}}}", f"\\label{{sec:evidence-{title.lower().replace(' ', '-')}}}"]
+    for i, part in enumerate(parts):
+        if part.startswith("\\"):
+            blocks.append(part)
+        else:
+            blocks.append(verbatim_block(f"Source excerpt {i + 1}", part))
+    return "\n\n".join(blocks)
+
+
+# Per-paper evidence bundles (no line limits)
+PAPER_EVIDENCE: dict[int, list[str]] = {
+    1: [
+        snapshot("ctheory_backtest.md"),
+        snapshot("deeper_decomposition_backtest.md"),
+        snapshot("search_narrowing_ladder.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+        cheatsheet(),
+        cubic_layers(),
+    ],
+    2: [
+        snapshot("deeper_decomposition_backtest.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+        cheatsheet(),
+    ],
+    3: [
+        snapshot("ctheory_backtest.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+    ],
+    4: [
+        snapshot("deeper_decomposition_backtest.md"),
+        json_pretty("p135_r2_fused_ranked.json"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+    ],
+    5: [
+        snapshot("search_narrowing_ladder.md"),
+        json_pretty("search_narrowing_ladder.json"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+        cheatsheet(),
+    ],
+    6: [
+        snapshot("deeper_decomposition_backtest.md"),
+        snapshot("ctheory_backtest.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+    ],
+    7: [
+        snapshot("ctheory_backtest.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+    ],
+    8: [
+        cubic_layers(),
+        snapshot("deeper_decomposition_backtest.md"),
+        extract_manuscript_section("6. ECDLP Reduction and Search-Space Analysis", "7. On-Chain OSINT and Chain Analysis"),
+    ],
+    9: [
+        cubic_layers(),
+        cheatsheet(),
+        extract_manuscript_section("9. GPU Deployment and Benchmarking", "10. Quantum Threat Analysis"),
+    ],
+    10: [
+        snapshot("deeper_decomposition_backtest.md"),
+        extract_manuscript_section("6. ECDLP Reduction and Search-Space Analysis", "7. On-Chain OSINT and Chain Analysis"),
+        extract_manuscript_section("3. Distinguished Kangaroo Solve Pipeline", "4. C-Theory: Hierarchical Cubic Decomposition"),
+        read_text(ROOT / "research/analysis/ecdlp_reduction_research.py")[:80000],
+        read_text(ROOT / "kangaroo_solver/reduction.py")[:50000],
+        read_text(ROOT / "kangaroo_solver/glv.py")[:30000],
+    ],
+    11: [
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+        extract_manuscript_section("9. GPU Deployment and Benchmarking", "10. Quantum Threat Analysis"),
+        cheatsheet(),
+        read_text(ROOT / "kangaroo_solver/wrapped_kangaroo.py")[:60000],
+        read_text(ROOT / "tests/test_phase3_space_backtest.py"),
+        read_text(ROOT / "tests/test_integrated_phase3_backtest.py"),
+    ],
+    12: [
+        snapshot("ctheory_backtest.md"),
+        snapshot("deeper_decomposition_backtest.md"),
+        extract_manuscript_section("4. C-Theory: Hierarchical Cubic Decomposition", "5. Target-Specific Investigations"),
+    ],
+    13: [
+        snapshot("ctheory_backtest.md"),
+        extract_manuscript_section("5. Target-Specific Investigations", "6. ECDLP Reduction and Search-Space Analysis"),
+        read_text(ROOT / "kangaroo_solver/bit_flip_hunt.py")[:60000],
+        read_text(ROOT / "tests/test_bit_flip_hunt.py"),
+        read_text(ROOT / "tests/test_shift_window_hunt.py"),
+    ],
+    14: [
+        snapshot("ctheory_backtest.md"),
+        extract_manuscript_section("5. Target-Specific Investigations", "6. ECDLP Reduction and Search-Space Analysis"),
+        read_text(ROOT / "analyze_creator_generator.py")[:100000],
+    ],
+    15: [
+        extract_manuscript_section("15. Empirical Methodology and Trial-and-Error Log"),
+        extract_manuscript_section("Appendix D: Master Hypothesis Outcome Table"),
+        extract_manuscript_section("13. Discussion", "14. Conclusion and Future Work"),
+        read_text(ROOT / "puzzle_research.py")[:80000],
+    ],
+    16: [
+        cubic_layers(),
+        snapshot("deeper_decomposition_backtest.md"),
+        cheatsheet(),
+    ],
+    17: [
+        extract_manuscript_section("8. Unified Keyspace Framework", "9. GPU Deployment and Benchmarking"),
+        read_text(ROOT / "research/frameworks/unified_keyspace_framework_algorithm.py")[:50000],
+    ],
+    18: [
+        extract_manuscript_section("3. Distinguished Kangaroo Solve Pipeline", "4. C-Theory: Hierarchical Cubic Decomposition"),
+        extract_manuscript_section("9. GPU Deployment and Benchmarking", "10. Quantum Threat Analysis"),
+        read_text(ROOT / "solve.py")[:60000],
+        read_text(ROOT / "kangaroo_solver/kangaroo.py")[:60000],
+        read_text(ROOT / "kangaroo_solver/dp_parser.py")[:40000],
+        read_text(ROOT / "kangaroo_solver/export.py")[:40000],
+        read_text(ROOT / "tests/test_core.py"),
+        read_text(ROOT / "README.md"),
+    ],
+    19: [
+        read_text(PAPERS / "main.tex"),
+        extract_manuscript_section("10. Quantum Threat Analysis", "11. Security Case Study: NeverCast Loader"),
+    ],
+    20: [
+        read_text(PAPERS / "main.tex"),
+        extract_manuscript_section("10. Quantum Threat Analysis", "11. Security Case Study: NeverCast Loader"),
+    ],
+    21: [
+        read_text(PAPERS / "main.tex"),
+        extract_manuscript_section("10. Quantum Threat Analysis", "11. Security Case Study: NeverCast Loader"),
+    ],
+    22: [
+        read_text(ROOT / "docs/FRAMEWORK.md"),
+        read_text(ROOT / "examples/nsv_definitions.toml"),
+        read_text(ROOT / "specs/life_framework_nsv.toml"),
+        read_text(ROOT / "agentflow/nsv.py")[:80000],
+        read_text(ROOT / "tests/test_nsv.py"),
+    ],
+    23: [
+        read_text(ROOT / "docs/FRAMEWORK.md"),
+        read_text(ROOT / "docs/EXECUTION_ARCHITECTURE.md"),
+    ],
+    24: [
+        read_text(ROOT / "docs/EXECUTABLE_SPEC.md"),
+        read_text(ROOT / "docs/EXECUTION_ARCHITECTURE.md"),
+    ],
+    25: [
+        read_text(ROOT / "docs/LIFE_FRAMEWORK.md"),
+        read_text(ROOT / "docs/LANGUAGE.md"),
+    ],
+    26: [
+        read_text(ROOT / "docs/LANGUAGE.md"),
+        read_text(ROOT / "docs/FRAMEWORK.md"),
+    ],
+    27: [
+        manuscript_full(),
+        cheatsheet(),
+        cubic_layers(),
+        snapshot("ctheory_backtest.md"),
+        snapshot("deeper_decomposition_backtest.md"),
+        snapshot("search_narrowing_ladder.md"),
+        json_pretty("ctheory_backtest.json"),
+        json_pretty("deeper_decomposition_backtest.json"),
+        json_pretty("search_narrowing_ladder.json"),
+        json_pretty("p135_r2_fused_ranked.json"),
+    ],
+}
+
+
+def evidence_for_paper(num: int) -> str:
+    parts = PAPER_EVIDENCE.get(num, [])
+    if not parts:
+        return ""
+    return build_evidence_block("Complete Repository Evidence (Unabridged)", parts)
+
+
+def write_generated_fragments() -> list[Path]:
+    """Write standalone fragment files for manual \\input (papers 01--27)."""
+    GENERATED.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for num in sorted(PAPER_EVIDENCE.keys()):
+        out = GENERATED / f"paper{num:02d}_evidence.tex"
+        out.write_text(evidence_for_paper(num) + "\n", encoding="utf-8")
+        written.append(out)
+    return written

@@ -10,6 +10,7 @@
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
 | **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
+| **BIP32 / chain-code / GLV diagram** | [`papers/bip32_mask_chaincode_glv.md`](papers/bip32_mask_chaincode_glv.md) · [`fig SVG`](papers/figures/fig_bip32_mask_chaincode_glv.svg) |
 
 This repository contains two major workstreams:
 
@@ -213,11 +214,16 @@ Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X
 
 ## shor-sim
 
-Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent period finding, quantum resource estimates, and optional Rust acceleration (`rust/shor_fast/`).
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent/kangaroo period finding, quantum resource estimates, optional Rust acceleration (`rust/shor_fast/`), JSONL logging, and trajectory plots.
 
 ```bash
 python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 14 --max-gens 5 --seed 0 \
+  --order-method brent --parallel \
+  --jsonl output/shor_simulation_log.jsonl \
+  --plot output/shor_simulation_trajectories.png
 python3 -m shor_sim.cli quantum 2048
+python3 -m shor_sim.cli bench --bits 24 --samples 5
 python3 benchmarks/benchmark.py
 ```
 

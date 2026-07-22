@@ -1,0 +1,1207 @@
+{
+  "seed_txs": [
+    "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+    "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+    "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74"
+  ],
+  "seed_addrs": [
+    "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+    "34SkbknSLtsScbkGxkHcxqA3JqAt1s1161",
+    "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk",
+    "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+    "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+    "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4"
+  ],
+  "fanouts": [
+    {
+      "txid": "e6af66272feabdf97d42e4de7f39087becf525f9194e157247fec5bc5fd4e512",
+      "block": 424800,
+      "time": 1470981089,
+      "locktime": 424759,
+      "vin": 1,
+      "vout": 146,
+      "fee": 354176,
+      "sum_out": 29999645824,
+      "exact_0_99": 63,
+      "mult_hist": {
+        "1": 63,
+        "2": 13,
+        "3": 3,
+        "4": 2,
+        "5": 1,
+        "7": 1,
+        "8": 1
+      },
+      "inputs": [
+        {
+          "address": "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk",
+          "value": 30000000000,
+          "txid": "a88dfcadd48c944e397a29d18c3c2067db6e429359ba7abf7b96bb4a46c471eb"
+        }
+      ],
+      "input_addrs": [
+        "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 146,
+      "discovered_via": "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk"
+    },
+    {
+      "txid": "62dde3b7df3def936b691fa68f9ed82559504266fdb6d5c4bee5611cf5ff4396",
+      "block": 424800,
+      "time": 1470981089,
+      "locktime": 424799,
+      "vin": 1,
+      "vout": 151,
+      "fee": 366004,
+      "sum_out": 19168333996,
+      "exact_0_99": 79,
+      "mult_hist": {
+        "1": 79,
+        "2": 6,
+        "3": 5,
+        "4": 2,
+        "6": 1,
+        "8": 1
+      },
+      "inputs": [
+        {
+          "address": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+          "value": 19168700000,
+          "txid": "5f2273b4390ab3f7f50a1dc24480428b955390ce66c8532708290afdca1048e1"
+        }
+      ],
+      "input_addrs": [
+        "1QBhnpMisCkee28voVsoMSnRyv65qzqih2"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 151,
+      "discovered_via": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2"
+    },
+    {
+      "txid": "9d90bb0c5d0ae0eb101fd3dba6bcaae4703c1e893883434a81659400e037eec1",
+      "block": 424800,
+      "time": 1470981089,
+      "locktime": 424799,
+      "vin": 2,
+      "vout": 90,
+      "fee": 232704,
+      "sum_out": 11409437116,
+      "exact_0_99": 41,
+      "mult_hist": {
+        "1": 41,
+        "2": 8,
+        "3": 2,
+        "5": 3,
+        "6": 1
+      },
+      "inputs": [
+        {
+          "address": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+          "value": 370303996,
+          "txid": "62dde3b7df3def936b691fa68f9ed82559504266fdb6d5c4bee5611cf5ff4396"
+        },
+        {
+          "address": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+          "value": 11039365824,
+          "txid": "e6af66272feabdf97d42e4de7f39087becf525f9194e157247fec5bc5fd4e512"
+        }
+      ],
+      "input_addrs": [
+        "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+        "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 90,
+      "discovered_via": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH"
+    },
+    {
+      "txid": "83d2c7e3594ead2151e18d8ef20db93b647f0f46f13330b0a3226b0d83f727de",
+      "block": 425268,
+      "time": 1471233874,
+      "locktime": 425267,
+      "vin": 1,
+      "vout": 75,
+      "fee": 54183,
+      "sum_out": 23562351294,
+      "exact_0_99": 34,
+      "mult_hist": {
+        "1": 34,
+        "2": 2,
+        "4": 1,
+        "5": 2,
+        "8": 1
+      },
+      "inputs": [
+        {
+          "address": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+          "value": 23562405477,
+          "txid": "247afacefe3fbe8fb4e178bb075827781ef2649e44c78e79533826250731aaa5"
+        }
+      ],
+      "input_addrs": [
+        "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 75,
+      "discovered_via": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4"
+    },
+    {
+      "txid": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "block": 425269,
+      "time": 1471234440,
+      "locktime": 425268,
+      "vin": 2,
+      "vout": 46,
+      "fee": 37431,
+      "sum_out": 5546992954,
+      "exact_0_99": 16,
+      "mult_hist": {
+        "1": 16,
+        "2": 5,
+        "5": 1,
+        "6": 1
+      },
+      "inputs": [
+        {
+          "address": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+          "value": 5545869645,
+          "txid": "2a7fbd364ad259cc058b176b24586bb8b35a952ec3f13aee76ac6d6226afab64"
+        },
+        {
+          "address": "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW",
+          "value": 1160740,
+          "txid": "3cfb73f9793ae174cae9c91e2c9cc4c509c29e466b5692425663a08699fb3d56"
+        }
+      ],
+      "input_addrs": [
+        "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+        "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 46
+    },
+    {
+      "txid": "2a7fbd364ad259cc058b176b24586bb8b35a952ec3f13aee76ac6d6226afab64",
+      "block": 425269,
+      "time": 1471234440,
+      "locktime": 425221,
+      "vin": 1,
+      "vout": 86,
+      "fee": 61649,
+      "sum_out": 14772999645,
+      "exact_0_99": 47,
+      "mult_hist": {
+        "1": 47,
+        "2": 4,
+        "3": 2,
+        "5": 1
+      },
+      "inputs": [
+        {
+          "address": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+          "value": 14773061294,
+          "txid": "83d2c7e3594ead2151e18d8ef20db93b647f0f46f13330b0a3226b0d83f727de"
+        }
+      ],
+      "input_addrs": [
+        "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 86,
+      "discovered_via": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR"
+    },
+    {
+      "txid": "ee499ea0a8ac1b0bd03e4fad02f15c77c0587e59757420b0c889742a36c4f190",
+      "block": 425408,
+      "time": 1471319741,
+      "locktime": 425407,
+      "vin": 1,
+      "vout": 193,
+      "fee": 380232,
+      "sum_out": 33273099768,
+      "exact_0_99": 76,
+      "mult_hist": {
+        "1": 76,
+        "2": 23,
+        "3": 3,
+        "4": 5,
+        "5": 2,
+        "6": 2,
+        "12": 1,
+        "16": 1
+      },
+      "inputs": [
+        {
+          "address": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+          "value": 33273480000,
+          "txid": "3ae19116d9e1f8ae124b09bedad27a9aac3617b934dff09afc2f235e4dce25e8"
+        }
+      ],
+      "input_addrs": [
+        "1QBhnpMisCkee28voVsoMSnRyv65qzqih2"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 193,
+      "discovered_via": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2"
+    },
+    {
+      "txid": "032a06497a3bade0744929bc2f2dfe0756979f5dade24832b8b4ef0c5e79a9ef",
+      "block": 425408,
+      "time": 1471319741,
+      "locktime": 425407,
+      "vin": 3,
+      "vout": 65,
+      "fee": 150723,
+      "sum_out": 7164453872,
+      "exact_0_99": 35,
+      "mult_hist": {
+        "1": 35,
+        "2": 2,
+        "3": 3,
+        "5": 1
+      },
+      "inputs": [
+        {
+          "address": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+          "value": 3987116,
+          "txid": "9d90bb0c5d0ae0eb101fd3dba6bcaae4703c1e893883434a81659400e037eec1"
+        },
+        {
+          "address": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+          "value": 4970009768,
+          "txid": "ee499ea0a8ac1b0bd03e4fad02f15c77c0587e59757420b0c889742a36c4f190"
+        },
+        {
+          "address": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+          "value": 2190607711,
+          "txid": "0f58710e917d1cf8e937a8cc9736ef63ee127444984a8526fc41f2406e0550ae"
+        }
+      ],
+      "input_addrs": [
+        "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+        "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+        "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 65,
+      "discovered_via": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH"
+    },
+    {
+      "txid": "0f58710e917d1cf8e937a8cc9736ef63ee127444984a8526fc41f2406e0550ae",
+      "block": 425408,
+      "time": 1471319741,
+      "locktime": 425407,
+      "vin": 1,
+      "vout": 177,
+      "fee": 349555,
+      "sum_out": 29900637711,
+      "exact_0_99": 49,
+      "mult_hist": {
+        "1": 49,
+        "2": 34,
+        "3": 6,
+        "4": 3,
+        "5": 1,
+        "8": 1,
+        "11": 1,
+        "12": 1
+      },
+      "inputs": [
+        {
+          "address": "14LHn5Ubb5Zwfu4zrZssCuZMjN3LntWDqN",
+          "value": 29900987266,
+          "txid": "8e3722455eaa2f5696b14291f281b369e53828269ebcace0c3bbded0bbdeb88e"
+        }
+      ],
+      "input_addrs": [
+        "14LHn5Ubb5Zwfu4zrZssCuZMjN3LntWDqN"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 177,
+      "discovered_via": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7"
+    },
+    {
+      "txid": "9bef65929494bfa89dcc5ba7a066689848e8c30c62a5fd15ffcb59ba56aa7486",
+      "block": 425536,
+      "time": 1471398925,
+      "locktime": 425535,
+      "vin": 2,
+      "vout": 70,
+      "fee": 151919,
+      "sum_out": 8515669166,
+      "exact_0_99": 36,
+      "mult_hist": {
+        "1": 36,
+        "2": 4,
+        "3": 2,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "inputs": [
+        {
+          "address": "1LAQ2xxW6cyR1fAo2pATY6BBHCBq5ENBJS",
+          "value": 8512727213,
+          "txid": "cbe76643d5a243b08aaffa3381a07435d5de3ad89bd35e4b43cc7c135c4da58d"
+        },
+        {
+          "address": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+          "value": 3093872,
+          "txid": "032a06497a3bade0744929bc2f2dfe0756979f5dade24832b8b4ef0c5e79a9ef"
+        }
+      ],
+      "input_addrs": [
+        "1LAQ2xxW6cyR1fAo2pATY6BBHCBq5ENBJS",
+        "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 70,
+      "discovered_via": "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q"
+    },
+    {
+      "txid": "196c18490cb63d8267f1552368cd5a45992ea6934bf544e1055832bacbbb4179",
+      "block": 425662,
+      "time": 1471486470,
+      "locktime": 425661,
+      "vin": 2,
+      "vout": 115,
+      "fee": 263611,
+      "sum_out": 13403611414,
+      "exact_0_99": 62,
+      "mult_hist": {
+        "1": 62,
+        "2": 4,
+        "3": 1,
+        "6": 2,
+        "8": 1
+      },
+      "inputs": [
+        {
+          "address": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+          "value": 13400945859,
+          "txid": "f2bdf10e7d9bd8c02593694ef2532308c31b745197b8e9b820942b2e96a547df"
+        },
+        {
+          "address": "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q",
+          "value": 2929166,
+          "txid": "9bef65929494bfa89dcc5ba7a066689848e8c30c62a5fd15ffcb59ba56aa7486"
+        }
+      ],
+      "input_addrs": [
+        "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+        "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 115,
+      "discovered_via": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4"
+    },
+    {
+      "txid": "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+      "block": 425817,
+      "time": 1471573414,
+      "locktime": 425816,
+      "vin": 2,
+      "vout": 192,
+      "fee": 427601,
+      "sum_out": 23132189669,
+      "exact_0_99": 88,
+      "mult_hist": {
+        "1": 88,
+        "2": 15,
+        "3": 5,
+        "4": 1,
+        "5": 2,
+        "6": 2,
+        "8": 1
+      },
+      "inputs": [
+        {
+          "address": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+          "value": 2651414,
+          "txid": "196c18490cb63d8267f1552368cd5a45992ea6934bf544e1055832bacbbb4179"
+        },
+        {
+          "address": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+          "value": 23129965856,
+          "txid": "4edbc5cb55b8ae62428557ec90f43408dcae19716427e36d6cb796b998d90857"
+        }
+      ],
+      "input_addrs": [
+        "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+        "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 192
+    },
+    {
+      "txid": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8",
+      "block": 426451,
+      "time": 1471920129,
+      "locktime": 426450,
+      "vin": 3,
+      "vout": 166,
+      "fee": 343725,
+      "sum_out": 22110271559,
+      "exact_0_99": 84,
+      "mult_hist": {
+        "1": 84,
+        "2": 12,
+        "3": 4,
+        "4": 1,
+        "6": 2,
+        "8": 1,
+        "12": 1
+      },
+      "inputs": [
+        {
+          "address": "15qkuKeCaeuugr7gZCM7NdZ7X2aZrP4ax1",
+          "value": 2118753,
+          "txid": "eca3a411fe9b21b0ab6487970e25dd8975d34111694b33d2ba9eb120c4776a84"
+        },
+        {
+          "address": "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+          "value": 10853719838,
+          "txid": "c17bf76a0d66537d4bdbf775d10e269b13ab1980ce6dd66e36b77cec61bb2095"
+        },
+        {
+          "address": "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp",
+          "value": 11254776693,
+          "txid": "1ba5c9a73675c795dd6661a9ea1b8048755a2d244ae5981db15718af41db706b"
+        }
+      ],
+      "input_addrs": [
+        "15qkuKeCaeuugr7gZCM7NdZ7X2aZrP4ax1",
+        "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+        "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 166,
+      "discovered_via": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN"
+    },
+    {
+      "txid": "c17bf76a0d66537d4bdbf775d10e269b13ab1980ce6dd66e36b77cec61bb2095",
+      "block": 426451,
+      "time": 1471920129,
+      "locktime": 426450,
+      "vin": 1,
+      "vout": 187,
+      "fee": 367415,
+      "sum_out": 38429629838,
+      "exact_0_99": 73,
+      "mult_hist": {
+        "1": 73,
+        "2": 31,
+        "3": 2,
+        "4": 7,
+        "5": 1,
+        "6": 2,
+        "8": 2
+      },
+      "inputs": [
+        {
+          "address": "1A2E9oX6vDETpMvCwkw5K2G95FpbrkA6Kj",
+          "value": 38429997253,
+          "txid": "0bae86a51b957ab1b5abd95fad31b38f321119b9e4d9de95d507c59b9661f3f1"
+        }
+      ],
+      "input_addrs": [
+        "1A2E9oX6vDETpMvCwkw5K2G95FpbrkA6Kj"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 187,
+      "discovered_via": "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW"
+    },
+    {
+      "txid": "1ba5c9a73675c795dd6661a9ea1b8048755a2d244ae5981db15718af41db706b",
+      "block": 426451,
+      "time": 1471920129,
+      "locktime": 426450,
+      "vin": 1,
+      "vout": 164,
+      "fee": 323307,
+      "sum_out": 39999676693,
+      "exact_0_99": 47,
+      "mult_hist": {
+        "1": 47,
+        "2": 45,
+        "4": 4,
+        "6": 2,
+        "10": 1,
+        "12": 2,
+        "16": 1
+      },
+      "inputs": [
+        {
+          "address": "1MXmfRyhwTJu33LZi2Vr9Wai8hMYiwx58w",
+          "value": 40000000000,
+          "txid": "b4580885a369553ab69885cda89d56d25e7745c4bdde6395258287728cb18f3a"
+        }
+      ],
+      "input_addrs": [
+        "1MXmfRyhwTJu33LZi2Vr9Wai8hMYiwx58w"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 164,
+      "discovered_via": "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp"
+    },
+    {
+      "txid": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "block": 426592,
+      "time": 1472005771,
+      "locktime": 426591,
+      "vin": 3,
+      "vout": 89,
+      "fee": 196210,
+      "sum_out": 10193825550,
+      "exact_0_99": 47,
+      "mult_hist": {
+        "1": 47,
+        "2": 5,
+        "3": 1,
+        "5": 1,
+        "6": 1
+      },
+      "inputs": [
+        {
+          "address": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+          "value": 1002954,
+          "txid": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74"
+        },
+        {
+          "address": "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+          "value": 10191947247,
+          "txid": "e284803c6fb04ff92621225564c99808a86c389f828c201c67b69ff482db5379"
+        },
+        {
+          "address": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+          "value": 1071559,
+          "txid": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8"
+        }
+      ],
+      "input_addrs": [
+        "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+        "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+        "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN"
+      ],
+      "needle_outs": [],
+      "unique_out_addrs": 89
+    }
+  ],
+  "fanout_count": 16,
+  "addrs_scanned": 21,
+  "txs_seen": 109,
+  "skipped_non_fanout": 93,
+  "edges": [
+    {
+      "from_addr": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "to_tx": "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+      "via": "seed"
+    },
+    {
+      "from_addr": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "to_tx": "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+      "via": "seed"
+    },
+    {
+      "from_addr": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "seed"
+    },
+    {
+      "from_addr": "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "seed"
+    },
+    {
+      "from_addr": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "seed"
+    },
+    {
+      "from_addr": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+      "to_tx": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "via": "seed"
+    },
+    {
+      "from_addr": "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW",
+      "to_tx": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "via": "seed"
+    },
+    {
+      "from_addr": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "to_tx": "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "to_tx": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk",
+      "to_tx": "e6af66272feabdf97d42e4de7f39087becf525f9194e157247fec5bc5fd4e512",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+      "to_tx": "ee499ea0a8ac1b0bd03e4fad02f15c77c0587e59757420b0c889742a36c4f190",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+      "to_tx": "62dde3b7df3def936b691fa68f9ed82559504266fdb6d5c4bee5611cf5ff4396",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+      "to_tx": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+      "to_tx": "2a7fbd364ad259cc058b176b24586bb8b35a952ec3f13aee76ac6d6226afab64",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+      "to_tx": "196c18490cb63d8267f1552368cd5a45992ea6934bf544e1055832bacbbb4179",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+      "to_tx": "83d2c7e3594ead2151e18d8ef20db93b647f0f46f13330b0a3226b0d83f727de",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "to_tx": "cc6fd48acc8a8ad04a62a3d19054770701fd3a599efab56cc379c54a3bc6ada4",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "to_tx": "196c18490cb63d8267f1552368cd5a45992ea6934bf544e1055832bacbbb4179",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "to_tx": "2a7fbd364ad259cc058b176b24586bb8b35a952ec3f13aee76ac6d6226afab64",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "to_tx": "83d2c7e3594ead2151e18d8ef20db93b647f0f46f13330b0a3226b0d83f727de",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+      "to_tx": "e9417675fdfa7bd757cafddd2a49a13da046681339b1ab3a9f20d0977e5c1c70",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+      "to_tx": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW",
+      "to_tx": "71d5a8d5752a12d7cf1946a22ee9db642001df1cabd426fe9e5e5425e2f63e74",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q",
+      "to_tx": "196c18490cb63d8267f1552368cd5a45992ea6934bf544e1055832bacbbb4179",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q",
+      "to_tx": "9bef65929494bfa89dcc5ba7a066689848e8c30c62a5fd15ffcb59ba56aa7486",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "15qkuKeCaeuugr7gZCM7NdZ7X2aZrP4ax1",
+      "to_tx": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+      "to_tx": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+      "to_tx": "c17bf76a0d66537d4bdbf775d10e269b13ab1980ce6dd66e36b77cec61bb2095",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp",
+      "to_tx": "44481cf8e83c45298adf2a856fdb23633540d3bd4b21fce25347205fd086dcf8",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp",
+      "to_tx": "1ba5c9a73675c795dd6661a9ea1b8048755a2d244ae5981db15718af41db706b",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1LAQ2xxW6cyR1fAo2pATY6BBHCBq5ENBJS",
+      "to_tx": "9bef65929494bfa89dcc5ba7a066689848e8c30c62a5fd15ffcb59ba56aa7486",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+      "to_tx": "9bef65929494bfa89dcc5ba7a066689848e8c30c62a5fd15ffcb59ba56aa7486",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+      "to_tx": "032a06497a3bade0744929bc2f2dfe0756979f5dade24832b8b4ef0c5e79a9ef",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+      "to_tx": "9d90bb0c5d0ae0eb101fd3dba6bcaae4703c1e893883434a81659400e037eec1",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1A2E9oX6vDETpMvCwkw5K2G95FpbrkA6Kj",
+      "to_tx": "c17bf76a0d66537d4bdbf775d10e269b13ab1980ce6dd66e36b77cec61bb2095",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1MXmfRyhwTJu33LZi2Vr9Wai8hMYiwx58w",
+      "to_tx": "1ba5c9a73675c795dd6661a9ea1b8048755a2d244ae5981db15718af41db706b",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      "to_tx": "032a06497a3bade0744929bc2f2dfe0756979f5dade24832b8b4ef0c5e79a9ef",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      "to_tx": "ee499ea0a8ac1b0bd03e4fad02f15c77c0587e59757420b0c889742a36c4f190",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      "to_tx": "9d90bb0c5d0ae0eb101fd3dba6bcaae4703c1e893883434a81659400e037eec1",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      "to_tx": "62dde3b7df3def936b691fa68f9ed82559504266fdb6d5c4bee5611cf5ff4396",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      "to_tx": "032a06497a3bade0744929bc2f2dfe0756979f5dade24832b8b4ef0c5e79a9ef",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      "to_tx": "0f58710e917d1cf8e937a8cc9736ef63ee127444984a8526fc41f2406e0550ae",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      "to_tx": "9d90bb0c5d0ae0eb101fd3dba6bcaae4703c1e893883434a81659400e037eec1",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      "to_tx": "e6af66272feabdf97d42e4de7f39087becf525f9194e157247fec5bc5fd4e512",
+      "via": "addr_scan"
+    },
+    {
+      "from_addr": "14LHn5Ubb5Zwfu4zrZssCuZMjN3LntWDqN",
+      "to_tx": "0f58710e917d1cf8e937a8cc9736ef63ee127444984a8526fc41f2406e0550ae",
+      "via": "addr_scan"
+    }
+  ],
+  "addr_profiles": [
+    {
+      "address": "34SkbknSLtsScbkGxkHcxqA3JqAt1s1161",
+      "tx_count": 126,
+      "funded": 43036721979220,
+      "spent": 43036721979220,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk",
+      "tx_count": 4,
+      "funded": 60000000000,
+      "spent": 60000000000,
+      "fanouts_found": 1
+    },
+    {
+      "address": "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+      "tx_count": 4,
+      "funded": 52442180000,
+      "spent": 52442180000,
+      "fanouts_found": 2
+    },
+    {
+      "address": "1MXmfRyhwTJu33LZi2Vr9Wai8hMYiwx58w",
+      "tx_count": 2,
+      "funded": 40000000000,
+      "spent": 40000000000,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1A2E9oX6vDETpMvCwkw5K2G95FpbrkA6Kj",
+      "tx_count": 2,
+      "funded": 38429997253,
+      "spent": 38429997253,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+      "tx_count": 4,
+      "funded": 36963351336,
+      "spent": 36963351336,
+      "fanouts_found": 2
+    },
+    {
+      "address": "14LHn5Ubb5Zwfu4zrZssCuZMjN3LntWDqN",
+      "tx_count": 4,
+      "funded": 29905889184,
+      "spent": 29905889184,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+      "tx_count": 4,
+      "funded": 28774849645,
+      "spent": 28774849645,
+      "fanouts_found": 1
+    },
+    {
+      "address": "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q",
+      "tx_count": 4,
+      "funded": 23664339166,
+      "spent": 23664339166,
+      "fanouts_found": 1
+    },
+    {
+      "address": "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      "tx_count": 4,
+      "funded": 23130968810,
+      "spent": 23130968810,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      "tx_count": 4,
+      "funded": 14775712708,
+      "spent": 14775712708,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      "tx_count": 4,
+      "funded": 13229973535,
+      "spent": 13229973535,
+      "fanouts_found": 1
+    },
+    {
+      "address": "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp",
+      "tx_count": 2,
+      "funded": 11254776693,
+      "spent": 11254776693,
+      "fanouts_found": 1
+    },
+    {
+      "address": "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+      "tx_count": 2,
+      "funded": 10853719838,
+      "spent": 10853719838,
+      "fanouts_found": 1
+    },
+    {
+      "address": "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+      "tx_count": 2,
+      "funded": 10191947247,
+      "spent": 10191947247,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1LAQ2xxW6cyR1fAo2pATY6BBHCBq5ENBJS",
+      "tx_count": 2,
+      "funded": 8512727213,
+      "spent": 8512727213,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      "tx_count": 4,
+      "funded": 5340313764,
+      "spent": 5340313764,
+      "fanouts_found": 0
+    },
+    {
+      "address": "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+      "tx_count": 3,
+      "funded": 7080988,
+      "spent": 7080988,
+      "fanouts_found": 2
+    },
+    {
+      "address": "15qkuKeCaeuugr7gZCM7NdZ7X2aZrP4ax1",
+      "tx_count": 2,
+      "funded": 2118753,
+      "spent": 2118753,
+      "fanouts_found": 0
+    },
+    {
+      "address": "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW",
+      "tx_count": 2,
+      "funded": 1160740,
+      "spent": 1160740,
+      "fanouts_found": 0
+    },
+    {
+      "address": "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+      "tx_count": 2,
+      "funded": 1071559,
+      "spent": 1071559,
+      "fanouts_found": 1
+    }
+  ],
+  "funder_rank": [
+    [
+      "1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz",
+      2
+    ],
+    [
+      "1QC6eW3vCWi2AxfckfKnkV6BLDk7JRNLAj",
+      2
+    ],
+    [
+      "1QBhnpMisCkee28voVsoMSnRyv65qzqih2",
+      2
+    ],
+    [
+      "1EWKxstzdzmUnLzBgp5VQPApCTQhoT87R4",
+      2
+    ],
+    [
+      "1E2Rda324Hp34drpYvhTqH27G4NnuNZDDH",
+      2
+    ],
+    [
+      "1FppD8frNhkUH6tdLXmZi4P6EcV5W5Jpy5",
+      2
+    ],
+    [
+      "1KAW551Yr6WvQtRAnf7kbYuk9iDDibH8F7",
+      2
+    ],
+    [
+      "14whLtqd5ZHUU6eJoQkj185vZuFgdAdx46",
+      1
+    ],
+    [
+      "13Qy2Dd3t7uiVnNeDPqccx4epmPHPYY8uN",
+      1
+    ],
+    [
+      "1KtUPVwFxqTxHEZ2eA8qJFvNosxYnoecvR",
+      1
+    ],
+    [
+      "15PrdA712G8PA2wja5GQM4kM6XeTxg7UPW",
+      1
+    ],
+    [
+      "1PYQSkte3Dt3HVbjzNPvWGg1J51wNoCoEk",
+      1
+    ],
+    [
+      "1GhLrMNZ3GxEhHQ7DgULSuUv2LyFFzdT9q",
+      1
+    ],
+    [
+      "15qkuKeCaeuugr7gZCM7NdZ7X2aZrP4ax1",
+      1
+    ],
+    [
+      "1GueUPKhy5SnoY66jgdTgi1m8LJyiDwULW",
+      1
+    ],
+    [
+      "13XyqDzEKzJKRYwZD9sbST27tMfgfx8jZp",
+      1
+    ],
+    [
+      "1LAQ2xxW6cyR1fAo2pATY6BBHCBq5ENBJS",
+      1
+    ],
+    [
+      "1A2E9oX6vDETpMvCwkw5K2G95FpbrkA6Kj",
+      1
+    ],
+    [
+      "1MXmfRyhwTJu33LZi2Vr9Wai8hMYiwx58w",
+      1
+    ],
+    [
+      "14LHn5Ubb5Zwfu4zrZssCuZMjN3LntWDqN",
+      1
+    ]
+  ],
+  "stats": {
+    "block_min": 424800,
+    "block_max": 426592,
+    "time_min": 1470981089,
+    "time_max": 1472005771,
+    "total_out_btc": 3305.82826069,
+    "total_exact_0_99_outputs": 877,
+    "needle_fanouts": 0
+  },
+  "needle_hits": [],
+  "shared_recipient_pairs": [
+    {
+      "a": "ee499ea0a8ac1b0b",
+      "b": "0f58710e917d1cf8",
+      "shared": 140
+    },
+    {
+      "a": "44481cf8e83c4529",
+      "b": "c17bf76a0d66537d",
+      "shared": 131
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "ee499ea0a8ac1b0b",
+      "shared": 128
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "1ba5c9a73675c795",
+      "shared": 128
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "c17bf76a0d66537d",
+      "shared": 127
+    },
+    {
+      "a": "c17bf76a0d66537d",
+      "b": "1ba5c9a73675c795",
+      "shared": 127
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "0f58710e917d1cf8",
+      "shared": 120
+    },
+    {
+      "a": "ee499ea0a8ac1b0b",
+      "b": "c17bf76a0d66537d",
+      "shared": 110
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "44481cf8e83c4529",
+      "shared": 109
+    },
+    {
+      "a": "62dde3b7df3def93",
+      "b": "ee499ea0a8ac1b0b",
+      "shared": 109
+    },
+    {
+      "a": "44481cf8e83c4529",
+      "b": "1ba5c9a73675c795",
+      "shared": 107
+    },
+    {
+      "a": "ee499ea0a8ac1b0b",
+      "b": "1ba5c9a73675c795",
+      "shared": 107
+    },
+    {
+      "a": "c17bf76a0d66537d",
+      "b": "0f58710e917d1cf8",
+      "shared": 106
+    },
+    {
+      "a": "0f58710e917d1cf8",
+      "b": "1ba5c9a73675c795",
+      "shared": 102
+    },
+    {
+      "a": "ee499ea0a8ac1b0b",
+      "b": "e6af66272feabdf9",
+      "shared": 98
+    },
+    {
+      "a": "e6af66272feabdf9",
+      "b": "0f58710e917d1cf8",
+      "shared": 94
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "196c18490cb63d82",
+      "shared": 93
+    },
+    {
+      "a": "44481cf8e83c4529",
+      "b": "ee499ea0a8ac1b0b",
+      "shared": 91
+    },
+    {
+      "a": "44481cf8e83c4529",
+      "b": "0f58710e917d1cf8",
+      "shared": 91
+    },
+    {
+      "a": "62dde3b7df3def93",
+      "b": "0f58710e917d1cf8",
+      "shared": 91
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "e6af66272feabdf9",
+      "shared": 90
+    },
+    {
+      "a": "ee499ea0a8ac1b0b",
+      "b": "196c18490cb63d82",
+      "shared": 83
+    },
+    {
+      "a": "196c18490cb63d82",
+      "b": "1ba5c9a73675c795",
+      "shared": 83
+    },
+    {
+      "a": "196c18490cb63d82",
+      "b": "0f58710e917d1cf8",
+      "shared": 80
+    },
+    {
+      "a": "cc6fd48acc8a8ad0",
+      "b": "62dde3b7df3def93",
+      "shared": 79
+    }
+  ],
+  "verdict": [
+    "Mapped 16 withdrawal fan-outs in blocks 424800\u2013426592 moving ~3306 BTC.",
+    "Pattern is stable: version=1, locktime=height\u22121, n\u00d70.99 BTC outs, no OP_RETURN/CLTV \u2014 custodial batch payout fingerprint.",
+    "Most active funder in crawl: 1wHjZV2DHrGS1NGfZX15uANB1WMBePKYz (2 fan-outs).",
+    "Puzzle/watch needle outs in fan-outs: 0.",
+    "This is an exchange-style payout mesh, not a puzzle-encoding channel."
+  ]
+}

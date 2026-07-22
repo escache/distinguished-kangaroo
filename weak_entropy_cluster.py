@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from kangaroo_solver.secp256k1 import N
-from weak_entropy_prng import mt19937_stream
+from weak_entropy_prng import mt19937_bytes
 from weak_entropy_wallet import p2sh_p2wpkh_from_privkey
 
 KNOWN_CLUSTER = [
@@ -29,7 +29,7 @@ def cluster_p2sh_at_offset(seed_u32: int, round_offset: int) -> str:
 
 def cluster_candidates(seed_u32: int) -> list[tuple[int, str]]:
     max_end = max(CLUSTER_OFFSETS) + 32
-    stream = mt19937_stream(seed_u32, max_end)
+    stream = mt19937_bytes(seed_u32, max_end, 0)
     out: list[tuple[int, str]] = []
     for off in CLUSTER_OFFSETS:
         raw = stream[off : off + 32]

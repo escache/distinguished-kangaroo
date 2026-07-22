@@ -1,0 +1,799 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# C-Theory Backtest — All Known Puzzle Keys
+
+**82** solved keys decomposed (N=1..130)
+
+## Universal laws by tier
+
+| Tier | N | C1∈{{0,1,2}} | C2∈{{0,1,2}} | D1<R1² | Δ2<R2² |
+|------|---|------------|------------|--------|---------|
+| all | 82 | NO (max 6) | NO (max 6) | YES | YES |
+| ≥20 | 63 | YES | NO (max 3) | YES | YES |
+| ≥67 | 16 | YES | YES | YES | YES |
+
+> C1/C2 ∈ {0,1,2} fails only on **tiny N** (R1,R2 < ~20) where the cubic floor> decomposition collapses. For hunt tiers **N≥67**, the law holds 100%.
+
+## S3 formula
+
+- S3 = floor(2^((N-1)/27)) exact: **81/82**
+- S3 within ±1: **82/82**
+
+## log₂(R2) ≈ (N−1)/9
+
+- Mean error α: **0.0319**
+- Range: [-0.2222, 0.1027]
+- Fitted: log₂(R2) = **0.1122·N + -0.1408**
+
+## Leave-one-out FUSED R2 prediction (N≥40)
+
+- Tested: **43** puzzles
+- True R2 in ±1% window: **53.5%**
+- Mean |error|: **2.56%**
+- Max |error|: **9.79%**
+
+| N | R2 true | R2 pred | Error% | In ±1% window |
+|---|---------|---------|--------|---------------|
+| 40 | 21 | 19 | -9.79% | ✓ |
+| 41 | 22 | 23 | +3.59% | ✓ |
+| 42 | 24 | 24 | -0.55% | ✓ |
+| 43 | 26 | 27 | +3.47% | ✓ |
+| 44 | 29 | 31 | +6.83% | ✓ |
+| 45 | 30 | 32 | +6.15% | ✓ |
+| 46 | 33 | 33 | -1.10% | ✓ |
+| 47 | 36 | 37 | +1.73% | ✓ |
+| 48 | 38 | 41 | +7.59% | ✓ |
+| 49 | 42 | 42 | +0.22% | ✓ |
+| 50 | 43 | 43 | +0.89% | ✓ |
+| 51 | 50 | 50 | +0.63% | ✗ |
+| 52 | 54 | 52 | -3.53% | ✗ |
+| 53 | 57 | 56 | -1.41% | ✓ |
+| 54 | 59 | 60 | +2.28% | ✓ |
+| 55 | 67 | 66 | -1.05% | ✓ |
+| 56 | 70 | 71 | +1.92% | ✓ |
+| 57 | 80 | 79 | -1.55% | ✗ |
+| 58 | 83 | 84 | +0.58% | ✓ |
+| 59 | 93 | 88 | -5.00% | ✗ |
+| 60 | 101 | 96 | -4.54% | ✗ |
+| 61 | 104 | 103 | -0.60% | ✓ |
+| 62 | 116 | 115 | -0.97% | ✗ |
+| 63 | 127 | 121 | -5.07% | ✗ |
+| 64 | 137 | 136 | -0.97% | ✗ |
+| 65 | 146 | 144 | -1.41% | ✗ |
+| 66 | 153 | 156 | +2.13% | ✓ |
+| 67 | 172 | 170 | -1.35% | ✗ |
+| 68 | 182 | 185 | +1.65% | ✗ |
+| 69 | 188 | 192 | +2.13% | ✗ |
+| 70 | 214 | 210 | -2.04% | ✗ |
+| 75 | 304 | 316 | +3.80% | ✓ |
+| 80 | 469 | 456 | -2.85% | ✗ |
+| 85 | 651 | 681 | +4.58% | ✗ |
+| 90 | 984 | 939 | -4.61% | ✗ |
+| 95 | 1,433 | 1,460 | +1.90% | ✓ |
+| 100 | 2,120 | 2,064 | -2.66% | ✗ |
+| 105 | 3,132 | 3,120 | -0.38% | ✗ |
+| 110 | 4,686 | 4,516 | -3.63% | ✗ |
+| 115 | 6,809 | 6,809 | +0.00% | ✓ |
+| 120 | 9,906 | 9,864 | -0.43% | ✓ |
+| 125 | 14,965 | 14,638 | -2.19% | ✗ |
+| 130 | 21,782 | 21,714 | -0.31% | ✓ |
+
+## Ratio distributions (N≥20)
+
+- **D1/R1²**: mean=0.482, range=[0.002, 0.953] (high variance — weak predictor)
+- **Δ2/R2²**: mean=0.485, range=[0.019, 0.999] (high variance — weak predictor)
+
+## Coefficient frequencies
+
+- C1: {0: 28, 1: 24, 2: 28}
+- C2: {0: 32, 1: 24, 2: 19}
+- γ3 values seen: [0, 1, 2, 3, 4, 5, 6]
+
+## TRAILING_138 metadata
+
+- TRAILING = `0x677c41c59a37363851bba21a2db1a8eb95`
+- LOW71 = `0x51bba21a2db1a8eb95`
+- Decomposes to R2=**32,003**, C2=0, Δ2=55,703,163
+- In puzzle #135 range: **True**
+
+## Unsolved target predictions
+
+### Puzzle #71
+- Address: `1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU`
+- Pubkey: **NO (address-only)**
+- FUSED R2 ≈ **224**, window **221–225**
+### Puzzle #135
+- Address: `16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v`
+- Pubkey: **yes**
+- FUSED R2 ≈ **31,342**, window **31,028–31,654**
+- TRAILING R2 hint: **32,003** (outside ±1% FUSED window)
+
+## R2 growth every +5 puzzle tiers (N≥67)
+
+| From N | To N | R2 ratio |
+|--------|------|----------|
+| 70 | 75 | 1.4206 |
+| 75 | 80 | 1.5428 |
+| 80 | 85 | 1.3881 |
+| 85 | 90 | 1.5115 |
+| 90 | 95 | 1.4563 |
+| 95 | 100 | 1.4794 |
+| 100 | 105 | 1.4774 |
+| 105 | 110 | 1.4962 |
+| 110 | 115 | 1.4531 |
+| 115 | 120 | 1.4548 |
+| 120 | 125 | 1.5107 |
+| 125 | 130 | 1.4555 |
+
+## Puzzle #71 — LOW71 metadata hint
+
+- LOW71 = `0x51bba21a2db1a8eb95` (in puzzle range: **True**)
+- If decomposed as key: R2≈**225** vs FUSED R2≈**224**
+- LOW71 is NOT the key; decomposition is metadata hint only
+
+## Key takeaways
+
+1. **Cubic identity holds 100%** on all 82 solved keys — exact, not approximate.
+2. **C1, C2 ∈ {0,1,2} for N≥67** (fails only on tiny puzzles with R1,R2 < ~20).
+3. **FUSED R2**: mean |error| ~2.6%, but only 54% land in ±1% window — use **±2–5%** for phase 2.
+4. **D1/R1² and Δ2/R2² are NOT stable** (range 0.02–1.0) — do not use ratio heuristics.
+5. **TRAILING R2=32,003 vs FUSED R2=31,342** for #135 — include both in search window.
+6. **Puzzle #71**: no pubkey; only phases 0–2 + address verification apply.
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+### 5.1 Puzzle #135 — GPU Playbook (Unsolved)
+
+**Primary target:** ~13.5 BTC, pubkey known, C-Theory applicable.
+
+#### Export and run
+
+```bash
+# Minimal: FUSED-nearest R₂ (rank #1), optional narrowed D₁
+python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+
+# Narrow: 96 slots, two_phase R₂ + C₁=2
+python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
+
+bash vultr/run_gpu_d1_batch.sh
+```
+
+Audit narrowing before export:
+
+```bash
+python3 analyze_search_narrowing.py    # R₂ ladder + LOO
+python3 analyze_d1_narrowing.py        # D₁ falsification + ratio band
+python3 backtest_deeper_decomposition.py
+```
+
+#### Honest GPU costing (`vultr/GPU_PLAYBOOK.md`)
+
+**Pricing assumptions (July 2026, subject to change):**
+
+| Parameter | Value | Notes |
+|-----------|-------|-------|
+| GPU | 4× RTX 4090 | Vultr bare-metal catalog |
+| Rate | **$0.69/hr per GPU** | Check current Vultr pricing before budgeting |
+| Throughput | **~3×10⁹ ops/s per GPU** | Sustained secp256k1 kangaroo; varies ±30% by driver/build |
+| Completion factor | **2.5×** (playbook) | Raw √-law estimate × safety margin |
+
+`export_ctheory_gpu_d1.py` reports **optimistic** wall time (raw ops only, e.g. ~$11 / ~4 hr for minimal). The playbook **~$44 / ~16 hr** uses the 2.5× factor. Always verify live `$ / hr` on the provider dashboard.
+
+| Tier | Slots | Wall time (conservative) | Cost (at $0.69/GPU-hr) |
+|------|-------|--------------------------|-------------------------|
+| minimal (FUSED rank #1) | 1 | ~16 hr | ~$44 |
+| **narrow** (`two_phase` R₂, \textbackslash{}(C_1=2\textbackslash{}), optional narrowed D₁) | 96 | ~16 hr | ~$1k |
+| focus (96 strategic Δ₂) | 96 | ~16 days | ~$1,063 |
+| lattice (2,429 R₂ ranked) | cap | weeks | $5k+ |
+| normal (±3% \textbackslash{}(R_2\textbackslash{})) | 500+ | weeks | $5k+ |
+
+CPU parallel hunt is **smoke test only** — 500M-step cap covers <0.001% of one D1 slot at ~\textbackslash{}(2^{47}\textbackslash{}).
+
+#### Search priority within #135
+
+1. **FUSED-nearest** \textbackslash{}(R_2\textbackslash{}) (rank #1 ≈ 31,341), \textbackslash{}(C_1=2\textbackslash{}), strategic \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) hints
+2. **`narrow` tier:** `two_phase` R₂ preset (1,195 values → 96 GPU slots)
+3. Optional **`high_n_minmax`** D₁ band (~54% narrower interval; LOO 4/6 on #105–130)
+4. TRAILING \textbackslash{}(R_2 = 32{,}003\textbackslash{}) — Tier II metadata bet (FUSED rank ~1,324, not priority #1)
+5. Full ranked lattice (`export_p135_r2_ranked.py`) only if narrow tier misses
+6. Classical full-range kangaroo fallback (`output/puzzle135_kangaroo.txt`)
+
+**Status: UNSOLVED.**
+
+### 5.2 Puzzle #71 — Negative Result (Unsolved)
+
+| Constraint | Implication |
+|------------|-------------|
+| No on-chain pubkey | Pollard kangaroo on \textbackslash{}(Q\textbackslash{}) impossible |
+| Range \textbackslash{}([2^{70}, 2^{71})\textbackslash{}) | ~\textbackslash{}(2^{70}\textbackslash{}) address checks for full brute |
+
+#### CPU trials (all Tier III — falsified)
+
+| Window | Keys | Rate | Time | Result |
+|--------|------|------|------|--------|
+| LOW71±22b | 4,194,304 | 45,028/s | 93.1s | **miss** |
+| LOW71±24b | 16,777,216 | 61,423/s | 273.1s | **miss** |
+
+**Stdout (`hunt_puzzle71_low71_24b.log`):**
+```
+[LOW71±24b] keys=16,777,216 (~2^24)
+  miss (273.1s, 61,423 keys/s)
+No key in searched window.
+```
+
+#### Orbit/synthesis batch (Tier III)
+
+1,800 user-provided candidates: **0/1,800 address hits**. Score 9 is byte-pattern novelty, not predictive (`output/orbit_candidates_report.md`).
+
+**Correct pipeline for #71:** FUSED \textbackslash{}(R_2\textbackslash{}) window → enumerate \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2) \textbackslash{}to R_1\textbackslash{}) → HASH160 address check per candidate \textbackslash{}(k\textbackslash{}), not kangaroo.
+
+**Status: UNSOLVED; CPU heuristics exhausted at tested scales.**
+
+### 5.3 Block 1 / Aranyn — Algebraic Reduction (Unsolved)
+
+#### Step-by-step reduction
+
+**Given:** single off-chain ECDSA signature with \textbackslash{}(k = w\textbackslash{}) (manual nonce).
+
+1. Verify \textbackslash{}(R = s^{-1}(zG + rP)\textbackslash{}) — **True** (`output/schnorr_ecdsa_aranyn_compare.md`)
+2. Derive linear form \textbackslash{}(w \textbackslash{}equiv A + B \textbackslash{}cdot d \textbackslash{}pmod{n}\textbackslash{}) with:
+   - \textbackslash{}(A = z/s = \textbackslash{}texttt{0x663b49f1…}\textbackslash{})
+   - \textbackslash{}(B = r/s = \textbackslash{}texttt{0xc93e215e…}\textbackslash{})
+3. **One unknown:** knowing \textbackslash{}(w\textbackslash{}) gives \textbackslash{}(d = (sw - z) \textbackslash{}cdot r^{-1}\textbackslash{}); knowing \textbackslash{}(d\textbackslash{}) gives \textbackslash{}(w = A + Bd\textbackslash{}).
+4. **Failed closed form:** \textbackslash{}(d = (z - sA)/(sB - r)\textbackslash{}) — denominator \textbackslash{}((sB - r) \textbackslash{}equiv 0 \textbackslash{}pmod{n}\textbackslash{}).
+5. **Failed shortcut:** \textbackslash{}(w = z/(s-r)\textbackslash{}) — matches neither pubkey.
+
+#### Aranyn attack-class decision tree
+
+```
+1 signature, 0 on-chain sigs for w or d
+│
+├─ Nonce reuse? ─────────────────── NO (1 sig) ──► ruled out
+├─ Two-sig lattice/HNP? ─────────── NO ───────────► ruled out
+├─ Affine/polynonce? ────────────── NO ───────────► ruled out
+├─ Biased-nonce lattice? ────────── NO ───────────► ruled out
+├─ Schnorr/BIP340 misread? ──────── NO (ECDSA) ──► ruled out
+├─ Closed-form algebra? ─────────── NO (denom=0) ► ruled out
+├─ TRAILING as proven MSBs of w? ─ contingent ──► heuristic only
+└─ ECDLP search (w or d) ───────── YES ──────────► required
+     ├─ Full 256-bit: ~2^128 kangaroo
+     └─ Trailing-66 window: ~1.79×10^10 ops (CPU miss)
+```
+
+#### On-chain status
+
+| Key | Transactions | Signatures |
+|-----|-------------|------------|
+| Block 1 wallet \textbackslash{}(w\textbackslash{}) | coinbase only (50 BTC unspent) | **0** |
+| Signer \textbackslash{}(d\textbackslash{}) | **0** | **0** |
+
+**Status: UNSOLVED.**
+
+### 5.4 Block 1 — Extended Algebraic Walkthrough
+
+For readers requiring full detail, the Aranyn puzzle reduces as follows.
+
+**ECDSA with manual nonce** \textbackslash{}(k = w\textbackslash{}): the signing equation \textbackslash{}(s \textbackslash{}cdot w \textbackslash{}equiv z + r \textbackslash{}cdot d\textbackslash{}) binds wallet key \textbackslash{}(w\textbackslash{}) and signer key \textbackslash{}(d\textbackslash{}). Point verification confirms \textbackslash{}(w \textbackslash{}cdot G = s^{-1}(zG + rP) = R\textbackslash{}) where \textbackslash{}(R\textbackslash{}) is the Block 1 coinbase pubkey and \textbackslash{}(r = x(R)\textbackslash{}).
+
+**Linearization:** \textbackslash{}(w \textbackslash{}equiv A + Bd\textbackslash{}) with \textbackslash{}(A = z/s\textbackslash{}), \textbackslash{}(B = r/s\textbackslash{}) (all mod \textbackslash{}(n\textbackslash{})). Demo linear verify: **True** (`output/ec_decompose_report.md`).
+
+**Closed-form attempts (all Tier III — falsified):**
+- \textbackslash{}(d = (z - sA)/(sB - r)\textbackslash{}): denominator \textbackslash{}(\textbackslash{}equiv 0 \textbackslash{}pmod{n}\textbackslash{})
+- \textbackslash{}(w = z/(s-r)\textbackslash{}): matches neither pubkey
+- Schnorr verify \textbackslash{}(sG = R + eP\textbackslash{}): **False** (published \textbackslash{}(s\textbackslash{}) is ECDSA)
+- BIP340 tagged-hash verify: **False**
+
+**Recovery functions** (when one key known), from `block1.py`:
+
+```67:79:kangaroo_solver/block1.py
+def recover_signer_private_key(wallet_key: int) -> int:
+    """Given w (Block 1 key / manual nonce), recover off-chain signer d for P."""
+    return ((S * wallet_key - Z) * pow(R, -1, N)) % N
+
+
+def recover_wallet_from_signer(signer_key: int) -> int:
+    """Given signer d, recover wallet nonce w = (z/s) + (r/s)·d. No ECDLP needed."""
+    return (A + B * signer_key) % N
+```
+
+### 5.5 Puzzle #71 — Extended Analysis
+
+Without pubkey, Phase 3 kangaroo on \textbackslash{}(Q_{\textbackslash{}text{wrap}}\textbackslash{}) is impossible. The address-check pipeline from `output/ctheory_puzzle71.md`:
+
+1. FUSED \textbackslash{}(R_2 \textbackslash{}approx 224\textbackslash{}), window [221–225] → 15 slots \textbackslash{}((R_2, C_2)\textbackslash{})
+2. Per slot: enumerate feasible \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) → \textbackslash{}(R_1\textbackslash{})
+3. For each \textbackslash{}((R_1, C_1)\textbackslash{}): \textbackslash{}(k = R_1^3 + C_1 R_1^2 + D_1\textbackslash{}) with \textbackslash{}(D_1\textbackslash{}) near LOW71 anchor
+4. HASH160 address check against `1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU`
+
+Per-\textbackslash{}(R_1\textbackslash{}) work: up to \textbackslash{}(R_1^2 \textbackslash{}approx 2^{47}\textbackslash{}) address checks. Full puzzle: \textbackslash{}(2^{70}\textbackslash{}).
+
+**Synthesis walker stdout** (`synthesis71_run.log`):
+```
+[progress] checked=500,000 rate=14,324/s best_score=18.6 orbit_tail=215
+```
+No address match in 500k candidates.
+
+### 5.6 Target Comparison (#135 vs #71 vs Block 1)
+
+| Factor | #135 | #71 | Block 1 |
+|--------|------|-----|---------|
+| Pubkey | Yes | No | Yes |
+| C-Theory P2–3 | Yes | Addr only | Partial |
+| TRAILING link | #135 range | LOW71 range | w heuristic |
+| Balance | ~13.5 BTC | ~7.1 BTC | 50 BTC |
+| Honest P3 ops | ~\textbackslash{}(2^{47}\textbackslash{})/slot | \textbackslash{}(2^{70}\textbackslash{}) addr | \textbackslash{}(2^{128}\textbackslash{}) or \textbackslash{}(2^{66}\textbackslash{}) win |
+
+Export commands and hunt logs: [§5.1](#51-puzzle-135--gpu-playbook-unsolved), [§15.3–15.4](#153-c-theory-hypotheses), [Appendix I](#appendix-i-worked-examples-full-traces).
+
+### 5.7 Puzzles #140–#160
+
+| Bits | BTC | Kangaroo work |
+|-----:|----:|---------------|
+| 140 | 14.0 | ~\textbackslash{}(2^{70}\textbackslash{}) |
+| 145 | 14.5 | ~\textbackslash{}(2^{72}\textbackslash{}) |
+| 150 | 15.0 | ~\textbackslash{}(2^{75}\textbackslash{}) |
+| 155 | 15.5 | ~\textbackslash{}(2^{78}\textbackslash{}) |
+| 160 | 16.0 | ~\textbackslash{}(2^{80}\textbackslash{}) |
+
+Classical kangaroo via `solve.py export-kangaroo`. All **unsolved**.
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+"""
+Alternative bit-flip search strategies for address-only puzzle tiers.
+
+Methods (distinct from "flip from key=1"):
+  1. gray_range   — Gray-code walk from range_min
+  2. gray_anchor  — Gray offset from LOW71 / TRAILING
+  3. bfs_seed     — BFS Hamming ball from seed (range_min, LOW71, k_{n-1})
+  4. prev_xor     — k_{n-1} XOR single-bit masks crossing into target range
+  5. trailing_mask — flip only bit positions where TRAILING_138 has 1s
+  6. fused_d1     — flip bits in D1 around FUSED-derived R1 (C-Theory)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import time
+from collections import deque
+from dataclasses import dataclass
+from typing import Callable, Iterator
+
+from .ctheory import TRAILING_138, fused_r2, puzzle_bounded_d1
+from .puzzle_db import PuzzleTarget, get_puzzle, load_puzzles
+from .secp256k1 import G, N, compress_pubkey, point_add, scalar_mul
+
+LOW71 = TRAILING_138 & ((1 << 71) - 1)
+
+
+def gray(n: int) -> int:
+    return n ^ (n >> 1)
+
+
+def ripemd160(data: bytes) -> bytes:
+    return hashlib.new("ripemd160", data).digest()
+
+
+def hash160_from_priv(k: int) -> bytes:
+    pt = scalar_mul(k, G)
+    if pt is None:
+        return b""
+    comp = bytes.fromhex(compress_pubkey(pt))
+    return ripemd160(hashlib.sha256(comp).digest())
+
+
+def check_target(k: int, target_h160: bytes) -> bool:
+    return hash160_from_priv(k) == target_h160
+
+
+@dataclass(frozen=True)
+class FlipMethod:
+    name: str
+    description: str
+
+
+METHODS = {
+    "gray_range": FlipMethod(
+        "gray_range",
+        "k = range_min + gray(i); reflected Gray walk from puzzle floor",
+    ),
+    "gray_anchor": FlipMethod(
+        "gray_anchor",
+        "k = anchor + gray(i); Gray offsets from LOW71",
+    ),
+    "bfs_range_min": FlipMethod(
+        "bfs_range_min",
+        "BFS single-bit flips from 2^(N-1) within puzzle range",
+    ),
+    "bfs_low71": FlipMethod(
+        "bfs_low71",
+        "BFS bit flips from LOW71 (TRAILING low 71 bits)",
+    ),
+    "bfs_prev_key": FlipMethod(
+        "bfs_prev_key",
+        "BFS from k_{n-1} | 2^(N-1) (cross-range boundary lift)",
+    ),
+    "trailing_mask": FlipMethod(
+        "trailing_mask",
+        "anchor XOR submask of TRAILING_138 (flip TRAILING-one bits only)",
+    ),
+    "fused_d1_flip": FlipMethod(
+        "fused_d1_flip",
+        "k = R1³+C1·R1²+D1; flip bits in D1 around puzzle midpoint",
+    ),
+}
+
+
+def iter_gray_range(lo: int, hi: int, *, limit: int) -> Iterator[int]:
+    width = hi - lo + 1
+    for i in range(min(limit, width)):
+        k = lo + gray(i)
+        if lo <= k <= hi:
+            yield k
+
+
+def iter_gray_anchor(anchor: int, lo: int, hi: int, *, limit: int) -> Iterator[int]:
+    for i in range(limit):
+        k = anchor + gray(i)
+        if lo <= k <= hi:
+            yield k
+        k = anchor - gray(i)
+        if lo <= k <= hi:
+            yield k
+
+
+def iter_bfs_flips(
+    seed: int,
+    lo: int,
+    hi: int,
+    *,
+    max_depth: int,
+    limit: int,
+) -> Iterator[int]:
+    """BFS Hamming-ball from seed; only emit keys inside [lo, hi]."""
+    if seed < 0 or seed >= N:
+        seed %= N
+    seen: set[int] = {seed}
+    queue: deque[tuple[int, int]] = deque([(seed, 0)])
+    yielded = 0
+    bit_cap = hi.bit_length() + 2
+
+    while queue and yielded < limit:
+        k, depth = queue.popleft()
+        if lo <= k <= hi:
+            yield k
+            yielded += 1
+        if depth >= max_depth:
+            continue
+        for bit in range(bit_cap):
+            k2 = k ^ (1 << bit)
+            if k2 <= 0 or k2 >= N:
+                continue
+            if k2 in seen:
+                continue
+            seen.add(k2)
+            queue.append((k2, depth + 1))
+
+
+def iter_trailing_mask_flips(anchor: int, lo: int, hi: int, *, limit: int) -> Iterator[int]:
+    """anchor XOR submask of TRAILING low-71 bits (capped at limit)."""
+    mask_space = TRAILING_138 & ((1 << 71) - 1)
+    bits = [i for i in range(71) if (mask_space >> i) & 1]
+    if len(bits) > 24:
+        # 2^36 is infeasible — only first `limit` submask indices
+        max_sub = min(limit, 1 << 20)
+    else:
+        max_sub = min(limit, 1 << len(bits))
+    count = 0
+    for sub in range(max_sub):
+        if count >= limit:
+            return
+        k = anchor
+        for j, b in enumerate(bits):
+            if (sub >> j) & 1:
+                k ^= 1 << b
+        if lo <= k <= hi:
+            yield k
+            count += 1
+
+
+def iter_fused_d1_flips(n: int, lo: int, hi: int, *, max_flip_depth: int, limit: int) -> Iterator[int]:
+    """Flip bits in D1 at FUSED R2-derived R1 for each C1."""
+    r2 = round(fused_r2(n))
+    for c2 in (0, 1, 2):
+        r1 = r2**3 + c2 * r2**2
+        for c1 in (0, 1, 2):
+            d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+            if d1_lo > d1_hi:
+                continue
+            mid = (d1_lo + d1_hi) // 2
+            base = r1**3 + c1 * r1 * r1
+            yield from iter_bfs_flips(
+                base + mid,
+                lo,
+                hi,
+                max_depth=max_flip_depth,
+                limit=max(1, limit // 9),
+            )
+
+
+def method_iterator(
+    name: str,
+    target: PuzzleTarget,
+    *,
+    limit: int,
+    max_depth: int = 12,
+) -> Iterator[int]:
+    lo, hi = target.range_min, target.range_max
+    n = target.number
+
+    if name == "gray_range":
+        return iter_gray_range(lo, hi, limit=limit)
+    if name == "gray_anchor":
+        anchor = LOW71 if lo <= LOW71 <= hi else lo
+        return iter_gray_anchor(anchor, lo, hi, limit=limit)
+    if name == "bfs_range_min":
+        return iter_bfs_flips(lo, lo, hi, max_depth=max_depth, limit=limit)
+    if name == "bfs_low71":
+        anchor = LOW71 if lo <= LOW71 <= hi else lo
+        return iter_bfs_flips(anchor, lo, hi, max_depth=max_depth, limit=limit)
+    if name == "bfs_prev_key":
+        prev = get_puzzle(n - 1)
+        if prev and prev.private_key:
+            kp = int(prev.private_key, 16)
+            # Lift into target range: set bit (n-1) to cross boundary
+            seed = kp | (1 << (n - 1))
+            if seed < lo:
+                seed = lo
+            return iter_bfs_flips(seed, lo, hi, max_depth=max_depth, limit=limit)
+        return iter(())  # noqa: E701
+    if name == "trailing_mask":
+        anchor = LOW71 if lo <= LOW71 <= hi else lo
+        return iter_trailing_mask_flips(anchor, lo, hi, limit=limit)
+    if name == "fused_d1_flip":
+        return iter_fused_d1_flips(n, lo, hi, max_flip_depth=max_depth, limit=limit)
+    raise ValueError(f"unknown method: {name}")
+
+
+def inverse_gray(g: int) -> int:
+    """Index i such that gray(i) == g."""
+    n = g
+    mask = n
+    while mask:
+        mask >>= 1
+        n ^= mask
+    return n
+
+
+def gray_reachable(delta: int, limit: int) -> bool:
+    """delta == gray(i) for some i < limit."""
+    if delta < 0:
+        return False
+    idx = inverse_gray(delta)
+    return idx < limit
+
+
+def bfs_reachable(seed: int, target: int, max_depth: int) -> bool:
+    """Hamming distance <= max_depth suffices for bit-flip BFS."""
+    return (seed ^ target).bit_count() <= max_depth
+
+
+def trailing_mask_reachable(anchor: int, target: int) -> bool:
+    diff = anchor ^ target
+    mask_space = TRAILING_138 & ((1 << 71) - 1)
+    return (diff & ~mask_space) == 0
+
+
+def backtest_method(
+    name: str,
+    *,
+    min_n: int = 4,
+    max_n: int = 70,
+    limit_per_puzzle: int = 50_000,
+    max_depth: int = 12,
+) -> dict:
+    """
+    For each solved puzzle, check if method would hit true k within budget
+    (analytic reachability — no EC).
+    """
+    hits: list[int] = []
+    misses: list[int] = []
+    skipped: list[int] = []
+
+    for p in load_puzzles():
+        if not p.private_key or p.number < min_n or p.number > max_n:
+            continue
+        k_true = int(p.private_key, 16)
+        lo, hi = p.range_min, p.range_max
+        n = p.number
+        found = False
+
+        if name == "gray_range":
+            delta = k_true - lo
+            found = 0 <= delta and gray_reachable(delta, limit_per_puzzle)
+        elif name == "gray_anchor":
+            anchor = LOW71 if lo <= LOW71 <= hi else lo
+            found = (
+                gray_reachable(k_true - anchor, limit_per_puzzle)
+                or gray_reachable(anchor - k_true, limit_per_puzzle)
+            )
+        elif name == "bfs_range_min":
+            found = bfs_reachable(lo, k_true, max_depth)
+        elif name == "bfs_low71":
+            anchor = LOW71 if lo <= LOW71 <= hi else lo
+            found = bfs_reachable(anchor, k_true, max_depth)
+        elif name == "bfs_prev_key":
+            prev = get_puzzle(n - 1)
+            if prev and prev.private_key:
+                kp = int(prev.private_key, 16)
+                seed = kp | (1 << (n - 1))
+                if seed < lo:
+                    seed = lo
+                found = bfs_reachable(seed, k_true, max_depth)
+            else:
+                skipped.append(n)
+                continue
+        elif name == "trailing_mask":
+            anchor = LOW71 if lo <= LOW71 <= hi else lo
+            found = trailing_mask_reachable(anchor, k_true)
+        elif name == "fused_d1_flip":
+            r2 = round(fused_r2(n))
+            for c2 in (0, 1, 2):
+                r1 = r2**3 + c2 * r2**2
+                for c1 in (0, 1, 2):
+                    d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, lo, hi)
+                    if d1_lo <= d1_hi and d1_lo <= (k_true - r1**3 - c1*r1*r1) <= d1_hi:
+                        mid = (d1_lo + d1_hi) // 2
+                        d1_true = k_true - r1**3 - c1 * r1 * r1
+                        if bfs_reachable(mid + r1**3 + c1*r1*r1, k_true, max_depth):
+                            found = True
+                            break
+                if found:
+                    break
+        else:
+            raise ValueError(f"unknown method: {name}")
+
+        if found:
+            hits.append(n)
+        else:
+            misses.append(n)
+
+    return {
+        "method": name,
+        "hits": hits,
+        "misses": misses,
+        "skipped": skipped,
+        "hit_rate": f"{len(hits)}/{len(hits) + len(misses)}",
+    }
+
+
+def hunt_address(
+    target: PuzzleTarget,
+    methods: list[str],
+    *,
+    limit_per_method: int = 500_000,
+    max_depth: int = 14,
+    progress: bool = True,
+) -> dict:
+    """Run bit-flip methods against an address-only puzzle."""
+    h160 = bytes.fromhex(target.hash160)
+    results: list[dict] = []
+
+    for name in methods:
+        checked = 0
+        hit: int | None = None
+        t0 = time.time()
+        for k in method_iterator(name, target, limit=limit_per_method, max_depth=max_depth):
+            checked += 1
+            if check_target(k, h160):
+                hit = k
+                break
+            if progress and checked % 25_000 == 0:
+                rate = checked / max(time.time() - t0, 1e-6)
+                print(f"  [{name}] {checked:,} ({rate:,.0f}/s)", flush=True)
+        elapsed = time.time() - t0
+        results.append({
+            "method": name,
+            "checked": checked,
+            "elapsed_s": round(elapsed, 2),
+            "hit": hex(hit) if hit else None,
+        })
+        if hit is not None:
+            return {
+                "puzzle": target.number,
+                "solved": True,
+                "key": hit,
+                "method": name,
+                "results": results,
+            }
+
+    return {"puzzle": target.number, "solved": False, "results": results}
+
+
+def ball_size(bits: int, depth: int) -> int:
+    return sum(math.comb(bits, i) for i in range(depth + 1))
+\end{lstlisting}
+
+\subsection{Source excerpt 4}
+\begin{lstlisting}
+"""Tests for alternative bit-flip hunt methods."""
+
+from __future__ import annotations
+
+from kangaroo_solver.bit_flip_hunt import (
+    METHODS,
+    backtest_method,
+    bfs_reachable,
+    gray,
+    gray_reachable,
+    inverse_gray,
+    trailing_mask_reachable,
+)
+
+
+def test_gray_inverse_roundtrip():
+    for i in range(1000):
+        assert inverse_gray(gray(i)) == i
+
+
+def test_backtest_key1_flip_chain():
+    """#1->#2->#3 reachable within depth 1 from prev for bfs_prev_key."""
+    r = backtest_method("bfs_prev_key", min_n=2, max_n=3, max_depth=1, limit_per_puzzle=10)
+    assert 2 in r["hits"]
+    assert 3 in r["hits"]
+
+
+def test_trailing_mask_only_tiny_hits():
+    r = backtest_method("trailing_mask", min_n=4, max_n=70, limit_per_puzzle=1000)
+    assert len(r["hits"]) < 10  # falsified as general method
+
+
+def test_bfs_not_universal():
+    r = backtest_method("bfs_range_min", min_n=40, max_n=70, max_depth=12)
+    hits, total = map(int, r["hit_rate"].split("/"))
+    assert hits < total  # not all keys within 12 flips of range_min
+
+
+def test_methods_catalog():
+    assert "gray_range" in METHODS
+    assert "bfs_low71" in METHODS
+
+
+def test_puzzle71_low71_not_at_range_min():
+    from kangaroo_solver.puzzle_db import get_puzzle
+    from kangaroo_solver.ctheory import TRAILING_138
+
+    low71 = TRAILING_138 & ((1 << 71) - 1)
+    p = get_puzzle(71)
+    assert p.range_min <= low71 <= p.range_max
+    assert not bfs_reachable(p.range_min, low71, max_depth=5)
+\end{lstlisting}
+
+\subsection{Source excerpt 5}
+\begin{lstlisting}
+"""Tests for hunt_shift_windows helpers."""
+
+from __future__ import annotations
+
+from hunt_shift_windows import hamming_ball
+
+
+def test_hamming_ball_weight1():
+    vals = list(hamming_ball(0b1010, 4, 1, 100))
+    assert 0b1010 in vals
+    assert len(vals) == 1 + 4  # center + 4 single flips
+
+
+def test_hamming_ball_respects_limit():
+    vals = list(hamming_ball(0, 8, 8, 5))
+    assert len(vals) == 5
+\end{lstlisting}
