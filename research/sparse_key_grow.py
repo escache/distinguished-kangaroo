@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Sparse key program — locked grow-from-right model.
+Sparse key program — grow-from-right with nested previous-key tails.
 
-Center marker (0x38 block) starts at the LSB (right), slides left by 1 each
-step, reasserts tail 0x31 on the right, and bit-length grows by +1.
+Center marker (0x38) starts on the right and slides left. Each step:
+  - MSB and center move one bit left
+  - the entire previous key becomes the new tail
+  - bit-length grows by +1
 
-  key(t) = 2^(128+t) + 0x38·2^t + 0x31
-  recurrence: key(t+1) = 2·key(t) − 0x31
+  next(prev) = 2^(msb+1) + 0x38·2^(center+1) + prev
+  where msb = bit_length(prev)-1, center = msb - 128
 
-ORIG = key(124). Next after ORIG = key(125).
+ORIG is the known seed. Next after ORIG uses ORIG itself as the tail.
 """
 
 from __future__ import annotations
@@ -21,148 +23,150 @@ from kangaroo_solver.secp256k1 import N as CURVE_N, compress_pubkey, scalar_mul
 
 ORIG_HEX = "1000000000000000000000000000000380000000000000000000000000000031"
 ORIG = int(ORIG_HEX, 16)
-MID, LOW = 0x38, 0x31
-GAP = 128  # MSB always GAP bits above mid low-bit
-ORIG_T = 124
-MAX_T = 127  # bit_length at t=127 is 256
-
-
-def grow(t: int) -> int:
-    """Center at bit t, MSB at 128+t, tail LOW fixed at right."""
-    if t < 0:
-        raise ValueError(t)
-    return (1 << (GAP + t)) + MID * (1 << t) + LOW
+MID = 0x38
+GAP = 128
 
 
 def next_key(prev: int) -> int:
-    """One step left: center/MSB << 1, reassert tail LOW → +1 bit length."""
-    return 2 * prev - LOW
+    """Slide center/MSB one bit left; nest prev as the new tail (+1 bit length)."""
+    if prev <= 0:
+        raise ValueError("prev must be positive")
+    msb = prev.bit_length() - 1
+    center = msb - GAP
+    if center < 0:
+        # too small for mid block — just add new MSB above prev
+        return (1 << (msb + 1)) + prev
+    return (1 << (msb + 1)) + MID * (1 << (center + 1)) + prev
 
 
 def bit_positions(n: int) -> list[int]:
     return sorted(i for i in range(n.bit_length() + 1) if (n >> i) & 1)
 
 
-def describe(t: int) -> dict:
-    v = grow(t)
+def describe(k: int, label: str = "") -> dict:
+    msb = k.bit_length() - 1
+    center = msb - GAP
     return {
-        "t": t,
-        "key_hex": f"{v:064x}",
-        "bit_length": v.bit_length(),
-        "popcount": v.bit_count(),
-        "center_low_bit": t,          # lowest bit of 0x38 block
-        "center_bits": [t + i for i in range(6) if (MID >> i) & 1],  # 3,4,5 relative → t+3,t+4,t+5
-        "msb_bit": GAP + t,
-        "tail": hex(LOW),
-        "bit_positions": bit_positions(v),
-        "pubkey": compress_pubkey(scalar_mul(v)) if 0 < v < CURVE_N else None,
-        "is_orig": v == ORIG,
-        "valid_scalar": 0 < v < CURVE_N,
+        "label": label,
+        "key_hex": f"{k:064x}",
+        "bit_length": k.bit_length(),
+        "popcount": k.bit_count(),
+        "msb_bit": msb,
+        "center_low_bit": center if center >= 0 else None,
+        "tail_is_previous_key": True,
+        "bit_positions": bit_positions(k),
+        "pubkey": compress_pubkey(scalar_mul(k)) if 0 < k < CURVE_N else None,
+        "is_orig": k == ORIG,
+        "valid_scalar": 0 < k < CURVE_N,
     }
+
+
+def chain_from(seed: int, steps: int) -> list[int]:
+    out = [seed]
+    cur = seed
+    for _ in range(steps):
+        cur = next_key(cur)
+        out.append(cur)
+    return out
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--from", dest="t0", type=int, default=0)
-    ap.add_argument("--to", dest="t1", type=int, default=MAX_T)
+    ap.add_argument("--steps", type=int, default=5, help="steps after ORIG")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    assert grow(ORIG_T) == ORIG
-    assert next_key(grow(0)) == grow(1)
-    assert next_key(ORIG) == grow(ORIG_T + 1)
+    # Verify ORIG structure
+    assert ORIG == (1 << 252) + MID * (1 << 124) + 0x31
 
-    seq = [describe(t) for t in range(args.t0, args.t1 + 1)]
-    nxt = describe(ORIG_T + 1)
+    seq = chain_from(ORIG, args.steps)
+    assert seq[0] == ORIG
+    nxt = seq[1]
+    assert nxt.bit_length() == ORIG.bit_length() + 1
+    assert nxt == (1 << 253) + MID * (1 << 125) + ORIG
+
+    descriptions = [describe(seq[0], "ORIG / seed")]
+    for i, k in enumerate(seq[1:], 1):
+        descriptions.append(describe(k, f"step +{i} (tail = previous key)"))
 
     report = {
-        "decision": "grow_from_right",
-        "formula": "key(t) = 2^(128+t) + 0x38·2^t + 0x31",
-        "recurrence": "key(t+1) = 2·key(t) − 0x31",
+        "decision": "grow_from_right_nested_tail",
         "process": {
             "center_marker": "0x38 block",
-            "starts": "right (LSB), center_low_bit=0 at t=0",
-            "moves": "left by 1 bit each step (center_low_bit = t)",
-            "tail": "reasserted as 0x31 on the right every step",
-            "bit_length": "grows by +1 each step (129 → 256)",
+            "starts": "right (LSB side), slides left",
+            "tail": "entire previous key (nested)",
+            "bit_length": "+1 per step",
+            "recurrence": "next(prev) = 2^(msb+1) + 0x38·2^(center+1) + prev",
+            "msb": "bit_length(prev)-1",
+            "center": "msb - 128",
         },
-        "orig_at_t": ORIG_T,
         "orig_hex": ORIG_HEX,
-        "next_after_orig": nxt,
-        "sequence": seq,
+        "next_after_orig": descriptions[1],
+        "chain": descriptions,
     }
 
     out = Path("output/sparse_key_decision.json")
     out.write_text(json.dumps(report, indent=2))
 
-    md = Path("output/sparse_key_decision.md")
-    lines = [
+    md_lines = [
         "# Sparse key program — locked decision",
         "",
-        "**Rule:** grow-from-right (center slides left, tail reasserted, +1 bit)",
+        "**Rule:** center slides left; **new tail = previous key**; bit-length +1",
         "",
         "```",
-        "key(t) = 2^(128+t) + 0x38·2^t + 0x31",
-        "key(t+1) = 2·key(t) − 0x31",
+        "next(prev) = 2^(msb+1) + 0x38·2^(center+1) + prev",
+        "  msb    = bit_length(prev) - 1",
+        "  center = msb - 128",
         "```",
         "",
         "## Process",
         "",
-        "1. **Center marker** (`0x38` block) starts at the **right** (LSB, `t=0`).",
-        "2. Each step it moves **one bit left** (toward MSB).",
-        "3. Moving left **reasserts tail `0x31`** on the right.",
+        "1. Center marker (`0x38`) sits GAP=128 bits below the MSB.",
+        "2. Each step: MSB and center move **one bit left**.",
+        "3. **New tail = the entire previous key** (nested under the new structure).",
         "4. Bit-length grows by **+1**.",
-        f"5. **ORIG** = `key({ORIG_T})` (253 bits).",
-        f"6. **Next key** = `key({ORIG_T + 1})` (254 bits).",
         "",
         "```",
-        "bit index →  high (LEFT) .............................. low (RIGHT)",
+        "LEFT (MSB)                              RIGHT (LSB)",
         "",
-        "t=0     [MSB@128] ........ [0x38@0]  overlap/create tail 0x31",
-        "t=1     [MSB@129] ....... [0x38@1] ................. 0x31",
-        "t=2     [MSB@130] ...... [0x38@2] .................. 0x31",
-        "  …",
-        f"t={ORIG_T}   [MSB@252] .... [0x38@124] ................ 0x31  ← ORIG",
-        f"t={ORIG_T+1}   [MSB@253] ... [0x38@125] ................ 0x31  ← NEXT",
+        "ORIG:   [1 @ 252] .... [0x38 @ 124] .... [0x31]",
+        "NEXT:   [1 @ 253] ... [0x38 @ 125] .... [===== entire ORIG =====]",
+        " +2:    [1 @ 254] .. [0x38 @ 126] .... [===== entire NEXT =====]",
         "```",
         "",
         "## Next key after ORIG",
         "",
-        f"- t = {nxt['t']}",
-        f"- bit_length = {nxt['bit_length']} (+1 from ORIG)",
-        f"- center_low_bit = {nxt['center_low_bit']}",
-        f"- hex: `{nxt['key_hex']}`",
-        f"- pubkey: `{nxt['pubkey']}`",
+        f"- bit_length: {nxt.bit_length()} (ORIG was {ORIG.bit_length()}, +1)",
+        f"- popcount: {nxt.bit_count()}",
+        f"- hex: `{nxt:064x}`",
+        f"- pubkey: `{compress_pubkey(scalar_mul(nxt))}`",
         "",
-        "## Checkpoints",
+        "## Chain",
         "",
-        "| t | bits | center@ | msb@ | key (short) |",
-        "|---|------|---------|------|-------------|",
+        "| step | bits | pop | key (short) |",
+        "|------|------|-----|-------------|",
     ]
-    for t in [0, 1, 2, 10, 50, 100, 124, 125, 126, 127]:
-        if args.t0 <= t <= args.t1:
-            r = describe(t)
-            short = r["key_hex"][:16] + "…" + r["key_hex"][-8:]
-            mark = " ← ORIG" if r["is_orig"] else (" ← NEXT" if t == ORIG_T + 1 else "")
-            lines.append(
-                f"| {t} | {r['bit_length']} | {r['center_low_bit']} | {r['msb_bit']} | `{short}`{mark} |"
-            )
-    lines.append("")
-    md.write_text("\n".join(lines) + "\n")
+    for i, k in enumerate(seq):
+        short = f"{k:064x}"
+        short = short[:18] + "…" + short[-10:]
+        label = "ORIG" if i == 0 else f"+{i}"
+        md_lines.append(f"| {label} | {k.bit_length()} | {k.bit_count()} | `{short}` |")
+    md_lines.append("")
+
+    Path("output/sparse_key_decision.md").write_text("\n".join(md_lines) + "\n")
 
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("Sparse key — grow-from-right (LOCKED)")
-        print(f"  formula: key(t) = 2^(128+t) + 0x38·2^t + 0x31")
-        print(f"  step:    key(t+1) = 2·key(t) − 0x31   (+1 bit)")
-        print(f"  ORIG at t={ORIG_T} ({ORIG.bit_length()} bits)")
-        print(f"\n  NEXT (t={nxt['t']}):")
-        print(f"    bits={nxt['bit_length']}  center@{nxt['center_low_bit']}  msb@{nxt['msb_bit']}")
-        print(f"    key={nxt['key_hex']}")
-        print(f"    pub={nxt['pubkey']}")
+        print("Sparse key — nested previous-key tail (LOCKED)")
+        print("  next(prev) = 2^(msb+1) + 0x38·2^(center+1) + prev")
+        print(f"  ORIG bits={ORIG.bit_length()}")
+        print(f"\n  NEXT (+1 bit, tail=ORIG):")
+        print(f"    bits={nxt.bit_length()} pop={nxt.bit_count()}")
+        print(f"    key={nxt:064x}")
+        print(f"    pub={compress_pubkey(scalar_mul(nxt))}")
         print(f"\nWrote {out}")
-        print(f"Wrote {md}")
+        print(f"Wrote output/sparse_key_decision.md")
     return 0
 
 
