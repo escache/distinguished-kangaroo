@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 import time
 from dataclasses import asdict
 
+from .circuit import all_puzzle_circuit_reports, puzzle_circuit_report_by_number
 from .core import ORDER_METHODS, factor_fast, generate_semiprime, multiplicative_order, rust_available
 from .loop import self_improving_shor
 from .quantum import estimate_quantum_resources
@@ -69,6 +71,18 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fast = Pollard rho + Shor fallback; shor = single Shor trial",
     )
 
+    circuit = sub.add_parser(
+        "circuit",
+        help="quantum Shor circuit resource estimate for a Bitcoin puzzle",
+    )
+    circuit.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (1-160)")
+    circuit.add_argument(
+        "--all",
+        action="store_true",
+        help="emit reports for every puzzle in puzzle_targets.csv",
+    )
+    circuit.add_argument("--json", action="store_true", help="emit JSON")
+
     return parser
 
 
@@ -98,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
             f"time={res.elapsed:.6f}s  reason={res.reason}"
         )
         return 0 if res.success else 1
+
+    if args.command == "circuit":
+        return _circuit(args)
 
     if args.command == "run":
         history, params = self_improving_shor(
@@ -133,6 +150,44 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.error("unknown command")
     return 2
+
+
+def _circuit(args) -> int:
+    if args.all:
+        reports = all_puzzle_circuit_reports()
+        if args.json:
+            print(json.dumps(reports, indent=2))
+        else:
+            for report in reports:
+                _print_circuit_summary(report)
+        return 0
+
+    if args.puzzle is None:
+        print("Specify --puzzle N or --all", file=sys.stderr)
+        return 2
+
+    try:
+        report = puzzle_circuit_report_by_number(args.puzzle)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        _print_circuit_summary(report)
+    return 0
+
+
+def _print_circuit_summary(report: dict) -> None:
+    circuit = report["circuit"]
+    print(
+        f"puzzle {report['puzzle']:>3}  bits={report['bits']:>3}  "
+        f"solved={str(report['solved']):<5}  "
+        f"logical_qubits={circuit['logical_qubits']:>6,}  "
+        f"physical_qubits={circuit['physical_qubits']:>10,}  "
+        f"depth={circuit['circuit_depth_toffoli']:>8,}"
+    )
 
 
 def _print_quantum(est) -> None:
