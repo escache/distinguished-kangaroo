@@ -1,0 +1,62 @@
+BACKTEST dial-in against known BTC consecutive keys
+train n<= 60 (59 pairs)  test (10 pairs)
+models scored: 11440
+
+=== TOP MODELS ===
+ 1. ADD|mid=0x5|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.559  test exact 0/10  full hits=[2, 3]
+ 2. XOR|mid=0x5|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.593  test exact 0/10  full hits=[2, 3]
+ 3. XOR|mid=0x7|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.593  test exact 0/10  full hits=[2, 3]
+ 4. ADD|mid=0x7|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.61  test exact 0/10  full hits=[2, 3]
+ 5. ADD|mid=0xd|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.661  test exact 0/10  full hits=[2, 3]
+ 6. XOR|mid=0xd|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.661  test exact 0/10  full hits=[2, 3]
+ 7. XOR|mid=0xf|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.661  test exact 0/10  full hits=[2, 3]
+ 8. ADD|mid=0x4|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.678  test exact 0/10  full hits=[2, 3]
+ 9. ADD|mid=0x25|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.695  test exact 0/10  full hits=[2, 3]
+10. ADD|mid=0x6|gap=32|mix=low_nibble_keep
+    train exact 2/59  mean_xor_pop=14.695  test exact 0/10  full hits=[2, 3]
+
+Single-pair exact fits somewhere in grid: 2/69 → [2, 3]
+
+=== BEST → unknowns (13) address_match=0/13 ===
+  #71 addr_match=False derived=17Pdxb8x1aaYvkziCQyzWH8KYKdmHn5C71 target=1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+  #76 addr_match=False derived=1CXRDBBdVyz8bB1XdaAq976V5vWkjoXiQv target=1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF
+  #81 addr_match=False derived=1FCjEgy6D1LXhCjbyBKVAWCAZ8vdmXuJ2K target=15qsCm78whspNQFydGJQk5rexzxTQopnHZ
+  #86 addr_match=False derived=17VdgZfJNa3bjoEoiX45TyxywnEJaPWg4s target=1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK
+  #91 addr_match=False derived=1Gi7cRuUq7uE8Z9kjUnLf9SbQNEprkdj75 target=1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74
+  #96 addr_match=False derived=13TmUpZxxL4KJ8zUY3oD5oes9t2fYc7evg target=15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b
+  ... 7 more
+
+Residual note: ADD residual = act - 2^(n-1) - prev  (need this to equal mid<<shift)
+If residuals are irregular, no single (mid,gap) can dial all keys.
+
+VERDICT:
+  No (op,mid,gap,mixer) in the searched family exceeds 2/69 exact fits (#2,#3).
+  Even allowing a different (op,mid,gap) PER pair, only #2 and #3 are hit.
+  ADD residuals are ~n bits and correlate with n (≈random lower half) — not a
+  sliding 0x38 window. Low bits of key(n) almost never equal key(n-1).
+  Dial-in cannot make address matches on unknowns from this transform family.
+ADD residuals (first 10):
+  n=  2  res=0  bits=0 pop=0
+  n=  3  res=0  bits=0 pop=0
+  n=  4  res=-7  bits=3 pop=3
+  n=  5  res=-3  bits=2 pop=2
+  n=  6  res=-4  bits=3 pop=1
+  n=  7  res=-25  bits=6 pop=3
+  n=  8  res=14  bits=5 pop=2
+  n=  9  res=-d  bits=4 pop=3
+  n= 10  res=-1d1  bits=9 pop=5
+  n= 11  res=-17f  bits=9 pop=8
+
+Baseline diagnostics on all consecutive known pairs:
+  low(n-1) bits of key(n) == key(n-1): 2/69
+  ADD residual == 0 (exact msb+prev): 2/69
+  mean |ADD residual| bit_length: 33.17
