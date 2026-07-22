@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
 """
-Sparse key program — bit operation derived backwards.
+Sparse key program — full chain in REVERSE.
 
-Per stream (MSB stream + center/mid stream):
-  1. KILL one bit (the trailing bit of that stream)
-  2. The NEXT bit becomes the first MSB of the previous key (= 1)
+Start from the tip (ORIG, or next-after-ORIG) and walk backwards to the seed.
+Each reverse step is the inverse of:
 
-For grow keys with clean mid/MSB separation (t >= 3):
+  kill one bit; next bit := prev MSB (=1)   [MSB stream + center stream]
 
-  msb    = bit_length(prev) - 1
-  center = msb - 128           # low bit of 0x38 block is at center
-  mid_lo = center + 3          # 0x38 = bits {3,4,5} relative
-  mid_hi = center + 5
+Forward:  key(t+1) = 2·key(t) − 0x31
+Reverse:  key(t)   = (key(t+1) + 0x31) / 2
 
-  kill  msb,      set msb+1     := 1   # next bit ← prev MSB
-  kill  mid_lo,   set mid_hi+1 := 1   # next bit ← prev MSB (same value)
-
-Tail 0x31 (= Bitcoin key #6) is kept. Bit-length grows by +1.
-
-ORIG peels to key#6. After ORIG, nest the full previous key as tail.
+Chain (reverse order):
+  nested_next(ORIG) → ORIG = grow(124) → grow(123) → … → grow(0) → peel → key#6=0x31
 """
 
 from __future__ import annotations
@@ -38,43 +31,24 @@ GAP = 128
 ORIG_T = 124
 
 
-def bit_positions(n: int) -> list[int]:
-    return sorted(i for i in range(n.bit_length() + 1) if (n >> i) & 1)
-
-
 def grow(t: int) -> int:
     return (1 << (GAP + t)) + MID * (1 << t) + LOW
 
 
-def kill_and_next_msb(prev: int) -> int:
-    """
-    Canonical bit step (forward):
+def forward_step(k: int) -> int:
+    """Kill-bit / next:=MSB step with fixed tail (equiv. 2k - 0x31)."""
+    return 2 * k - LOW
 
-      kill one bit → next bit := first MSB of prev (= 1)
 
-    Applied to both the MSB stream and the center (0x38) stream.
-    """
-    msb = prev.bit_length() - 1
-    center = msb - GAP
-    x = prev
-
-    # MSB stream: kill old MSB; next bit becomes prev's MSB (1)
-    x ^= 1 << msb
-    x |= 1 << (msb + 1)
-
-    # Center stream: kill lowest mid bit; next bit above mid block := 1
-    if center >= 0:
-        mid_lo = center + 3  # bit 3 of 0x38
-        mid_hi = center + 5  # bit 5 of 0x38
-        if (x >> mid_lo) & 1:
-            x ^= 1 << mid_lo
-        x |= 1 << (mid_hi + 1)
-
-    return x
+def reverse_step(k: int) -> int:
+    """Inverse: center/MSB slide one bit toward the LSB; bit-length −1."""
+    s = k + LOW
+    if s & 1:
+        raise ValueError(f"reverse_step: {k:#x}+LOW is odd — not on the grow chain")
+    return s >> 1
 
 
 def nested_next(prev: int) -> int:
-    """After ORIG: same left-slide, but tail = entire previous key."""
     msb = prev.bit_length() - 1
     center = msb - GAP
     if center < 0:
@@ -83,6 +57,7 @@ def nested_next(prev: int) -> int:
 
 
 def nested_prev(k: int) -> int:
+    """Peel MSB + mid block → recover nested tail (previous key)."""
     msb = k.bit_length() - 1
     center = msb - GAP
     if center < 0:
@@ -90,138 +65,180 @@ def nested_prev(k: int) -> int:
     return k - (1 << msb) - MID * (1 << center)
 
 
+def bit_positions(n: int) -> list[int]:
+    return sorted(i for i in range(n.bit_length() + 1) if (n >> i) & 1)
+
+
+def describe(k: int, label: str) -> dict:
+    return {
+        "label": label,
+        "key_hex": f"{k:064x}",
+        "bit_length": k.bit_length(),
+        "popcount": k.bit_count(),
+        "msb": k.bit_length() - 1,
+        "bit_positions": bit_positions(k),
+        "pubkey": compress_pubkey(scalar_mul(k)) if 0 < k < CURVE_N else None,
+        "is_orig": k == ORIG,
+        "is_seed": k == LOW,
+        "valid_scalar": 0 < k < CURVE_N,
+    }
+
+
+def reverse_chain(*, include_nested_tip: bool = True) -> list[dict]:
+    """
+    Produce the entire chain from tip → seed (REVERSE order).
+
+    Tip options:
+      include_nested_tip=True  → start at nested_next(ORIG)  (254-bit)
+      include_nested_tip=False → start at ORIG                 (253-bit)
+    """
+    out: list[dict] = []
+
+    if include_nested_tip:
+        tip = nested_next(ORIG)
+        out.append(describe(tip, "tip = nested_next(ORIG)  [tail=ORIG]"))
+        # First reverse hop: peel nested structure → ORIG
+        peeled = nested_prev(tip)
+        assert peeled == ORIG
+        out.append(describe(peeled, "ORIG = grow(124)  [tail=key#6]"))
+        k = peeled
+    else:
+        out.append(describe(ORIG, "ORIG = grow(124)  [tail=key#6]"))
+        k = ORIG
+
+    # Reverse grow steps: ORIG = grow(124) → … → grow(0)
+    for t in range(ORIG_T - 1, -1, -1):
+        k = reverse_step(k)
+        assert k == grow(t), f"t={t}"
+        out.append(describe(k, f"grow({t})"))
+
+    # Final peel: grow(0) structure → seed tail key#6
+    # grow(0) = 2^128 + 0x38 + 0x31; nested_prev-style on short keys:
+    # After reverse_step lands on grow(0), the seed is the fixed LOW tail.
+    seed = LOW
+    out.append(describe(seed, "seed = Bitcoin key #6 = 0x31"))
+
+    # Verify forward reconstruction
+    assert nested_prev(nested_next(ORIG)) == ORIG
+    k = grow(0)
+    for t in range(0, ORIG_T):
+        k = forward_step(k)
+        assert k == grow(t + 1)
+    assert k == ORIG
+
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--from-orig", action="store_true",
+                    help="start at ORIG (skip nested tip)")
+    ap.add_argument("--head", type=int, default=8, help="print first N reverse steps")
+    ap.add_argument("--tail", type=int, default=6, help="print last N reverse steps")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    # Verify kill/promote matches grow for t=3..123
-    for t in range(3, ORIG_T):
-        assert kill_and_next_msb(grow(t)) == grow(t + 1), t
-    assert grow(ORIG_T) == ORIG
-    assert nested_prev(ORIG) == LOW
     p6 = get_puzzle(6)
     assert p6 and int(p6.private_key, 16) == LOW
 
-    # Demo around t=70
-    g69, g70, g71 = grow(69), grow(70), grow(71)
-    assert kill_and_next_msb(g69) == g70
-    assert kill_and_next_msb(g70) == g71
-
-    nxt = nested_next(ORIG)
-
-    def describe_step(prev: int, nxt_k: int) -> dict:
-        pb, nb = set(bit_positions(prev)), set(bit_positions(nxt_k))
-        return {
-            "prev_bits": sorted(pb),
-            "next_bits": sorted(nb),
-            "killed": sorted(pb - nb),
-            "born": sorted(nb - pb),
-            "prev_msb": prev.bit_length() - 1,
-            "next_msb": nxt_k.bit_length() - 1,
-        }
-
-    step70 = describe_step(g70, kill_and_next_msb(g70))
+    chain = reverse_chain(include_nested_tip=not args.from_orig)
 
     report = {
-        "decision": "kill_one_bit_next_becomes_prev_msb",
-        "bit_operation": {
-            "rule": "kill one bit; the next bit := first MSB of prev key (=1)",
-            "streams": ["MSB stream", "center 0x38 stream"],
-            "detail": {
-                "msb": "kill msb; set msb+1 := 1",
-                "center": "kill mid_lo (center+3); set mid_hi+1 (center+6) := 1",
-                "tail": "0x31 = Bitcoin key #6 kept until ORIG",
-            },
-        },
-        "example_t70": {
-            "prev": f"{g70:064x}",
-            "next": f"{kill_and_next_msb(g70):064x}",
-            "transition": step70,
-            "explanation": (
-                f"kill MSB {step70['killed'][1]} → set next bit {step70['born'][1]} := prev MSB; "
-                f"kill mid {step70['killed'][0]} → set next bit {step70['born'][0]} := prev MSB"
-            ),
-        },
-        "ORIG": {
-            "peels_to": "0x31 = Bitcoin key #6",
-            "key_hex": ORIG_HEX,
-            "pubkey": compress_pubkey(scalar_mul(ORIG)),
-        },
-        "next_after_ORIG": {
-            "key_hex": f"{nxt:064x}",
-            "bit_length": nxt.bit_length(),
-            "popcount": nxt.bit_count(),
-            "pubkey": compress_pubkey(scalar_mul(nxt)),
-            "tail": "entire ORIG",
-            "valid_scalar": 0 < nxt < CURVE_N,
-        },
+        "process": "reverse_chain",
+        "direction": "tip → … → ORIG → … → grow(0) → seed key#6",
+        "reverse_step": "key(t) = (key(t+1) + 0x31) / 2",
+        "forward_step": "key(t+1) = 2·key(t) − 0x31   [= kill bit; next:=prev MSB]",
+        "nested_tip_peel": "nested_prev(tip) = ORIG",
+        "seed": {"bitcoin_puzzle": 6, "value": hex(LOW)},
+        "length": len(chain),
+        "chain": chain,
     }
 
-    Path("output/sparse_key_decision.json").write_text(json.dumps(report, indent=2))
+    out_json = Path("output/sparse_key_reverse_chain.json")
+    out_json.write_text(json.dumps(report, indent=2))
 
-    md = "\n".join(
-        [
-            "# Sparse key — kill one bit, next bit := prev MSB",
-            "",
-            "## Bit operation",
-            "",
-            "```",
-            "kill one bit",
-            "the NEXT bit := first MSB of previous key  (always 1)",
-            "```",
-            "",
-            "Applied to two streams in parallel:",
-            "",
-            "| stream | kill | next bit becomes prev MSB |",
-            "|--------|------|---------------------------|",
-            "| MSB    | `msb` | `msb+1 := 1` |",
-            "| center (`0x38`) | `mid_lo = center+3` | `mid_hi+1 := 1` |",
-            "",
-            "Tail `0x31` (= Bitcoin key **#6**) stays put. Bit-length **+1**.",
-            "",
-            "## Example at t=70",
-            "",
-            f"```",
-            f"prev bits: {step70['prev_bits']}",
-            f"kill:      {step70['killed']}",
-            f"born:      {step70['born']}   # each is 'next bit' after a kill, value = prev MSB",
-            f"next bits: {step70['next_bits']}",
-            f"```",
-            "",
-            "## ORIG / next",
-            "",
-            "```",
-            "ORIG = 2^252 + 0x38·2^124 + key#6",
-            "```",
-            "",
-            "After ORIG, nest full previous key as tail:",
-            "",
-            f"- next: `{nxt:064x}`",
-            f"- pubkey: `{compress_pubkey(scalar_mul(nxt))}`",
-            "",
-        ]
+    # Compact hex-only list for easy scanning
+    hex_lines = [f"{i:4d}  bits={e['bit_length']:3d}  {e['label']:40s}  {e['key_hex']}"
+                 for i, e in enumerate(chain)]
+    out_txt = Path("output/sparse_key_reverse_chain.txt")
+    out_txt.write_text(
+        "Sparse key REVERSE chain (tip → seed)\n"
+        "reverse_step: key(t) = (key(t+1) + 0x31) / 2\n\n"
+        + "\n".join(hex_lines) + "\n"
     )
-    Path("output/sparse_key_decision.md").write_text(md)
+
+    md = Path("output/sparse_key_decision.md")
+    head = chain[: args.head]
+    tail = chain[-args.tail :]
+    md.write_text(
+        "\n".join(
+            [
+                "# Sparse key — entire chain in REVERSE",
+                "",
+                "## Process",
+                "",
+                "```",
+                "tip = nested_next(ORIG)          # 254 bits, tail = ORIG",
+                "  ↓  nested_prev (peel)",
+                "ORIG = grow(124)                 # 253 bits, tail = key#6",
+                "  ↓  reverse_step: (k + 0x31) / 2",
+                "grow(123)",
+                "  ↓",
+                " …",
+                "  ↓",
+                "grow(0)",
+                "  ↓  seed",
+                "key#6 = 0x31",
+                "```",
+                "",
+                "Forward inverse of each grow reverse step:",
+                "",
+                "```",
+                "kill one bit; next bit := prev MSB (=1)   # MSB + center streams",
+                "≡  key(t+1) = 2·key(t) − 0x31",
+                "```",
+                "",
+                f"## Chain ({len(chain)} entries, reverse order)",
+                "",
+                "| i | bits | label | key |",
+                "|---|------|-------|-----|",
+            ]
+            + [
+                f"| {i} | {e['bit_length']} | {e['label']} | `{e['key_hex'][:16]}…{e['key_hex'][-8:]}` |"
+                for i, e in enumerate(head)
+            ]
+            + ["| … | … | … | … |"]
+            + [
+                f"| {len(chain) - args.tail + j} | {e['bit_length']} | {e['label']} | `{e['key_hex'][:16]}…{e['key_hex'][-8:]}` |"
+                for j, e in enumerate(tail)
+            ]
+            + [
+                "",
+                f"Full dump: `{out_txt}` / `{out_json}`",
+                "",
+            ]
+        )
+    )
 
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("Sparse key — kill one bit; next bit := prev MSB")
+        print("Sparse key REVERSE chain")
+        print(f"  {len(chain)} entries: tip → ORIG → grow(123)..grow(0) → seed #6")
+        print(f"  reverse_step: (k + 0x31) / 2")
         print()
-        print("  MSB stream:    kill msb      →  msb+1    := 1")
-        print("  center stream: kill mid_lo   →  mid_hi+1 := 1")
-        print("  (1 = first MSB of previous key)")
-        print()
-        print(f"  Example t=70:")
-        print(f"    kill {step70['killed']}  →  born {step70['born']}")
-        print(f"    {g70:064x}")
-        print(f"  → {kill_and_next_msb(g70):064x}")
-        print()
-        print(f"  NEXT after ORIG: {nxt:064x}")
-        print(f"  pub={compress_pubkey(scalar_mul(nxt))}")
-        print("\nWrote output/sparse_key_decision.json")
-        print("Wrote output/sparse_key_decision.md")
+        for i, e in enumerate(head):
+            print(f"  [{i:3d}] bits={e['bit_length']:3d}  {e['label']}")
+            print(f"        {e['key_hex']}")
+        print("  …")
+        start = len(chain) - args.tail
+        for j, e in enumerate(tail):
+            i = start + j
+            print(f"  [{i:3d}] bits={e['bit_length']:3d}  {e['label']}")
+            print(f"        {e['key_hex']}")
+        print(f"\nWrote {out_txt}")
+        print(f"Wrote {out_json}")
+        print(f"Wrote {md}")
     return 0
 
 
