@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-07-07T18:18:08.974383+00:00",
+  "methods": [
+    "milksad",
+    "milksad_cluster",
+    "milksad_raw"
+  ],
+  "seeds_checked": 4,
+  "addresses_checked": 56,
+  "hits": [
+    {
+      "method": "milksad",
+      "seed_u32": 4294967295,
+      "seed_ns": null,
+      "address": "1HQR3nKaDahAFrPHMoDVdWiMNFGFb7cHA5",
+      "addr_type": "bip44_p2pkh",
+      "chain_stats": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 16694,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 16694,
+        "tx_count": 2
+      },
+      "mempool_stats": {
+        "funded_txo_count": 0,
+        "funded_txo_sum": 0,
+        "spent_txo_count": 0,
+        "spent_txo_sum": 0,
+        "tx_count": 0
+      },
+      "tx_count": 2,
+      "funded_sat": 16694,
+      "note": ""
+    }
+  ],
+  "errors": [
+    "13K9TxHNBpnZpTSdoe755JjwnTXhzTDNJb9: HTTP 400",
+    "13JDNPf4pBhdUMEPnugSRFDs9ynkM2E5Cqw: HTTP 400",
+    "133ohQe45ES8k9BbRNt9ZjLYBjUcnHc5o2M: HTTP 400",
+    "113zdxB3mT2wkAW5BvoZpAvqv3aUNgD6LHb: HTTP 400",
+    "139mCnKFEsXUSZ4XE84tEpACXUVbfSjz6P1: HTTP 400",
+    "13AMmH3qUrcR5LMN2JmUBc4yoViiyC6SZAa: HTTP 400"
+  ],
+  "test_vector_ok": true
+}

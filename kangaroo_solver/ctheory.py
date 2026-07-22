@@ -33,9 +33,39 @@ G5_VALUES = (0, 1, 2)  # γ5 seen on 82-key backtest (S5=1 until N≥244)
 S5_DIVISOR = 243
 S4_DIVISOR = 81
 S3_DIVISOR = 27
+S6_DIVISOR = 729  # level 6: S5 = S6³ + γ6·S6² + δ6
+S7_DIVISOR = 2187  # level 7: S6 = S7³ + γ7·S7² + δ7
+S8_DIVISOR = 6561  # level 8: S7 = S8³ + γ8·S8² + δ8
+S9_DIVISOR = 19683  # level 9: S8 = S9³ + γ9·S9² + δ9 — 3^9; awaits new solved puzzle to verify
 
-# DP11 post-x metadata (138 bits); lies in puzzle #135 range but is not k135.
+# Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 82/82 keys.
+ANCHOR_LEVELS = (3, 4, 5, 6, 7, 8)
+PENDING_ANCHOR_LEVELS = (9,)  # divisor 3^9 = 19683
+
+# DP11 post-x metadata (138 bits). Tier II only — in #135 range, cryptographically NOT k135.
 TRAILING_138 = 0x677C41C59A37363851BBA21A2DB1A8EB95
+
+
+def s_anchor_deterministic(n: int, level: int) -> int:
+    """S_level = floor(2^((N-1)/3^level)) for level ∈ {3..8}."""
+    if level not in ANCHOR_LEVELS:
+        raise ValueError(f"anchor level must be one of {ANCHOR_LEVELS}")
+    return int(2 ** ((n - 1) / (3**level)))
+
+
+def s8_deterministic(n: int) -> int:
+    """Level 8 anchor: S8 = floor(2^((N-1)/6561)). Exact on 82/82 solved keys."""
+    return s_anchor_deterministic(n, 8)
+
+
+def s7_deterministic(n: int) -> int:
+    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S7_DIVISOR))
+
+
+def s6_deterministic(n: int) -> int:
+    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S6_DIVISOR))
 
 
 def s5_deterministic(n: int) -> int:
@@ -51,6 +81,143 @@ def s4_deterministic(n: int) -> int:
 def s3_deterministic(n: int) -> int:
     """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
     return int(2 ** ((n - 1) / S3_DIVISOR))
+
+
+def s6_from_level7(s7: int, g7: int, d7: int) -> int:
+    return s7**3 + g7 * s7 * s7 + d7
+
+
+def decompose_level8(s7: int) -> tuple[int, int, int]:
+    """S7 = S8³ + γ8·S8² + δ8."""
+    s8 = int_cbrt(s7)
+    while (s8 + 1) ** 3 <= s7:
+        s8 += 1
+    while s8**3 > s7:
+        s8 -= 1
+    s8_sq = s8 * s8
+    g8 = (s7 - s8**3) // s8_sq if s8 else 0
+    d8 = s7 - s8**3 - g8 * s8_sq
+    return s8, g8, d8
+
+
+def s7_from_level8(s8: int, g8: int, d8: int) -> int:
+    return s8**3 + g8 * s8 * s8 + d8
+
+
+def decompose_extended(k: int, *, max_level: int = 8) -> dict[str, int]:
+    """
+    Full cubic tower through optional levels 6–8 above the standard 5-level decomp.
+
+    Does not require puzzle tier N; pass n separately for anchor formula checks.
+    """
+    d = decompose_full(k)
+    out = d.as_dict()
+    s5 = d.s5
+    if max_level >= 6:
+        s6, g6, d6 = decompose_level6(s5)
+        out.update(s6=s6, g6=g6, delta6=d6)
+        if max_level >= 7:
+            s7, g7, d7 = decompose_level7(s6)
+            out.update(s7=s7, g7=g7, delta7=d7)
+            if max_level >= 8:
+                s8, g8, d8 = decompose_level8(s7)
+                out.update(s8=s8, g8=g8, delta8=d8)
+    return out
+
+
+def verify_anchor_tower(*, max_level: int = 8) -> dict[str, int | list[str]]:
+    """
+    Tier I: verify S_level = floor(2^((N-1)/3^level)) on all solved private keys.
+
+    Returns per-level exact counts; does not use TRAILING or other metadata.
+    """
+    from .puzzle_db import load_puzzles
+
+    _DECOMP = {
+        3: lambda d: d.s3,
+        4: lambda d: d.s4,
+        5: lambda d: d.s5,
+        6: lambda d: decompose_level6(d.s5)[0],
+        7: lambda d: decompose_level7(decompose_level6(d.s5)[0])[0],
+        8: lambda d: decompose_level8(
+            decompose_level7(decompose_level6(d.s5)[0])[0]
+        )[0],
+    }
+    levels = [lv for lv in ANCHOR_LEVELS if lv <= max_level]
+    exact = {lv: 0 for lv in levels}
+    total = 0
+    misses: list[str] = []
+    for p in load_puzzles():
+        if not p.private_key:
+            continue
+        d = decompose_full(int(p.private_key, 16))
+        n = p.number
+        total += 1
+        for lv in levels:
+            got = _DECOMP[lv](d)
+            pred = s_anchor_deterministic(n, lv)
+            if got == pred:
+                exact[lv] += 1
+            else:
+                misses.append(f"N={n} L{lv}: got={got} formula={pred}")
+    return {"total": total, "exact_by_level": exact, "misses": misses[:10]}
+
+
+def decompose_level7(s6: int) -> tuple[int, int, int]:
+    """S6 = S7³ + γ7·S7² + δ7."""
+    s7 = int_cbrt(s6)
+    while (s7 + 1) ** 3 <= s6:
+        s7 += 1
+    while s7**3 > s6:
+        s7 -= 1
+    s7_sq = s7 * s7
+    g7 = (s6 - s7**3) // s7_sq if s7 else 0
+    d7 = s6 - s7**3 - g7 * s7_sq
+    return s7, g7, d7
+
+
+def s6_from_level7(s7: int, g7: int, d7: int) -> int:
+    return s7**3 + g7 * s7 * s7 + d7
+
+
+def decompose_level6(s5: int) -> tuple[int, int, int]:
+    """S5 = S6³ + γ6·S6² + δ6."""
+    s6 = int_cbrt(s5)
+    while (s6 + 1) ** 3 <= s5:
+        s6 += 1
+    while s6**3 > s5:
+        s6 -= 1
+    s6_sq = s6 * s6
+    g6 = (s5 - s6**3) // s6_sq if s6 else 0
+    d6 = s5 - s6**3 - g6 * s6_sq
+    return s6, g6, d6
+
+
+def s5_from_level6(s6: int, g6: int, d6: int) -> int:
+    return s6**3 + g6 * s6 * s6 + d6
+
+
+def decompose_remainder(rem: int) -> tuple[int, int, int]:
+    """
+    Sub-cubic decomposition on a remainder term (D1, Δ2, δ3, …).
+
+    rem = R0³ + C0·R0² + ε with ε ∈ [0, R0²).
+    """
+    if rem <= 0:
+        return 0, 0, rem
+    r0 = int_cbrt(rem)
+    while (r0 + 1) ** 3 <= rem:
+        r0 += 1
+    while r0**3 > rem:
+        r0 -= 1
+    r0_sq = r0 * r0
+    c0 = (rem - r0**3) // r0_sq if r0 else 0
+    eps = rem - r0**3 - c0 * r0_sq
+    return r0, c0, eps
+
+
+def reconstruct_remainder(r0: int, c0: int, eps: int) -> int:
+    return r0**3 + c0 * r0 * r0 + eps
 
 
 def decompose_level5(s4: int) -> tuple[int, int, int]:
@@ -360,6 +527,22 @@ def puzzle_bounded_d1(r1: int, c1: int, k_lo: int, k_hi: int) -> tuple[int, int]
     return d1_lo, d1_hi
 
 
+def d1_window_bounds(
+    r1: int,
+    c1: int,
+    k_lo: int,
+    k_hi: int,
+    center: int,
+    pct: float,
+) -> tuple[int, int]:
+    """Narrow D1 to ±pct·R1² around center, clipped to puzzle bounds."""
+    full_lo, full_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
+    if pct <= 0 or full_lo > full_hi:
+        return full_lo, full_hi
+    half = max(1, int(r1 * r1 * pct))
+    return max(full_lo, center - half), min(full_hi, center + half)
+
+
 def phase3_cpu_budget(r1: int, window: int = 7) -> tuple[int, int]:
     """
     Wrapped CT span + recommended kangaroo step budget for CPU.
@@ -401,15 +584,77 @@ def d1_kangaroo_required_ops(r1: int) -> int:
 CPU_D1_STEP_CAP = 500_000_000
 
 
-def d1_kangaroo_budget(r1: int, *, for_gpu: bool = False) -> tuple[int, int, int]:
+def d1_kangaroo_required_ops_interval(d1_lo: int, d1_hi: int) -> int:
+    """Expected kangaroo steps for D1 search on [d1_lo, d1_hi]."""
+    width = max(1, d1_hi - d1_lo + 1)
+    return max(2_000_000, int(kangaroo_ops(math.log2(width)) * 2.5))
+
+
+def d1_kangaroo_budget(
+    r1: int,
+    *,
+    for_gpu: bool = False,
+    d1_lo: int | None = None,
+    d1_hi: int | None = None,
+) -> tuple[int, int, int]:
     """
-    Return (d1_lo, d1_hi, max_steps) for full [0, R1²) search.
+    Return (d1_lo, d1_hi, max_steps) for D1 kangaroo on [d1_lo, d1_hi].
+
+    Defaults to full [0, R1²). Pass explicit bounds for narrowed windows
+    (see ``kangaroo_solver.d1_narrowing``).
 
     for_gpu=False: cap at CPU_D1_STEP_CAP (smoke tests).
     for_gpu=True: return required_ops with no cap (RCKangaroo runs to completion).
     """
-    d1_lo, d1_hi = 0, r1 * r1 - 1
-    required = d1_kangaroo_required_ops(r1)
+    if d1_lo is None:
+        d1_lo = 0
+    if d1_hi is None:
+        d1_hi = r1 * r1 - 1
+    required = d1_kangaroo_required_ops_interval(d1_lo, d1_hi)
+    steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
+    return d1_lo, d1_hi, steps
+
+
+def d1_kangaroo_budget_for_slot(
+    r1: int,
+    c1: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    n: int = 135,
+    d1_pct: float = 0.0,
+    d1_center: int | None = None,
+    for_gpu: bool = False,
+) -> tuple[int, int, int]:
+    """
+    D1 interval for a validated (R1, C1) hypothesis.
+
+    d1_pct>0: search ±pct·R1² around d1_center (default: linreg ratio predict).
+    d1_pct=0: full puzzle-bounded [0, R1²) (legacy).
+    """
+    full_lo, full_hi = puzzle_bounded_d1(r1, c1, k_lo, k_hi)
+    if full_lo > full_hi:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    if d1_pct > 0:
+        if d1_center is None:
+            from .research import strategic_d1_centers
+
+            centers = strategic_d1_centers(r1, n)
+            d1_center = centers[0][0] if centers else (full_lo + full_hi) // 2
+        d1_lo, d1_hi = d1_window_bounds(r1, c1, k_lo, k_hi, d1_center, d1_pct)
+    else:
+        d1_lo, d1_hi = full_lo, full_hi
+
+    bounded_width = d1_hi - d1_lo + 1
+    full_width = r1 * r1
+    if d1_pct <= 0 and bounded_width >= full_width:
+        return d1_kangaroo_budget(r1, for_gpu=for_gpu)
+
+    required = max(
+        2_000_000,
+        int(kangaroo_ops(math.log2(max(bounded_width, 2))) * 2.5),
+    )
     steps = required if for_gpu else min(required, CPU_D1_STEP_CAP)
     return d1_lo, d1_hi, steps
 

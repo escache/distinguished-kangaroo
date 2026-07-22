@@ -195,19 +195,14 @@ def phase2_delta2_kangaroo(
     stride: int = 1,
 ) -> int:
     """
-    Phase 2: first feasible Δ2 from puzzle-range scan.
+    Deprecated name — returns first strategic/feasible Δ2 (integer scan, not EC kangaroo).
 
-    Full interval scan (stride=1) is cheap integer math; EC kangaroo is Phase 3.
+    EC search happens in Phase 3 on Q = P − (R1³ + C1·R1²)·G. See phase2_search.
     """
-    from .phase2 import enumerate_feasible_delta2
+    del max_steps, seed  # unused; kept for API compat
+    from .phase2_search import first_feasible_delta2
 
-    for delta2, _r1 in enumerate_feasible_delta2(r2, c2, k_lo, k_hi, stride=stride, max_results=1):
-        return delta2
-
-    from .ctheory import estimate_delta2
-
-    limit = max(1, r2 * r2)
-    return max(0, min(limit - 1, estimate_delta2(r2, c2, k_lo, k_hi)))
+    return first_feasible_delta2(r2, c2, k_lo, k_hi, stride=stride)
 
 
 warmup_kangaroo()

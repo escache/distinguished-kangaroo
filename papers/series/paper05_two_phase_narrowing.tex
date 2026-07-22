@@ -1,0 +1,986 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Two-Phase $R_2$ Narrowing: Composable Filters with Quantified LOO Risk}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two-phase $R_2$ narrowing unions Phase~1 ($\gamma_3{=}1 \cap$ FUSED$\pm 1\%$, 626 values) and Phase~2 ($\gamma_3{=}2 \cap$ FUSED$\pm 3\% \setminus$ Phase~1, 569 values) for 1,195 total ($50.8\%$ reduction from 2,429). LOO on $N{\geq}75$ (12 puzzles): 6/12 for \texttt{two\_phase} vs 4/12 for FUSED$\pm 1\%$ alone. Default GPU narrow export: 96 slots, ${\sim}\$957$, ${\sim}347$h on 4$\times$ RTX~4090 model.
+\end{abstract}
+
+\noindent\textbf{Keywords:} two-phase, search narrowing, LOO, GPU costing, Tier II
+
+\noindent\textbf{Evidence tier:} II
+
+\section{Introduction}
+\label{sec:intro}
+Composable two-phase filter with complement design.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item LOO validation quantifies exclusion risk.
+
+  \item Production \texttt{narrow} tier preset for GPU fleet.
+
+  \item Honest costing; puzzle~\#135 UNSOLVED.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Search narrowing must balance reduction vs LOO coverage.
+
+TRAILING band recovery motivates Phase~2 complement.
+
+Preset ladder documented in \texttt{search\_narrowing\_ladder.md}.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+Phase~1 aggressively filters; Phase~2 recovers LOO misses from TRAILING-adjacent band.
+
+\begin{algorithm}[ht]
+\caption{Two-phase narrowing}
+\label{alg:two-phase}
+\begin{algorithmic}[1]
+\Require Lattice $\mathcal{L}$, FUSED center $\hat{f}$
+\State $P_1 \gets \{r \in \mathcal{L} : \gamma_3(r)=1 \land |r-\hat{f}|/\hat{f} \leq 0.01\}$
+\State $P_2 \gets \{r \in \mathcal{L} : \gamma_3(r)=2 \land |r-\hat{f}|/\hat{f} \leq 0.03\} \setminus P_1$
+\State \Return $P_1 \cup P_2$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{LOO preset evaluation}
+\label{alg:loo-preset}
+\begin{algorithmic}[1]
+\Require Preset $\pi$, holdout tiers $\mathcal{T}$
+\State $\mathit{hits} \gets 0$
+\For{each $(k, N) \in \mathcal{T}$}
+    \If{true $R_2(k) \in \pi(\mathcal{L}_N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits} / |\mathcal{T}|$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{kangaroo_solver/research.py}, \texttt{analyze_search_narrowing.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+LOO holdout: 12 puzzles $N \geq 75$. Full ladder comparison across seven presets.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Search narrowing preset ladder (\#135).}
+\label{tab:narrow-ladder}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Preset} & \textbf{$R_2$ count} & \textbf{Reduction} & \textbf{LOO} \\
+\midrule
+full & 2,429 & 0.0\% & 12/12 \\
+fused\_1pct & 626 & 74.2\% & 4/12 \\
+two\_phase & 1,195 & 50.8\% & 6/12 \\
+fused\_3pct & 1,880 & 22.6\% & 8/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Phase composition.}
+\label{tab:two-phase-split}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Phase} & \textbf{Rule} & \textbf{Count} \\
+\midrule
+1 & $\gamma_3{=}1 \cap$ FUSED$\pm 1\%$ & 626 \\
+2 & $\gamma_3{=}2 \cap$ FUSED$\pm 3\% \setminus P_1$ & 569 \\
+Union & --- & 1,195 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{GPU narrow tier costing.}
+\label{tab:gpu-cost}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Slots & 96 \\
+Cost & \$957 \\
+Wall time & ${\sim}347$h \\
+Puzzle \#135 & UNSOLVED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+50\% LOO on aggressive preset is acceptable only with explicit risk acceptance.
+
+TRAILING inclusion is operational requirement, not cryptographic ground truth.
+
+Puzzle~\#71 and Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# Search space narrowing ladder (#135)
+
+Goal: **shrink** candidates using Tier I constraints with LOO validation.
+
+Full feasible R₂ lattice: **2,429**
+FUSED R₂: **31,341.48**
+
+| Preset | R₂ count | Reduction | LOO (N≥75) | TRAILING? |
+|--------|----------|-----------|------------|-----------|
+| `full` | **2,429** | 0.0% | 12/12 (100.0%) | ✓ |
+| `drop_g3_3` | **2,335** | 3.9% | 10/12 (83.3%) | ✓ |
+| `gamma3_seq` | **1,922** | 20.9% | 9/12 (75.0%) | ✓ |
+| `fused_3pct` | **1,880** | 22.6% | 8/12 (66.7%) | ✓ |
+| `fused_1pct` | **626** | 74.2% | 4/12 (33.3%) | — |
+| `gamma3_1` | **961** | 60.4% | 3/12 (25.0%) | — |
+| `two_phase` | **1,195** | 50.8% | 6/12 (50.0%) | ✓ |
+
+## Recommended GPU tiers
+
+| Tier | Preset | R₂ cap | Slots (96 cap, C1=2) |
+|------|--------|--------|----------------------|
+| `minimal` | fused_1pct | 1 | 1 |
+| `narrow` | **two_phase** | 1,195 | 96 distinct R₂ |
+| `narrow --aggressive` | fused_1pct | 626 | 96 (subset) |
+
+## Default narrow export
+
+- Preset: `two_phase`
+- R₂ in preset: **1,195**
+- Exported slots: **96**
+- Raw cost (96 cap): **$957** / ~347h
+
+**two_phase** = γ3=1∩FUSED±1% (626) then γ3=2∩FUSED±3%\textbackslash{}phase1 (569).
+Covers FUSED center and TRAILING band without TRAILING-first ordering.
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+{
+  "presets": [
+    "full",
+    "drop_g3_3",
+    "gamma3_seq",
+    "fused_3pct",
+    "fused_1pct",
+    "gamma3_1"
+  ],
+  "strategies": [
+    "two_phase"
+  ],
+  "ladder": [
+    {
+      "preset": "full",
+      "label": "full lattice",
+      "r2_count": 2429,
+      "reduction_pct": 0.0,
+      "loo_hits": 12,
+      "loo_total": 12,
+      "loo_pct": 100.0,
+      "includes_trailing_32003": true,
+      "filters": "none"
+    },
+    {
+      "preset": "drop_g3_3",
+      "label": "exclude \textbackslash{}u03b33=3 band",
+      "r2_count": 2335,
+      "reduction_pct": 3.9,
+      "loo_hits": 10,
+      "loo_total": 12,
+      "loo_pct": 83.3,
+      "includes_trailing_32003": true,
+      "filters": "exclude \textbackslash{}u03b33\textbackslash{}u2208(3,)"
+    },
+    {
+      "preset": "gamma3_seq",
+      "label": "\textbackslash{}u03b33\textbackslash{}u2208{1,2} sequence bands",
+      "r2_count": 1922,
+      "reduction_pct": 20.9,
+      "loo_hits": 9,
+      "loo_total": 12,
+      "loo_pct": 75.0,
+      "includes_trailing_32003": true,
+      "filters": "\textbackslash{}u03b33\textbackslash{}u2208(1, 2)"
+    },
+    {
+      "preset": "fused_3pct",
+      "label": "FUSED\textbackslash{}u00b13%",
+      "r2_count": 1880,
+      "reduction_pct": 22.6,
+      "loo_hits": 8,
+      "loo_total": 12,
+      "loo_pct": 66.7,
+      "includes_trailing_32003": true,
+      "filters": "exclude \textbackslash{}u03b33\textbackslash{}u2208(3,), FUSED\textbackslash{}u00b13%"
+    },
+    {
+      "preset": "fused_1pct",
+      "label": "FUSED\textbackslash{}u00b11% LOO quick window",
+      "r2_count": 626,
+      "reduction_pct": 74.2,
+      "loo_hits": 4,
+      "loo_total": 12,
+      "loo_pct": 33.3,
+      "includes_trailing_32003": false,
+      "filters": "exclude \textbackslash{}u03b33\textbackslash{}u2208(3,), FUSED\textbackslash{}u00b11%"
+    },
+    {
+      "preset": "gamma3_1",
+      "label": "\textbackslash{}u03b33=1 band only",
+      "r2_count": 961,
+      "reduction_pct": 60.4,
+      "loo_hits": 3,
+      "loo_total": 12,
+      "loo_pct": 25.0,
+      "includes_trailing_32003": false,
+      "filters": "\textbackslash{}u03b33\textbackslash{}u2208(1,)"
+    },
+    {
+      "preset": "two_phase",
+      "label": "\textbackslash{}u03b33=1 FUSED\textbackslash{}u00b11% then \textbackslash{}u03b33=2 FUSED\textbackslash{}u00b13%",
+      "r2_count": 1195,
+      "reduction_pct": 50.8,
+      "loo_hits": 6,
+      "loo_total": 12,
+      "loo_pct": 50.0,
+      "includes_trailing_32003": true,
+      "filters": "two-phase"
+    }
+  ],
+  "narrow_96_slots": {
+    "preset": "two_phase",
+    "r2_count": 1195,
+    "exported_slots": 96,
+    "cost_usd": 957.0,
+    "wall_hours": 346.8
+  }
+}
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+This section is the mathematical and algorithmic core. C-Theory decomposes a puzzle private key \textbackslash{}(k\textbackslash{}) through five nested cubic levels, validated on 82 solved keys, then applied heuristically to unsolved targets #135 and #71.
+
+### 4.1 Definitions
+
+**Definition 4.1 (Level-1 cubic form).**
+\textbackslash{}[
+k = R_1^3 + C_1 R_1^2 + D_1, \textbackslash{}quad D_1 \textbackslash{}in [0, R_1^2)
+\textbackslash{}]
+
+**Definition 4.2 (Level-2 cubic form).**
+\textbackslash{}[
+R_1 = R_2^3 + C_2 R_2^2 + \textbackslash{}Delta_2, \textbackslash{}quad \textbackslash{}Delta_2 \textbackslash{}in [0, R_2^2)
+\textbackslash{}]
+
+**Definition 4.3 (Levels 3–5).** At each higher level, the child anchor decomposes similarly:
+\textbackslash{}[
+R_2 = S_3^3 + \textbackslash{}gamma_3 S_3^2 + \textbackslash{}delta_3, \textbackslash{}quad
+S_3 = S_4^3 + \textbackslash{}gamma_4 S_4^2 + \textbackslash{}delta_4, \textbackslash{}quad
+S_4 = S_5^3 + \textbackslash{}gamma_5 S_5^2 + \textbackslash{}delta_5
+\textbackslash{}]
+
+**Definition 4.4 (Deterministic anchors).** From `kangaroo_solver/ctheory.py`:
+
+```41:53:kangaroo_solver/ctheory.py
+def s5_deterministic(n: int) -> int:
+    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S5_DIVISOR))
+
+
+def s4_deterministic(n: int) -> int:
+    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 82/82 solved keys."""
+    return int(2 ** ((n - 1) / S4_DIVISOR))
+
+
+def s3_deterministic(n: int) -> int:
+    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
+    return int(2 ** ((n - 1) / S3_DIVISOR))
+```
+
+Divisors: \textbackslash{}(S_5\textbackslash{}) uses 243, \textbackslash{}(S_4\textbackslash{}) uses 81, \textbackslash{}(S_3\textbackslash{}) uses 27 (each tier divides by 3).
+
+### 4.2 Empirical Laws (Tier I)
+
+**Empirical Law 4.1 (Cubic identity).** On all 82 solved puzzle keys (\textbackslash{}(N=1..130\textbackslash{})), Definitions 4.1–4.3 reconstruct \textbackslash{}(k\textbackslash{}) exactly. Round-trip verification: 82/82. This is an **exact structural identity**, not an approximation.
+
+**Empirical Law 4.2 (Coefficient bounds).** For hunt tiers \textbackslash{}(N \textbackslash{}geq 67\textbackslash{}): \textbackslash{}(C_1, C_2 \textbackslash{}in \textbackslash{}{0,1,2\textbackslash{}}\textbackslash{}) holds on 100% of keys. Fails only on tiny \textbackslash{}(N\textbackslash{}) where \textbackslash{}(R_1, R_2 < 20\textbackslash{}) and floor decomposition collapses.
+
+**Empirical Law 4.3 (Remainder bounds).** \textbackslash{}(D_1 < R_1^2\textbackslash{}) and \textbackslash{}(\textbackslash{}Delta_2 < R_2^2\textbackslash{}) on all 82 keys.
+
+**Empirical Law 4.4 (S-anchor formulas).**
+
+| Level | Formula | Exact match |
+|-------|---------|-------------|
+| \textbackslash{}(S_5\textbackslash{}) | \textbackslash{}(\textbackslash{}lfloor 2^{(N-1)/243} \textbackslash{}rfloor\textbackslash{}) | 82/82 |
+| \textbackslash{}(S_4\textbackslash{}) | \textbackslash{}(\textbackslash{}lfloor 2^{(N-1)/81} \textbackslash{}rfloor\textbackslash{}) | 82/82 |
+| \textbackslash{}(S_3\textbackslash{}) | \textbackslash{}(\textbackslash{}lfloor 2^{(N-1)/27} \textbackslash{}rfloor\textbackslash{}) | 81/82 (miss: \textbackslash{}(N=63\textbackslash{})) |
+
+**Empirical Law 4.5 (R₂ scaling).** \textbackslash{}(\textbackslash{}log_2(R_2) \textbackslash{}approx 0.1122 \textbackslash{}cdot N - 0.1408\textbackslash{}), mean error \textbackslash{}(\textbackslash{}alpha = 0.0319\textbackslash{}). Equivalently \textbackslash{}(\textbackslash{}log_2(R_2) \textbackslash{}approx (N-1)/9\textbackslash{}) (Pn-weighted model in `fused_r2`). See Figure below and [Appendix I](#appendix-i-worked-examples-full-traces).
+
+![Empirical Law 4.5: log₂(R₂) vs puzzle number N](figures/fig_law45_log2_r2.png)
+
+*Solved keys (points), FUSED mean (solid), gap-5 / gap-15 / linreg / Pn-weighted components (dashed), TRAILING hint at N=135 (star). Generated by `scripts/plot_ctheory_figures.py`.*
+
+**Empirical Law 4.6 (Falsified — ratio heuristics).** \textbackslash{}(D_1/R_1^2\textbackslash{}) and \textbackslash{}(\textbackslash{}Delta_2/R_2^2\textbackslash{}) are **not stable predictors**:
+
+| Ratio | Mean | Range |
+|-------|------|-------|
+| \textbackslash{}(D_1/R_1^2\textbackslash{}) | 0.482 | [0.002, 0.953] |
+| \textbackslash{}(\textbackslash{}Delta_2/R_2^2\textbackslash{}) | 0.485 | [0.019, 0.999] |
+
+Trial-and-error initially sampled Phase 3 at fixed ratio fractions (0.09, 0.34, etc.). Backtest disproved this; `delta2_samples()` ratio lines were **removed** (`CTHEORY_SNAPSHOT.md`).
+
+### 4.3 FUSED R₂ Regression (Phase 1)
+
+Phase 1 predicts integer \textbackslash{}(R_2\textbackslash{}) for unsolved puzzle \textbackslash{}(N\textbackslash{}) by averaging available models (`fused_r2`):
+
+```247:258:kangaroo_solver/ctheory.py
+def fused_r2(n: int) -> float:
+    """Phase 1: mean of available FUSED models."""
+    preds: list[float] = []
+    g5 = r2_gap5(n)
+    if g5 is not None:
+        preds.append(g5)
+    g15 = r2_gap15(n)
+    if g15 is not None:
+        preds.append(g15)
+    preds.append(r2_linreg(n))
+    preds.append(r2_pn_weighted(n))
+    return sum(preds) / len(preds)
+```
+
+**Leave-one-out results** (43 puzzles, \textbackslash{}(N \textbackslash{}geq 40\textbackslash{})):
+
+| Metric | Value |
+|--------|-------|
+| True \textbackslash{}(R_2\textbackslash{}) in ±1% window | 53.5% |
+| Mean \textbackslash{}|error\textbackslash{}| | 2.56% |
+| Max \textbackslash{}|error\textbackslash{}| | 9.79% |
+
+**Trial-and-error correction:** initial default `r2_pct = 0.01` (±1%) was too narrow. For \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}): ±1% covers only 3/6 keys; ±3% covers 5/6; ±5% covers 6/6. Current recommendation: **±3–5%** for hunt tiers.
+
+**γ₃ band search** at \textbackslash{}(S_3 = 31\textbackslash{}) for #135 (`output/ctheory_sequence_75_130.md`):
+
+| \textbackslash{}(\textbackslash{}gamma_3\textbackslash{}) | \textbackslash{}(R_2\textbackslash{}) range |
+|-------------|---------------|
+| 1 | [30,752 – 31,712] |
+| 2 | [31,713 – 32,673] |
+| 3 | [32,674 – 33,634] |
+
+TRAILING-derived \textbackslash{}(R_2 = 32{,}003\textbackslash{}) falls in \textbackslash{}(\textbackslash{}gamma_3 = 2\textbackslash{}) band. FUSED \textbackslash{}(R_2 \textbackslash{}approx 31{,}342\textbackslash{}) falls in \textbackslash{}(\textbackslash{}gamma_3 = 1\textbackslash{}) band. **Both must be searched.**
+
+### 4.4 Phase 0–3 Algorithms
+
+#### Phase 0: Deterministic anchors
+
+```
+S5 ← floor(2^((N-1)/243))
+S4 ← floor(2^((N-1)/81))
+S3 ← floor(2^((N-1)/27))
+```
+
+For \textbackslash{}(N=135\textbackslash{}): \textbackslash{}(S_5=1\textbackslash{}), \textbackslash{}(S_4=3\textbackslash{}), \textbackslash{}(S_3=31\textbackslash{}).
+
+#### Phase 1: R₂ candidate window
+
+```
+fused ← fused_r2(N)
+lo, hi ← fused ± (r2_pct × fused)
+candidates ← {lo, lo+1, …, hi}   // typically hundreds to ~1900 at ±3%
+```
+
+#### Phase 2: Δ₂ enumeration → R₁
+
+For each \textbackslash{}((R_2, C_2)\textbackslash{}) with \textbackslash{}(C_2 \textbackslash{}in \textbackslash{}{0,1,2\textbackslash{}}\textbackslash{}), find \textbackslash{}(\textbackslash{}Delta_2 \textbackslash{}in [0, R_2^2)\textbackslash{}) such that \textbackslash{}(R_1 = R_2^3 + C_2 R_2^2 + \textbackslash{}Delta_2\textbackslash{}) is puzzle-feasible.
+
+```
+Algorithm Phase2(R2, C2, k_lo, k_hi):
+    (d_lo, d_hi) ← feasible_delta2_interval(R2, C2, k_lo, k_hi)
+    for Δ2 in hints ∪ range(d_lo, d_hi, stride):
+        R1 ← R2³ + C2·R2² + Δ2
+        if r1_puzzle_feasible(R1, k_lo, k_hi):
+            yield (Δ2, R1)
+```
+
+Implementation: `kangaroo_solver/phase2.py`. Feasibility uses the observation that for fixed \textbackslash{}(R_1\textbackslash{}), \textbackslash{}(k \textbackslash{}in [R_1^3, R_1^3 + 3R_1^2 - 1]\textbackslash{}) when \textbackslash{}(C_1 \textbackslash{}in \textbackslash{}{0,1,2\textbackslash{}}\textbackslash{}), \textbackslash{}(D_1 < R_1^2\textbackslash{}).
+
+**Phase 2 cost for #135:** 627 \textbackslash{}(R_2\textbackslash{}) × 3 \textbackslash{}(C_2\textbackslash{}) = 1,881 slots; total ~58,952,421 EC ops — trivial.
+
+#### Phase 3: D₁ recovery
+
+Given \textbackslash{}(R_1, C_1\textbackslash{}), find \textbackslash{}(D_1 \textbackslash{}in [0, R_1^2)\textbackslash{}) such that \textbackslash{}(Q_{\textbackslash{}text{target}} = (R_1^3 + C_1 R_1^2 + D_1) \textbackslash{}cdot G\textbackslash{}).
+
+Two modes exist:
+
+| Mode | When | Ops/slot |
+|------|------|----------|
+| `wrapped_CT` | \textbackslash{}(N < 130\textbackslash{}), small span | ~\textbackslash{}(2^{25}\textbackslash{})–\textbackslash{}(2^{29}\textbackslash{}) |
+| `d1_kangaroo` | \textbackslash{}(N \textbackslash{}geq 130\textbackslash{}) (incl. #135) | ~\textbackslash{}(2^{35}\textbackslash{})–\textbackslash{}(2^{47}\textbackslash{}) |
+
+**Trial-and-error correction (critical):** early analysis cited wrapped CT at ~\textbackslash{}(2^{28.9}\textbackslash{}) for #135. Phase-3 space backtest (`output/phase3_space_backtest.md`) falsified this:
+
+- Wrapped covers at \textbackslash{}(W=7\textbackslash{}): 27/82 overall; **0/6 for \textbackslash{}(N \textbackslash{}geq 105\textbackslash{})**
+- `puzzle_bounded_d1` never narrows below full \textbackslash{}([0, R_1^2)\textbackslash{}) for \textbackslash{}(N \textbackslash{}geq 67\textbackslash{})
+- Live wrapped kangaroo: **0/27 passed**
+
+For #135, **honest Phase 3 is direct D1 kangaroo at ~\textbackslash{}(2^{47}\textbackslash{})/slot** (`vultr/GPU_PLAYBOOK.md`). Optional **D1 narrowing** via calibrated `D_1/R_1^2` band (§4.13) reduces interval width by ~54% per slot at ~\textbackslash{}(2^{45.3}\textbackslash{}) ops when the band is correct.
+
+```
+Algorithm Phase3_D1_Kangaroo(R1, C1, Q_target, d1_lo=0, d1_hi=R1²-1):
+  base ← R1³ + C1·R1²
+  return PollardKangaroo(
+    Q = Q_target - base·G,
+    range = [d1_lo, d1_hi],
+  )
+```
+
+**Self-test (Tier I):** narrow-band D1 on solved #130 passes:
+
+```
+self-test: puzzle #130 phase-3 D1 kangaroo
+  R1=10334905252106 C1=2 D1=74330354553738428663352089
+self-test PASSED k=0x33e7665705359f04f28b88cf897c603c9
+```
+
+(Fresh stdout, 2026-07-07.)
+
+### 4.5 Worked Examples (Summary)
+
+Full decomposition tables live in [Appendix I](#appendix-i-worked-examples-full-traces) to avoid duplicating §5, §12, and Appendix F.
+
+| Puzzle | Status | Key facts |
+|--------|--------|-----------|
+| **#130** | Solved | R₂=21,782; FUSED error −0.31%; D1 self-test **PASSED**; ~2^44.3 ops full D1 |
+| **#135** | **Unsolved** | FUSED R₂=31,342 (rank #1); TRAILING R₂=32,003 at FUSED rank ~1,324 (+2.1%); D1 ~2^47/slot (or ~2^45.3 narrowed); pubkey known |
+
+**#135 cost snapshot:** classical kangaroo ~2^67.5; honest C-Theory D1/slot ~2^47 ([§4.16](#416-quantified-c-theory-advantage-vs-pure-kangaroo)); **narrow** tier (96 slots, `two_phase` R₂ + optional `high_n_minmax` D1) ~$1k raw. Wrapped CT ~2^28.9 is **superseded** (0/6 at N≥105).
+
+### 4.8 Derivation Sketch: Why Cubic Levels Nest
+
+The C-Theory hierarchy did not begin as an a priori mathematical theorem about elliptic curves. It emerged empirically from decomposing known puzzle private keys \textbackslash{}(k\textbackslash{}) by integer cube-root floor operations, analogous to how one might express a large integer in a mixed-radix system — except here the "digits" are \textbackslash{}((C_1, D_1)\textbackslash{}) at level 1, \textbackslash{}((C_2, \textbackslash{}Delta_2)\textbackslash{}) at level 2, and \textbackslash{}((\textbackslash{}gamma_i, \textbackslash{}delta_i)\textbackslash{}) at levels 3–5.
+
+The procedure for level 1 mirrors the standard algorithm for writing \textbackslash{}(k = q^3 + r\textbackslash{}) with \textbackslash{}(0 \textbackslash{}leq r < 3q^2 + 3q\textbackslash{}) when coefficients are bounded — here the bound \textbackslash{}(C_1 \textbackslash{}in \textbackslash{}{0,1,2\textbackslash{}}\textbackslash{}) and \textbackslash{}(D_1 < R_1^2\textbackslash{}) emerges from data rather than from a priori theory.
+
+**Procedure `decompose_level1(k)`** (from `kangaroo_solver/ctheory.py`):
+
+```130:139:kangaroo_solver/ctheory.py
+def decompose_level1(k: int) -> tuple[int, int, int]:
+    """k = R1³ + C1·R1² + D1."""
+    r1 = int(k ** (1 / 3))
+    while (r1 + 1) ** 3 <= k:
+        r1 += 1
+    while r1 ** 3 > k:
+        r1 -= 1
+    c1 = (k - r1**3) // (r1 * r1) if r1 else 0
+    d1 = k - r1**3 - c1 * r1 * r1
+    return r1, c1, d1
+```
+
+The same pattern recurses: `decompose_level2(r1)` yields \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2)\textbackslash{}), then `decompose_level3(r2)` yields \textbackslash{}((S_3, \textbackslash{}gamma_3, \textbackslash{}delta_3)\textbackslash{}), and so on through `decompose_full(k)` which returns a `FullDecomp` dataclass with all 16 components.
+
+**Empirical observation (Tier I):** On every one of 82 solved keys, this recursion reconstructs \textbackslash{}(k\textbackslash{}) exactly via `reconstruct_full()`. The hierarchy is not approximate.
+
+**What is not proven (Tier II):** That unsolved keys at \textbackslash{}(N=135\textbackslash{}) must have \textbackslash{}(R_2\textbackslash{}) near FUSED 31,342 or TRAILING 32,003. The deterministic anchors \textbackslash{}(S_3, S_4, S_5\textbackslash{}) are exact on solved keys but their \textbackslash{}(\textbackslash{}gamma, \textbackslash{}delta\textbackslash{}) bands widen combinatorially at higher \textbackslash{}(N\textbackslash{}).
+
+### 4.9 γ-Band Enumeration at Level 3
+
+For fixed puzzle number \textbackslash{}(N\textbackslash{}) and hypothesis \textbackslash{}(\textbackslash{}gamma_3\textbackslash{}), all candidate \textbackslash{}(R_2\textbackslash{}) values in the level-3 band are:
+
+\textbackslash{}[
+R_2 \textbackslash{}in \textbackslash{}{S_3^3 + \textbackslash{}gamma_3 S_3^2 + \textbackslash{}delta_3 : \textbackslash{}delta_3 \textbackslash{}in [0, S_3^2)\textbackslash{}}
+\textbackslash{}]
+
+This is implemented as `iter_r2_from_g3_band(n, g3)` which iterates \textbackslash{}(\textbackslash{}delta_3\textbackslash{}) from 0 to \textbackslash{}(S_3^2 - 1\textbackslash{}).
+
+For \textbackslash{}(N=135\textbackslash{}), \textbackslash{}(S_3 = 31\textbackslash{}), so \textbackslash{}(S_3^2 = 961\textbackslash{}) values per \textbackslash{}(\textbackslash{}gamma_3\textbackslash{}). With \textbackslash{}(\textbackslash{}gamma_3 \textbackslash{}in \textbackslash{}{0,1,2,3,4,5,6\textbackslash{}}\textbackslash{}) (seen on backtest), raw level-3 enumeration is \textbackslash{}(7 \textbackslash{}times 961 = 6{,}727\textbackslash{}) candidates before FUSED windowing.
+
+**Trial-and-error:** Early hunts attempted full \textbackslash{}(\textbackslash{}delta_3\textbackslash{}) enumeration crossed with full \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) enumeration — combinatorial explosion. The fix was FUSED windowing first (Phase 1), then strategic \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) hints (Phase 2), then single D1 kangaroo per \textbackslash{}(R_1\textbackslash{}) (Phase 3).
+
+### 4.10 FUSED Model Components
+
+`fused_r2(N)` averages up to four predictors when data permits:
+
+| Model | Function | Basis |
+|-------|----------|-------|
+| gap-5 | `r2_gap5(N)` | Ratio of \textbackslash{}(R_2\textbackslash{}) at \textbackslash{}(N-5\textbackslash{}) vs \textbackslash{}(N-10\textbackslash{}) from VERIFIED table |
+| gap-15 | `r2_gap15(N)` | Ratio at \textbackslash{}(N-15\textbackslash{}) vs \textbackslash{}(N-30\textbackslash{}) |
+| linreg | `r2_linreg(N)` | \textbackslash{}(2^{0.1115N - 0.0871}\textbackslash{}) |
+| Pn-weighted | `r2_pn_weighted(N)` | \textbackslash{}(2^{(N-1)/9}\textbackslash{}) |
+
+For \textbackslash{}(N=135\textbackslash{}), gap-5 extrapolation from #125→#130 ratio gives \textbackslash{}(R_2 \textbackslash{}approx 31{,}704\textbackslash{}), close to FUSED 31,342 and TRAILING 32,003.
+
+**R₂ growth every +5 tiers** (from backtest, \textbackslash{}(N \textbackslash{}geq 67\textbackslash{})): ratios range 1.42–1.54×, mean ~1.48×. This stability supports gap-based extrapolation but does not guarantee single-percent accuracy at any specific \textbackslash{}(N\textbackslash{}).
+
+### 4.11 Wrapped CT: What It Was, Why It Was Superseded
+
+Wrapped CT (Wrapped Cubic Theory) kangaroo attempts to find \textbackslash{}(D_1\textbackslash{}) by searching a **cluster** of \textbackslash{}(R_1\textbackslash{}) values near the predicted midpoint rather than the full \textbackslash{}([0, R_1^2)\textbackslash{}) interval. Define:
+
+\textbackslash{}[
+Q_{\textbackslash{}text{wrap}} = Q_{\textbackslash{}text{target}} - (R_1^3 + C_1 R_1^2) \textbackslash{}cdot G
+\textbackslash{}]
+
+For small window \textbackslash{}(W\textbackslash{}), search \textbackslash{}(R_1' \textbackslash{}in [R_1 - W, R_1 + W]\textbackslash{}) and check whether the true \textbackslash{}(D_1\textbackslash{}) lies in the span of reachable wrap points.
+
+**Backtest result:** For \textbackslash{}(N \textbackslash{}geq 67\textbackslash{}), the minimum window \textbackslash{}(W\textbackslash{}) needed to cover the true wrap exceeds 50,000 for \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}). At \textbackslash{}(W=7\textbackslash{}), wrapped CT covers 0% of \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}) keys. The "min_window" for \textbackslash{}(N=130\textbackslash{}) exceeds 50k; for \textbackslash{}(N=67\textbackslash{}) it is 930.
+
+Therefore at puzzle #135's tier, wrapped CT is not merely slow — it is **structurally inapplicable** without windows so large they equal full D1 search. The superseded ~\textbackslash{}(2^{28.9}\textbackslash{}) estimate in `output/ctheory_puzzle135.md` assumed wrapped span math that the phase-3 backtest falsified for high \textbackslash{}(N\textbackslash{}).
+
+**Current honest path:** `phase3_mode = 'd1_kangaroo'`, ops \textbackslash{}(\textbackslash{}approx 2^{\textbackslash{}log_2(R_1)}\textbackslash{}) per slot, ~\textbackslash{}(2^{47}\textbackslash{}) for #135 TRAILING chain with \textbackslash{}(R_1 \textbackslash{}approx 3.28 \textbackslash{}times 10^{13}\textbackslash{}).
+
+### 4.12 Phase 2 Feasibility Mathematics
+
+Phase 2 restricts \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) to values that yield puzzle-feasible \textbackslash{}(R_1\textbackslash{}). The key observation in `feasible_r1_interval`:
+
+For fixed \textbackslash{}(R_1\textbackslash{}), the achievable \textbackslash{}(k\textbackslash{}) values span \textbackslash{}([R_1^3, R_1^3 + 3R_1^2 - 1]\textbackslash{}) when \textbackslash{}(C_1 \textbackslash{}in \textbackslash{}{0,1,2\textbackslash{}}\textbackslash{}) and \textbackslash{}(D_1 < R_1^2\textbackslash{}).
+
+Given puzzle range \textbackslash{}([k_{\textbackslash{}text{lo}}, k_{\textbackslash{}text{hi}}]\textbackslash{}) for #135:
+- \textbackslash{}(k_{\textbackslash{}text{lo}} = 2^{134}\textbackslash{})
+- \textbackslash{}(k_{\textbackslash{}text{hi}} = 2^{135} - 1\textbackslash{})
+
+Binary search finds the minimal and maximal \textbackslash{}(R_1\textbackslash{}) satisfying feasibility. For each \textbackslash{}((R_2, C_2)\textbackslash{}), \textbackslash{}(\textbackslash{}Delta_2 = R_1 - (R_2^3 + C_2 R_2^2)\textbackslash{}) must lie in \textbackslash{}([0, R_2^2)\textbackslash{}).
+
+**Strategic \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) hints:** `research.py` orders hints from backtest — FUSED-nearest \textbackslash{}(R_2\textbackslash{}) and neighbor \textbackslash{}(\textbackslash{}Delta_2/R_2^2\textbackslash{}) ratios for \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}). TRAILING \textbackslash{}(\textbackslash{}Delta_2 = 55{,}703{,}163\textbackslash{}) for \textbackslash{}(R_2 = 32{,}003\textbackslash{}) is a Tier II metadata bet, not search priority #1 (FUSED distance ranking: `export_p135_r2_ranked.py`). Full TRAILING chain table: [Appendix I.2](#i2-puzzle-135-trailing-chain-unsolved).
+
+### 4.13 Search-Space Narrowing (R₂ and D₁)
+
+Beyond reordering candidates, Tier I constraints can **shrink** the active search space at puzzle #135. Implementation: `kangaroo_solver/research.py` (R₂), `kangaroo_solver/d1_narrowing.py` (D₁). Audit scripts: `analyze_search_narrowing.py`, `analyze_d1_narrowing.py`.
+
+#### 4.13.1 R₂ lattice narrowing
+
+With \textbackslash{}(S_3 = 31\textbackslash{}) fixed, **2,429** puzzle-feasible \textbackslash{}(R_2\textbackslash{}) values exist in \textbackslash{}([30{,}339, 32{,}767]\textbackslash{}). Rank by FUSED distance, not TRAILING-first.
+
+| Preset | Rule | R₂ count | Reduction | LOO (N≥75, 12 keys) |
+|--------|------|----------|-----------|---------------------|
+| `full` | none | 2,429 | 0% | 12/12 |
+| `gamma3_seq` | \textbackslash{}(\textbackslash{}gamma_3 \textbackslash{}in \textbackslash{}{1,2\textbackslash{}}\textbackslash{}), drop \textbackslash{}(\textbackslash{}gamma_3=3\textbackslash{}) | 1,922 | 21% | 9/12 |
+| `fused_1pct` | FUSED ±1% | 626 | 74% | 4/12 |
+| **`two_phase`** | \textbackslash{}(\textbackslash{}gamma_3=1 \textbackslash{}cap\textbackslash{}) FUSED±1% then \textbackslash{}(\textbackslash{}gamma_3=2 \textbackslash{}cap\textbackslash{}) FUSED±3% \textbackslash{} phase1 | **1,195** | **51%** | **6/12** |
+
+**Default GPU narrow tier:** `two_phase` → 96 export slots with \textbackslash{}(C_1=2\textbackslash{}) (`build_narrow_slots`). TRAILING \textbackslash{}(R_2=32{,}003\textbackslash{}) remains in phase 2 but at rank ~627–1,324, not rank #1.
+
+#### 4.13.2 D₁ window narrowing
+
+At \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}), these paths **do not** narrow D₁:
+
+| Method | Result at N≥105 |
+|--------|----------------|
+| `puzzle_bounded_d1` | 0/6 keys narrowed (puzzle range too wide vs \textbackslash{}(R_1^3\textbackslash{})) |
+| Wrapped CT \textbackslash{}(W=7\textbackslash{}) | 0/6 coverage; min \textbackslash{}(W > 1.5\textbackslash{})M by #130 |
+| Remainder \textbackslash{}(R_0/\textbackslash{}varepsilon\textbackslash{}) sub-kangaroo | \textbackslash{}(\textbackslash{}varepsilon/R_0^2\textbackslash{}) variance ≈ \textbackslash{}(D_1/R_1^2\textbackslash{}) |
+| GLV split on \textbackslash{}(D_1\textbackslash{}) | Degenerate when \textbackslash{}(D_1 \textbackslash{}ll n\textbackslash{}) |
+| Blind \textbackslash{}(D_1/R_1^2\textbackslash{}) ratio from all solved keys | Unstable (0.02–1.0); **falsified** as universal heuristic |
+
+**Validated narrowing (Tier II heuristic):** calibrate \textbackslash{}(D_1/R_1^2\textbackslash{}) from solved neighbors **#105–#130**:
+
+\textbackslash{}[
+D_1 \textbackslash{}in \textbackslash{}bigl[\textbackslash{}lfloor 0.3167 \textbackslash{}cdot R_1^2 \textbackslash{}rfloor,\textbackslash{}; \textbackslash{}lfloor 0.7744 \textbackslash{}cdot R_1^2 \textbackslash{}rfloor\textbackslash{}bigr]
+\textbackslash{}]
+
+| Preset | Width reduction | Ops/slot (example \textbackslash{}(R_1\textbackslash{})) | LOO (#105–130) |
+|--------|-----------------|----------------------------|----------------|
+| `full` | 0% | ~\textbackslash{}(2^{45.8}\textbackslash{}) | 6/6 |
+| **`high_n_minmax`** | **54%** | ~\textbackslash{}(2^{45.3}\textbackslash{}) | **4/6** phase-1 |
+| **`two_phase_high_n`** | 54% + complement | ~\textbackslash{}(1.72\textbackslash{}times\textbackslash{}) full if both run | **6/6** union |
+
+Export: `export_ctheory_gpu_d1.py --d1-preset high_n_minmax` or `--d1-preset two_phase_high_n --d1-phase {1,2}`.
+
+**Honest caveat:** #135's true \textbackslash{}(D_1/R_1^2\textbackslash{}) is unknown; the band is empirical from six high-\textbackslash{}(N\textbackslash{}) solved keys. Use `two_phase_high_n` when guaranteed coverage on the calibration tier is required.
+
+#### 4.13.3 Anchor tower (levels 6–8)
+
+\textbackslash{}(S_6, S_7, S_8 = \textbackslash{}lfloor 2^{(N-1)/3^\textbackslash{}ell} \textbackslash{}rfloor\textbackslash{}) are **exact on 82/82** solved keys (`verify_anchor_tower`). At #135: \textbackslash{}(S_3=31, S_4=3, S_5..S_8=1\textbackslash{}) — levels 6–8 add **zero** search freedom. Level 9 (\textbackslash{}(3^9=19{,}683\textbackslash{})) awaits a newly solved puzzle for validation.
+
+### 4.15 Complete Leave-One-Out Tier Analysis (43 Puzzles)
+
+The confidence report (`output/ctheory_confidence_report.md`) partitions puzzles #40–#130 into evaluation tiers and measures FUSED \textbackslash{}(R_2\textbackslash{}) accuracy when each puzzle is held out. This is the strongest available guard against overfitting: if a formula only works when the target is included in the training set, LOO exposes it immediately.
+
+#### 4.15.1 Kangaroo √-Law Calibration
+
+Across puzzles #65–#130, D1 kangaroo operations satisfy:
+
+\textbackslash{}[
+\textbackslash{}text{ops\textbackslash{}_bits} \textbackslash{}approx W/2 + 1.06
+\textbackslash{}]
+
+where \textbackslash{}(W\textbackslash{}) is the D1 width in bits. The constant +1.06 (from \textbackslash{}(\textbackslash{}log_2(2.08)\textbackslash{})) is stable across all 18 sampled high-N puzzles in the confidence report. This validates that Phase 3 cost estimates are not ad hoc but follow Pollard's \textbackslash{}(\textbackslash{}sqrt{W}\textbackslash{}) law with implementation-specific overhead.
+
+| Puzzle | D1 width (bits) | ops (bits) | W/2 | ops − W/2 |
+|--------|-----------------|------------|-----|-----------|
+| #65 | 44 | 23.06 | 22.0 | +1.06 |
+| #80 | 54 | 28.06 | 27.0 | +1.06 |
+| #100 | 67 | 34.56 | 33.5 | +1.06 |
+| #110 | 74 | 38.06 | 37.0 | +1.06 |
+| #120 | 80 | 41.06 | 40.0 | +1.06 |
+| #130 | 87 | 44.56 | 43.5 | +1.06 |
+
+For #135 TRAILING slot: D1 width ≈ 90 bits → required ops ≈ **2^47.28** (1.70×10¹⁴). A CPU smoke cap of 500M steps covers only **0.0003%** of one slot.
+
+#### 4.15.2 Per-Puzzle FUSED R₂ LOO Table (N = 40–130)
+
+The following table reproduces the confidence report's tier coverage analysis. Columns indicate whether the **true** \textbackslash{}(R_2\textbackslash{}) falls within each search window at the same puzzle number \textbackslash{}(N\textbackslash{}):
+
+| N | R₂ true | FUSED pred | error% | focus | ±1% | ±3% | ±5% |
+|---|---------|------------|--------|-------|-----|-----|-----|
+| 40 | 21 | 20 | +2.7% | ✗ | ✓ | ✓ | ✓ |
+| 45 | 30 | 30 | −0.2% | ✗ | ✓ | ✓ | ✓ |
+| 50 | 43 | 44 | −2.7% | ✗ | ✓ | ✓ | ✓ |
+| 51 | 50 | 48 | +4.7% | ✗ | ✗ | ✗ | ✗ |
+| 57 | 80 | 76 | +5.4% | ✓ | ✗ | ✗ | ✗ |
+| 60 | 101 | 96 | +5.6% | ✗ | ✗ | ✗ | ✗ |
+| 64 | 137 | 130 | +5.2% | ✓ | ✗ | ✗ | ✗ |
+| 70 | 214 | 207 | +3.5% | ✗ | ✗ | ✗ | ✓ |
+| 80 | 469 | 447 | +4.8% | ✗ | ✗ | ✗ | ✓ |
+| 90 | 984 | 946 | +4.0% | ✗ | ✗ | ✗ | ✓ |
+| 100 | 2,120 | 2,064 | +2.7% | ✗ | ✗ | ✓ | ✓ |
+| 105 | 3,132 | 3,098 | +1.1% | ✗ | ✗ | ✓ | ✓ |
+| 110 | 4,686 | 4,516 | +3.8% | ✗ | ✗ | ✗ | ✓ |
+| 115 | 6,809 | 6,809 | −0.0% | ✗ | ✓ | ✓ | ✓ |
+| 120 | 9,906 | 9,864 | +0.4% | ✗ | ✓ | ✓ | ✓ |
+| 125 | 14,965 | 14,638 | +2.2% | ✗ | ✗ | ✓ | ✓ |
+| 130 | 21,782 | 21,714 | +0.3% | ✗ | ✓ | ✓ | ✓ |
+
+**Aggregate hit rates (43 puzzles, N = 40–130):**
+
+| Window | Hit rate | Implication for #135 |
+|--------|----------|----------------------|
+| focus anchors | 9/43 (20.9%) | TRAILING R₂=32,003 is a focus anchor but not guaranteed |
+| quick ±1% | 23/43 (53.5%) | **Too narrow** — TRAILING falls outside |
+| normal ±3% | 29/43 (67.4%) | TRAILING **inside** this window |
+| wide ±5% | 36/43 (83.7%) | Recommended minimum for high-N |
+
+**High-N subset (N ≥ 105 only):** ±1% hits 3/6 (50%); ±3% hits 5/6 (83.3%); ±5% hits 6/6 (100%). This supports using ±3–5% for #135 rather than the default ±1% that failed LOO on more than half of all puzzles.
+
+#### 4.15.3 Δ₂ Estimate Accuracy
+
+The cube-root heuristic for Δ₂ achieves **0/43 exact matches** and only **15/43 (34.9%) within ±1000** of true Δ₂. Notable failures:
+
+| N | Δ₂ true | Δ₂ est | \textbackslash{}|diff\textbackslash{}| |
+|---|---------|--------|---------|
+| #110 | 2,051,884 | 0 | 2,051,884 |
+| #115 | 15,901,429 | 0 | 15,901,429 |
+| #125 | 207,929,262 | 0 | 207,929,262 |
+| #130 | 315,028,338 | 0 | 315,028,338 |
+
+**Interpretation:** Δ₂ cannot be predicted from closed form at high N. The TRAILING Δ₂ = 55,703,163 for #135 is **metadata-derived**, not formula-derived. Phase 2 must enumerate strategic Δ₂ hints rather than rely on a single estimate.
+
+#### 4.15.4 Puzzle #135 Focus Slot Inventory
+
+The confidence report enumerates **99 focus-tier slots** for #135. Top priority slots (TRAILING R₂ = 32,003):
+
+| id | R₂ | C₂ | C₁ | mode | ops ≈ |
+|----|-----|-----|-----|------|-------|
+| 0 | 32003 | 0 | 0 | d1 | 2^45.95 |
+| 5 | 32003 | 0 | 2 | d1 | 2^45.95 |
+| 7 | 32003 | 2 | 2 | d1 | 2^45.95 |
+
+Additional focus anchors from γ₃-band enumeration: R₂ ∈ {30,752; 31,232; 31,712; 32,713; 32,193; 32,673; 32,674; 33,154; 33,634; 30,339; 31,341; 31,991}.
+
+**Critical observation:** TRAILING R₂ = 32,003 is **+2.11%** above FUSED 31,341.5. It falls in the ±3% normal window but **not** the ±1% quick window (31,028–31,654). Hunt v2 tested only 3 TRAILING-adjacent slots—all missed in 91.3s on CPU with 200k-step cap (expected: 0.0003% coverage per slot).
+
+#### 4.15.5 What LOO Proves and Does Not Prove
+
+**Proves:**
+1. Cubic identity is exact on all 82 solved keys (structural law, Tier I).
+2. FUSED R₂ at ±5% captures 83.7% of historical puzzles—usable as a **search prior**.
+3. Wrapped CT is inapplicable at N ≥ 105 (0% coverage at W=7).
+
+**Does not prove:**
+1. That #135's true R₂ lies near FUSED or TRAILING predictions.
+2. That Δ₂ hints from metadata are correct.
+3. That Phase 3 will succeed within any finite GPU budget without correct \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2, C_1)\textbackslash{}) first.
+
+The correct mental model remains: **structural exactness on solved keys + probabilistic prediction on unsolved keys + exponential search at reduced exponent**.
+
+### 4.16 Quantified C-Theory Advantage vs. Pure Kangaroo
+
+C-Theory does not eliminate exponential search—it **reorders and narrows** it. The advantage is quantifiable by comparing expected total work across Phase 1–3 against classical Pollard kangaroo on the full puzzle interval.
+
+#### 4.16.1 Baseline: Puzzle #135
+
+| Method | Operations | Bits | GPU cost (est.) |
+|--------|------------|------|-----------------|
+| Classical kangaroo (full \textbackslash{}([2^{134}, 2^{135})\textbackslash{})) | \textbackslash{}(4.34 \textbackslash{}times 10^{20}\textbackslash{}) | ~68.6 | ~$700+ GPU-days |
+| D1 kangaroo per slot (TRAILING chain) | \textbackslash{}(1.71 \textbackslash{}times 10^{14}\textbackslash{}) | ~47.3 | ~$44 (minimal, 1 slot) |
+| **Per-slot speedup** | **~2.5×10⁶×** | **~21.3 bits** | — |
+
+Phase 2 is negligible (~59M integer operations). The dominant cost is Phase 3 D1 kangaroo per \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2, C_1)\textbackslash{}) slot.
+
+#### 4.16.2 Expected Work Models
+
+Let \textbackslash{}(p_{\textbackslash{}text{hit}}\textbackslash{}) denote the probability that the true \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2, C_1)\textbackslash{}) appears in the searched slot set, and \textbackslash{}(S\textbackslash{}) the number of slots. Expected work (uniform slot ordering):
+
+\textbackslash{}[
+\textbackslash{}mathbb{E}[\textbackslash{}text{work}] \textbackslash{}approx \textbackslash{}frac{S \textbackslash{}cdot 2^{47.3}}{p_{\textbackslash{}text{hit}}}
+\textbackslash{}]
+
+| Strategy | Slots \textbackslash{}(S\textbackslash{}) | \textbackslash{}(p_{\textbackslash{}text{hit}}\textbackslash{}) (backtest prior) | \textbackslash{}(\textbackslash{}mathbb{E}[\textbackslash{}text{work}]\textbackslash{}) bits | vs. classical |
+|----------|------------|-------------------------------------|----------------------------------|---------------|
+| Minimal (FUSED rank #1, 1 slot) | 1 | ~0.15–0.21 (FUSED / focus-anchor prior) | ~49.5 | **~380,000× faster** |
+| Focus tier | 99 | 0.67 (±3% R₂ window) | ~54.5 | **~14,000× faster** |
+| Normal ±3% (× C₁/C₂ combos) | ~891 | 0.67 | ~57.6 | **~1,900× faster** |
+| Classical kangaroo | 1 | 1.0 (no decomposition) | ~68.6 | 1× |
+
+**Interpretation:** Even with conservative \textbackslash{}(p_{\textbackslash{}text{hit}}\textbackslash{}) from LOO backtest (67.4% for ±3% R₂ window), C-Theory offers **three to five orders of magnitude** expected work reduction versus pure kangaroo—*if* the true decomposition parameters lie in the searched bands. The remaining risk is structural: C-Theory may be exact on solved keys yet fail to predict #135's \textbackslash{}((R_2, \textbackslash{}Delta_2)\textbackslash{}).
+
+#### 4.16.3 Ordered Search and Early-Hit Probability
+
+Slot ordering matters. **FUSED-nearest** \textbackslash{}(R_2 \textbackslash{}approx 31{,}341\textbackslash{}) is rank #1 in the feasible lattice; TRAILING \textbackslash{}(R_2 = 32{,}003\textbackslash{}) is rank ~1,324 (+2.1% from FUSED) — a Tier II metadata bet, not the default minimal export. Expected work for one minimal slot:
+
+\textbackslash{}[
+P(\textbackslash{}text{success in first slot}) = P(R_2 \textbackslash{}in \textbackslash{}text{window}) \textbackslash{}cdot P(\textbackslash{}Delta_2, C_1, C_2 \textbackslash{}text{ correct} \textbackslash{}mid R_2)
+\textbackslash{}]
+
+Historical LOO gives \textbackslash{}(P(R_2 \textbackslash{}in \textbackslash{}pm 3\textbackslash{}%) \textbackslash{}approx 0.67\textbackslash{}); TRAILING as focus anchor is an additional bet (\textbackslash{}(\textbackslash{}approx 21\textbackslash{}%\textbackslash{}) focus-anchor hit rate). The minimal tier explicitly accepts this bet rather than averaging over 99 slots.
+
+#### 4.16.4 Puzzle #71 (Address-Only)
+
+#71 lacks a public key, so kangaroo cannot run directly—each candidate requires HASH160 verification. C-Theory Phases 0–2 generate \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2, C_1)\textbackslash{}) candidates; Phase 3 would need address-mode checking at ~2^70 scale for full interval. Community BitCrack-style farms parallelize HASH160; this repository's contribution is **structured candidate ordering** from LOW71 metadata, not farm-scale throughput. LOW71±24b falsification (16.8M keys, 0 hits) suggests the simple truncation hypothesis is wrong; wider C-Theory slot enumeration remains Tier II.
+
+### 4.17 FUSED R₂ Sensitivity Analysis (N = 135–160)
+
+Extrapolating FUSED \textbackslash{}(R_2\textbackslash{}) beyond solved keys introduces model uncertainty. We quantify window width growth and inter-model divergence.
+
+#### 4.17.1 Window Width Growth
+
+| N | FUSED \textbackslash{}(R_2\textbackslash{}) | ±1% candidates | ±3% candidates | ±5% candidates |
+|---|---------------|----------------|----------------|----------------|
+| 135 | 31,342 | 627 | 1,881 | 3,135 |
+| 140 | 46,488 | 929 | 2,789 | 4,649 |
+| 145 | 68,170 | 1,363 | 4,091 | 6,817 |
+| 150 | 99,149 | 1,983 | 5,949 | 9,915 |
+| 155 | 145,824 | 2,917 | 8,749 | 14,583 |
+| 160 | 214,472 | 4,289 | 12,869 | 21,447 |
+
+At ±3%, slot count grows ~3.2× from #135 to #160. Combined with D1 ops growing as \textbackslash{}(2^{R_1/2}\textbackslash{}) per slot, total GPU budget for exhaustive ±3% search scales superlinearly in \textbackslash{}(N\textbackslash{}).
+
+#### 4.17.2 Model Divergence at High N
+
+`fused_r2(N)` averages gap-5, gap-15, linreg, and Pn-weighted predictors. At \textbackslash{}(N = 160\textbackslash{}):
+
+| Model | \textbackslash{}(R_2\textbackslash{}) prediction |
+|-------|-------------------|
+| linreg | 220,879 |
+| Pn-weighted | 208,064 |
+| **FUSED (mean)** | **214,472** |
+| Spread | ±6.0% of FUSED |
+
+Gap-based models return `None` when reference puzzles are unsolved—extrapolation increasingly relies on linreg/Pn at high \textbackslash{}(N\textbackslash{}), widening effective uncertainty. **Recommendation:** for \textbackslash{}(N \textbackslash{}geq 140\textbackslash{}), use ±5% windows minimum; treat ±1% as in-sample only.
+
+#### 4.17.3 FUSED Error Distribution (N ≥ 40)
+
+On 43 held-out puzzles (#40–#130):
+
+| Metric | Value |
+|--------|-------|
+| Mean absolute error (MAE) | **2.20%** |
+| Maximum error | **4.59%** |
+| ±1% hit rate | 53.5% |
+| ±3% hit rate | 67.4% |
+| ±5% hit rate | 83.7% |
+
+A 2–3% MAE is modest in percentage terms but compounds into large absolute \textbackslash{}(R_2\textbackslash{}) offsets at high \textbackslash{}(N\textbackslash{}) (e.g., ±3% of 214,472 = ±6,434 integer span). The structural cubic identity (Tier I) and FUSED regression (Tier II) should be treated as **independent evidence channels**.
+
+#### 4.17.4 Recommended Visualization (Future PDF)
+
+For a rendered publication, the following plots would strengthen §4 (data available in `output/ctheory_backtest.json`):
+
+1. **\textbackslash{}(R_2\textbackslash{}) vs \textbackslash{}(N\textbackslash{})** — scatter of true \textbackslash{}(R_2\textbackslash{}) with FUSED overlay and ±3%/±5% bands
+2. **LOO error histogram** — distribution of \textbackslash{}(|R_2^{\textbackslash{}text{true}} - R_2^{\textbackslash{}text{FUSED}}| / R_2^{\textbackslash{}text{true}}\textbackslash{})
+3. **D1 ops bits vs \textbackslash{}(N\textbackslash{})** — Phase-3 backtest curve showing √-law knee at N≥105
+4. **GPU throughput** — ops/s vs GPU model from `vultr/GPU_PLAYBOOK.md`
+5. **Expected-work comparison** — log-scale bar chart: classical vs minimal vs focus tier
+
+See [Appendix H](#appendix-h-recommended-figures-for-pdf-render) for figure specifications.
+
+---
+
+| Version | Bug | Fix |
+|---------|-----|-----|
+| v1 | Phase 3 per Δ₂ sample → ~97M jobs, apparent freeze | Phase 2 per \textbackslash{}((R_2,C_2)\textbackslash{}) → Phase 3 once per \textbackslash{}(R_1\textbackslash{}) |
+| v1 | Ratio-based Δ₂ hints | Removed from `delta2_samples()` |
+| v1 | `r2_pct = 0.01` | Default → 0.03–0.05 |
+| v2 | 3 slots tested | `ctheory135_hunt.log`: 3/3 miss in 91.3s |
+
+**v2 stdout:**
+```
+Total slots: 3  (was ~97M in v1)
+[3/3] r2=32003 c2=2 Δ2=0 miss (45.6s)
+Hunt miss — 3 slots in 91.3s
+```
+
+Miss is expected for 3 slots at ~\textbackslash{}(2^{47}\textbackslash{}) each on CPU with 200k-step cap.
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 4}
+\begin{lstlisting}
+# C-Theory cheat sheet
+
+Quick reference for `papers/bitcoin_research_manuscript.md`. Full detail in Appendices A–H.
+
+## Core identity (Tier I)
+
+```
+k = R₁³ + C₁·R₁² + D₁
+R₁ = R₂³ + C₂·R₂² + Δ₂
+S₃ = ⌊2^((N−1)/27)⌋   (81/82 exact)
+S₄..S₈ = ⌊2^((N−1)/3^L)⌋ (82/82 exact)
+```
+
+Recurses through (γ, δ) bands. `decompose_full(k)` exact on **82/82** solved keys. At #135: S₃=31, S₄=3, S₅..S₈=1 (no extra freedom).
+
+## Phase pipeline (#135)
+
+| Phase | Work | Output |
+|-------|------|--------|
+| 0 | S₃–S₈ anchors | deterministic |
+| 1 | FUSED R₂ window / **two_phase narrow** | 2,429 → **1,195** R₂ (51% cut) |
+| 2 | Feasible R₁, Δ₂ hints | ~59M ops |
+| 3 | D1 kangaroo per slot | ~2^47 ops/slot (or ~2^45.3 narrowed) |
+
+**Mode:** `d1_kangaroo` for N≥105. Wrapped CT **falsified** at W=7 for high-N.
+
+## #135 targets (unsolved)
+
+| Hint | Value |
+|------|-------|
+| FUSED R₂ (rank #1) | **31,341** |
+| TRAILING R₂ | 32,003 (+2.1% vs FUSED) — **Tier II metadata, rank ~1,324** |
+| Feasible R₂ lattice | 2,429 values (S₃=31 fixed) |
+| TRAILING Δ₂ | 55,703,163 |
+| Pubkey | `02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16` |
+
+## Search narrowing (July 2026)
+
+| Layer | Preset | Cut | LOO |
+|-------|--------|-----|-----|
+| R₂ | `two_phase` | 51% (→96 GPU slots) | 6/12 (N≥75) |
+| D₁ | `high_n_minmax` | **54% width** | 4/6 (#105–130) |
+| D₁ | `two_phase_high_n` | 54% + complement | 6/6 union |
+
+D₁ band: `D₁/R₁² ∈ [0.3167, 0.7744]` from solved #105–#130.
+
+## Cost snapshot (4× RTX 4090)
+
+| Tier | Slots | Wall | Cost |
+|------|-------|------|------|
+| minimal (FUSED rank #1) | 1 | ~4–16 hr* | ~$11–44 |
+| **narrow** (two_phase R₂, C₁=2) | 96 | ~16 hr | ~$1k |
+| + `high_n_minmax` D₁ | same | ~same | ~32% less ops/slot if band hits |
+| lattice (2429 R₂ ranked) | cap | varies | if narrow misses |
+
+\textbackslash{}*Optimistic model ~$11/4h; conservative 2.5× safety → ~$44/16h.
+
+## LOO hit rates (FUSED R₂, N=40–130)
+
+| Window | Hit rate |
+|--------|----------|
+| ±1% | 53.5% |
+| ±3% | 67.4% |
+| ±5% | 83.7% |
+
+## Disproved — do not retry (Tier III)
+
+- **Blind universal** D₁/R₁², Δ₂/R₂² ratio heuristics (0.02–1.0 spread)
+- Wrapped CT at N≥105, W=7
+- `puzzle_bounded_d1` at N≥67
+- Remainder R₀/ε sub-kangaroo vs full D₁
+- LOW71±24b as k₇₁ (16.8M miss)
+- TRAILING / rest106 / DP distances as keys
+- Orbit score 9 → address (0/1800)
+- Nonce reuse in 51 early-coinbase sigs
+
+## Key commands
+
+```bash
+python3 backtest_deeper_decomposition.py
+python3 analyze_search_narrowing.py
+python3 analyze_d1_narrowing.py
+python3 export_p135_r2_ranked.py
+python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
+python3 analyze_ctheory_puzzle135.py --self-test
+python3 scripts/validate_ctheory_math.py
+python3 -m pytest -q
+```
+\end{lstlisting}
+
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+Two-phase narrowing is the recommended production preset balancing cut rate and LOO coverage.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 analyze_search_narrowing.py
+python3 -m pytest tests/test_search_narrowing.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Full ladder: \texttt{papers/snapshots/search\_narrowing\_ladder.md}.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{kangaroo_solver/research.py}, \texttt{analyze_search_narrowing.py}
+
+\end{document}
+

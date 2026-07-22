@@ -1,0 +1,43 @@
+{
+  "signature": {
+    "P": "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493",
+    "R": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+    "A": "0x1bdae5dec326c4b3b303d0709e0fc448d81b44f3ef7fda57da94a3db395dfde",
+    "B": "0x4d98f0eab00b248171ce02ec33cef8dfdb803f170a1bcd6e42e7f35dba05f19c"
+  },
+  "hypotheses_tested": 6,
+  "hypotheses_passed": 1,
+  "results": [
+    {
+      "hypothesis": "d = k_i (solved puzzle private key)",
+      "passed": false,
+      "detail": "tested all solved keys"
+    },
+    {
+      "hypothesis": "k = k_i (nonce is solved puzzle key)",
+      "passed": false,
+      "detail": "tested all solved keys vs Puzzle #160 pubkey"
+    },
+    {
+      "hypothesis": "d = a*k_i + b (|a|,|b|<=3)",
+      "passed": false,
+      "detail": "affine over solved keys"
+    },
+    {
+      "hypothesis": "k = A + B*k_i (puzzle key as d)",
+      "passed": false,
+      "detail": "signature linear with puzzle d"
+    },
+    {
+      "hypothesis": "puzzle pubkey verifies user ECDSA",
+      "passed": false,
+      "detail": "hits: []"
+    },
+    {
+      "hypothesis": "k_i bit_length == puzzle tier n",
+      "passed": true,
+      "detail": "violations=0"
+    }
+  ],
+  "conclusion": "No low-complexity bridge from solved puzzle keys to user d or k. ECDSA one-sig problem remains one ECDLP scalar."
+}

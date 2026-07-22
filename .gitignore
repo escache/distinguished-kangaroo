@@ -17,6 +17,10 @@ run_report.json
 spec.json
 spec.toml
 generated/
+# Paper evidence fragments (committed for LaTeX \input); see papers/generate_paper_series.py
+!/papers/generated/
+papers/generated/*.aux
+papers/generated/*.log
 reports/
 site/
 *.db

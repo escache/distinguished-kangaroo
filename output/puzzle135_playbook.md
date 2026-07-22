@@ -94,6 +94,27 @@ When you find the key:
 2. Use **private relay** (e.g. MARA Slipstream, Ocean, or mine your own block).
 3. Send to a fresh wallet you control.
 
+## C-Theory path (confidence-validated)
+
+Backtest on 82 solved keys (`output/ctheory_confidence_report.md`):
+
+| Parameter | Validated value |
+|-----------|-----------------|
+| R2 window (blind) | **±3%** normal tier (67% hit) |
+| R2 window (GPU) | **focus** anchors + TRAILING R2=32,003 |
+| Phase-3 mode | **d1_kangaroo** (~2^47 ops/slot) |
+| CPU hunt tier | `normal` (default in `hunt_ctheory_puzzle135.py`) |
+
+```bash
+# Export GPU D1 slots (focus = production default)
+python3 export_ctheory_gpu_d1.py --tier focus
+
+# CPU smoke hunt (enumerates Δ2 hints only at N=135)
+python3 hunt_ctheory_puzzle135.py --tier normal --workers 32
+```
+
+---
+
 ## Difficulty comparison
 
 | Target | Work | Prize | Pubkey |

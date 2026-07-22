@@ -1,0 +1,4783 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# AgentFlow: Governance-First Agentic Framework
+
+AgentFlow is a **governance-first agentic framework** for production autonomous
+systems. Models and planners are pluggable; **policy, gates, and audit are not**.
+
+Where LangGraph/CrewAI optimize for multi-agent LLM orchestration, AgentFlow
+optimizes for **verifiable autonomous execution** — every action passes through
+declarative policy, runtime gates, and a tamper-evident ledger.
+
+## The problem
+
+Teams deploying AI agents in production face the same gap:
+
+1. **No enforceable policy** — "don't run `rm -rf`" is a prompt, not a control.
+2. **No proof of what ran** — logs are mutable; compliance needs evidence.
+3. **Verification is cosmetic** — tests pass on stubs; gates aren't enforced uniformly.
+
+AgentFlow treats these as **framework primitives**, not product afterthoughts.
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Authoring: .af programs · runbooks · architecture specs      │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Compile: Spec + ProcessRegistry + guard + policy metadata  │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Plan: FlowPlanner · DagPlanner · LLMPlanner · PolicyAware   │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Execute: Harness (policy pre-check → action → gate → retry) │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Record: RunStore hash chain · policy decisions · dashboard  │
+└───────────────────────────┬─────────────────────────────────┘
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Export: compliance reports · signed evidence bundles        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Core primitives
+
+| Primitive | Role |
+| --- | --- |
+| **Policy** | Declarative allow/deny before execution (shell patterns, step types, required gates) |
+| **Gate** | Postcondition predicates enforced after every action (AND semantics) |
+| **Harness** | Unified runtime: policy → process → gate → retry → trace |
+| **Ledger** | SQLite hash chain; tamper detection via `verify_chain()` |
+| **`.af` language** | Human/agent-authored verified action graphs |
+| **Evidence bundle** | Zip export: run + integrity + policy + optional HMAC signature |
+
+## Differentiation vs "leading" agent frameworks
+
+| Capability | LangGraph / CrewAI | AgentFlow |
+| --- | --- | --- |
+| Multi-agent chat | Core focus | Not the wedge |
+| LLM integrations | Built-in | Pluggable callbacks |
+| **Runtime policy enforcement** | External / DIY | **Built-in** |
+| **Tamper-evident audit trail** | Via third parties | **Built-in** |
+| **Syntactic verification gates** | DIY | **First-class in `.af`** |
+| Dependency-free / offline CI | Rare | **Default** |
+| Ops runbooks with real shell/HTTP | DIY | **Built-in step types** |
+
+## Quick start (governed deploy)
+
+```bash
+pip install -e ".[dev]"
+
+# Run a 6-stage .af deploy pipeline (policy + gates + persistence)
+python3 -m agentflow harness examples/deploy.af
+
+# Compile-time gate validation
+python3 -m agentflow typecheck examples/deploy.af
+
+# Full governance walkthrough (deploy, fail, verify, anchor, evidence)
+bash examples/governance_demo.sh
+
+# Query the audit ledger
+python3 -m agentflow runs --limit 5
+
+# Resume a run paused for human approval
+python3 -m agentflow resume <run_id> --by oncall
+
+# Anchor chain head externally (file or HTTP POST)
+python3 -m agentflow anchor <run_id> /tmp/anchor.json
+
+# Export signed evidence (set AGENTFLOW_SIGNING_KEY for HMAC)
+python3 -m agentflow runs --id <run_id> --export reports/evidence.zip --bundle
+
+# Live governance console (enable auth in agentflow.toml for production)
+python3 -m agentflow dashboard --serve
+```
+
+## Configuration
+
+```toml
+[policy]
+path = "examples/policies/default.toml"
+
+[auth]
+require = false
+api_keys = ["change-me-in-production"]
+
+[setup]
+persist_harness = true   # .af / harness runs → audit store
+```
+
+Set `AGENTFLOW_API_KEYS=key1,key2` for dashboard admin routes.
+
+## Language + runbooks
+
+- **`.af`** — source language for verified action graphs ([`docs/LANGUAGE.md`](LANGUAGE.md))
+- **Runbook JSON** — ops recipes with shell/http/check/webhook steps
+- **TOML spec** — compiled IR (includes `impl` + `gates`)
+
+Both compile to the same harness runtime.
+
+## Roadmap (framework)
+
+1. ~~**Human-in-the-loop approval gates**~~ — pause run, record signer, `agentflow resume` (v1.1)
+2. ~~**External ledger anchor**~~ — `agentflow anchor` to file or HTTP endpoint (v1.1)
+3. ~~**Policy in `.af`**~~ — `policy:` on components
+4. ~~**Agent emission**~~ — `agentflow emit` with typecheck repair loop (v1.1)
+5. **MCP / tool adapter** — `PolicyWrappedTool` (initial); full MCP server next
+6. **Distributed workers** — harness activities on Temporal-style backends
+7. **Conditional gates** — branching workflows in `.af`
+
+## Reference: autonomous dev agent patterns
+
+[`examples/autonomous_dev_agent.py`](../examples/autonomous_dev_agent.py) demonstrates
+the same orchestration ideas applied to a TypeScript codebase:
+
+- `AgentComponent` lifecycle hooks
+- Batch fix → single compiler gate → revert on regression
+- Git branch safety net
+- `CycleEngine` with structured JSON reports
+- Pluggable external implementer via `DEV_AGENT_SPAWN_CMD` (no vendor lock-in)
+- **`--persist`** / `AGENTFLOW_PERSIST_DEV_AGENT` writes each cycle to the RunStore
+
+## Positioning
+
+> AgentFlow is the control plane for autonomous agents: every action is
+> policy-checked, gate-verified, hash-chained, and exportable as compliance
+> evidence. Use any model; trust the runtime.
+
+See also: [`README.md`](../README.md) · [`docs/TECHNICAL_GUIDE.md`](TECHNICAL_GUIDE.md) · [`docs/CLI.md`](CLI.md)
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+# NSV definitions: primitive building blocks + pre-built compound NSVs.
+#
+# Each primitive is an atomic action with a typed I/O "link wrapper"
+# (in -> out). Compounds are declared explicitly as an ordered composition of
+# primitives and live alongside them. Adjacent ports must be compatible, and a
+# compound is "accepted by" another NSV when its output port matches that NSV's
+# input port.
+
+# --------------------------------------------------------------------------- #
+# Primitive NSVs (defined individually, reusable across compounds)
+# --------------------------------------------------------------------------- #
+[primitives.BEGIN]
+in = "void"
+out = "session"
+kind = "lifecycle"
+responsibility = "Open a new session/context (source)"
+
+[primitives.GATEWAY]
+in = "session"
+out = "channel"
+kind = "gateway"
+responsibility = "Establish a transport channel from a session"
+
+[primitives.ZERO]
+in = "channel"
+out = "channel"
+kind = "transform"
+responsibility = "Zero/reset the channel buffers"
+
+[primitives.TRANSFER]
+in = "channel"
+out = "receipt"
+kind = "transfer"
+responsibility = "Transfer payload over the channel, emitting a receipt"
+
+[primitives.VERIFY]
+in = "receipt"
+out = "report"
+kind = "verify"
+responsibility = "Verify a transfer receipt and produce a report"
+
+[primitives.ARCHIVE]
+in = "report"
+out = "void"
+kind = "archive"
+responsibility = "Persist a report to the audit store (sink)"
+
+# --------------------------------------------------------------------------- #
+# Compound NSVs (pre-built, defined as ordered compositions of primitives)
+# --------------------------------------------------------------------------- #
+
+# The motivating example: BEGIN -> GATEWAY -> ZERO -> TRANSFER (in: void, out: receipt)
+[compounds.BEGIN_GATEWAY_ZERO_TRANSFER]
+steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+responsibility = "Open, gate, zero, and transfer in one pre-built unit"
+
+# Reuses the same GATEWAY/ZERO/TRANSFER primitives (modular reuse).
+# in: session, out: receipt
+[compounds.GATEWAY_ZERO_TRANSFER]
+steps = ["GATEWAY", "ZERO", "TRANSFER"]
+
+# Consumes a receipt and archives a report (in: receipt, out: void).
+# Because its input port is `receipt`, it is "accepted by" the output of
+# BEGIN_GATEWAY_ZERO_TRANSFER and GATEWAY_ZERO_TRANSFER (both emit `receipt`).
+[compounds.VERIFY_ARCHIVE]
+steps = ["VERIFY", "ARCHIVE"]
+responsibility = "Verify a receipt then archive the resulting report"
+
+# Every composite is defined explicitly (steps listed) for distinguishment.
+# in: void, out: channel
+[compounds.BEGIN_GATEWAY]
+steps = ["BEGIN", "GATEWAY"]
+responsibility = "Open a session and establish a gateway channel"
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+# Auto-generated NSV definitions: one entry per NSV.
+# Primitives carry typed I/O ports; composites list their primitive steps.
+
+[primitives.1]
+in = "any"
+out = "1"
+kind = "primitive"
+responsibility = "1"
+
+[primitives.2]
+in = "any"
+out = "2"
+kind = "primitive"
+responsibility = "2"
+
+[primitives.21]
+in = "any"
+out = "21"
+kind = "primitive"
+responsibility = "21"
+
+[primitives.22]
+in = "any"
+out = "22"
+kind = "primitive"
+responsibility = "22"
+
+[primitives.28]
+in = "any"
+out = "28"
+kind = "primitive"
+responsibility = "28"
+
+[primitives.3]
+in = "any"
+out = "3"
+kind = "primitive"
+responsibility = "3"
+
+[primitives.31J]
+in = "any"
+out = "31j"
+kind = "primitive"
+responsibility = "31j"
+
+[primitives.32]
+in = "any"
+out = "32"
+kind = "primitive"
+responsibility = "32"
+
+[primitives.37]
+in = "any"
+out = "37"
+kind = "primitive"
+responsibility = "37"
+
+[primitives.3A]
+in = "any"
+out = "3a"
+kind = "primitive"
+responsibility = "3a"
+
+[primitives.4]
+in = "any"
+out = "4"
+kind = "primitive"
+responsibility = "4"
+
+[primitives.42]
+in = "any"
+out = "42"
+kind = "primitive"
+responsibility = "42"
+
+[primitives.441]
+in = "any"
+out = "441"
+kind = "primitive"
+responsibility = "441"
+
+[primitives.4V]
+in = "any"
+out = "4v"
+kind = "primitive"
+responsibility = "4v"
+
+[primitives.4Z]
+in = "any"
+out = "4z"
+kind = "primitive"
+responsibility = "4z"
+
+[primitives.5]
+in = "any"
+out = "5"
+kind = "primitive"
+responsibility = "5"
+
+[primitives.6]
+in = "any"
+out = "6"
+kind = "primitive"
+responsibility = "6"
+
+[primitives.642]
+in = "any"
+out = "642"
+kind = "primitive"
+responsibility = "642"
+
+[primitives.6E]
+in = "any"
+out = "6e"
+kind = "primitive"
+responsibility = "6e"
+
+[primitives.6J]
+in = "any"
+out = "6j"
+kind = "primitive"
+responsibility = "6j"
+
+[primitives.6R]
+in = "any"
+out = "6r"
+kind = "primitive"
+responsibility = "6r"
+
+[primitives.7]
+in = "any"
+out = "7"
+kind = "primitive"
+responsibility = "7"
+
+[primitives.775]
+in = "any"
+out = "775"
+kind = "primitive"
+responsibility = "775"
+
+[primitives.7Q9]
+in = "any"
+out = "7q9"
+kind = "primitive"
+responsibility = "7q9"
+
+[primitives.8]
+in = "any"
+out = "8"
+kind = "primitive"
+responsibility = "8"
+
+[primitives.82]
+in = "any"
+out = "82"
+kind = "primitive"
+responsibility = "82"
+
+[primitives.86]
+in = "any"
+out = "86"
+kind = "primitive"
+responsibility = "86"
+
+[primitives.87]
+in = "any"
+out = "87"
+kind = "primitive"
+responsibility = "87"
+
+[primitives.8S8]
+in = "any"
+out = "8s8"
+kind = "primitive"
+responsibility = "8s8"
+
+[primitives.8Z]
+in = "any"
+out = "8z"
+kind = "primitive"
+responsibility = "8z"
+
+[primitives.9]
+in = "any"
+out = "9"
+kind = "primitive"
+responsibility = "9"
+
+[primitives.97M]
+in = "any"
+out = "97m"
+kind = "primitive"
+responsibility = "97m"
+
+[primitives.985]
+in = "any"
+out = "985"
+kind = "primitive"
+responsibility = "985"
+
+[primitives.9V]
+in = "any"
+out = "9v"
+kind = "primitive"
+responsibility = "9v"
+
+[primitives.ACCESS]
+in = "any"
+out = "access"
+kind = "primitive"
+responsibility = "Access"
+
+[primitives.ACTIVATE]
+in = "any"
+out = "activate"
+kind = "primitive"
+responsibility = "Activate"
+
+[primitives.ACTIVE]
+in = "any"
+out = "active"
+kind = "primitive"
+responsibility = "Active"
+
+[primitives.ADJUST]
+in = "any"
+out = "adjust"
+kind = "primitive"
+responsibility = "Adjust"
+
+[primitives.ALERT]
+in = "any"
+out = "alert"
+kind = "primitive"
+responsibility = "Alert"
+
+[primitives.ALLOCATE]
+in = "any"
+out = "allocate"
+kind = "primitive"
+responsibility = "Allocate"
+
+[primitives.ALLOCATION]
+in = "any"
+out = "allocation"
+kind = "primitive"
+responsibility = "Allocation"
+
+[primitives.ANALYZE]
+in = "any"
+out = "analyze"
+kind = "primitive"
+responsibility = "Analyze"
+
+[primitives.API]
+in = "any"
+out = "api"
+kind = "primitive"
+responsibility = "Api"
+
+[primitives.APIS]
+in = "any"
+out = "apis"
+kind = "primitive"
+responsibility = "Apis"
+
+[primitives.APPLICATIONS]
+in = "any"
+out = "applications"
+kind = "primitive"
+responsibility = "Applications"
+
+[primitives.APPROVE]
+in = "any"
+out = "approve"
+kind = "primitive"
+responsibility = "Approve"
+
+[primitives.ARCHITECTURE]
+in = "any"
+out = "architecture"
+kind = "primitive"
+responsibility = "Architecture"
+
+[primitives.ARCHIVE]
+in = "any"
+out = "archive"
+kind = "primitive"
+responsibility = "Archive"
+
+[primitives.ARRAY]
+in = "any"
+out = "array"
+kind = "primitive"
+responsibility = "Array"
+
+[primitives.ASSESS]
+in = "any"
+out = "assess"
+kind = "primitive"
+responsibility = "Assess"
+
+[primitives.AT]
+in = "any"
+out = "at"
+kind = "primitive"
+responsibility = "At"
+
+[primitives.AUDIT]
+in = "any"
+out = "audit"
+kind = "primitive"
+responsibility = "Audit"
+
+[primitives.AUDITS]
+in = "any"
+out = "audits"
+kind = "primitive"
+responsibility = "Audits"
+
+[primitives.AUTH]
+in = "any"
+out = "auth"
+kind = "primitive"
+responsibility = "Auth"
+
+[primitives.AUTHENTICATE]
+in = "any"
+out = "authenticate"
+kind = "primitive"
+responsibility = "Authenticate"
+
+[primitives.AUTHENTICATION]
+in = "any"
+out = "authentication"
+kind = "primitive"
+responsibility = "Authentication"
+
+[primitives.AUTHORIZATION]
+in = "any"
+out = "authorization"
+kind = "primitive"
+responsibility = "Authorization"
+
+[primitives.AUTHORIZE]
+in = "any"
+out = "authorize"
+kind = "primitive"
+responsibility = "Authorize"
+
+[primitives.BACKUP]
+in = "any"
+out = "backup"
+kind = "primitive"
+responsibility = "Backup"
+
+[primitives.BALANCE]
+in = "any"
+out = "balance"
+kind = "primitive"
+responsibility = "Balance"
+
+[primitives.BANDWIDTH]
+in = "any"
+out = "bandwidth"
+kind = "primitive"
+responsibility = "Bandwidth"
+
+[primitives.BEGIN]
+in = "any"
+out = "begin"
+kind = "primitive"
+responsibility = "Begin"
+
+[primitives.BENCHMARK]
+in = "any"
+out = "benchmark"
+kind = "primitive"
+responsibility = "Benchmark"
+
+[primitives.BINARY]
+in = "any"
+out = "binary"
+kind = "primitive"
+responsibility = "Binary"
+
+[primitives.BOOT]
+in = "any"
+out = "boot"
+kind = "primitive"
+responsibility = "Boot"
+
+[primitives.BRIDGE]
+in = "any"
+out = "bridge"
+kind = "primitive"
+responsibility = "Bridge"
+
+[primitives.BUFFER]
+in = "any"
+out = "buffer"
+kind = "primitive"
+responsibility = "Buffer"
+
+[primitives.CAPACITY]
+in = "any"
+out = "capacity"
+kind = "primitive"
+responsibility = "Capacity"
+
+[primitives.CERTIFY]
+in = "any"
+out = "certify"
+kind = "primitive"
+responsibility = "Certify"
+
+[primitives.CHAIN]
+in = "any"
+out = "chain"
+kind = "primitive"
+responsibility = "Chain"
+
+[primitives.CHECK]
+in = "any"
+out = "check"
+kind = "primitive"
+responsibility = "Check"
+
+[primitives.CHECKLISTS]
+in = "any"
+out = "checklists"
+kind = "primitive"
+responsibility = "Checklists"
+
+[primitives.CHECKS]
+in = "any"
+out = "checks"
+kind = "primitive"
+responsibility = "Checks"
+
+[primitives.CIPHER]
+in = "any"
+out = "cipher"
+kind = "primitive"
+responsibility = "Cipher"
+
+[primitives.CLASSIFY]
+in = "any"
+out = "classify"
+kind = "primitive"
+responsibility = "Classify"
+
+[primitives.CLEAN]
+in = "any"
+out = "clean"
+kind = "primitive"
+responsibility = "Clean"
+
+[primitives.CLEANUP]
+in = "any"
+out = "cleanup"
+kind = "primitive"
+responsibility = "Cleanup"
+
+[primitives.CLOSE]
+in = "any"
+out = "close"
+kind = "primitive"
+responsibility = "Close"
+
+[primitives.COLLECT]
+in = "any"
+out = "collect"
+kind = "primitive"
+responsibility = "Collect"
+
+[primitives.COMBINE]
+in = "any"
+out = "combine"
+kind = "primitive"
+responsibility = "Combine"
+
+[primitives.COMPILE]
+in = "any"
+out = "compile"
+kind = "primitive"
+responsibility = "Compile"
+
+[primitives.COMPLETE]
+in = "any"
+out = "complete"
+kind = "primitive"
+responsibility = "Complete"
+
+[primitives.COMPONENT]
+in = "any"
+out = "component"
+kind = "primitive"
+responsibility = "Component"
+
+[primitives.COMPONENTS]
+in = "any"
+out = "components"
+kind = "primitive"
+responsibility = "Components"
+
+[primitives.COMPUTE]
+in = "any"
+out = "compute"
+kind = "primitive"
+responsibility = "Compute"
+
+[primitives.CONFIG]
+in = "any"
+out = "config"
+kind = "primitive"
+responsibility = "Config"
+
+[primitives.CONFIGS]
+in = "any"
+out = "configs"
+kind = "primitive"
+responsibility = "Configs"
+
+[primitives.CONFIGURATION]
+in = "any"
+out = "configuration"
+kind = "primitive"
+responsibility = "Configuration"
+
+[primitives.CONFIGURATIONS]
+in = "any"
+out = "configurations"
+kind = "primitive"
+responsibility = "Configurations"
+
+[primitives.CONFIGURE]
+in = "any"
+out = "configure"
+kind = "primitive"
+responsibility = "Configure"
+
+[primitives.CONFIRM]
+in = "any"
+out = "confirm"
+kind = "primitive"
+responsibility = "Confirm"
+
+[primitives.CONNECT]
+in = "any"
+out = "connect"
+kind = "primitive"
+responsibility = "Connect"
+
+[primitives.CONNECTIVITY]
+in = "any"
+out = "connectivity"
+kind = "primitive"
+responsibility = "Connectivity"
+
+[primitives.CONTAIN]
+in = "any"
+out = "contain"
+kind = "primitive"
+responsibility = "Contain"
+
+[primitives.CONTROL]
+in = "any"
+out = "control"
+kind = "primitive"
+responsibility = "Control"
+
+[primitives.CONTROLS]
+in = "any"
+out = "controls"
+kind = "primitive"
+responsibility = "Controls"
+
+[primitives.COPY]
+in = "any"
+out = "copy"
+kind = "primitive"
+responsibility = "Copy"
+
+[primitives.CORE]
+in = "any"
+out = "core"
+kind = "primitive"
+responsibility = "Core"
+
+[primitives.CPU]
+in = "any"
+out = "cpu"
+kind = "primitive"
+responsibility = "Cpu"
+
+[primitives.CRITICAL]
+in = "any"
+out = "critical"
+kind = "primitive"
+responsibility = "Critical"
+
+[primitives.CRYPTO]
+in = "any"
+out = "crypto"
+kind = "primitive"
+responsibility = "Crypto"
+
+[primitives.DAILY]
+in = "any"
+out = "daily"
+kind = "primitive"
+responsibility = "Daily"
+
+[primitives.DATA]
+in = "any"
+out = "data"
+kind = "primitive"
+responsibility = "Data"
+
+[primitives.DEBUG]
+in = "any"
+out = "debug"
+kind = "primitive"
+responsibility = "Debug"
+
+[primitives.DECRYPT]
+in = "any"
+out = "decrypt"
+kind = "primitive"
+responsibility = "Decrypt"
+
+[primitives.DEEP]
+in = "any"
+out = "deep"
+kind = "primitive"
+responsibility = "Deep"
+
+[primitives.DEFINE]
+in = "any"
+out = "define"
+kind = "primitive"
+responsibility = "Define"
+
+[primitives.DEFRAG]
+in = "any"
+out = "defrag"
+kind = "primitive"
+responsibility = "Defrag"
+
+[primitives.DEPENDENCIES]
+in = "any"
+out = "dependencies"
+kind = "primitive"
+responsibility = "Dependencies"
+
+[primitives.DEPLOY]
+in = "any"
+out = "deploy"
+kind = "primitive"
+responsibility = "Deploy"
+
+[primitives.DEPLOYMENT]
+in = "any"
+out = "deployment"
+kind = "primitive"
+responsibility = "Deployment"
+
+[primitives.DESIGN]
+in = "any"
+out = "design"
+kind = "primitive"
+responsibility = "Design"
+
+[primitives.DETECT]
+in = "any"
+out = "detect"
+kind = "primitive"
+responsibility = "Detect"
+
+[primitives.DETECTION]
+in = "any"
+out = "detection"
+kind = "primitive"
+responsibility = "Detection"
+
+[primitives.DEVELOP]
+in = "any"
+out = "develop"
+kind = "primitive"
+responsibility = "Develop"
+
+[primitives.DISTRIBUTE]
+in = "any"
+out = "distribute"
+kind = "primitive"
+responsibility = "Distribute"
+
+[primitives.DISTRIBUTION]
+in = "any"
+out = "distribution"
+kind = "primitive"
+responsibility = "Distribution"
+
+[primitives.DOCS]
+in = "any"
+out = "docs"
+kind = "primitive"
+responsibility = "Docs"
+
+[primitives.DOCUMENT]
+in = "any"
+out = "document"
+kind = "primitive"
+responsibility = "Document"
+
+[primitives.DOCUMENTATION]
+in = "any"
+out = "documentation"
+kind = "primitive"
+responsibility = "Documentation"
+
+[primitives.DRIVERS]
+in = "any"
+out = "drivers"
+kind = "primitive"
+responsibility = "Drivers"
+
+[primitives.DUMP]
+in = "any"
+out = "dump"
+kind = "primitive"
+responsibility = "Dump"
+
+[primitives.ECHO]
+in = "any"
+out = "echo"
+kind = "primitive"
+responsibility = "Echo"
+
+[primitives.EMERGENCY]
+in = "any"
+out = "emergency"
+kind = "primitive"
+responsibility = "Emergency"
+
+[primitives.ENABLE]
+in = "any"
+out = "enable"
+kind = "primitive"
+responsibility = "Enable"
+
+[primitives.ENCRYPT]
+in = "any"
+out = "encrypt"
+kind = "primitive"
+responsibility = "Encrypt"
+
+[primitives.ENCRYPTION]
+in = "any"
+out = "encryption"
+kind = "primitive"
+responsibility = "Encryption"
+
+[primitives.ENHANCEMENT]
+in = "any"
+out = "enhancement"
+kind = "primitive"
+responsibility = "Enhancement"
+
+[primitives.ENVIRONMENT]
+in = "any"
+out = "environment"
+kind = "primitive"
+responsibility = "Environment"
+
+[primitives.ERROR]
+in = "any"
+out = "error"
+kind = "primitive"
+responsibility = "Error"
+
+[primitives.ERRORS]
+in = "any"
+out = "errors"
+kind = "primitive"
+responsibility = "Errors"
+
+[primitives.ESCALATE]
+in = "any"
+out = "escalate"
+kind = "primitive"
+responsibility = "Escalate"
+
+[primitives.EVALUATE]
+in = "any"
+out = "evaluate"
+kind = "primitive"
+responsibility = "Evaluate"
+
+[primitives.EXECUTE]
+in = "any"
+out = "execute"
+kind = "primitive"
+responsibility = "Execute"
+
+[primitives.EXECUTION]
+in = "any"
+out = "execution"
+kind = "primitive"
+responsibility = "Execution"
+
+[primitives.FAILOVER]
+in = "any"
+out = "failover"
+kind = "primitive"
+responsibility = "Failover"
+
+[primitives.FEATURE]
+in = "any"
+out = "feature"
+kind = "primitive"
+responsibility = "Feature"
+
+[primitives.FINAL]
+in = "any"
+out = "final"
+kind = "primitive"
+responsibility = "Final"
+
+[primitives.FLOW]
+in = "any"
+out = "flow"
+kind = "primitive"
+responsibility = "Flow"
+
+[primitives.FORMAT]
+in = "any"
+out = "format"
+kind = "primitive"
+responsibility = "Format"
+
+[primitives.FORWARD]
+in = "any"
+out = "forward"
+kind = "primitive"
+responsibility = "Forward"
+
+[primitives.FRAMEWORK]
+in = "any"
+out = "framework"
+kind = "primitive"
+responsibility = "Framework"
+
+[primitives.FRAMEWORKS]
+in = "any"
+out = "frameworks"
+kind = "primitive"
+responsibility = "Frameworks"
+
+[primitives.FULL]
+in = "any"
+out = "full"
+kind = "primitive"
+responsibility = "Full"
+
+[primitives.FUNCTION]
+in = "any"
+out = "function"
+kind = "primitive"
+responsibility = "Function"
+
+[primitives.FUNCTIONS]
+in = "any"
+out = "functions"
+kind = "primitive"
+responsibility = "Functions"
+
+[primitives.GATEWAY]
+in = "any"
+out = "gateway"
+kind = "primitive"
+responsibility = "Gateway"
+
+[primitives.GATHER]
+in = "any"
+out = "gather"
+kind = "primitive"
+responsibility = "Gather"
+
+[primitives.GENERATE]
+in = "any"
+out = "generate"
+kind = "primitive"
+responsibility = "Generate"
+
+[primitives.GRANT]
+in = "any"
+out = "grant"
+kind = "primitive"
+responsibility = "Grant"
+
+[primitives.GUIDELINES]
+in = "any"
+out = "guidelines"
+kind = "primitive"
+responsibility = "Guidelines"
+
+[primitives.HANDLER]
+in = "any"
+out = "handler"
+kind = "primitive"
+responsibility = "Handler"
+
+[primitives.HARDWARE]
+in = "any"
+out = "hardware"
+kind = "primitive"
+responsibility = "Hardware"
+
+[primitives.HASH]
+in = "any"
+out = "hash"
+kind = "primitive"
+responsibility = "Hash"
+
+[primitives.HEALTH]
+in = "any"
+out = "health"
+kind = "primitive"
+responsibility = "Health"
+
+[primitives.HIGH]
+in = "any"
+out = "high"
+kind = "primitive"
+responsibility = "High"
+
+[primitives.IMMEDIATE]
+in = "any"
+out = "immediate"
+kind = "primitive"
+responsibility = "Immediate"
+
+[primitives.IMPLEMENT]
+in = "any"
+out = "implement"
+kind = "primitive"
+responsibility = "Implement"
+
+[primitives.IMPLEMENTATION]
+in = "any"
+out = "implementation"
+kind = "primitive"
+responsibility = "Implementation"
+
+[primitives.IMPROVE]
+in = "any"
+out = "improve"
+kind = "primitive"
+responsibility = "Improve"
+
+[primitives.INDEX]
+in = "any"
+out = "index"
+kind = "primitive"
+responsibility = "Index"
+
+[primitives.INIT]
+in = "any"
+out = "init"
+kind = "primitive"
+responsibility = "Init"
+
+[primitives.INITIAL]
+in = "any"
+out = "initial"
+kind = "primitive"
+responsibility = "Initial"
+
+[primitives.INITIALIZATION]
+in = "any"
+out = "initialization"
+kind = "primitive"
+responsibility = "Initialization"
+
+[primitives.INITIALIZE]
+in = "any"
+out = "initialize"
+kind = "primitive"
+responsibility = "Initialize"
+
+[primitives.INPUT]
+in = "any"
+out = "input"
+kind = "primitive"
+responsibility = "Input"
+
+[primitives.INSTALL]
+in = "any"
+out = "install"
+kind = "primitive"
+responsibility = "Install"
+
+[primitives.INTEGRATE]
+in = "any"
+out = "integrate"
+kind = "primitive"
+responsibility = "Integrate"
+
+[primitives.INTEGRATION]
+in = "any"
+out = "integration"
+kind = "primitive"
+responsibility = "Integration"
+
+[primitives.INTEGRITY]
+in = "any"
+out = "integrity"
+kind = "primitive"
+responsibility = "Integrity"
+
+[primitives.INTERFACE]
+in = "any"
+out = "interface"
+kind = "primitive"
+responsibility = "Interface"
+
+[primitives.INTERFACES]
+in = "any"
+out = "interfaces"
+kind = "primitive"
+responsibility = "Interfaces"
+
+[primitives.IO]
+in = "any"
+out = "io"
+kind = "primitive"
+responsibility = "Io"
+
+[primitives.ISOLATE]
+in = "any"
+out = "isolate"
+kind = "primitive"
+responsibility = "Isolate"
+
+[primitives.J6]
+in = "any"
+out = "j6"
+kind = "primitive"
+responsibility = "J6"
+
+[primitives.JOIN]
+in = "any"
+out = "join"
+kind = "primitive"
+responsibility = "Join"
+
+[primitives.K2J]
+in = "any"
+out = "k2j"
+kind = "primitive"
+responsibility = "K2j"
+
+[primitives.K8]
+in = "any"
+out = "k8"
+kind = "primitive"
+responsibility = "K8"
+
+[primitives.KERNEL]
+in = "any"
+out = "kernel"
+kind = "primitive"
+responsibility = "Kernel"
+
+[primitives.KEY]
+in = "any"
+out = "key"
+kind = "primitive"
+responsibility = "Key"
+
+[primitives.LATENCY]
+in = "any"
+out = "latency"
+kind = "primitive"
+responsibility = "Latency"
+
+[primitives.LAYER]
+in = "any"
+out = "layer"
+kind = "primitive"
+responsibility = "Layer"
+
+[primitives.LIBRARIES]
+in = "any"
+out = "libraries"
+kind = "primitive"
+responsibility = "Libraries"
+
+[primitives.LINK]
+in = "any"
+out = "link"
+kind = "primitive"
+responsibility = "Link"
+
+[primitives.LOAD]
+in = "any"
+out = "load"
+kind = "primitive"
+responsibility = "Load"
+
+[primitives.LOCK]
+in = "any"
+out = "lock"
+kind = "primitive"
+responsibility = "Lock"
+
+[primitives.LOG]
+in = "any"
+out = "log"
+kind = "primitive"
+responsibility = "Log"
+
+[primitives.LOGGING]
+in = "any"
+out = "logging"
+kind = "primitive"
+responsibility = "Logging"
+
+[primitives.LOGS]
+in = "any"
+out = "logs"
+kind = "primitive"
+responsibility = "Logs"
+
+[primitives.MAINTAIN]
+in = "any"
+out = "maintain"
+kind = "primitive"
+responsibility = "Maintain"
+
+[primitives.MAINTENANCE]
+in = "any"
+out = "maintenance"
+kind = "primitive"
+responsibility = "Maintenance"
+
+[primitives.MANAGE]
+in = "any"
+out = "manage"
+kind = "primitive"
+responsibility = "Manage"
+
+[primitives.MANAGEMENT]
+in = "any"
+out = "management"
+kind = "primitive"
+responsibility = "Management"
+
+[primitives.MASTER]
+in = "any"
+out = "master"
+kind = "primitive"
+responsibility = "Master"
+
+[primitives.MATRIX]
+in = "any"
+out = "matrix"
+kind = "primitive"
+responsibility = "Matrix"
+
+[primitives.MEASURE]
+in = "any"
+out = "measure"
+kind = "primitive"
+responsibility = "Measure"
+
+[primitives.MECHANISMS]
+in = "any"
+out = "mechanisms"
+kind = "primitive"
+responsibility = "Mechanisms"
+
+[primitives.MEMORY]
+in = "any"
+out = "memory"
+kind = "primitive"
+responsibility = "Memory"
+
+[primitives.MERGE]
+in = "any"
+out = "merge"
+kind = "primitive"
+responsibility = "Merge"
+
+[primitives.METHOD]
+in = "any"
+out = "method"
+kind = "primitive"
+responsibility = "Method"
+
+[primitives.METRICS]
+in = "any"
+out = "metrics"
+kind = "primitive"
+responsibility = "Metrics"
+
+[primitives.MIGRATE]
+in = "any"
+out = "migrate"
+kind = "primitive"
+responsibility = "Migrate"
+
+[primitives.MIRROR]
+in = "any"
+out = "mirror"
+kind = "primitive"
+responsibility = "Mirror"
+
+[primitives.MITIGATE]
+in = "any"
+out = "mitigate"
+kind = "primitive"
+responsibility = "Mitigate"
+
+[primitives.MODE]
+in = "any"
+out = "mode"
+kind = "primitive"
+responsibility = "Mode"
+
+[primitives.MONITOR]
+in = "any"
+out = "monitor"
+kind = "primitive"
+responsibility = "Monitor"
+
+[primitives.MONITORING]
+in = "any"
+out = "monitoring"
+kind = "primitive"
+responsibility = "Monitoring"
+
+[primitives.MONTHLY]
+in = "any"
+out = "monthly"
+kind = "primitive"
+responsibility = "Monthly"
+
+[primitives.NET]
+in = "any"
+out = "net"
+kind = "primitive"
+responsibility = "Net"
+
+[primitives.NETWORK]
+in = "any"
+out = "network"
+kind = "primitive"
+responsibility = "Network"
+
+[primitives.NODE]
+in = "any"
+out = "node"
+kind = "primitive"
+responsibility = "Node"
+
+[primitives.NORMAL]
+in = "any"
+out = "normal"
+kind = "primitive"
+responsibility = "Normal"
+
+[primitives.NOTIFY]
+in = "any"
+out = "notify"
+kind = "primitive"
+responsibility = "Notify"
+
+[primitives.O3]
+in = "any"
+out = "o3"
+kind = "primitive"
+responsibility = "O3"
+
+[primitives.OPERATING]
+in = "any"
+out = "operating"
+kind = "primitive"
+responsibility = "Operating"
+
+[primitives.OPERATION]
+in = "any"
+out = "operation"
+kind = "primitive"
+responsibility = "Operation"
+
+[primitives.OPERATIONS]
+in = "any"
+out = "operations"
+kind = "primitive"
+responsibility = "Operations"
+
+[primitives.OPTIMIZATION]
+in = "any"
+out = "optimization"
+kind = "primitive"
+responsibility = "Optimization"
+
+[primitives.OPTIMIZE]
+in = "any"
+out = "optimize"
+kind = "primitive"
+responsibility = "Optimize"
+
+[primitives.ORGANIZE]
+in = "any"
+out = "organize"
+kind = "primitive"
+responsibility = "Organize"
+
+[primitives.OS]
+in = "any"
+out = "os"
+kind = "primitive"
+responsibility = "Os"
+
+[primitives.OUTPUT]
+in = "any"
+out = "output"
+kind = "primitive"
+responsibility = "Output"
+
+[primitives.OVERFLOW]
+in = "any"
+out = "overflow"
+kind = "primitive"
+responsibility = "Overflow"
+
+[primitives.PERFORM]
+in = "any"
+out = "perform"
+kind = "primitive"
+responsibility = "Perform"
+
+[primitives.PERFORMANCE]
+in = "any"
+out = "performance"
+kind = "primitive"
+responsibility = "Performance"
+
+[primitives.PERMIT]
+in = "any"
+out = "permit"
+kind = "primitive"
+responsibility = "Permit"
+
+[primitives.PLAN]
+in = "any"
+out = "plan"
+kind = "primitive"
+responsibility = "Plan"
+
+[primitives.POLICIES]
+in = "any"
+out = "policies"
+kind = "primitive"
+responsibility = "Policies"
+
+[primitives.PREP]
+in = "any"
+out = "prep"
+kind = "primitive"
+responsibility = "Prep"
+
+[primitives.PREPARATION]
+in = "any"
+out = "preparation"
+kind = "primitive"
+responsibility = "Preparation"
+
+[primitives.PREPARE]
+in = "any"
+out = "prepare"
+kind = "primitive"
+responsibility = "Prepare"
+
+[primitives.PRIMARY]
+in = "any"
+out = "primary"
+kind = "primitive"
+responsibility = "Primary"
+
+[primitives.PROCEDURES]
+in = "any"
+out = "procedures"
+kind = "primitive"
+responsibility = "Procedures"
+
+[primitives.PROCESS]
+in = "any"
+out = "process"
+kind = "primitive"
+responsibility = "Process"
+
+[primitives.PROCESSING]
+in = "any"
+out = "processing"
+kind = "primitive"
+responsibility = "Processing"
+
+[primitives.PROCESSOR]
+in = "any"
+out = "processor"
+kind = "primitive"
+responsibility = "Processor"
+
+[primitives.PROTECT]
+in = "any"
+out = "protect"
+kind = "primitive"
+responsibility = "Protect"
+
+[primitives.PROTECTION]
+in = "any"
+out = "protection"
+kind = "primitive"
+responsibility = "Protection"
+
+[primitives.PROTOCOL]
+in = "any"
+out = "protocol"
+kind = "primitive"
+responsibility = "Protocol"
+
+[primitives.PROTOCOLS]
+in = "any"
+out = "protocols"
+kind = "primitive"
+responsibility = "Protocols"
+
+[primitives.Q3]
+in = "any"
+out = "q3"
+kind = "primitive"
+responsibility = "Q3"
+
+[primitives.QUERY]
+in = "any"
+out = "query"
+kind = "primitive"
+responsibility = "Query"
+
+[primitives.QUEUE]
+in = "any"
+out = "queue"
+kind = "primitive"
+responsibility = "Queue"
+
+[primitives.RATE]
+in = "any"
+out = "rate"
+kind = "primitive"
+responsibility = "Rate"
+
+[primitives.REBUILD]
+in = "any"
+out = "rebuild"
+kind = "primitive"
+responsibility = "Rebuild"
+
+[primitives.RECORD]
+in = "any"
+out = "record"
+kind = "primitive"
+responsibility = "Record"
+
+[primitives.RECOVER]
+in = "any"
+out = "recover"
+kind = "primitive"
+responsibility = "Recover"
+
+[primitives.RECOVERY]
+in = "any"
+out = "recovery"
+kind = "primitive"
+responsibility = "Recovery"
+
+[primitives.REDUNDANCY]
+in = "any"
+out = "redundancy"
+kind = "primitive"
+responsibility = "Redundancy"
+
+[primitives.REDUNDANT]
+in = "any"
+out = "redundant"
+kind = "primitive"
+responsibility = "Redundant"
+
+[primitives.REFERENCE]
+in = "any"
+out = "reference"
+kind = "primitive"
+responsibility = "Reference"
+
+[primitives.RELIABILITY]
+in = "any"
+out = "reliability"
+kind = "primitive"
+responsibility = "Reliability"
+
+[primitives.REPAIR]
+in = "any"
+out = "repair"
+kind = "primitive"
+responsibility = "Repair"
+
+[primitives.REPORT]
+in = "any"
+out = "report"
+kind = "primitive"
+responsibility = "Report"
+
+[primitives.REPORTS]
+in = "any"
+out = "reports"
+kind = "primitive"
+responsibility = "Reports"
+
+[primitives.REQUEST]
+in = "any"
+out = "request"
+kind = "primitive"
+responsibility = "Request"
+
+[primitives.REQUIREMENTS]
+in = "any"
+out = "requirements"
+kind = "primitive"
+responsibility = "Requirements"
+
+[primitives.RESEARCH]
+in = "any"
+out = "research"
+kind = "primitive"
+responsibility = "Research"
+
+[primitives.RESET]
+in = "any"
+out = "reset"
+kind = "primitive"
+responsibility = "Reset"
+
+[primitives.RESOLVE]
+in = "any"
+out = "resolve"
+kind = "primitive"
+responsibility = "Resolve"
+
+[primitives.RESOURCE]
+in = "any"
+out = "resource"
+kind = "primitive"
+responsibility = "Resource"
+
+[primitives.RESPOND]
+in = "any"
+out = "respond"
+kind = "primitive"
+responsibility = "Respond"
+
+[primitives.RESPONSE]
+in = "any"
+out = "response"
+kind = "primitive"
+responsibility = "Response"
+
+[primitives.RESPONSES]
+in = "any"
+out = "responses"
+kind = "primitive"
+responsibility = "Responses"
+
+[primitives.RESTORE]
+in = "any"
+out = "restore"
+kind = "primitive"
+responsibility = "Restore"
+
+[primitives.RETRIEVE]
+in = "any"
+out = "retrieve"
+kind = "primitive"
+responsibility = "Retrieve"
+
+[primitives.ROUTE]
+in = "any"
+out = "route"
+kind = "primitive"
+responsibility = "Route"
+
+[primitives.RUNTIME]
+in = "any"
+out = "runtime"
+kind = "primitive"
+responsibility = "Runtime"
+
+[primitives.SAVE]
+in = "any"
+out = "save"
+kind = "primitive"
+responsibility = "Save"
+
+[primitives.SCALABILITY]
+in = "any"
+out = "scalability"
+kind = "primitive"
+responsibility = "Scalability"
+
+[primitives.SCAN]
+in = "any"
+out = "scan"
+kind = "primitive"
+responsibility = "Scan"
+
+[primitives.SCANS]
+in = "any"
+out = "scans"
+kind = "primitive"
+responsibility = "Scans"
+
+[primitives.SCHEDULE]
+in = "any"
+out = "schedule"
+kind = "primitive"
+responsibility = "Schedule"
+
+[primitives.SCHEDULES]
+in = "any"
+out = "schedules"
+kind = "primitive"
+responsibility = "Schedules"
+
+[primitives.SECONDARY]
+in = "any"
+out = "secondary"
+kind = "primitive"
+responsibility = "Secondary"
+
+[primitives.SECURE]
+in = "any"
+out = "secure"
+kind = "primitive"
+responsibility = "Secure"
+
+[primitives.SECURITY]
+in = "any"
+out = "security"
+kind = "primitive"
+responsibility = "Security"
+
+[primitives.SEQUENCE]
+in = "any"
+out = "sequence"
+kind = "primitive"
+responsibility = "Sequence"
+
+[primitives.SERVICE]
+in = "any"
+out = "service"
+kind = "primitive"
+responsibility = "Service"
+
+[primitives.SERVICES]
+in = "any"
+out = "services"
+kind = "primitive"
+responsibility = "Services"
+
+[primitives.SETUP]
+in = "any"
+out = "setup"
+kind = "primitive"
+responsibility = "Setup"
+
+[primitives.SHUTDOWN]
+in = "any"
+out = "shutdown"
+kind = "primitive"
+responsibility = "Shutdown"
+
+[primitives.SOFTWARE]
+in = "any"
+out = "software"
+kind = "primitive"
+responsibility = "Software"
+
+[primitives.SPECS]
+in = "any"
+out = "specs"
+kind = "primitive"
+responsibility = "Specs"
+
+[primitives.STABILIZE]
+in = "any"
+out = "stabilize"
+kind = "primitive"
+responsibility = "Stabilize"
+
+[primitives.STANDARDS]
+in = "any"
+out = "standards"
+kind = "primitive"
+responsibility = "Standards"
+
+[primitives.START]
+in = "any"
+out = "start"
+kind = "primitive"
+responsibility = "Start"
+
+[primitives.STARTUP]
+in = "any"
+out = "startup"
+kind = "primitive"
+responsibility = "Startup"
+
+[primitives.STATE]
+in = "any"
+out = "state"
+kind = "primitive"
+responsibility = "State"
+
+[primitives.STATUS]
+in = "any"
+out = "status"
+kind = "primitive"
+responsibility = "Status"
+
+[primitives.STORAGE]
+in = "any"
+out = "storage"
+kind = "primitive"
+responsibility = "Storage"
+
+[primitives.STORE]
+in = "any"
+out = "store"
+kind = "primitive"
+responsibility = "Store"
+
+[primitives.STRUCTURE]
+in = "any"
+out = "structure"
+kind = "primitive"
+responsibility = "Structure"
+
+[primitives.SUITE]
+in = "any"
+out = "suite"
+kind = "primitive"
+responsibility = "Suite"
+
+[primitives.SUPPORT]
+in = "any"
+out = "support"
+kind = "primitive"
+responsibility = "Support"
+
+[primitives.SWITCH]
+in = "any"
+out = "switch"
+kind = "primitive"
+responsibility = "Switch"
+
+[primitives.SYNC]
+in = "any"
+out = "sync"
+kind = "primitive"
+responsibility = "Sync"
+
+[primitives.SYSTEM]
+in = "any"
+out = "system"
+kind = "primitive"
+responsibility = "System"
+
+[primitives.SYSTEMS]
+in = "any"
+out = "systems"
+kind = "primitive"
+responsibility = "Systems"
+
+[primitives.T8]
+in = "any"
+out = "t8"
+kind = "primitive"
+responsibility = "T8"
+
+[primitives.TASKS]
+in = "any"
+out = "tasks"
+kind = "primitive"
+responsibility = "Tasks"
+
+[primitives.TERMINATE]
+in = "any"
+out = "terminate"
+kind = "primitive"
+responsibility = "Terminate"
+
+[primitives.TEST]
+in = "any"
+out = "test"
+kind = "primitive"
+responsibility = "Test"
+
+[primitives.TESTING]
+in = "any"
+out = "testing"
+kind = "primitive"
+responsibility = "Testing"
+
+[primitives.TESTS]
+in = "any"
+out = "tests"
+kind = "primitive"
+responsibility = "Tests"
+
+[primitives.THREATS]
+in = "any"
+out = "threats"
+kind = "primitive"
+responsibility = "Threats"
+
+[primitives.TOKEN]
+in = "any"
+out = "token"
+kind = "primitive"
+responsibility = "Token"
+
+[primitives.TOOLS]
+in = "any"
+out = "tools"
+kind = "primitive"
+responsibility = "Tools"
+
+[primitives.TOPOLOGY]
+in = "any"
+out = "topology"
+kind = "primitive"
+responsibility = "Topology"
+
+[primitives.TRACK]
+in = "any"
+out = "track"
+kind = "primitive"
+responsibility = "Track"
+
+[primitives.TRAFFIC]
+in = "any"
+out = "traffic"
+kind = "primitive"
+responsibility = "Traffic"
+
+[primitives.TRANSFER]
+in = "any"
+out = "transfer"
+kind = "primitive"
+responsibility = "Transfer"
+
+[primitives.TRANSFORM]
+in = "any"
+out = "transform"
+kind = "primitive"
+responsibility = "Transform"
+
+[primitives.TRIGGERS]
+in = "any"
+out = "triggers"
+kind = "primitive"
+responsibility = "Triggers"
+
+[primitives.TROUBLESHOOTING]
+in = "any"
+out = "troubleshooting"
+kind = "primitive"
+responsibility = "Troubleshooting"
+
+[primitives.TRUSTED]
+in = "any"
+out = "trusted"
+kind = "primitive"
+responsibility = "Trusted"
+
+[primitives.TUNE]
+in = "any"
+out = "tune"
+kind = "primitive"
+responsibility = "Tune"
+
+[primitives.U4]
+in = "any"
+out = "u4"
+kind = "primitive"
+responsibility = "U4"
+
+[primitives.U6W]
+in = "any"
+out = "u6w"
+kind = "primitive"
+responsibility = "U6w"
+
+[primitives.UNIFORM]
+in = "any"
+out = "uniform"
+kind = "primitive"
+responsibility = "Uniform"
+
+[primitives.UNIT]
+in = "any"
+out = "unit"
+kind = "primitive"
+responsibility = "Unit"
+
+[primitives.UNITE]
+in = "any"
+out = "unite"
+kind = "primitive"
+responsibility = "Unite"
+
+[primitives.UPDATE]
+in = "any"
+out = "update"
+kind = "primitive"
+responsibility = "Update"
+
+[primitives.UPDATES]
+in = "any"
+out = "updates"
+kind = "primitive"
+responsibility = "Updates"
+
+[primitives.UPGRADE]
+in = "any"
+out = "upgrade"
+kind = "primitive"
+responsibility = "Upgrade"
+
+[primitives.USAGE]
+in = "any"
+out = "usage"
+kind = "primitive"
+responsibility = "Usage"
+
+[primitives.UTILITIES]
+in = "any"
+out = "utilities"
+kind = "primitive"
+responsibility = "Utilities"
+
+[primitives.VALIDATE]
+in = "any"
+out = "validate"
+kind = "primitive"
+responsibility = "Validate"
+
+[primitives.VALIDATION]
+in = "any"
+out = "validation"
+kind = "primitive"
+responsibility = "Validation"
+
+[primitives.VERIFICATION]
+in = "any"
+out = "verification"
+kind = "primitive"
+responsibility = "Verification"
+
+[primitives.VERIFICATIONS]
+in = "any"
+out = "verifications"
+kind = "primitive"
+responsibility = "Verifications"
+
+[primitives.VERIFY]
+in = "any"
+out = "verify"
+kind = "primitive"
+responsibility = "Verify"
+
+[primitives.VIOLATIONS]
+in = "any"
+out = "violations"
+kind = "primitive"
+responsibility = "Violations"
+
+[primitives.WAIT]
+in = "any"
+out = "wait"
+kind = "primitive"
+responsibility = "Wait"
+
+[primitives.WATCH]
+in = "any"
+out = "watch"
+kind = "primitive"
+responsibility = "Watch"
+
+[primitives.WEEKLY]
+in = "any"
+out = "weekly"
+kind = "primitive"
+responsibility = "Weekly"
+
+[primitives.WEIGHT]
+in = "any"
+out = "weight"
+kind = "primitive"
+responsibility = "Weight"
+
+[primitives.X]
+in = "any"
+out = "x"
+kind = "primitive"
+responsibility = "X"
+
+[primitives.ZERO]
+in = "any"
+out = "zero"
+kind = "primitive"
+responsibility = "Zero"
+
+[primitives.ZONE]
+in = "any"
+out = "zone"
+kind = "primitive"
+responsibility = "Zone"
+
+[compounds.ACCESS_BUFFER_4V]
+steps = ["ACCESS", "BUFFER", "4V"]
+responsibility = "Access Buffer 4v"
+
+[compounds.ACCESS_CHAIN_BUFFER]
+steps = ["ACCESS", "CHAIN", "BUFFER"]
+responsibility = "Access Chain Buffer"
+
+[compounds.ACCESS_CONTROL]
+steps = ["ACCESS", "CONTROL"]
+responsibility = "Access Control"
+
+[compounds.ACCESS_CONTROL_VERIFY]
+steps = ["ACCESS", "CONTROL", "VERIFY"]
+responsibility = "Access Control Verify"
+
+[compounds.ACCESS_GATEWAY_8]
+steps = ["ACCESS", "GATEWAY", "8"]
+responsibility = "Access Gateway 8"
+
+[compounds.ACCESS_KEY_8S8]
+steps = ["ACCESS", "KEY", "8S8"]
+responsibility = "Access Key 8s8"
+
+[compounds.ACCESS_METHOD_SECURE]
+steps = ["ACCESS", "METHOD", "SECURE"]
+responsibility = "Access Method Secure"
+
+[compounds.ACCESS_ROUTE_K8]
+steps = ["ACCESS", "ROUTE", "K8"]
+responsibility = "Access Route K8"
+
+[compounds.ACCESS_U6W_LOAD]
+steps = ["ACCESS", "U6W", "LOAD"]
+responsibility = "Access U6w Load"
+
+[compounds.ACCESS_UNIFORM_8]
+steps = ["ACCESS", "UNIFORM", "8"]
+responsibility = "Access Uniform 8"
+
+[compounds.ACCESS_VALIDATION]
+steps = ["ACCESS", "VALIDATION"]
+responsibility = "Access Validation"
+
+[compounds.ACCESS_VERIFICATION]
+steps = ["ACCESS", "VERIFICATION"]
+responsibility = "Access Verification"
+
+[compounds.ACCESS_VERIFY_JOIN]
+steps = ["ACCESS", "VERIFY", "JOIN"]
+responsibility = "Access Verify Join"
+
+[compounds.ALERT_SYSTEM_STATUS]
+steps = ["ALERT", "SYSTEM", "STATUS"]
+responsibility = "Alert System Status"
+
+[compounds.ALERT_TRIGGERS]
+steps = ["ALERT", "TRIGGERS"]
+responsibility = "Alert Triggers"
+
+[compounds.API_FRAMEWORK]
+steps = ["API", "FRAMEWORK"]
+responsibility = "Api Framework"
+
+[compounds.ARCHITECTURE_DOCS]
+steps = ["ARCHITECTURE", "DOCS"]
+responsibility = "Architecture Docs"
+
+[compounds.ARCHITECTURE_REFERENCE]
+steps = ["ARCHITECTURE", "REFERENCE"]
+responsibility = "Architecture Reference"
+
+[compounds.AUTH_REQUEST]
+steps = ["AUTH", "REQUEST"]
+responsibility = "Auth Request"
+
+[compounds.BACKUP_PROCESS]
+steps = ["BACKUP", "PROCESS"]
+responsibility = "Backup Process"
+
+[compounds.BACKUP_SYSTEM_FLOW]
+steps = ["BACKUP", "SYSTEM", "FLOW"]
+responsibility = "Backup System Flow"
+
+[compounds.BALANCE_STATE_MONITOR]
+steps = ["BALANCE", "STATE", "MONITOR"]
+responsibility = "Balance State Monitor"
+
+[compounds.BEGIN_GATEWAY_ZERO_TRANSFER]
+steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+responsibility = "Begin Gateway Zero Transfer"
+
+[compounds.BUFFER_4V_ZERO]
+steps = ["BUFFER", "4V", "ZERO"]
+responsibility = "Buffer 4v Zero"
+
+[compounds.BUFFER_86_SECURE]
+steps = ["BUFFER", "86", "SECURE"]
+responsibility = "Buffer 86 Secure"
+
+[compounds.BUFFER_ACCESS_U6W]
+steps = ["BUFFER", "ACCESS", "U6W"]
+responsibility = "Buffer Access U6w"
+
+[compounds.BUFFER_HASH_UNIFORM]
+steps = ["BUFFER", "HASH", "UNIFORM"]
+responsibility = "Buffer Hash Uniform"
+
+[compounds.BUFFER_INTEGRATE_FLOW]
+steps = ["BUFFER", "INTEGRATE", "FLOW"]
+responsibility = "Buffer Integrate Flow"
+
+[compounds.BUFFER_JOIN_WAIT_KEY]
+steps = ["BUFFER", "JOIN", "WAIT", "KEY"]
+responsibility = "Buffer Join Wait Key"
+
+[compounds.BUFFER_LOAD_OPTIMIZE]
+steps = ["BUFFER", "LOAD", "OPTIMIZE"]
+responsibility = "Buffer Load Optimize"
+
+[compounds.BUFFER_MIRROR_VERIFY]
+steps = ["BUFFER", "MIRROR", "VERIFY"]
+responsibility = "Buffer Mirror Verify"
+
+[compounds.BUFFER_NODE_ZERO]
+steps = ["BUFFER", "NODE", "ZERO"]
+responsibility = "Buffer Node Zero"
+
+[compounds.BUFFER_PERFORMANCE_CHECK]
+steps = ["BUFFER", "PERFORMANCE", "CHECK"]
+responsibility = "Buffer Performance Check"
+
+[compounds.BUFFER_RESOURCE_CONTROL]
+steps = ["BUFFER", "RESOURCE", "CONTROL"]
+responsibility = "Buffer Resource Control"
+
+[compounds.BUFFER_SECURE]
+steps = ["BUFFER", "SECURE"]
+responsibility = "Buffer Secure"
+
+[compounds.BUFFER_SECURE_LOCK]
+steps = ["BUFFER", "SECURE", "LOCK"]
+responsibility = "Buffer Secure Lock"
+
+[compounds.BUFFER_TRANSFER_ARRAY]
+steps = ["BUFFER", "TRANSFER", "ARRAY"]
+responsibility = "Buffer Transfer Array"
+
+[compounds.BUFFER_UPDATE_PREPARE]
+steps = ["BUFFER", "UPDATE", "PREPARE"]
+responsibility = "Buffer Update Prepare"
+
+[compounds.BUFFER_VERIFY_SEQUENCE]
+steps = ["BUFFER", "VERIFY", "SEQUENCE"]
+responsibility = "Buffer Verify Sequence"
+
+[compounds.BUFFER_ZONE_PROTOCOL]
+steps = ["BUFFER", "ZONE", "PROTOCOL"]
+responsibility = "Buffer Zone Protocol"
+
+[compounds.CHAIN_97M_PROCESS]
+steps = ["CHAIN", "97M", "PROCESS"]
+responsibility = "Chain 97m Process"
+
+[compounds.CHAIN_BACKUP_SYNC]
+steps = ["CHAIN", "BACKUP", "SYNC"]
+responsibility = "Chain Backup Sync"
+
+[compounds.CHAIN_BALANCE_VERIFY]
+steps = ["CHAIN", "BALANCE", "VERIFY"]
+responsibility = "Chain Balance Verify"
+
+[compounds.CHAIN_BUFFER_JOIN]
+steps = ["CHAIN", "BUFFER", "JOIN"]
+responsibility = "Chain Buffer Join"
+
+[compounds.CHAIN_DECRYPT_VERIFY]
+steps = ["CHAIN", "DECRYPT", "VERIFY"]
+responsibility = "Chain Decrypt Verify"
+
+[compounds.CHAIN_ECHO_SECURE]
+steps = ["CHAIN", "ECHO", "SECURE"]
+responsibility = "Chain Echo Secure"
+
+[compounds.CHAIN_FORWARD_GATEWAY]
+steps = ["CHAIN", "FORWARD", "GATEWAY"]
+responsibility = "Chain Forward Gateway"
+
+[compounds.CHAIN_INTEGRITY_VERIFY]
+steps = ["CHAIN", "INTEGRITY", "VERIFY"]
+responsibility = "Chain Integrity Verify"
+
+[compounds.CHAIN_KEY_BUFFER]
+steps = ["CHAIN", "KEY", "BUFFER"]
+responsibility = "Chain Key Buffer"
+
+[compounds.CHAIN_OPTIMIZE_FLOW]
+steps = ["CHAIN", "OPTIMIZE", "FLOW"]
+responsibility = "Chain Optimize Flow"
+
+[compounds.CHAIN_SECURE_LOCK]
+steps = ["CHAIN", "SECURE", "LOCK"]
+responsibility = "Chain Secure Lock"
+
+[compounds.CHAIN_SECURITY_CHECK]
+steps = ["CHAIN", "SECURITY", "CHECK"]
+responsibility = "Chain Security Check"
+
+[compounds.CHAIN_SYNC_VERIFY]
+steps = ["CHAIN", "SYNC", "VERIFY"]
+responsibility = "Chain Sync Verify"
+
+[compounds.CHAIN_SYSTEM_UNITE]
+steps = ["CHAIN", "SYSTEM", "UNITE"]
+responsibility = "Chain System Unite"
+
+[compounds.CHAIN_UNIFORM_ROUTE]
+steps = ["CHAIN", "UNIFORM", "ROUTE"]
+responsibility = "Chain Uniform Route"
+
+[compounds.CHAIN_UPDATE_COMPLETE]
+steps = ["CHAIN", "UPDATE", "COMPLETE"]
+responsibility = "Chain Update Complete"
+
+[compounds.CHAIN_VERIFY_DATA]
+steps = ["CHAIN", "VERIFY", "DATA"]
+responsibility = "Chain Verify Data"
+
+[compounds.CHECK_SOFTWARE]
+steps = ["CHECK", "SOFTWARE"]
+responsibility = "Check Software"
+
+[compounds.CIPHER_KEY_ROUTE_SECURE]
+steps = ["CIPHER", "KEY", "ROUTE", "SECURE"]
+responsibility = "Cipher Key Route Secure"
+
+[compounds.CIPHER_MEMORY_Q3_SECURE]
+steps = ["CIPHER", "MEMORY", "Q3", "SECURE"]
+responsibility = "Cipher Memory Q3 Secure"
+
+[compounds.CIPHER_OPERATIONS]
+steps = ["CIPHER", "OPERATIONS"]
+responsibility = "Cipher Operations"
+
+[compounds.CIPHER_ZERO_WAIT]
+steps = ["CIPHER", "ZERO", "WAIT"]
+responsibility = "Cipher Zero Wait"
+
+[compounds.CIPHER_ZERO_WAIT_KEY]
+steps = ["CIPHER", "ZERO", "WAIT", "KEY"]
+responsibility = "Cipher Zero Wait Key"
+
+[compounds.CLEANUP_PROCESS_START]
+steps = ["CLEANUP", "PROCESS", "START"]
+responsibility = "Cleanup Process Start"
+
+[compounds.COMPONENT_BRIDGE_SYNC]
+steps = ["COMPONENT", "BRIDGE", "SYNC"]
+responsibility = "Component Bridge Sync"
+
+[compounds.CONFIG_ENCRYPTION]
+steps = ["CONFIG", "ENCRYPTION"]
+responsibility = "Config Encryption"
+
+[compounds.CONFIG_PROTOCOLS]
+steps = ["CONFIG", "PROTOCOLS"]
+responsibility = "Config Protocols"
+
+[compounds.CONFIRM_NETWORK]
+steps = ["CONFIRM", "NETWORK"]
+responsibility = "Confirm Network"
+
+[compounds.CORE_ARCHITECTURE]
+steps = ["CORE", "ARCHITECTURE"]
+responsibility = "Core Architecture"
+
+[compounds.CORE_COMPONENTS]
+steps = ["CORE", "COMPONENTS"]
+responsibility = "Core Components"
+
+[compounds.CORE_INTEGRATION]
+steps = ["CORE", "INTEGRATION"]
+responsibility = "Core Integration"
+
+[compounds.CORE_MATRIX]
+steps = ["CORE", "MATRIX"]
+responsibility = "Core Matrix"
+
+[compounds.CORE_PERFORMANCE]
+steps = ["CORE", "PERFORMANCE"]
+responsibility = "Core Performance"
+
+[compounds.CORE_PROCESS]
+steps = ["CORE", "PROCESS"]
+responsibility = "Core Process"
+
+[compounds.CORE_SETUP]
+steps = ["CORE", "SETUP"]
+responsibility = "Core Setup"
+
+[compounds.CORE_SYSTEMS]
+steps = ["CORE", "SYSTEMS"]
+responsibility = "Core Systems"
+
+[compounds.CPU_OPTIMIZATION]
+steps = ["CPU", "OPTIMIZATION"]
+responsibility = "Cpu Optimization"
+
+[compounds.CRITICAL_STATE_HANDLER]
+steps = ["CRITICAL", "STATE", "HANDLER"]
+responsibility = "Critical State Handler"
+
+[compounds.CRYPTO_PROCESSOR]
+steps = ["CRYPTO", "PROCESSOR"]
+responsibility = "Crypto Processor"
+
+[compounds.CRYPTO_UNIFORM_NET_ENABLE]
+steps = ["CRYPTO", "UNIFORM", "NET", "ENABLE"]
+responsibility = "Crypto Uniform Net Enable"
+
+[compounds.DAILY_MAINTENANCE]
+steps = ["DAILY", "MAINTENANCE"]
+responsibility = "Daily Maintenance"
+
+[compounds.DATA_BRIDGE]
+steps = ["DATA", "BRIDGE"]
+responsibility = "Data Bridge"
+
+[compounds.DATA_FORWARD_HASH]
+steps = ["DATA", "FORWARD", "HASH"]
+responsibility = "Data Forward Hash"
+
+[compounds.DATA_PROCESS_VERIFY]
+steps = ["DATA", "PROCESS", "VERIFY"]
+responsibility = "Data Process Verify"
+
+[compounds.DATA_SYNC_CONTROL]
+steps = ["DATA", "SYNC", "CONTROL"]
+responsibility = "Data Sync Control"
+
+[compounds.DEEP_SCAN]
+steps = ["DEEP", "SCAN"]
+responsibility = "Deep Scan"
+
+[compounds.ECHO_3A_SECURE]
+steps = ["ECHO", "3A", "SECURE"]
+responsibility = "Echo 3a Secure"
+
+[compounds.ECHO_8_NODE]
+steps = ["ECHO", "8", "NODE"]
+responsibility = "Echo 8 Node"
+
+[compounds.ECHO_EXECUTE_ARRAY]
+steps = ["ECHO", "EXECUTE", "ARRAY"]
+responsibility = "Echo Execute Array"
+
+[compounds.ECHO_GATEWAY_21]
+steps = ["ECHO", "GATEWAY", "21"]
+responsibility = "Echo Gateway 21"
+
+[compounds.ECHO_HASH_QUERY]
+steps = ["ECHO", "HASH", "QUERY"]
+responsibility = "Echo Hash Query"
+
+[compounds.ECHO_MEMORY_6]
+steps = ["ECHO", "MEMORY", "6"]
+responsibility = "Echo Memory 6"
+
+[compounds.ECHO_QUERY_JOIN]
+steps = ["ECHO", "QUERY", "JOIN"]
+responsibility = "Echo Query Join"
+
+[compounds.ECHO_VERIFY_KEY]
+steps = ["ECHO", "VERIFY", "KEY"]
+responsibility = "Echo Verify Key"
+
+[compounds.ECHO_ZERO_VERIFY]
+steps = ["ECHO", "ZERO", "VERIFY"]
+responsibility = "Echo Zero Verify"
+
+[compounds.EMERGENCY_FRAMEWORK]
+steps = ["EMERGENCY", "FRAMEWORK"]
+responsibility = "Emergency Framework"
+
+[compounds.EMERGENCY_INIT_SEQUENCE]
+steps = ["EMERGENCY", "INIT", "SEQUENCE"]
+responsibility = "Emergency Init Sequence"
+
+[compounds.EMERGENCY_OPERATION]
+steps = ["EMERGENCY", "OPERATION"]
+responsibility = "Emergency Operation"
+
+[compounds.EMERGENCY_RESTORE]
+steps = ["EMERGENCY", "RESTORE"]
+responsibility = "Emergency Restore"
+
+[compounds.ENCRYPTION_SYSTEMS]
+steps = ["ENCRYPTION", "SYSTEMS"]
+responsibility = "Encryption Systems"
+
+[compounds.ENCRYPTION_VALIDATION]
+steps = ["ENCRYPTION", "VALIDATION"]
+responsibility = "Encryption Validation"
+
+[compounds.ENCRYPTION_VERIFICATION]
+steps = ["ENCRYPTION", "VERIFICATION"]
+responsibility = "Encryption Verification"
+
+[compounds.ENCRYPTION_VERIFY]
+steps = ["ENCRYPTION", "VERIFY"]
+responsibility = "Encryption Verify"
+
+[compounds.ENVIRONMENT_PREP]
+steps = ["ENVIRONMENT", "PREP"]
+responsibility = "Environment Prep"
+
+[compounds.ENVIRONMENT_SETUP]
+steps = ["ENVIRONMENT", "SETUP"]
+responsibility = "Environment Setup"
+
+[compounds.ERROR_BUFFER_OVERFLOW]
+steps = ["ERROR", "BUFFER", "OVERFLOW"]
+responsibility = "Error Buffer Overflow"
+
+[compounds.ERROR_DETECT]
+steps = ["ERROR", "DETECT"]
+responsibility = "Error Detect"
+
+[compounds.ERROR_DETECT_INITIAL]
+steps = ["ERROR", "DETECT", "INITIAL"]
+responsibility = "Error Detect Initial"
+
+[compounds.ERROR_STATE_HANDLER]
+steps = ["ERROR", "STATE", "HANDLER"]
+responsibility = "Error State Handler"
+
+[compounds.ERROR_ZERO_WAIT]
+steps = ["ERROR", "ZERO", "WAIT"]
+responsibility = "Error Zero Wait"
+
+[compounds.FAILOVER_SEQUENCE_INIT]
+steps = ["FAILOVER", "SEQUENCE", "INIT"]
+responsibility = "Failover Sequence Init"
+
+[compounds.FEATURE_ENHANCEMENT]
+steps = ["FEATURE", "ENHANCEMENT"]
+responsibility = "Feature Enhancement"
+
+[compounds.FULL_TEST]
+steps = ["FULL", "TEST"]
+responsibility = "Full Test"
+
+[compounds.GATEWAY_6E_FORWARD]
+steps = ["GATEWAY", "6E", "FORWARD"]
+responsibility = "Gateway 6e Forward"
+
+[compounds.GATEWAY_DATA_SECURE]
+steps = ["GATEWAY", "DATA", "SECURE"]
+responsibility = "Gateway Data Secure"
+
+[compounds.GATEWAY_DISTRIBUTION_CHECK]
+steps = ["GATEWAY", "DISTRIBUTION", "CHECK"]
+responsibility = "Gateway Distribution Check"
+
+[compounds.GATEWAY_FORWARD_CHAIN]
+steps = ["GATEWAY", "FORWARD", "CHAIN"]
+responsibility = "Gateway Forward Chain"
+
+[compounds.GATEWAY_LOAD_BALANCE]
+steps = ["GATEWAY", "LOAD", "BALANCE"]
+responsibility = "Gateway Load Balance"
+
+[compounds.GATEWAY_NET_TRANSFER]
+steps = ["GATEWAY", "NET", "TRANSFER"]
+responsibility = "Gateway Net Transfer"
+
+[compounds.GATEWAY_REDUNDANT_SWITCH]
+steps = ["GATEWAY", "REDUNDANT", "SWITCH"]
+responsibility = "Gateway Redundant Switch"
+
+[compounds.GATEWAY_SYSTEM_MERGE]
+steps = ["GATEWAY", "SYSTEM", "MERGE"]
+responsibility = "Gateway System Merge"
+
+[compounds.GATEWAY_UNIFORM_BUFFER]
+steps = ["GATEWAY", "UNIFORM", "BUFFER"]
+responsibility = "Gateway Uniform Buffer"
+
+[compounds.GATEWAY_VERIFY]
+steps = ["GATEWAY", "VERIFY"]
+responsibility = "Gateway Verify"
+
+[compounds.GATEWAY_VERIFY_GATEWAY]
+steps = ["GATEWAY", "VERIFY", "GATEWAY"]
+responsibility = "Gateway Verify Gateway"
+
+[compounds.HARDWARE_PREPARATION]
+steps = ["HARDWARE", "PREPARATION"]
+responsibility = "Hardware Preparation"
+
+[compounds.HARDWARE_SETUP]
+steps = ["HARDWARE", "SETUP"]
+responsibility = "Hardware Setup"
+
+[compounds.HASH_BUFFER_TRANSFER]
+steps = ["HASH", "BUFFER", "TRANSFER"]
+responsibility = "Hash Buffer Transfer"
+
+[compounds.HASH_DUMP_EXECUTE]
+steps = ["HASH", "DUMP", "EXECUTE"]
+responsibility = "Hash Dump Execute"
+
+[compounds.HASH_DUMP_EXECUTE_ROUTE]
+steps = ["HASH", "DUMP", "EXECUTE", "ROUTE"]
+responsibility = "Hash Dump Execute Route"
+
+[compounds.HASH_FUNCTIONS]
+steps = ["HASH", "FUNCTIONS"]
+responsibility = "Hash Functions"
+
+[compounds.HASH_ZERO_3_UNIFORM]
+steps = ["HASH", "ZERO", "3", "UNIFORM"]
+responsibility = "Hash Zero 3 Uniform"
+
+[compounds.HIGH_LOAD_OPERATION]
+steps = ["HIGH", "LOAD", "OPERATION"]
+responsibility = "High Load Operation"
+
+[compounds.IMMEDIATE_RESPONSE]
+steps = ["IMMEDIATE", "RESPONSE"]
+responsibility = "Immediate Response"
+
+[compounds.INITIALIZATION_FRAMEWORK]
+steps = ["INITIALIZATION", "FRAMEWORK"]
+responsibility = "Initialization Framework"
+
+[compounds.INITIAL_DEPLOYMENT]
+steps = ["INITIAL", "DEPLOYMENT"]
+responsibility = "Initial Deployment"
+
+[compounds.INIT_6J_VERIFY_7_CHAIN]
+steps = ["INIT", "6J", "VERIFY", "7", "CHAIN"]
+responsibility = "Init 6j Verify 7 Chain"
+
+[compounds.INIT_6R_GATEWAY_FORWARD]
+steps = ["INIT", "6R", "GATEWAY", "FORWARD"]
+responsibility = "Init 6r Gateway Forward"
+
+[compounds.INIT_82_4Z_JOIN_QUERY]
+steps = ["INIT", "82", "4Z", "JOIN", "QUERY"]
+responsibility = "Init 82 4z Join Query"
+
+[compounds.INIT_87_SECURE_FORWARD]
+steps = ["INIT", "87", "SECURE", "FORWARD"]
+responsibility = "Init 87 Secure Forward"
+
+[compounds.INIT_8Z_MEMORY_BUFFER]
+steps = ["INIT", "8Z", "MEMORY", "BUFFER"]
+responsibility = "Init 8z Memory Buffer"
+
+[compounds.INIT_9V_KEY_INIT_ECHO]
+steps = ["INIT", "9V", "KEY", "INIT", "ECHO"]
+responsibility = "Init 9v Key Init Echo"
+
+[compounds.INIT_SECURE_FORWARD]
+steps = ["INIT", "SECURE", "FORWARD"]
+responsibility = "Init Secure Forward"
+
+[compounds.INIT_SECURITY]
+steps = ["INIT", "SECURITY"]
+responsibility = "Init Security"
+
+[compounds.INIT_SEQUENCE]
+steps = ["INIT", "SEQUENCE"]
+responsibility = "Init Sequence"
+
+[compounds.INTEGRATION_MASTER_CONTROL]
+steps = ["INTEGRATION", "MASTER", "CONTROL"]
+responsibility = "Integration Master Control"
+
+[compounds.INTEGRATION_TESTING]
+steps = ["INTEGRATION", "TESTING"]
+responsibility = "Integration Testing"
+
+[compounds.INTEGRITY_VERIFICATION]
+steps = ["INTEGRITY", "VERIFICATION"]
+responsibility = "Integrity Verification"
+
+[compounds.INTERFACE_LAYER]
+steps = ["INTERFACE", "LAYER"]
+responsibility = "Interface Layer"
+
+[compounds.KEY_EMERGENCY_VERIFY]
+steps = ["KEY", "EMERGENCY", "VERIFY"]
+responsibility = "Key Emergency Verify"
+
+[compounds.KEY_HASH_22_PROCESS]
+steps = ["KEY", "HASH", "22", "PROCESS"]
+responsibility = "Key Hash 22 Process"
+
+[compounds.KEY_MANAGEMENT]
+steps = ["KEY", "MANAGEMENT"]
+responsibility = "Key Management"
+
+[compounds.KEY_NODE_5_HASH_2]
+steps = ["KEY", "NODE", "5", "HASH", "2"]
+responsibility = "Key Node 5 Hash 2"
+
+[compounds.KEY_UNIFORM_VERIFY]
+steps = ["KEY", "UNIFORM", "VERIFY"]
+responsibility = "Key Uniform Verify"
+
+[compounds.KEY_UNIFORM_VERIFY_642]
+steps = ["KEY", "UNIFORM", "VERIFY", "642"]
+responsibility = "Key Uniform Verify 642"
+
+[compounds.KEY_VERIFY]
+steps = ["KEY", "VERIFY"]
+responsibility = "Key Verify"
+
+[compounds.LOAD_BALANCE_INIT]
+steps = ["LOAD", "BALANCE", "INIT"]
+responsibility = "Load Balance Init"
+
+[compounds.LOG_SYSTEM_METRICS]
+steps = ["LOG", "SYSTEM", "METRICS"]
+responsibility = "Log System Metrics"
+
+[compounds.MAINTENANCE_MODE]
+steps = ["MAINTENANCE", "MODE"]
+responsibility = "Maintenance Mode"
+
+[compounds.MAINTENANCE_SCHEDULE_INIT]
+steps = ["MAINTENANCE", "SCHEDULE", "INIT"]
+responsibility = "Maintenance Schedule Init"
+
+[compounds.MEMORY_ALLOCATION_BALANCE]
+steps = ["MEMORY", "ALLOCATION", "BALANCE"]
+responsibility = "Memory Allocation Balance"
+
+[compounds.MEMORY_ALLOCATION_VERIFY]
+steps = ["MEMORY", "ALLOCATION", "VERIFY"]
+responsibility = "Memory Allocation Verify"
+
+[compounds.MEMORY_BUFFER]
+steps = ["MEMORY", "BUFFER"]
+responsibility = "Memory Buffer"
+
+[compounds.MEMORY_CLEANUP_VERIFY]
+steps = ["MEMORY", "CLEANUP", "VERIFY"]
+responsibility = "Memory Cleanup Verify"
+
+[compounds.MEMORY_ECHO_VERIFY]
+steps = ["MEMORY", "ECHO", "VERIFY"]
+responsibility = "Memory Echo Verify"
+
+[compounds.MEMORY_MIRROR_SYNC]
+steps = ["MEMORY", "MIRROR", "SYNC"]
+responsibility = "Memory Mirror Sync"
+
+[compounds.MEMORY_NODE_J6_HASH]
+steps = ["MEMORY", "NODE", "J6", "HASH"]
+responsibility = "Memory Node J6 Hash"
+
+[compounds.MEMORY_OPTIMIZATION]
+steps = ["MEMORY", "OPTIMIZATION"]
+responsibility = "Memory Optimization"
+
+[compounds.MEMORY_SPECS]
+steps = ["MEMORY", "SPECS"]
+responsibility = "Memory Specs"
+
+[compounds.MONITOR_COMPLETE]
+steps = ["MONITOR", "COMPLETE"]
+responsibility = "Monitor Complete"
+
+[compounds.MONITOR_SYSTEM_STATE]
+steps = ["MONITOR", "SYSTEM", "STATE"]
+responsibility = "Monitor System State"
+
+[compounds.MONTHLY_MAINTENANCE]
+steps = ["MONTHLY", "MAINTENANCE"]
+responsibility = "Monthly Maintenance"
+
+[compounds.NETWORK_ARCHITECTURE]
+steps = ["NETWORK", "ARCHITECTURE"]
+responsibility = "Network Architecture"
+
+[compounds.NETWORK_CORE]
+steps = ["NETWORK", "CORE"]
+responsibility = "Network Core"
+
+[compounds.NETWORK_DOCS]
+steps = ["NETWORK", "DOCS"]
+responsibility = "Network Docs"
+
+[compounds.NETWORK_HARDWARE]
+steps = ["NETWORK", "HARDWARE"]
+responsibility = "Network Hardware"
+
+[compounds.NETWORK_INDEX]
+steps = ["NETWORK", "INDEX"]
+responsibility = "Network Index"
+
+[compounds.NETWORK_INTEGRATION]
+steps = ["NETWORK", "INTEGRATION"]
+responsibility = "Network Integration"
+
+[compounds.NETWORK_IO]
+steps = ["NETWORK", "IO"]
+responsibility = "Network Io"
+
+[compounds.NETWORK_MATRIX]
+steps = ["NETWORK", "MATRIX"]
+responsibility = "Network Matrix"
+
+[compounds.NETWORK_MONITOR]
+steps = ["NETWORK", "MONITOR"]
+responsibility = "Network Monitor"
+
+[compounds.NETWORK_OPTIMIZATION]
+steps = ["NETWORK", "OPTIMIZATION"]
+responsibility = "Network Optimization"
+
+[compounds.NETWORK_PERFORMANCE]
+steps = ["NETWORK", "PERFORMANCE"]
+responsibility = "Network Performance"
+
+[compounds.NETWORK_PREP]
+steps = ["NETWORK", "PREP"]
+responsibility = "Network Prep"
+
+[compounds.NETWORK_PREPARATION]
+steps = ["NETWORK", "PREPARATION"]
+responsibility = "Network Preparation"
+
+[compounds.NETWORK_REFERENCE]
+steps = ["NETWORK", "REFERENCE"]
+responsibility = "Network Reference"
+
+[compounds.NETWORK_REQUIREMENTS]
+steps = ["NETWORK", "REQUIREMENTS"]
+responsibility = "Network Requirements"
+
+[compounds.NETWORK_SETUP]
+steps = ["NETWORK", "SETUP"]
+responsibility = "Network Setup"
+
+[compounds.NETWORK_SPECS]
+steps = ["NETWORK", "SPECS"]
+responsibility = "Network Specs"
+
+[compounds.NETWORK_SYSTEMS]
+steps = ["NETWORK", "SYSTEMS"]
+responsibility = "Network Systems"
+
+[compounds.NODE_441_LOAD]
+steps = ["NODE", "441", "LOAD"]
+responsibility = "Node 441 Load"
+
+[compounds.NODE_5_HASH_2]
+steps = ["NODE", "5", "HASH", "2"]
+responsibility = "Node 5 Hash 2"
+
+[compounds.NODE_775_VERIFY]
+steps = ["NODE", "775", "VERIFY"]
+responsibility = "Node 775 Verify"
+
+[compounds.NODE_7Q9_PROCESS]
+steps = ["NODE", "7Q9", "PROCESS"]
+responsibility = "Node 7q9 Process"
+
+[compounds.NODE_BALANCE_ADJUST]
+steps = ["NODE", "BALANCE", "ADJUST"]
+responsibility = "Node Balance Adjust"
+
+[compounds.NODE_FUNCTION_CIPHER]
+steps = ["NODE", "FUNCTION", "CIPHER"]
+responsibility = "Node Function Cipher"
+
+[compounds.NODE_K2J_MEMORY]
+steps = ["NODE", "K2J", "MEMORY"]
+responsibility = "Node K2j Memory"
+
+[compounds.NODE_MEMORY_UNIFORM]
+steps = ["NODE", "MEMORY", "UNIFORM"]
+responsibility = "Node Memory Uniform"
+
+[compounds.NODE_OPTIMIZE_ROUTE]
+steps = ["NODE", "OPTIMIZE", "ROUTE"]
+responsibility = "Node Optimize Route"
+
+[compounds.NODE_VERIFY_37]
+steps = ["NODE", "VERIFY", "37"]
+responsibility = "Node Verify 37"
+
+[compounds.NODE_ZERO_KEY]
+steps = ["NODE", "ZERO", "KEY"]
+responsibility = "Node Zero Key"
+
+[compounds.NORMAL_OPERATION]
+steps = ["NORMAL", "OPERATION"]
+responsibility = "Normal Operation"
+
+[compounds.OPERATING_SYSTEM]
+steps = ["OPERATING", "SYSTEM"]
+responsibility = "Operating System"
+
+[compounds.OPTIMIZE_BUFFER_FLOW]
+steps = ["OPTIMIZE", "BUFFER", "FLOW"]
+responsibility = "Optimize Buffer Flow"
+
+[compounds.PERFORMANCE_CHECKS]
+steps = ["PERFORMANCE", "CHECKS"]
+responsibility = "Performance Checks"
+
+[compounds.PERFORMANCE_ENHANCEMENT]
+steps = ["PERFORMANCE", "ENHANCEMENT"]
+responsibility = "Performance Enhancement"
+
+[compounds.PERFORMANCE_MONITOR]
+steps = ["PERFORMANCE", "MONITOR"]
+responsibility = "Performance Monitor"
+
+[compounds.PERFORMANCE_MONITORING]
+steps = ["PERFORMANCE", "MONITORING"]
+responsibility = "Performance Monitoring"
+
+[compounds.PERFORMANCE_TRACK_INIT]
+steps = ["PERFORMANCE", "TRACK", "INIT"]
+responsibility = "Performance Track Init"
+
+[compounds.PERFORM_MAINTENANCE_TASKS]
+steps = ["PERFORM", "MAINTENANCE", "TASKS"]
+responsibility = "Perform Maintenance Tasks"
+
+[compounds.PRIMARY_FRAMEWORK]
+steps = ["PRIMARY", "FRAMEWORK"]
+responsibility = "Primary Framework"
+
+[compounds.PROCESSING_ARCHITECTURE]
+steps = ["PROCESSING", "ARCHITECTURE"]
+responsibility = "Processing Architecture"
+
+[compounds.PROCESSING_CORE]
+steps = ["PROCESSING", "CORE"]
+responsibility = "Processing Core"
+
+[compounds.PROCESSING_INDEX]
+steps = ["PROCESSING", "INDEX"]
+responsibility = "Processing Index"
+
+[compounds.PROCESSING_REQUIREMENTS]
+steps = ["PROCESSING", "REQUIREMENTS"]
+responsibility = "Processing Requirements"
+
+[compounds.PROCESSING_SPECS]
+steps = ["PROCESSING", "SPECS"]
+responsibility = "Processing Specs"
+
+[compounds.PROCESSING_SYSTEMS]
+steps = ["PROCESSING", "SYSTEMS"]
+responsibility = "Processing Systems"
+
+[compounds.PROCESS_BRIDGE]
+steps = ["PROCESS", "BRIDGE"]
+responsibility = "Process Bridge"
+
+[compounds.PROCESS_CONTROL]
+steps = ["PROCESS", "CONTROL"]
+responsibility = "Process Control"
+
+[compounds.PROCESS_CRITICAL_STATE]
+steps = ["PROCESS", "CRITICAL", "STATE"]
+responsibility = "Process Critical State"
+
+[compounds.PROCESS_DATA_HASH_985]
+steps = ["PROCESS", "DATA", "HASH", "985"]
+responsibility = "Process Data Hash 985"
+
+[compounds.PROCESS_FAILOVER_STATE]
+steps = ["PROCESS", "FAILOVER", "STATE"]
+responsibility = "Process Failover State"
+
+[compounds.PROCESS_FINAL_CHECK]
+steps = ["PROCESS", "FINAL", "CHECK"]
+responsibility = "Process Final Check"
+
+[compounds.PROCESS_HEALTH_CHECK]
+steps = ["PROCESS", "HEALTH", "CHECK"]
+responsibility = "Process Health Check"
+
+[compounds.PROCESS_INIT_FORWARD]
+steps = ["PROCESS", "INIT", "FORWARD"]
+responsibility = "Process Init Forward"
+
+[compounds.PROCESS_INIT_FORWARD_GATEWAY]
+steps = ["PROCESS", "INIT", "FORWARD", "GATEWAY"]
+responsibility = "Process Init Forward Gateway"
+
+[compounds.PROCESS_INTEGRATE_VERIFY]
+steps = ["PROCESS", "INTEGRATE", "VERIFY"]
+responsibility = "Process Integrate Verify"
+
+[compounds.PROCESS_JOIN_ZERO_PROTOCOL]
+steps = ["PROCESS", "JOIN", "ZERO", "PROTOCOL"]
+responsibility = "Process Join Zero Protocol"
+
+[compounds.PROCESS_LOAD_VERIFY]
+steps = ["PROCESS", "LOAD", "VERIFY"]
+responsibility = "Process Load Verify"
+
+[compounds.PROCESS_MAINTENANCE_CHECK]
+steps = ["PROCESS", "MAINTENANCE", "CHECK"]
+responsibility = "Process Maintenance Check"
+
+[compounds.PROCESS_MONITOR]
+steps = ["PROCESS", "MONITOR"]
+responsibility = "Process Monitor"
+
+[compounds.PROCESS_NET]
+steps = ["PROCESS", "NET"]
+responsibility = "Process Net"
+
+[compounds.PROCESS_NODE_MEMORY]
+steps = ["PROCESS", "NODE", "MEMORY"]
+responsibility = "Process Node Memory"
+
+[compounds.PROCESS_QUEUE_OPTIMIZE]
+steps = ["PROCESS", "QUEUE", "OPTIMIZE"]
+responsibility = "Process Queue Optimize"
+
+[compounds.PROCESS_REDUNDANT_STATE]
+steps = ["PROCESS", "REDUNDANT", "STATE"]
+responsibility = "Process Redundant State"
+
+[compounds.PROCESS_RESTORE_SEQUENCE]
+steps = ["PROCESS", "RESTORE", "SEQUENCE"]
+responsibility = "Process Restore Sequence"
+
+[compounds.PROCESS_UPDATE_VERIFY]
+steps = ["PROCESS", "UPDATE", "VERIFY"]
+responsibility = "Process Update Verify"
+
+[compounds.PROCESS_VERIFY]
+steps = ["PROCESS", "VERIFY"]
+responsibility = "Process Verify"
+
+[compounds.PROCESS_VERIFY_ROUTE_1]
+steps = ["PROCESS", "VERIFY", "ROUTE", "1"]
+responsibility = "Process Verify Route 1"
+
+[compounds.PROCESS_WAIT_BUFFER]
+steps = ["PROCESS", "WAIT", "BUFFER"]
+responsibility = "Process Wait Buffer"
+
+[compounds.PROCESS_WAIT_BUFFER_ECHO]
+steps = ["PROCESS", "WAIT", "BUFFER", "ECHO"]
+responsibility = "Process Wait Buffer Echo"
+
+[compounds.PROCESS_WAIT_O3_JOIN]
+steps = ["PROCESS", "WAIT", "O3", "JOIN"]
+responsibility = "Process Wait O3 Join"
+
+[compounds.PROCESS_WEIGHT_DISTRIBUTE]
+steps = ["PROCESS", "WEIGHT", "DISTRIBUTE"]
+responsibility = "Process Weight Distribute"
+
+[compounds.PROCESS_X_ACCESS_UNIFORM]
+steps = ["PROCESS", "X", "ACCESS", "UNIFORM"]
+responsibility = "Process X Access Uniform"
+
+[compounds.PROCESS_X_VERIFY_28]
+steps = ["PROCESS", "X", "VERIFY", "28"]
+responsibility = "Process X Verify 28"
+
+[compounds.PROTOCOL_VALIDATION]
+steps = ["PROTOCOL", "VALIDATION"]
+responsibility = "Protocol Validation"
+
+[compounds.PROTOCOL_VERIFY]
+steps = ["PROTOCOL", "VERIFY"]
+responsibility = "Protocol Verify"
+
+[compounds.QUERY_7_TRANSFER]
+steps = ["QUERY", "7", "TRANSFER"]
+responsibility = "Query 7 Transfer"
+
+[compounds.QUERY_BUFFER_MEMORY]
+steps = ["QUERY", "BUFFER", "MEMORY"]
+responsibility = "Query Buffer Memory"
+
+[compounds.QUERY_CIPHER_WAIT]
+steps = ["QUERY", "CIPHER", "WAIT"]
+responsibility = "Query Cipher Wait"
+
+[compounds.QUERY_JOIN_VERIFY]
+steps = ["QUERY", "JOIN", "VERIFY"]
+responsibility = "Query Join Verify"
+
+[compounds.QUERY_KEY_BUFFER_ACCESS]
+steps = ["QUERY", "KEY", "BUFFER", "ACCESS"]
+responsibility = "Query Key Buffer Access"
+
+[compounds.QUERY_LOAD_9]
+steps = ["QUERY", "LOAD", "9"]
+responsibility = "Query Load 9"
+
+[compounds.QUERY_MEMORY_VERIFY]
+steps = ["QUERY", "MEMORY", "VERIFY"]
+responsibility = "Query Memory Verify"
+
+[compounds.QUERY_PROCESS_WAIT]
+steps = ["QUERY", "PROCESS", "WAIT"]
+responsibility = "Query Process Wait"
+
+[compounds.QUERY_UNIFORM_BINARY]
+steps = ["QUERY", "UNIFORM", "BINARY"]
+responsibility = "Query Uniform Binary"
+
+[compounds.REDUNDANCY_CHECK_INIT]
+steps = ["REDUNDANCY", "CHECK", "INIT"]
+responsibility = "Redundancy Check Init"
+
+[compounds.REDUNDANT_MEMORY]
+steps = ["REDUNDANT", "MEMORY"]
+responsibility = "Redundant Memory"
+
+[compounds.REPORT_SYSTEM_STATE]
+steps = ["REPORT", "SYSTEM", "STATE"]
+responsibility = "Report System State"
+
+[compounds.RESET_SEQUENCE]
+steps = ["RESET", "SEQUENCE"]
+responsibility = "Reset Sequence"
+
+[compounds.RESOURCE_BALANCE_CONTROL]
+steps = ["RESOURCE", "BALANCE", "CONTROL"]
+responsibility = "Resource Balance Control"
+
+[compounds.RESOURCE_OPTIMIZE_SEQUENCE]
+steps = ["RESOURCE", "OPTIMIZE", "SEQUENCE"]
+responsibility = "Resource Optimize Sequence"
+
+[compounds.ROUTE_CHAIN_AT]
+steps = ["ROUTE", "CHAIN", "AT"]
+responsibility = "Route Chain At"
+
+[compounds.ROUTE_HASH_1]
+steps = ["ROUTE", "HASH", "1"]
+responsibility = "Route Hash 1"
+
+[compounds.ROUTE_K8_HASH]
+steps = ["ROUTE", "K8", "HASH"]
+responsibility = "Route K8 Hash"
+
+[compounds.ROUTE_NODE_42]
+steps = ["ROUTE", "NODE", "42"]
+responsibility = "Route Node 42"
+
+[compounds.ROUTE_PROCESS_T8]
+steps = ["ROUTE", "PROCESS", "T8"]
+responsibility = "Route Process T8"
+
+[compounds.ROUTE_SECURE_LOAD]
+steps = ["ROUTE", "SECURE", "LOAD"]
+responsibility = "Route Secure Load"
+
+[compounds.ROUTE_U4_HASH]
+steps = ["ROUTE", "U4", "HASH"]
+responsibility = "Route U4 Hash"
+
+[compounds.ROUTE_UNIFORM_MEMORY]
+steps = ["ROUTE", "UNIFORM", "MEMORY"]
+responsibility = "Route Uniform Memory"
+
+[compounds.ROUTE_VERIFY_X]
+steps = ["ROUTE", "VERIFY", "X"]
+responsibility = "Route Verify X"
+
+[compounds.RUNTIME_OPERATIONS]
+steps = ["RUNTIME", "OPERATIONS"]
+responsibility = "Runtime Operations"
+
+[compounds.RUNTIME_PROCEDURES]
+steps = ["RUNTIME", "PROCEDURES"]
+responsibility = "Runtime Procedures"
+
+[compounds.SECONDARY_FRAMEWORK]
+steps = ["SECONDARY", "FRAMEWORK"]
+responsibility = "Secondary Framework"
+
+[compounds.SECURE_MEMORY]
+steps = ["SECURE", "MEMORY"]
+responsibility = "Secure Memory"
+
+[compounds.SECURITY_ARCHITECTURE]
+steps = ["SECURITY", "ARCHITECTURE"]
+responsibility = "Security Architecture"
+
+[compounds.SECURITY_BRIDGE]
+steps = ["SECURITY", "BRIDGE"]
+responsibility = "Security Bridge"
+
+[compounds.SECURITY_CHECKS]
+steps = ["SECURITY", "CHECKS"]
+responsibility = "Security Checks"
+
+[compounds.SECURITY_CORE]
+steps = ["SECURITY", "CORE"]
+responsibility = "Security Core"
+
+[compounds.SECURITY_DOCS]
+steps = ["SECURITY", "DOCS"]
+responsibility = "Security Docs"
+
+[compounds.SECURITY_ENHANCEMENT]
+steps = ["SECURITY", "ENHANCEMENT"]
+responsibility = "Security Enhancement"
+
+[compounds.SECURITY_FRAMEWORK]
+steps = ["SECURITY", "FRAMEWORK"]
+responsibility = "Security Framework"
+
+[compounds.SECURITY_HARDWARE]
+steps = ["SECURITY", "HARDWARE"]
+responsibility = "Security Hardware"
+
+[compounds.SECURITY_IMPLEMENTATION]
+steps = ["SECURITY", "IMPLEMENTATION"]
+responsibility = "Security Implementation"
+
+[compounds.SECURITY_INDEX]
+steps = ["SECURITY", "INDEX"]
+responsibility = "Security Index"
+
+[compounds.SECURITY_INTEGRATION]
+steps = ["SECURITY", "INTEGRATION"]
+responsibility = "Security Integration"
+
+[compounds.SECURITY_MATRIX]
+steps = ["SECURITY", "MATRIX"]
+responsibility = "Security Matrix"
+
+[compounds.SECURITY_MONITOR]
+steps = ["SECURITY", "MONITOR"]
+responsibility = "Security Monitor"
+
+[compounds.SECURITY_MONITOR_ACTIVE]
+steps = ["SECURITY", "MONITOR", "ACTIVE"]
+responsibility = "Security Monitor Active"
+
+[compounds.SECURITY_PERFORMANCE]
+steps = ["SECURITY", "PERFORMANCE"]
+responsibility = "Security Performance"
+
+[compounds.SECURITY_PREP]
+steps = ["SECURITY", "PREP"]
+responsibility = "Security Prep"
+
+[compounds.SECURITY_PROTOCOLS]
+steps = ["SECURITY", "PROTOCOLS"]
+responsibility = "Security Protocols"
+
+[compounds.SECURITY_REFERENCE]
+steps = ["SECURITY", "REFERENCE"]
+responsibility = "Security Reference"
+
+[compounds.SECURITY_REQUIREMENTS]
+steps = ["SECURITY", "REQUIREMENTS"]
+responsibility = "Security Requirements"
+
+[compounds.SECURITY_SCAN]
+steps = ["SECURITY", "SCAN"]
+responsibility = "Security Scan"
+
+[compounds.SECURITY_SCANS]
+steps = ["SECURITY", "SCANS"]
+responsibility = "Security Scans"
+
+[compounds.SECURITY_SETUP]
+steps = ["SECURITY", "SETUP"]
+responsibility = "Security Setup"
+
+[compounds.SECURITY_SUITE]
+steps = ["SECURITY", "SUITE"]
+responsibility = "Security Suite"
+
+[compounds.SECURITY_SYSTEMS]
+steps = ["SECURITY", "SYSTEMS"]
+responsibility = "Security Systems"
+
+[compounds.SERVICE_LAYER]
+steps = ["SERVICE", "LAYER"]
+responsibility = "Service Layer"
+
+[compounds.SETUP_NETWORK]
+steps = ["SETUP", "NETWORK"]
+responsibility = "Setup Network"
+
+[compounds.SHUTDOWN_PROCEDURES]
+steps = ["SHUTDOWN", "PROCEDURES"]
+responsibility = "Shutdown Procedures"
+
+[compounds.SHUTDOWN_SEQUENCE]
+steps = ["SHUTDOWN", "SEQUENCE"]
+responsibility = "Shutdown Sequence"
+
+[compounds.SOFTWARE_PREPARATION]
+steps = ["SOFTWARE", "PREPARATION"]
+responsibility = "Software Preparation"
+
+[compounds.SOFTWARE_SETUP]
+steps = ["SOFTWARE", "SETUP"]
+responsibility = "Software Setup"
+
+[compounds.STARTUP_PROCEDURES]
+steps = ["STARTUP", "PROCEDURES"]
+responsibility = "Startup Procedures"
+
+[compounds.STARTUP_SEQUENCE]
+steps = ["STARTUP", "SEQUENCE"]
+responsibility = "Startup Sequence"
+
+[compounds.STATE_BACKUP_VERIFY]
+steps = ["STATE", "BACKUP", "VERIFY"]
+responsibility = "State Backup Verify"
+
+[compounds.STATE_BUFFER_ZONE]
+steps = ["STATE", "BUFFER", "ZONE"]
+responsibility = "State Buffer Zone"
+
+[compounds.STATE_CHAIN]
+steps = ["STATE", "CHAIN"]
+responsibility = "State Chain"
+
+[compounds.STATE_CHAIN_VERIFY]
+steps = ["STATE", "CHAIN", "VERIFY"]
+responsibility = "State Chain Verify"
+
+[compounds.STATE_CLEANUP_CHECK]
+steps = ["STATE", "CLEANUP", "CHECK"]
+responsibility = "State Cleanup Check"
+
+[compounds.STATE_MEMORY_JOIN]
+steps = ["STATE", "MEMORY", "JOIN"]
+responsibility = "State Memory Join"
+
+[compounds.STATE_MERGE_VERIFY]
+steps = ["STATE", "MERGE", "VERIFY"]
+responsibility = "State Merge Verify"
+
+[compounds.STATE_METRICS_VERIFY]
+steps = ["STATE", "METRICS", "VERIFY"]
+responsibility = "State Metrics Verify"
+
+[compounds.STATE_NODE_VERIFY]
+steps = ["STATE", "NODE", "VERIFY"]
+responsibility = "State Node Verify"
+
+[compounds.STATE_PROCESS_WAIT]
+steps = ["STATE", "PROCESS", "WAIT"]
+responsibility = "State Process Wait"
+
+[compounds.STATE_QUEUE_PROCESS]
+steps = ["STATE", "QUEUE", "PROCESS"]
+responsibility = "State Queue Process"
+
+[compounds.STATE_RECOVERY_INIT]
+steps = ["STATE", "RECOVERY", "INIT"]
+responsibility = "State Recovery Init"
+
+[compounds.STATE_RESOURCE_VERIFY]
+steps = ["STATE", "RESOURCE", "VERIFY"]
+responsibility = "State Resource Verify"
+
+[compounds.STATE_ROUTE_SECURE]
+steps = ["STATE", "ROUTE", "SECURE"]
+responsibility = "State Route Secure"
+
+[compounds.STATE_SYNC_EXECUTE]
+steps = ["STATE", "SYNC", "EXECUTE"]
+responsibility = "State Sync Execute"
+
+[compounds.STATE_VERIFY_SEQUENCE]
+steps = ["STATE", "VERIFY", "SEQUENCE"]
+responsibility = "State Verify Sequence"
+
+[compounds.SYNC_EMERGENCY_MODE]
+steps = ["SYNC", "EMERGENCY", "MODE"]
+responsibility = "Sync Emergency Mode"
+
+[compounds.SYNC_EXECUTE_CHAIN]
+steps = ["SYNC", "EXECUTE", "CHAIN"]
+responsibility = "Sync Execute Chain"
+
+[compounds.SYNC_HASH_UNIFORM]
+steps = ["SYNC", "HASH", "UNIFORM"]
+responsibility = "Sync Hash Uniform"
+
+[compounds.SYNC_LOAD_ADJUST]
+steps = ["SYNC", "LOAD", "ADJUST"]
+responsibility = "Sync Load Adjust"
+
+[compounds.SYNC_PROCESS_HASH]
+steps = ["SYNC", "PROCESS", "HASH"]
+responsibility = "Sync Process Hash"
+
+[compounds.SYNC_QUEUE_PROCESS]
+steps = ["SYNC", "QUEUE", "PROCESS"]
+responsibility = "Sync Queue Process"
+
+[compounds.SYNC_ROUTE_QUEUE]
+steps = ["SYNC", "ROUTE", "QUEUE"]
+responsibility = "Sync Route Queue"
+
+[compounds.SYNC_SECURE_CHAIN]
+steps = ["SYNC", "SECURE", "CHAIN"]
+responsibility = "Sync Secure Chain"
+
+[compounds.SYNC_SYSTEM_COMPLETE]
+steps = ["SYNC", "SYSTEM", "COMPLETE"]
+responsibility = "Sync System Complete"
+
+[compounds.SYNC_TOKEN_MEMORY]
+steps = ["SYNC", "TOKEN", "MEMORY"]
+responsibility = "Sync Token Memory"
+
+[compounds.SYNC_TRANSFER_BUFFER]
+steps = ["SYNC", "TRANSFER", "BUFFER"]
+responsibility = "Sync Transfer Buffer"
+
+[compounds.SYNC_VERIFY_MEMORY]
+steps = ["SYNC", "VERIFY", "MEMORY"]
+responsibility = "Sync Verify Memory"
+
+[compounds.SYSTEM_ARCHITECTURE]
+steps = ["SYSTEM", "ARCHITECTURE"]
+responsibility = "System Architecture"
+
+[compounds.SYSTEM_CHECK]
+steps = ["SYSTEM", "CHECK"]
+responsibility = "System Check"
+
+[compounds.SYSTEM_CHECKS]
+steps = ["SYSTEM", "CHECKS"]
+responsibility = "System Checks"
+
+[compounds.SYSTEM_CORE]
+steps = ["SYSTEM", "CORE"]
+responsibility = "System Core"
+
+[compounds.SYSTEM_OPTIMIZE_INIT]
+steps = ["SYSTEM", "OPTIMIZE", "INIT"]
+responsibility = "System Optimize Init"
+
+[compounds.SYSTEM_PROTECTION]
+steps = ["SYSTEM", "PROTECTION"]
+responsibility = "System Protection"
+
+[compounds.SYSTEM_REFERENCE]
+steps = ["SYSTEM", "REFERENCE"]
+responsibility = "System Reference"
+
+[compounds.SYSTEM_TESTING]
+steps = ["SYSTEM", "TESTING"]
+responsibility = "System Testing"
+
+[compounds.SYSTEM_VERIFY_COMPLETE]
+steps = ["SYSTEM", "VERIFY", "COMPLETE"]
+responsibility = "System Verify Complete"
+
+[compounds.TEST_AUTH]
+steps = ["TEST", "AUTH"]
+responsibility = "Test Auth"
+
+[compounds.TRANSFER_31J_KEY_ZERO]
+steps = ["TRANSFER", "31J", "KEY", "ZERO"]
+responsibility = "Transfer 31j Key Zero"
+
+[compounds.TRANSFER_32_PROCESS_SECURE]
+steps = ["TRANSFER", "32", "PROCESS", "SECURE"]
+responsibility = "Transfer 32 Process Secure"
+
+[compounds.TRANSFER_ARRAY_FORWARD_SYNC]
+steps = ["TRANSFER", "ARRAY", "FORWARD", "SYNC"]
+responsibility = "Transfer Array Forward Sync"
+
+[compounds.TRANSFER_BUFFER_86_SECURE]
+steps = ["TRANSFER", "BUFFER", "86", "SECURE"]
+responsibility = "Transfer Buffer 86 Secure"
+
+[compounds.TRANSFER_KEY_7_SECURE_VERIFY]
+steps = ["TRANSFER", "KEY", "7", "SECURE", "VERIFY"]
+responsibility = "Transfer Key 7 Secure Verify"
+
+[compounds.TRANSFER_NET_VERIFY_MEMORY]
+steps = ["TRANSFER", "NET", "VERIFY", "MEMORY"]
+responsibility = "Transfer Net Verify Memory"
+
+[compounds.TRANSFER_NODE_VERIFY]
+steps = ["TRANSFER", "NODE", "VERIFY"]
+responsibility = "Transfer Node Verify"
+
+[compounds.TRANSFER_QUEUE_MEMORY]
+steps = ["TRANSFER", "QUEUE", "MEMORY"]
+responsibility = "Transfer Queue Memory"
+
+[compounds.TRANSFER_RATE_ADJUST]
+steps = ["TRANSFER", "RATE", "ADJUST"]
+responsibility = "Transfer Rate Adjust"
+
+[compounds.TRANSFER_ROUTE_CHAIN]
+steps = ["TRANSFER", "ROUTE", "CHAIN"]
+responsibility = "Transfer Route Chain"
+
+[compounds.TRANSFER_SECURE]
+steps = ["TRANSFER", "SECURE"]
+responsibility = "Transfer Secure"
+
+[compounds.TRUSTED_EXECUTION]
+steps = ["TRUSTED", "EXECUTION"]
+responsibility = "Trusted Execution"
+
+[compounds.UNIT_TESTING]
+steps = ["UNIT", "TESTING"]
+responsibility = "Unit Testing"
+
+[compounds.UPDATE_SEQUENCE_INIT]
+steps = ["UPDATE", "SEQUENCE", "INIT"]
+responsibility = "Update Sequence Init"
+
+[compounds.VERIFY_775_NODE]
+steps = ["VERIFY", "775", "NODE"]
+responsibility = "Verify 775 Node"
+
+[compounds.VERIFY_BALANCE_STATUS]
+steps = ["VERIFY", "BALANCE", "STATUS"]
+responsibility = "Verify Balance Status"
+
+[compounds.VERIFY_CONNECTIVITY]
+steps = ["VERIFY", "CONNECTIVITY"]
+responsibility = "Verify Connectivity"
+
+[compounds.VERIFY_ECHO_PROCESS]
+steps = ["VERIFY", "ECHO", "PROCESS"]
+responsibility = "Verify Echo Process"
+
+[compounds.VERIFY_EMERGENCY_CHAIN]
+steps = ["VERIFY", "EMERGENCY", "CHAIN"]
+responsibility = "Verify Emergency Chain"
+
+[compounds.VERIFY_GATEWAY_ACCESS]
+steps = ["VERIFY", "GATEWAY", "ACCESS"]
+responsibility = "Verify Gateway Access"
+
+[compounds.VERIFY_HARDWARE]
+steps = ["VERIFY", "HARDWARE"]
+responsibility = "Verify Hardware"
+
+[compounds.VERIFY_HASH_NODE_4]
+steps = ["VERIFY", "HASH", "NODE", "4"]
+responsibility = "Verify Hash Node 4"
+
+[compounds.VERIFY_INTEGRATION_COMPLETE]
+steps = ["VERIFY", "INTEGRATION", "COMPLETE"]
+responsibility = "Verify Integration Complete"
+
+[compounds.VERIFY_KEY_DECRYPT]
+steps = ["VERIFY", "KEY", "DECRYPT"]
+responsibility = "Verify Key Decrypt"
+
+[compounds.VERIFY_OPTIMIZE_STATE]
+steps = ["VERIFY", "OPTIMIZE", "STATE"]
+responsibility = "Verify Optimize State"
+
+[compounds.VERIFY_REDUNDANT_DATA]
+steps = ["VERIFY", "REDUNDANT", "DATA"]
+responsibility = "Verify Redundant Data"
+
+[compounds.VERIFY_ROUTE_NET]
+steps = ["VERIFY", "ROUTE", "NET"]
+responsibility = "Verify Route Net"
+
+[compounds.VERIFY_ROUTE_NET_PROCESS]
+steps = ["VERIFY", "ROUTE", "NET", "PROCESS"]
+responsibility = "Verify Route Net Process"
+
+[compounds.VERIFY_SECURE]
+steps = ["VERIFY", "SECURE"]
+responsibility = "Verify Secure"
+
+[compounds.VERIFY_SECURE_DATA]
+steps = ["VERIFY", "SECURE", "DATA"]
+responsibility = "Verify Secure Data"
+
+[compounds.VERIFY_SECURITY_STATE]
+steps = ["VERIFY", "SECURITY", "STATE"]
+responsibility = "Verify Security State"
+
+[compounds.VERIFY_SEQUENCE_BUFFER]
+steps = ["VERIFY", "SEQUENCE", "BUFFER"]
+responsibility = "Verify Sequence Buffer"
+
+[compounds.VERIFY_SYSTEM_CLEAN]
+steps = ["VERIFY", "SYSTEM", "CLEAN"]
+responsibility = "Verify System Clean"
+
+[compounds.VERIFY_SYSTEM_HEALTH]
+steps = ["VERIFY", "SYSTEM", "HEALTH"]
+responsibility = "Verify System Health"
+
+[compounds.VERIFY_SYSTEM_INTEGRITY]
+steps = ["VERIFY", "SYSTEM", "INTEGRITY"]
+responsibility = "Verify System Integrity"
+
+[compounds.VERIFY_SYSTEM_STATE]
+steps = ["VERIFY", "SYSTEM", "STATE"]
+responsibility = "Verify System State"
+
+[compounds.VERIFY_SYSTEM_STATUS]
+steps = ["VERIFY", "SYSTEM", "STATUS"]
+responsibility = "Verify System Status"
+
+[compounds.VERIFY_X_GATEWAY]
+steps = ["VERIFY", "X", "GATEWAY"]
+responsibility = "Verify X Gateway"
+
+[compounds.WEEKLY_MAINTENANCE]
+steps = ["WEEKLY", "MAINTENANCE"]
+responsibility = "Weekly Maintenance"
+
+[compounds.ZERO_ENCRYPT_WAIT_HASH]
+steps = ["ZERO", "ENCRYPT", "WAIT", "HASH"]
+responsibility = "Zero Encrypt Wait Hash"
+\end{lstlisting}
+
+\subsection{Source excerpt 4}
+\begin{lstlisting}
+"""Node State Variables (NSVs): modular primitives + composable compounds.
+
+The parser recovers node names like ``BEGIN_GATEWAY_ZERO_TRANSFER`` as a single,
+opaque component. This module adds the missing layer: treat each segment as an
+individually-defined **primitive NSV** with a typed I/O *link wrapper*
+(``in_type -> out_type``), and declare **compound NSVs** explicitly in a
+*definition* as an ordered composition of those primitives.
+
+Two things fall out of that:
+
+* **Modularity / reuse** -- the same ``TRANSFER`` primitive is defined once and
+  reused by every compound that contains it, instead of every compound being a
+  unique blob.
+* **Compatibility** -- because every NSV exposes a typed input port and output
+  port, one NSV's output can be checked against another's input. That is what
+  lets a compound be "accepted by" (chained into) another *compatible* NSV.
+
+Pre-built compounds live **alongside** the primitives: :meth:`NSVDefinitions.
+build_registry` registers a runnable process for every primitive *and* every
+compound, and :meth:`NSVDefinitions.to_spec` turns each compound into a flow over
+its primitives so the existing :class:`~agentflow.harness.Harness` can execute it
+with tracing/guards/retries.
+
+Definitions are loaded from a declarative file (TOML or JSON), e.g.::
+
+    [primitives.BEGIN]
+    in = "void"
+    out = "session"
+
+    [compounds.BEGIN_GATEWAY_ZERO_TRANSFER]
+    steps = ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+
+A compound with no explicit ``steps`` is auto-decomposed by splitting its
+UPPER_SNAKE name on ``_`` (each segment must be a defined primitive).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import tomllib
+from dataclasses import dataclass, field
+from typing import Any
+
+from .context import ProcessResult, RunContext
+from .registry import ProcessFn, ProcessRegistry
+from .schema import Component, Flow, Spec
+
+# Port types that relax compatibility. ``void`` means "no input/output value"
+# (a source or a sink); ``any`` accepts/produces any type.
+VOID = "void"
+ANY = "any"
+
+
+def ports_compatible(producer_out: str, consumer_in: str) -> bool:
+    """Return True if a value of type ``producer_out`` can feed ``consumer_in``.
+
+    ``any`` matches anything on either side. ``void`` only matches ``void`` (a
+    sink consumes nothing; feeding it a real value is a mismatch), except that a
+    consumer declaring ``any`` still accepts a ``void`` producer.
+    """
+    if consumer_in == ANY or producer_out == ANY:
+        return True
+    return producer_out == consumer_in
+
+
+@dataclass(frozen=True)
+class PrimitiveNSV:
+    """An atomic NSV with a typed I/O link wrapper.
+
+    Attributes:
+        name: Canonical UPPER token (e.g. ``GATEWAY``).
+        in_type: Input port type. ``void`` for a source with no input.
+        out_type: Output port type. ``void`` for a sink with no output.
+        kind: Coarse category (defaults to ``primitive``).
+        responsibility: Human-readable description.
+    """
+
+    name: str
+    in_type: str = ANY
+    out_type: str = ANY
+    kind: str = "primitive"
+    responsibility: str = ""
+
+    @property
+    def in_port(self) -> str:
+        return self.in_type
+
+    @property
+    def out_port(self) -> str:
+        return self.out_type
+
+    def process(self) -> ProcessFn:
+        """Build the process function (the I/O link wrapper) for this primitive.
+
+        At runtime it reads the upstream payload from ``ctx`` (key ``nsv.last``),
+        validates the incoming port type when an upstream value is present, then
+        publishes its own typed output so the next NSV can consume it.
+        """
+        name, in_type, out_type, kind = self.name, self.in_type, self.out_type, self.kind
+
+        def process(ctx: RunContext) -> ProcessResult:
+            logs = [f"executing {name} ({kind}) [{in_type} -> {out_type}]"]
+            upstream = ctx.get("nsv.last")
+            if in_type != VOID and isinstance(upstream, dict) and "type" in upstream:
+                if not ports_compatible(upstream["type"], in_type):
+                    return ProcessResult(
+                        action=name,
+                        ok=False,
+                        error=(
+                            f"port mismatch: upstream produces {upstream['type']!r} "
+                            f"but {name} consumes {in_type!r}"
+                        ),
+                        logs=logs,
+                    )
+                logs.append(f"consumed {upstream['type']!r} from {upstream.get('from', '?')}")
+            elif in_type == VOID:
+                logs.append("source: no input required")
+            else:
+                logs.append("entry: no upstream value present")
+
+            payload = {
+                "type": out_type,
+                "value": f"{name}:ok",
+                "from": name,
+            }
+            ctx.set(f"{name}.out", payload)
+            if out_type != VOID:
+                ctx.set("nsv.last", payload)
+            return ProcessResult(
+                action=name,
+                ok=True,
+                output={"action": name, "kind": kind, "in": in_type, "out": out_type},
+                logs=logs,
+            )
+
+        process.__name__ = _slug(name)
+        process.__doc__ = self.responsibility or f"Primitive NSV {name} ({in_type} -> {out_type})"
+        return process
+
+
+@dataclass(frozen=True)
+class CompoundNSV:
+    """A compound NSV defined as an ordered composition of primitives."""
+
+    name: str
+    steps: tuple[str, ...]
+    responsibility: str = ""
+    kind: str = "compound"
+
+
+def _slug(name: str) -> str:
+    slug = re.sub(r"[^0-9a-zA-Z]+", "_", name).strip("_").lower() or "nsv"
+    if slug[0].isdigit():
+        slug = f"n_{slug}"
+    return slug
+
+
+def _humanize(name: str) -> str:
+    words = [w for w in name.replace("_", " ").split() if w]
+    return " ".join(w.capitalize() for w in words)
+
+
+def _toml_str(value: str) -> str:
+    text = str(value).replace("\textbackslash{}\textbackslash{}", "\textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}").replace('"', '\textbackslash{}\textbackslash{}"')
+    return f'"{text}"'
+
+
+def _toml_list(values) -> str:
+    return "[" + ", ".join(_toml_str(v) for v in values) + "]"
+
+
+@dataclass
+class NSVDefinitions:
+    """A registry of primitive and compound NSV definitions."""
+
+    primitives: dict[str, PrimitiveNSV] = field(default_factory=dict)
+    compounds: dict[str, CompoundNSV] = field(default_factory=dict)
+
+    # -- construction ------------------------------------------------------- #
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "NSVDefinitions":
+        defs = cls()
+        for name, raw in (data.get("primitives") or {}).items():
+            raw = raw or {}
+            defs.primitives[name] = PrimitiveNSV(
+                name=name,
+                in_type=str(raw.get("in", ANY)),
+                out_type=str(raw.get("out", ANY)),
+                kind=str(raw.get("kind", "primitive")),
+                responsibility=str(raw.get("responsibility", "")),
+            )
+        for name, raw in (data.get("compounds") or {}).items():
+            raw = raw or {}
+            steps = raw.get("steps")
+            if not steps:
+                # Auto-decompose the UPPER_SNAKE name into primitive segments.
+                steps = [s for s in name.split("_") if s]
+            defs.compounds[name] = CompoundNSV(
+                name=name,
+                steps=tuple(steps),
+                responsibility=str(raw.get("responsibility", "")),
+                kind=str(raw.get("kind", "compound")),
+            )
+        return defs
+
+    @classmethod
+    def from_toml(cls, text: str) -> "NSVDefinitions":
+        return cls.from_dict(tomllib.loads(text))
+
+    @classmethod
+    def from_json(cls, text: str) -> "NSVDefinitions":
+        return cls.from_dict(json.loads(text))
+
+    @classmethod
+    def load(cls, path: str) -> "NSVDefinitions":
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        if path.endswith(".json"):
+            return cls.from_json(text)
+        return cls.from_toml(text)
+
+    @classmethod
+    def from_spec(cls, spec: Spec, in_type: str = ANY) -> "NSVDefinitions":
+        """Derive an explicit NSV definition for *every* name in a spec.
+
+        Each unique underscore segment (and every single-token name) becomes a
+        **primitive**; every multi-segment name becomes a **composite** whose
+        ``steps`` are its segments. Names are normalized to UPPER_CASE so casing
+        variants collapse. Derived ports are deliberately permissive
+        (``in = "any"``, ``out`` named after the token) since the source notes
+        carry no port semantics -- refine them by editing the generated file.
+        """
+        defs = cls()
+        names: set[str] = set(spec.components)
+        for flow in spec.flows:
+            names.update(flow.stages)
+
+        def add_primitive(token: str) -> str:
+            norm = token.upper()
+            if norm not in defs.primitives:
+                defs.primitives[norm] = PrimitiveNSV(
+                    name=norm,
+                    in_type=in_type,
+                    out_type=norm.lower(),
+                    kind="primitive",
+                    responsibility=_humanize(norm),
+                )
+            return norm
+
+        for name in sorted(names):
+            segments = [s for s in name.split("_") if s]
+            if len(segments) <= 1:
+                add_primitive(name.replace("_", ""))
+                continue
+            steps = [add_primitive(seg) for seg in segments]
+            comp_name = name.upper()
+            if comp_name not in defs.primitives:
+                defs.compounds[comp_name] = CompoundNSV(
+                    name=comp_name,
+                    steps=tuple(steps),
+                    responsibility=_humanize(comp_name),
+                    kind="compound",
+                )
+        return defs
+
+    # -- queries ------------------------------------------------------------ #
+    def names(self) -> list[str]:
+        return sorted([*self.primitives, *self.compounds])
+
+    def is_primitive(self, name: str) -> bool:
+        return name in self.primitives
+
+    def is_compound(self, name: str) -> bool:
+        return name in self.compounds
+
+    def decompose(self, name: str) -> list[str]:
+        """Return the ordered primitive sequence for ``name``.
+
+        A primitive decomposes to itself; a compound to its steps (recursively,
+        in case a compound references another compound).
+        """
+        if name in self.primitives:
+            return [name]
+        if name in self.compounds:
+            out: list[str] = []
+            for step in self.compounds[name].steps:
+                out.extend(self.decompose(step))
+            return out
+        raise KeyError(f"unknown NSV {name!r}")
+
+    def ports_of(self, name: str) -> tuple[str, str]:
+        """Return the ``(in_type, out_type)`` ports of a primitive or compound.
+
+        A compound's input port is the input of its first primitive; its output
+        port is the output of its last primitive.
+        """
+        if name in self.primitives:
+            prim = self.primitives[name]
+            return (prim.in_type, prim.out_type)
+        sequence = self.decompose(name)
+        first = self.primitives[sequence[0]]
+        last = self.primitives[sequence[-1]]
+        return (first.in_type, last.out_type)
+
+    def compatible(self, producer: str, consumer: str) -> bool:
+        """Return True if ``producer``'s output can feed ``consumer``'s input.
+
+        This is the rule behind "accepted by other compatible NSVs": any two
+        NSVs (primitive or compound) chain only when their facing ports match.
+        """
+        _, producer_out = self.ports_of(producer)
+        consumer_in, _ = self.ports_of(consumer)
+        return ports_compatible(producer_out, consumer_in)
+
+    def compatible_consumers(self, producer: str) -> list[str]:
+        """All NSVs that can accept ``producer``'s output (sorted)."""
+        return sorted(
+            name
+            for name in self.names()
+            if name != producer and self.compatible(producer, name)
+        )
+
+    # -- validation --------------------------------------------------------- #
+    def validate(self) -> list[str]:
+        """Return a list of problems; empty means the definitions are sound."""
+        problems: list[str] = []
+        for prim in self.primitives.values():
+            # Tokens may be alphanumeric (e.g. node-id fragments like 87/6J), but
+            # they must not contain lowercase letters.
+            if prim.name != prim.name.upper():
+                problems.append(f"primitive {prim.name!r} should be UPPER_CASE")
+        for name in self.compounds:
+            if name in self.primitives:
+                problems.append(
+                    f"name collision: {name!r} is defined as both a primitive and a compound"
+                )
+        for compound in self.compounds.values():
+            sequence = list(compound.steps)
+            if not sequence:
+                problems.append(f"compound {compound.name!r} has no steps")
+                continue
+            # Every step must resolve to known primitives.
+            try:
+                resolved = self.decompose(compound.name)
+            except KeyError as exc:
+                problems.append(f"compound {compound.name!r} references unknown NSV: {exc}")
+                continue
+            unknown = [s for s in resolved if s not in self.primitives]
+            if unknown:
+                problems.append(
+                    f"compound {compound.name!r} references undefined primitives: "
+                    f"{', '.join(unknown)}"
+                )
+                continue
+            # Adjacent ports must be compatible.
+            for src, dst in zip(resolved, resolved[1:]):
+                out_t = self.primitives[src].out_type
+                in_t = self.primitives[dst].in_type
+                if in_t == VOID and out_t != VOID:
+                    problems.append(
+                        f"compound {compound.name!r}: {src} -> {dst} feeds a value "
+                        f"into a sink ({in_t!r})"
+                    )
+                elif not ports_compatible(out_t, in_t):
+                    problems.append(
+                        f"compound {compound.name!r}: {src} ({out_t!r}) is incompatible "
+                        f"with {dst} ({in_t!r})"
+                    )
+        return problems
+
+    # -- execution surface -------------------------------------------------- #
+    def _compound_process(self, name: str) -> ProcessFn:
+        sequence = self.decompose(name)
+        prims = [self.primitives[s] for s in sequence]
+
+        def process(ctx: RunContext) -> ProcessResult:
+            logs = [f"compound {name}: {' -> '.join(sequence)}"]
+            current_type = VOID
+            for prim in prims:
+                if prim.in_type != VOID and not ports_compatible(current_type, prim.in_type):
+                    return ProcessResult(
+                        action=name,
+                        ok=False,
+                        error=(
+                            f"port mismatch at {prim.name}: have {current_type!r}, "
+                            f"need {prim.in_type!r}"
+                        ),
+                        logs=logs,
+                    )
+                logs.append(f"  {prim.name}: {prim.in_type} -> {prim.out_type}")
+                ctx.set(f"{name}.{prim.name}.done", True)
+                current_type = prim.out_type
+            return ProcessResult(
+                action=name,
+                ok=True,
+                output={
+                    "action": name,
+                    "kind": "compound",
+                    "steps": sequence,
+                    "in": prims[0].in_type,
+                    "out": current_type,
+                },
+                logs=logs,
+            )
+
+        process.__name__ = _slug(name)
+        process.__doc__ = (
+            self.compounds[name].responsibility
+            or f"Compound NSV {name}: {' -> '.join(sequence)}"
+        )
+        return process
+
+    def build_registry(self) -> ProcessRegistry:
+        """Register a process for every primitive AND every compound.
+
+        Compounds live alongside primitives so either granularity is runnable.
+        """
+        registry = ProcessRegistry()
+        for prim in self.primitives.values():
+            registry.register(prim.name, prim.process())
+        for name in self.compounds:
+            registry.register(name, self._compound_process(name))
+        return registry
+
+    def to_spec(self) -> Spec:
+        """Build a :class:`Spec` so compounds run as flows over their primitives.
+
+        Each primitive and compound becomes a component; each compound also
+        becomes a flow whose stages are its decomposed primitive names.
+        """
+        spec = Spec()
+        for prim in self.primitives.values():
+            spec.add_component(
+                Component(
+                    name=prim.name,
+                    kind=prim.kind,
+                    responsibility=prim.responsibility or prim.name,
+                )
+            )
+        for idx, (name, compound) in enumerate(sorted(self.compounds.items()), start=1):
+            sequence = self.decompose(name)
+            spec.add_component(
+                Component(
+                    name=name,
+                    kind=compound.kind,
+                    responsibility=compound.responsibility or name,
+                    depends_on=list(sequence),
+                )
+            )
+            spec.add_flow(Flow(name=name, stages=sequence, source_line=idx))
+        return spec
+
+    # -- explicit reference (technical documentation) ---------------------- #
+    def reference_dict(self) -> dict[str, Any]:
+        """An explicit, machine-readable definition of every NSV + composite.
+
+        Each entry carries its ports, decomposition, and compatibility so the
+        catalog is a self-contained technical reference.
+        """
+        primitives = []
+        for prim in self.primitives.values():
+            primitives.append(
+                {
+                    "name": prim.name,
+                    "kind": prim.kind,
+                    "in": prim.in_type,
+                    "out": prim.out_type,
+                    "responsibility": prim.responsibility,
+                    "accepted_by": defs_consumers(self, prim.name),
+                }
+            )
+        composites = []
+        for name in sorted(self.compounds):
+            in_t, out_t = self.ports_of(name)
+            composites.append(
+                {
+                    "name": name,
+                    "kind": self.compounds[name].kind,
+                    "in": in_t,
+                    "out": out_t,
+                    "responsibility": self.compounds[name].responsibility,
+                    "steps": list(self.compounds[name].steps),
+                    "decomposition": self.decompose(name),
+                    "accepted_by": defs_consumers(self, name),
+                }
+            )
+        return {"primitives": primitives, "composites": composites}
+
+    def to_reference_markdown(self, title: str = "NSV Reference") -> str:
+        """Render an explicit Markdown technical reference for every NSV."""
+        ref = self.reference_dict()
+        lines: list[str] = [f"# {title}", ""]
+        lines.append(
+            f"_Explicit catalog of **{len(ref['primitives'])} primitives** and "
+            f"**{len(ref['composites'])} composites**. Each NSV exposes a typed "
+            f"`in -> out` link wrapper; a producer is *accepted by* any consumer "
+            f"whose input port matches the producer's output port._"
+        )
+        lines.append("")
+        lines.append(f"## Primitives ({len(ref['primitives'])})")
+        lines.append("")
+        for entry in ref["primitives"]:
+            lines.append(f"### {entry['name']}")
+            lines.append(f"- kind: `{entry['kind']}`")
+            lines.append(f"- ports: `{entry['in']} -> {entry['out']}`")
+            if entry["responsibility"]:
+                lines.append(f"- responsibility: {entry['responsibility']}")
+            lines.append(f"- accepted by: {_fmt_names(entry['accepted_by'])}")
+            lines.append("")
+        lines.append(f"## Composites ({len(ref['composites'])})")
+        lines.append("")
+        for entry in ref["composites"]:
+            lines.append(f"### {entry['name']}")
+            lines.append(f"- kind: `{entry['kind']}`")
+            lines.append(f"- ports: `{entry['in']} -> {entry['out']}`")
+            if entry["responsibility"]:
+                lines.append(f"- responsibility: {entry['responsibility']}")
+            lines.append(f"- steps: `{' -> '.join(entry['steps'])}`")
+            lines.append(f"- decomposition (primitives): `{' -> '.join(entry['decomposition'])}`")
+            lines.append(f"- accepted by: {_fmt_names(entry['accepted_by'])}")
+            lines.append("")
+        return "\textbackslash{}n".join(lines).rstrip() + "\textbackslash{}n"
+
+    def to_toml(self) -> str:
+        """Serialize the definitions back to TOML (deterministic, sorted)."""
+        lines: list[str] = [
+            "# Auto-generated NSV definitions: one entry per NSV.",
+            "# Primitives carry typed I/O ports; composites list their primitive steps.",
+            "",
+        ]
+        for name in sorted(self.primitives):
+            prim = self.primitives[name]
+            lines.append(f"[primitives.{name}]")
+            lines.append(f"in = {_toml_str(prim.in_type)}")
+            lines.append(f"out = {_toml_str(prim.out_type)}")
+            lines.append(f"kind = {_toml_str(prim.kind)}")
+            if prim.responsibility:
+                lines.append(f"responsibility = {_toml_str(prim.responsibility)}")
+            lines.append("")
+        for name in sorted(self.compounds):
+            comp = self.compounds[name]
+            lines.append(f"[compounds.{name}]")
+            lines.append(f"steps = {_toml_list(comp.steps)}")
+            if comp.responsibility:
+                lines.append(f"responsibility = {_toml_str(comp.responsibility)}")
+            lines.append("")
+        return "\textbackslash{}n".join(lines).rstrip() + "\textbackslash{}n"
+
+    # -- explicit code patterns (editable scaffold) ------------------------ #
+    def write_package(self, out_dir: str, package_name: str = "nsv_processes") -> dict:
+        """Emit an editable package defining every NSV + composite as code.
+
+        ``primitives.py`` holds one typed I/O-wrapper stub per primitive;
+        ``compounds.py`` holds one composition function per composite (calling
+        its primitives in order); ``__init__.py`` exposes a ``REGISTRY`` that
+        :meth:`ProcessRegistry.from_module` can load back.
+        """
+        pkg_dir = os.path.join(out_dir, package_name)
+        os.makedirs(pkg_dir, exist_ok=True)
+
+        prim_parts = [_PKG_HEADER.format(kind="primitives")]
+        for prim in self.primitives.values():
+            prim_parts.append(_primitive_pattern(prim))
+        with open(os.path.join(pkg_dir, "primitives.py"), "w", encoding="utf-8") as fh:
+            fh.write("".join(prim_parts))
+
+        comp_parts = [_COMPOUND_HEADER]
+        for name in sorted(self.compounds):
+            sequence = self.decompose(name)
+            comp_parts.append(_compound_pattern(name, self.compounds[name], sequence))
+        with open(os.path.join(pkg_dir, "compounds.py"), "w", encoding="utf-8") as fh:
+            fh.write("".join(comp_parts))
+
+        init_lines = [
+            '"""Generated NSV process package.',
+            "",
+            "REGISTRY maps every NSV name (primitive and composite) to its process.",
+            "Edit primitives.py / compounds.py to implement real behavior.",
+            '"""',
+            "",
+            "from . import compounds, primitives",
+            "",
+            "REGISTRY = {}",
+        ]
+        for prim in self.primitives.values():
+            init_lines.append(f"REGISTRY[{prim.name!r}] = primitives.{_slug(prim.name)}")
+        for name in sorted(self.compounds):
+            init_lines.append(f"REGISTRY[{name!r}] = compounds.{_slug(name)}")
+        init_lines.append("")
+        with open(os.path.join(pkg_dir, "__init__.py"), "w", encoding="utf-8") as fh:
+            fh.write("\textbackslash{}n".join(init_lines))
+
+        return {
+            "package": pkg_dir,
+            "files": ["primitives.py", "compounds.py", "__init__.py"],
+            "primitives": len(self.primitives),
+            "composites": len(self.compounds),
+        }
+
+
+def defs_consumers(defs: "NSVDefinitions", producer: str) -> list[str]:
+    """Module-level helper mirroring :meth:`NSVDefinitions.compatible_consumers`."""
+    return defs.compatible_consumers(producer)
+
+
+def _fmt_names(names: list[str]) -> str:
+    return ", ".join(f"`{n}`" for n in names) if names else "_none_"
+
+
+_PKG_HEADER = '''"""Generated NSV {kind}: editable code patterns.
+
+Each function is a process ``(RunContext) -> ProcessResult`` implementing an
+NSV's typed I/O link wrapper. Fill in the bodies with real behavior.
+"""
+
+from __future__ import annotations
+
+from agentflow.context import ProcessResult, RunContext
+
+'''
+
+_COMPOUND_HEADER = '''"""Generated NSV composites: editable composition patterns.
+
+Each composite calls its primitives in order, threading the shared RunContext.
+"""
+
+from __future__ import annotations
+
+from agentflow.context import ProcessResult, RunContext
+
+from . import primitives
+
+'''
+
+
+def _primitive_pattern(prim: PrimitiveNSV) -> str:
+    publish = (
+        '    ctx.set("nsv.last", payload)  # publish output for the next NSV'
+        if prim.out_type != VOID
+        else "    # sink: produces no value, nothing to publish"
+    )
+    doc = prim.responsibility or f"Primitive NSV {prim.name}"
+    return f'''
+def {_slug(prim.name)}(ctx: RunContext) -> ProcessResult:
+    """{prim.name} [{prim.in_type} -> {prim.out_type}] ({prim.kind}): {doc}"""
+    logs = ["executing {prim.name} ({prim.kind}) [{prim.in_type} -> {prim.out_type}]"]
+    upstream = ctx.get("nsv.last")
+    # TODO: validate input port {prim.in_type!r} against `upstream`, then implement {prim.name}.
+    payload = {{"type": "{prim.out_type}", "value": "{prim.name}:ok", "from": "{prim.name}"}}
+    ctx.set("{prim.name}.out", payload)
+{publish}
+    return ProcessResult(
+        action="{prim.name}",
+        ok=True,
+        output={{"action": "{prim.name}", "in": "{prim.in_type}", "out": "{prim.out_type}"}},
+        logs=logs,
+    )
+'''
+
+
+def _compound_pattern(name: str, compound: CompoundNSV, sequence: list[str]) -> str:
+    chain = " -> ".join(sequence)
+    steps_tuple = ", ".join(f"primitives.{_slug(s)}" for s in sequence)
+    if len(sequence) == 1:
+        steps_tuple += ","  # keep it a tuple
+    doc = compound.responsibility or f"Compound NSV {name}"
+    return f'''
+def {_slug(name)}(ctx: RunContext) -> ProcessResult:
+    """{name}: {chain} -- {doc}"""
+    logs = ["compound {name}: {chain}"]
+    for step in ({steps_tuple}):
+        result = step(ctx)
+        logs.extend(result.logs)
+        if not result.ok:
+            return ProcessResult(action="{name}", ok=False, error=result.error, logs=logs)
+    return ProcessResult(
+        action="{name}",
+        ok=True,
+        output={{"action": "{name}", "steps": {sequence!r}}},
+        logs=logs,
+    )
+'''
+\end{lstlisting}
+
+\subsection{Source excerpt 5}
+\begin{lstlisting}
+import pytest
+
+from agentflow.context import RunContext
+from agentflow.harness import Harness
+from agentflow.nsv import (
+    CompoundNSV,
+    NSVDefinitions,
+    PrimitiveNSV,
+    ports_compatible,
+)
+
+DEFS = {
+    "primitives": {
+        "BEGIN": {"in": "void", "out": "session", "kind": "lifecycle"},
+        "GATEWAY": {"in": "session", "out": "channel", "kind": "gateway"},
+        "ZERO": {"in": "channel", "out": "channel", "kind": "transform"},
+        "TRANSFER": {"in": "channel", "out": "receipt", "kind": "transfer"},
+        "VERIFY": {"in": "receipt", "out": "report", "kind": "verify"},
+        "ARCHIVE": {"in": "report", "out": "void", "kind": "archive"},
+    },
+    "compounds": {
+        "BEGIN_GATEWAY_ZERO_TRANSFER": {"steps": ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]},
+        "GATEWAY_ZERO_TRANSFER": {"steps": ["GATEWAY", "ZERO", "TRANSFER"]},
+        "VERIFY_ARCHIVE": {"steps": ["VERIFY", "ARCHIVE"]},
+        "BEGIN_GATEWAY": {},  # auto-decomposed from the name
+    },
+}
+
+
+def _defs() -> NSVDefinitions:
+    return NSVDefinitions.from_dict(DEFS)
+
+
+def test_ports_compatible_rules():
+    assert ports_compatible("receipt", "receipt")
+    assert not ports_compatible("receipt", "session")
+    assert ports_compatible("any", "session")
+    assert ports_compatible("receipt", "any")
+    assert not ports_compatible("void", "session")
+
+
+def test_compound_decomposes_into_primitives():
+    defs = _defs()
+    assert defs.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == [
+        "BEGIN",
+        "GATEWAY",
+        "ZERO",
+        "TRANSFER",
+    ]
+    # A primitive decomposes to itself.
+    assert defs.decompose("GATEWAY") == ["GATEWAY"]
+
+
+def test_auto_decompose_from_name_when_steps_omitted():
+    defs = _defs()
+    assert defs.decompose("BEGIN_GATEWAY") == ["BEGIN", "GATEWAY"]
+
+
+def test_compound_ports_are_endpoints():
+    defs = _defs()
+    assert defs.ports_of("BEGIN_GATEWAY_ZERO_TRANSFER") == ("void", "receipt")
+    assert defs.ports_of("VERIFY_ARCHIVE") == ("receipt", "void")
+
+
+def test_valid_definitions_have_no_problems():
+    assert _defs().validate() == []
+
+
+def test_validate_flags_incompatible_compound():
+    bad = {
+        "primitives": {
+            "A": {"in": "void", "out": "x"},
+            "B": {"in": "y", "out": "z"},  # expects y, gets x
+        },
+        "compounds": {"A_B": {"steps": ["A", "B"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("incompatible" in p for p in problems)
+
+
+def test_validate_flags_unknown_primitive():
+    bad = {
+        "primitives": {"A": {"in": "void", "out": "x"}},
+        "compounds": {"A_GHOST": {"steps": ["A", "GHOST"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("undefined" in p or "unknown" in p for p in problems)
+
+
+def test_validate_flags_name_collision():
+    bad = {
+        "primitives": {"BEGIN": {"in": "void", "out": "session"}},
+        "compounds": {"BEGIN": {"steps": ["BEGIN"]}},
+    }
+    problems = NSVDefinitions.from_dict(bad).validate()
+    assert any("collision" in p for p in problems)
+
+
+def test_compatibility_accepts_matching_ports():
+    defs = _defs()
+    # BEGIN_GATEWAY_ZERO_TRANSFER emits a receipt; VERIFY_ARCHIVE consumes one.
+    assert defs.compatible("BEGIN_GATEWAY_ZERO_TRANSFER", "VERIFY_ARCHIVE")
+    # ...but it cannot feed GATEWAY_ZERO_TRANSFER (which wants a session).
+    assert not defs.compatible("BEGIN_GATEWAY_ZERO_TRANSFER", "GATEWAY_ZERO_TRANSFER")
+
+
+def test_compatible_consumers_listing():
+    defs = _defs()
+    consumers = defs.compatible_consumers("BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert "VERIFY_ARCHIVE" in consumers
+    assert "VERIFY" in consumers  # primitive consumer of `receipt`
+    assert "GATEWAY_ZERO_TRANSFER" not in consumers
+
+
+def test_registry_has_primitives_and_compounds_alongside():
+    registry = _defs().build_registry()
+    assert registry.has("BEGIN")  # primitive
+    assert registry.has("BEGIN_GATEWAY_ZERO_TRANSFER")  # compound
+    ctx = RunContext()
+    out = registry.get("BEGIN_GATEWAY_ZERO_TRANSFER")(ctx)
+    assert out.ok
+    assert out.output["steps"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert out.output["out"] == "receipt"
+
+
+def test_compound_runs_through_harness_as_flow():
+    defs = _defs()
+    harness = Harness(defs.to_spec(), registry=defs.build_registry())
+    report = harness.run_flow("BEGIN_GATEWAY_ZERO_TRANSFER", RunContext())
+    assert report.passed
+    assert [o.action for o in report.outcomes] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert all(o.status == "passed" for o in report.outcomes)
+
+
+def test_primitive_process_rejects_incompatible_upstream():
+    defs = _defs()
+    registry = defs.build_registry()
+    ctx = RunContext()
+    # Seed an incompatible upstream payload (a session feeding TRANSFER, which
+    # wants a channel) and confirm the link wrapper fails closed.
+    ctx.set("nsv.last", {"type": "session", "value": "x", "from": "BEGIN"})
+    result = registry.get("TRANSFER")(ctx)
+    assert not result.ok
+    assert "port mismatch" in (result.error or "")
+
+
+def test_load_from_toml_and_json(tmp_path):
+    import json
+
+    toml_text = (
+        '[primitives.A]\textbackslash{}nin = "void"\textbackslash{}nout = "x"\textbackslash{}n\textbackslash{}n'
+        '[compounds.A_ONLY]\textbackslash{}nsteps = ["A"]\textbackslash{}n'
+    )
+    p = tmp_path / "defs.toml"
+    p.write_text(toml_text)
+    defs = NSVDefinitions.load(str(p))
+    assert defs.is_primitive("A") and defs.is_compound("A_ONLY")
+
+    j = tmp_path / "defs.json"
+    j.write_text(json.dumps({"primitives": {"A": {"in": "void", "out": "x"}}, "compounds": {}}))
+    defs2 = NSVDefinitions.load(str(j))
+    assert defs2.is_primitive("A")
+
+
+def test_dataclasses_construct_directly():
+    prim = PrimitiveNSV(name="X", in_type="a", out_type="b")
+    assert prim.in_port == "a" and prim.out_port == "b"
+    comp = CompoundNSV(name="X_Y", steps=("X", "Y"))
+    assert comp.steps == ("X", "Y")
+
+
+def test_reference_dict_defines_every_nsv_explicitly():
+    defs = _defs()
+    ref = defs.reference_dict()
+    prim_names = {p["name"] for p in ref["primitives"]}
+    comp_names = {c["name"] for c in ref["composites"]}
+    assert prim_names == set(defs.primitives)
+    assert comp_names == set(defs.compounds)
+    bgzt = next(c for c in ref["composites"] if c["name"] == "BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert bgzt["in"] == "void" and bgzt["out"] == "receipt"
+    assert bgzt["decomposition"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    assert "VERIFY_ARCHIVE" in bgzt["accepted_by"]
+
+
+def test_reference_markdown_lists_primitives_and_composites():
+    md = _defs().to_reference_markdown(title="My NSVs")
+    assert md.startswith("# My NSVs")
+    assert "## Primitives" in md and "## Composites" in md
+    assert "BEGIN_GATEWAY_ZERO_TRANSFER" in md
+    assert "void -> receipt" in md
+
+
+def test_from_spec_defines_every_name():
+    from agentflow.schema import Component, Flow, Spec
+
+    spec = Spec()
+    spec.add_component(Component(name="BEGIN_GATEWAY_ZERO_TRANSFER"))
+    spec.add_component(Component(name="KEY_NODE_5_HASH_2"))  # numeric segment
+    spec.add_flow(Flow(name="f1", stages=["ANALYZE", "REPORT"]))  # single-token stages
+
+    defs = NSVDefinitions.from_spec(spec)
+    # Composites for multi-segment names, primitives for each segment + single tokens.
+    assert defs.is_compound("BEGIN_GATEWAY_ZERO_TRANSFER")
+    assert defs.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == [
+        "BEGIN",
+        "GATEWAY",
+        "ZERO",
+        "TRANSFER",
+    ]
+    assert defs.is_compound("KEY_NODE_5_HASH_2")
+    assert defs.is_primitive("5")  # numeric node-id segment is a primitive
+    assert defs.is_primitive("ANALYZE") and defs.is_primitive("REPORT")
+    # Derived definitions are internally consistent.
+    assert defs.validate() == []
+
+
+def test_to_toml_round_trips():
+    from agentflow.schema import Component, Spec
+
+    spec = Spec()
+    spec.add_component(Component(name="BEGIN_GATEWAY_ZERO_TRANSFER"))
+    defs = NSVDefinitions.from_spec(spec)
+    reloaded = NSVDefinitions.from_toml(defs.to_toml())
+    assert set(reloaded.primitives) == set(defs.primitives)
+    assert set(reloaded.compounds) == set(defs.compounds)
+    assert reloaded.decompose("BEGIN_GATEWAY_ZERO_TRANSFER") == defs.decompose(
+        "BEGIN_GATEWAY_ZERO_TRANSFER"
+    )
+
+
+def test_shipped_life_framework_definitions_are_valid():
+    import os
+
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "specs",
+        "life_framework_nsv.toml",
+    )
+    if not os.path.exists(path):
+        pytest.skip("life_framework_nsv.toml not present")
+    defs = NSVDefinitions.load(path)
+    assert defs.validate() == []
+    assert defs.is_compound("BEGIN_GATEWAY_ZERO_TRANSFER")
+
+
+def test_scaffold_package_is_importable_and_runs(tmp_path):
+    import importlib
+    import sys
+
+    from agentflow.registry import ProcessRegistry
+
+    defs = _defs()
+    summary = defs.write_package(str(tmp_path), package_name="nsv_pkg")
+    assert summary["primitives"] == len(defs.primitives)
+    assert summary["composites"] == len(defs.compounds)
+
+    sys.path.insert(0, str(tmp_path))
+    try:
+        pkg = importlib.import_module("nsv_pkg")
+        importlib.reload(pkg)
+        registry = ProcessRegistry.from_module(pkg)
+        assert registry.has("BEGIN")
+        assert registry.has("BEGIN_GATEWAY_ZERO_TRANSFER")
+        ctx = RunContext()
+        result = registry.get("BEGIN_GATEWAY_ZERO_TRANSFER")(ctx)
+        assert result.ok
+        assert result.output["steps"] == ["BEGIN", "GATEWAY", "ZERO", "TRANSFER"]
+    finally:
+        sys.path.remove(str(tmp_path))
+        for mod in list(sys.modules):
+            if mod == "nsv_pkg" or mod.startswith("nsv_pkg."):
+                del sys.modules[mod]
+\end{lstlisting}

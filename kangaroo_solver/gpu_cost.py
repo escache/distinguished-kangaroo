@@ -1,4 +1,11 @@
-"""Honest GPU cost estimates for C-Theory D1 kangaroo slots."""
+"""Honest GPU cost estimates for C-Theory D1 kangaroo slots.
+
+Pricing assumptions (documented July 2026 — verify before budgeting):
+  - RTX 4090 cloud: $0.69/hr per GPU (Vultr catalog; fluctuates)
+  - Throughput: ~3e9 secp256k1 ops/s per GPU (order-of-magnitude)
+  - Playbook uses 2.5× completion factor on top of raw √-law ops
+  - export manifest uses raw ops (optimistic lower bound)
+"""
 
 from __future__ import annotations
 
@@ -28,6 +35,7 @@ def estimate_batch(
     *,
     num_gpus: int = 4,
     gpu_name: str = "RTX 4090",
+    ops_per_slot_list: list[int] | None = None,
 ) -> dict[str, float | int | str]:
     """Wall time and cost for sequential slots across parallel GPUs."""
     profile = next((p for p in GPU_PROFILES if p[0] == gpu_name), GPU_PROFILES[0])
@@ -36,9 +44,13 @@ def estimate_batch(
     if not slots:
         return {"slots": 0, "gpu": name, "wall_hours": 0.0, "cost_usd": 0.0}
 
-    hr_per_slot = sum(estimate_slot_hours(r1, gops) for r1 in r1_values) / num_gpus
+    if ops_per_slot_list and len(ops_per_slot_list) == slots:
+        hr_per_slot = sum(ops / max(gops, 1.0) / 3600.0 for ops in ops_per_slot_list) / num_gpus
+        ops_bits = math.log2(ops_per_slot_list[0]) if ops_per_slot_list[0] > 0 else 0.0
+    else:
+        hr_per_slot = sum(estimate_slot_hours(r1, gops) for r1 in r1_values) / num_gpus
+        ops_bits = math.log2(ops_per_slot(r1_values[0])) if r1_values else 0.0
     cost = hr_per_slot * num_gpus * rate
-    ops_bits = math.log2(ops_per_slot(r1_values[0])) if r1_values else 0.0
     return {
         "slots": slots,
         "gpu": name,

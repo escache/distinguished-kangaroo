@@ -1,5 +1,14 @@
 # Vultr — Puzzle #135 C-Theory GPU Run
 
+**Fastest start (anchor ±40b, minutes on 4090):** see [`GPU_ANCHOR_QUICKSTART.md`](GPU_ANCHOR_QUICKSTART.md)
+
+```bash
+bash vultr/run_anchor_hunt.sh
+# or auto on Vultr first boot: paste vultr/userdata-gpu-anchor.yaml into User Data
+```
+
+---
+
 ## Phase-3 paths (auto-selected per slot)
 
 | Mode | When | Ops/slot | Runner |
@@ -20,14 +29,25 @@ cover D1 at this tier.
 
 ---
 
-## Honest budget math (4× RTX 4090 @ $0.69/hr, ~3×10⁹ ops/s)
+## Honest budget math (4× RTX 4090)
+
+**Assumptions (verify at deploy time — cloud pricing changes):**
+
+| Parameter | Default | Source |
+|-----------|---------|--------|
+| $/GPU/hr | **$0.69** | Vultr RTX 4090 bare metal (July 2026 catalog) |
+| Ops/s/GPU | **~3×10⁹** | RCKangaroo + coincurve, sustained |
+| Completion factor | **2.5×** | Playbook safety margin on √-law expected ops |
+| Parallel GPUs | 4 | One slot per GPU at a time |
+
+`export_ctheory_gpu_d1.py` prints **raw** wall time (no 2.5×) — e.g. ~$11 / ~4 hr minimal. This playbook uses **conservative** estimates (~$44 / ~16 hr). Check your instance's actual $/hr before spending.
 
 Assumes sequential slots across parallel GPUs (one slot per GPU at a time).
 
 | Tier | Slots | Wall time | Cost | Notes |
 |------|-------|-----------|------|-------|
 | **minimal** | 1 (TRAILING prime) | ~16 hr | **~$44** | Single highest-confidence bet |
-| **focus** | 96 (strategic Δ2) | ~16 days | **~$1,063** | Anchor R2 + 16 Δ2 hints per job |
+| **focus** | 128 (diverse) | ~21 days | **~$1,400** | FUSED ±3% + model anchors; strategic Δ2 |
 | **normal** | ~500+ | weeks | $5k+ | Wider R2 window ±3% |
 
 CPU parallel hunt is useful for **smoke tests only** at N=135 — each D1 slot needs ~2^47

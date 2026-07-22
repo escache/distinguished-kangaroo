@@ -1,5 +1,17 @@
 # distinguished-kangaroo
 
+**Status (July 2026):** Puzzles **#135**, **#71**, and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 82 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+
+| Resource | Link |
+|----------|------|
+| **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
+| **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
+| **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
+| **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
+| **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
+| **BIP32 / chain-code / GLV diagram** | [`papers/bip32_mask_chaincode_glv.md`](papers/bip32_mask_chaincode_glv.md) · [`fig SVG`](papers/figures/fig_bip32_mask_chaincode_glv.svg) |
+
 This repository contains two major workstreams:
 
 1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #135 GPU hunt
@@ -41,6 +53,10 @@ python3 validate_ctheory_confidence.py
 
 See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deployment.
 
+**Docs:** [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) (full report) · [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+**Figures:** `python3 scripts/plot_ctheory_figures.py` → `papers/figures/`
+
 ### C-Theory layout
 
 | Path | Purpose |
@@ -49,10 +65,28 @@ See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deploymen
 | `kangaroo_solver/phase2.py` | Strategic Δ2 feasibility |
 | `kangaroo_solver/research.py` | Hunt priorities, TRAILING hints |
 | `kangaroo_solver/wrapped_export.py` | Slot builder (Phase 2 → Phase 3) |
-| `hunt_ctheory_puzzle135.py` | Local hunt (CPU enumerates hints) |
-| `solve_puzzle135.py` | Checkpointed solver |
-| `export_ctheory_gpu_d1.py` | GPU D1 kangaroo export (~2^46 ops/slot) |
+| `research/ctheory/hunt_ctheory_puzzle135.py` | Local hunt (CPU enumerates hints) |
+| `research/ctheory/solve_puzzle135.py` | Checkpointed solver |
+| `research/ctheory/export_ctheory_gpu_d1.py` | GPU D1 kangaroo export (~2^46 ops/slot) |
 | `vultr/` | RCKangaroo deployment scripts |
+
+### Research script layout
+
+Loose research CLIs live under `research/` by topic. Root-level names like
+`hunt_ctheory_puzzle135.py` are thin launchers that forward to the real files
+(so existing playbooks and `vultr/` scripts keep working).
+
+| Path | Purpose |
+|------|---------|
+| `research/ctheory/` | C-Theory analysis, export, hunt, validation |
+| `research/puzzles/` | Per-puzzle hunt utilities (#71, #135, block 1) |
+| `research/chain/` | On-chain tracing and relationship mapping |
+| `research/harvest/` | Early coinbase signature harvesting |
+| `research/scans/` | Address / UTXO / recoverability scanners |
+| `research/analysis/` | ECDLP reduction, range checks, decompositions |
+| `research/frameworks/` | Unified keyspace reference implementation |
+| `benchmarks/benchmark_cpu_ec.py` | EC backend micro-benchmark |
+| `osint/` | Static OSINT workflow dashboard + NeverCast loader notes |
 
 ### Block 1 coinbase puzzle (Aranyn)
 
@@ -139,21 +173,21 @@ See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examp
 
 ## Unified keyspace framework
 
-Reference implementation in `unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
+Reference implementation in `research/frameworks/unified_keyspace_framework_algorithm.py` — deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
 
 ```bash
-python3 unified_keyspace_framework_algorithm.py
+python3 unified_keyspace_framework_algorithm.py   # root launcher
 ```
 
 ---
 
 ## OSINT-US workflow dashboard
 
-Static workflow-driven OSINT dashboard (`index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
+Static workflow-driven OSINT dashboard (`osint/index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
 
 ```bash
 python3 -m http.server 8080
-# visit http://localhost:8080
+# visit http://localhost:8080/osint/
 ```
 
 ---
@@ -180,11 +214,16 @@ Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X
 
 ## shor-sim
 
-Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent period finding, quantum resource estimates, and optional Rust acceleration (`rust/shor_fast/`).
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent/kangaroo period finding, quantum resource estimates, optional Rust acceleration (`rust/shor_fast/`), JSONL logging, and trajectory plots.
 
 ```bash
 python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 14 --max-gens 5 --seed 0 \
+  --order-method brent --parallel \
+  --jsonl output/shor_simulation_log.jsonl \
+  --plot output/shor_simulation_trajectories.png
 python3 -m shor_sim.cli quantum 2048
+python3 -m shor_sim.cli bench --bits 24 --samples 5
 python3 benchmarks/benchmark.py
 ```
 

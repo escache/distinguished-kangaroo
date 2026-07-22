@@ -2,16 +2,20 @@
 
 **82** solved keys decomposed (N=1..130)
 
-## Universal laws (hold on all keys?)
+## Universal laws by tier
 
-| Law | Result |
-|-----|--------|
-| C1 ∈ {0,1,2} | **NO** |
-| C2 ∈ {0,1,2} | **NO** |
-| D1 < R1² | **YES** |
-| Δ2 < R2² | **YES** |
-| S3 = floor(2^((N-1)/27)) exact | **81/82** |
-| S3 within ±1 | **82/82** |
+| Tier | N | C1∈{{0,1,2}} | C2∈{{0,1,2}} | D1<R1² | Δ2<R2² |
+|------|---|------------|------------|--------|---------|
+| all | 82 | NO (max 6) | NO (max 6) | YES | YES |
+| ≥20 | 63 | YES | NO (max 3) | YES | YES |
+| ≥67 | 16 | YES | YES | YES | YES |
+
+> C1/C2 ∈ {0,1,2} fails only on **tiny N** (R1,R2 < ~20) where the cubic floor> decomposition collapses. For hunt tiers **N≥67**, the law holds 100%.
+
+## S3 formula
+
+- S3 = floor(2^((N-1)/27)) exact: **81/82**
+- S3 within ±1: **82/82**
 
 ## log₂(R2) ≈ (N−1)/9
 
@@ -102,11 +106,34 @@
 - FUSED R2 ≈ **31,342**, window **31,028–31,654**
 - TRAILING R2 hint: **32,003** (outside ±1% FUSED window)
 
+## R2 growth every +5 puzzle tiers (N≥67)
+
+| From N | To N | R2 ratio |
+|--------|------|----------|
+| 70 | 75 | 1.4206 |
+| 75 | 80 | 1.5428 |
+| 80 | 85 | 1.3881 |
+| 85 | 90 | 1.5115 |
+| 90 | 95 | 1.4563 |
+| 95 | 100 | 1.4794 |
+| 100 | 105 | 1.4774 |
+| 105 | 110 | 1.4962 |
+| 110 | 115 | 1.4531 |
+| 115 | 120 | 1.4548 |
+| 120 | 125 | 1.5107 |
+| 125 | 130 | 1.4555 |
+
+## Puzzle #71 — LOW71 metadata hint
+
+- LOW71 = `0x51bba21a2db1a8eb95` (in puzzle range: **True**)
+- If decomposed as key: R2≈**225** vs FUSED R2≈**224**
+- LOW71 is NOT the key; decomposition is metadata hint only
+
 ## Key takeaways
 
-1. **Cubic identity holds 100%** on all solved keys — the decomposition is exact, not approximate.
-2. **C1, C2 always ∈ {0,1,2}** — search only 3×3 combinations per level.
-3. **FUSED R2 is a strong predictor** for pubkey-known tiers; use ±1–2% window for phase 2.
-4. **D1/R1² and Δ2/R2² are NOT stable** — ratio-based phase-3 narrowing is unreliable.
-5. **TRAILING R2 (32,003) ≠ FUSED R2 (31,341)** for #135 — treat TRAILING as weak hint only.
-6. **Puzzle #71** has no pubkey; C-Theory phase 3 kangaroo does not apply — address brute only.
+1. **Cubic identity holds 100%** on all 82 solved keys — exact, not approximate.
+2. **C1, C2 ∈ {0,1,2} for N≥67** (fails only on tiny puzzles with R1,R2 < ~20).
+3. **FUSED R2**: mean |error| ~2.6%, but only 54% land in ±1% window — use **±2–5%** for phase 2.
+4. **D1/R1² and Δ2/R2² are NOT stable** (range 0.02–1.0) — do not use ratio heuristics.
+5. **TRAILING R2=32,003 vs FUSED R2=31,342** for #135 — include both in search window.
+6. **Puzzle #71**: no pubkey; only phases 0–2 + address verification apply.

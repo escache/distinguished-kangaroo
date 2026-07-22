@@ -18,6 +18,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from kangaroo_solver.confidence import log_tier_guidance, recommend_tier
 from kangaroo_solver.fast_ec import backend_name
 from kangaroo_solver.gpu_cost import estimate_batch
 from kangaroo_solver.puzzle_db import get_puzzle
@@ -41,12 +42,13 @@ def step_self_test() -> bool:
     return r.returncode == 0
 
 
-def step_export(max_configs: int, tier: str = "focus") -> Path:
+def step_export(max_configs: int, tier: str = "focus", *, include_trailing: bool = True) -> Path:
     """Export manifest. #135 uses GPU D1 (~2^47/slot), not Wrapped CT."""
+    trail_flag = [] if include_trailing else ["--no-trailing"]
     if tier == "minimal":
         log(f"=== Step 2: export GPU D1 manifest (tier=minimal, 1 slot) ===")
         script = "export_ctheory_gpu_d1.py"
-        cmd = [sys.executable, script, "--tier", "minimal", "-o", "output/ctheory_gpu_d1"]
+        cmd = [sys.executable, script, "--tier", "minimal", "-o", "output/ctheory_gpu_d1", *trail_flag]
     elif tier in ("focus", "quick", "normal", "wide"):
         log(f"=== Step 2: export GPU D1 manifest (tier={tier}, max={max_configs}) ===")
         script = "export_ctheory_gpu_d1.py"
@@ -59,6 +61,7 @@ def step_export(max_configs: int, tier: str = "focus") -> Path:
             str(max_configs),
             "-o",
             "output/ctheory_gpu_d1",
+            *trail_flag,
         ]
     else:
         log(f"=== Step 2: export Wrapped CT manifest (tier={tier}) ===")
@@ -177,7 +180,14 @@ def step_wrapped_parallel(manifest: Path, *, workers: int, max_configs: int) -> 
     return None
 
 
-def step_hunt(workers: int, r2_pct: float, max_steps: int, max_slots: int | None) -> int | None:
+def step_hunt(
+    workers: int,
+    r2_pct: float,
+    max_steps: int,
+    max_slots: int | None,
+    *,
+    include_trailing: bool = True,
+) -> int | None:
     log("=== Step 3: full CPU hunt (smoke — D1 slots skip on CPU) ===")
     cmd = [
         sys.executable,
@@ -191,6 +201,8 @@ def step_hunt(workers: int, r2_pct: float, max_steps: int, max_slots: int | None
     ]
     if max_slots:
         cmd.extend(["--max-slots", str(max_slots)])
+    if not include_trailing:
+        cmd.append("--no-trailing")
     r = subprocess.run(cmd)
     if r.returncode == 0:
         sol = Path("output/solution_puzzle135_ctheory.txt")
@@ -211,21 +223,35 @@ def main() -> int:
     ap.add_argument(
         "--tier",
         choices=("minimal", "focus", "quick", "normal", "wide"),
-        default="focus",
+        default=None,
+        help="Export tier (default: focus for GPU hunt, see --goal)",
+    )
+    ap.add_argument(
+        "--goal",
+        choices=("gpu_hunt", "blind_backtest", "budget_smoke"),
+        default="gpu_hunt",
+        help="Tier selection when --tier omitted (confidence-backed)",
     )
     ap.add_argument("--export-only", action="store_true")
+    ap.add_argument("--no-trailing", action="store_true", help="Exclude TRAILING_138 from hunt/export")
     args = ap.parse_args()
+    if args.tier is None:
+        args.tier = recommend_tier(goal=args.goal)
+
+    include_trailing = not args.no_trailing
 
     log("=" * 72)
     log("C-THEORY #135 IMPLEMENTATION RUN")
     log("=" * 72)
+    log(f"Tier: {args.tier}  (goal={args.goal})")
+    log_tier_guidance(log_fn=log)
 
     if not args.skip_self_test:
         if not step_self_test():
             log("Self-test FAILED — aborting")
             return 1
 
-    manifest = step_export(args.max_configs, tier=args.tier)
+    manifest = step_export(args.max_configs, tier=args.tier, include_trailing=include_trailing)
     if args.export_only:
         log("Export complete.")
         return 0
@@ -241,7 +267,10 @@ def main() -> int:
             return 0
 
     if args.mode in ("hunt", "both") and k is None:
-        k = step_hunt(args.workers, args.r2_pct, args.max_steps, args.max_slots)
+        k = step_hunt(
+            args.workers, args.r2_pct, args.max_steps, args.max_slots,
+            include_trailing=include_trailing,
+        )
         return 0 if k else 1
 
     return 1
