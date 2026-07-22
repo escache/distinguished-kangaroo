@@ -8,10 +8,12 @@ import random
 import sys
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from .circuit import all_puzzle_circuit_reports, puzzle_circuit_report_by_number
 from .core import ORDER_METHODS, factor_fast, generate_semiprime, multiplicative_order, rust_available
 from .loop import self_improving_shor
+from .manifest import all_manifests256, manifest256_by_number
 from .quantum import estimate_quantum_resources
 
 
@@ -83,6 +85,23 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     circuit.add_argument("--json", action="store_true", help="emit JSON")
 
+    manifest = sub.add_parser(
+        "manifest",
+        help="256-bit Shor factoring circuit manifest for a Bitcoin puzzle",
+    )
+    manifest.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (1-160)")
+    manifest.add_argument(
+        "--all",
+        action="store_true",
+        help="emit manifests for every puzzle in puzzle_targets.csv",
+    )
+    manifest.add_argument(
+        "--out-dir",
+        type=Path,
+        help="write per-puzzle JSON files to this directory",
+    )
+    manifest.add_argument("--json", action="store_true", help="emit JSON to stdout")
+
     return parser
 
 
@@ -115,6 +134,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "circuit":
         return _circuit(args)
+
+    if args.command == "manifest":
+        return _manifest(args)
 
     if args.command == "run":
         history, params = self_improving_shor(
@@ -187,6 +209,54 @@ def _print_circuit_summary(report: dict) -> None:
         f"logical_qubits={circuit['logical_qubits']:>6,}  "
         f"physical_qubits={circuit['physical_qubits']:>10,}  "
         f"depth={circuit['circuit_depth_toffoli']:>8,}"
+    )
+
+
+def _manifest(args) -> int:
+    if args.all:
+        manifests = all_manifests256()
+        if args.out_dir is not None:
+            args.out_dir.mkdir(parents=True, exist_ok=True)
+            for manifest in manifests:
+                path = args.out_dir / f"puzzle_{manifest['puzzle']:03d}.json"
+                path.write_text(json.dumps(manifest, indent=2))
+            print(f"wrote {len(manifests)} manifests to {args.out_dir}", file=sys.stderr)
+        if args.json:
+            print(json.dumps(manifests, indent=2))
+        elif args.out_dir is None:
+            for manifest in manifests:
+                _print_manifest_summary(manifest)
+        return 0
+
+    if args.puzzle is None:
+        print("Specify --puzzle N or --all", file=sys.stderr)
+        return 2
+
+    try:
+        manifest = manifest256_by_number(args.puzzle)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    if args.out_dir is not None:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        path = args.out_dir / f"puzzle_{manifest['puzzle']:03d}.json"
+        path.write_text(json.dumps(manifest, indent=2))
+        print(f"wrote {path}", file=sys.stderr)
+
+    if args.json or args.out_dir is None:
+        print(json.dumps(manifest, indent=2))
+    return 0
+
+
+def _print_manifest_summary(manifest: dict) -> None:
+    qr = manifest["quantum_resources"]
+    print(
+        f"puzzle {manifest['puzzle']:>3}  "
+        f"bit_length={manifest['bit_length']:>3}  "
+        f"n_bits={manifest['n'].bit_length():>3}  "
+        f"logical_qubits={qr['logical_qubits']:>6,}  "
+        f"counting={manifest['registers']['counting_qubits']:>3}"
     )
 
 
