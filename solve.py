@@ -117,6 +117,7 @@ def cmd_parse(args: argparse.Namespace) -> int:
 
     export_work_report(result, out_dir / "parse_report.txt")
     export_dp_set(result.points, out_dir / "dp_set.txt")
+    export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
 
     payload = {
         "count": len(result.points),

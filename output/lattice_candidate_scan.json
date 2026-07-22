@@ -1,0 +1,481 @@
+{
+  "generated_at": "2026-07-16T15:19:14.475196+00:00",
+  "inputs": [
+    "output/btcparser_sweep_signature_scan.json",
+    "output/early_coinbase_sig_harvest.json"
+  ],
+  "summary": {
+    "signatures_total": 184,
+    "unique_wallets": 174,
+    "unique_r_values": 184,
+    "nonce_reuse_groups": 0,
+    "lattice_candidates_gte8": 0,
+    "block1_r_hits": 0,
+    "low_r_signatures": 0,
+    "r_bit_length_mean": 254.99,
+    "r_bit_length_stdev": 1.25
+  },
+  "nonce_reuse": [],
+  "block1_r_hits": [],
+  "lattice_candidates": [],
+  "top_wallets_by_sig_count": [
+    {
+      "key_id": "pub:0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+      "signature_count": 5,
+      "sources": [
+        "early_coinbase_sig_harvest.json"
+      ],
+      "blocks": [
+        170,
+        181,
+        182,
+        183,
+        248
+      ],
+      "r_bit_lengths": [
+        255,
+        254,
+        253,
+        255,
+        256
+      ],
+      "r_mean_bits": 254.6,
+      "r_min_bits": 253,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "pub:026a0765b5865641ce08dd39690aade26dfbf5511430ca428a3089261361cef170",
+      "pubkey": "026a0765b5865641ce08dd39690aade26dfbf5511430ca428a3089261361cef170",
+      "address": "1HV7oJ8XHvLei7PaH8h2tb5GWjmGMte6Qu",
+      "signature_count": 4,
+      "sources": [
+        "early_coinbase_sig_harvest.json"
+      ],
+      "blocks": [
+        546,
+        125009
+      ],
+      "r_bit_lengths": [
+        255,
+        253,
+        256,
+        256
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 253,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "pub:034a656f065871a353f216ca26cef8dde2f03e8c16202d2e8ad769f02032cb86a5",
+      "pubkey": "034a656f065871a353f216ca26cef8dde2f03e8c16202d2e8ad769f02032cb86a5",
+      "address": "1NtC6Deo4cvzasYnHbkNpudgF5Am5UPkwG",
+      "signature_count": 3,
+      "sources": [
+        "early_coinbase_sig_harvest.json"
+      ],
+      "blocks": [
+        546,
+        128831
+      ],
+      "r_bit_lengths": [
+        256,
+        256,
+        256
+      ],
+      "r_mean_bits": 256,
+      "r_min_bits": 256,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "pub:02f36c67039006ec4ed2c885d7ab0763feb5deb9633cf63841474712e4cf045935",
+      "pubkey": "02f36c67039006ec4ed2c885d7ab0763feb5deb9633cf63841474712e4cf045935",
+      "address": "1JJdZJ7zLdjWkD2R7NyZRWS16xbKySVqDr",
+      "signature_count": 2,
+      "sources": [
+        "early_coinbase_sig_harvest.json"
+      ],
+      "blocks": [
+        545,
+        546
+      ],
+      "r_bit_lengths": [
+        256,
+        254
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 254,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:13BPoVmrtZS7ahhNrBQH9N5wkhrFF8P5bp",
+      "pubkey": "",
+      "address": "13BPoVmrtZS7ahhNrBQH9N5wkhrFF8P5bp",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958247
+      ],
+      "r_bit_lengths": [
+        251
+      ],
+      "r_mean_bits": 251,
+      "r_min_bits": 251,
+      "r_max_bits": 251,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "short_r_mean (251.0 bits)",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1B4HgsPBosgA1xe8DACMSA3asqfkpR1deT",
+      "pubkey": "",
+      "address": "1B4HgsPBosgA1xe8DACMSA3asqfkpR1deT",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958247
+      ],
+      "r_bit_lengths": [
+        254
+      ],
+      "r_mean_bits": 254,
+      "r_min_bits": 254,
+      "r_max_bits": 254,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:15deUgqCstJba58TDbv2qH35XRLW961XjJ",
+      "pubkey": "",
+      "address": "15deUgqCstJba58TDbv2qH35XRLW961XjJ",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958247
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1JVQDsdS75SMpuiCtHUCZTZYsZbHfUW8YE",
+      "pubkey": "",
+      "address": "1JVQDsdS75SMpuiCtHUCZTZYsZbHfUW8YE",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958247
+      ],
+      "r_bit_lengths": [
+        256
+      ],
+      "r_mean_bits": 256,
+      "r_min_bits": 256,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1NCVVYBmUK1XVmEg5qsHsWCRVfXFoskLFs",
+      "pubkey": "",
+      "address": "1NCVVYBmUK1XVmEg5qsHsWCRVfXFoskLFs",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958282
+      ],
+      "r_bit_lengths": [
+        256
+      ],
+      "r_mean_bits": 256,
+      "r_min_bits": 256,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1ANKVjPbjcYuuJybAn9KJka9X7J6PXvYQG",
+      "pubkey": "",
+      "address": "1ANKVjPbjcYuuJybAn9KJka9X7J6PXvYQG",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958282
+      ],
+      "r_bit_lengths": [
+        254
+      ],
+      "r_mean_bits": 254,
+      "r_min_bits": 254,
+      "r_max_bits": 254,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1H7wKc1gFbtxkPHpFV1zNs3yP8iTUZswuX",
+      "pubkey": "",
+      "address": "1H7wKc1gFbtxkPHpFV1zNs3yP8iTUZswuX",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1Fq51uM7gbfXiD5wnyabhD7Rm2vbg6RQM7",
+      "pubkey": "",
+      "address": "1Fq51uM7gbfXiD5wnyabhD7Rm2vbg6RQM7",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1Bu6cLTGSok2yiHvAbVDYK9PMSbQj7Udh4",
+      "pubkey": "",
+      "address": "1Bu6cLTGSok2yiHvAbVDYK9PMSbQj7Udh4",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        254
+      ],
+      "r_mean_bits": 254,
+      "r_min_bits": 254,
+      "r_max_bits": 254,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:19iZu1Adic8t2Go6pa1eShsNDrAAHcx7bH",
+      "pubkey": "",
+      "address": "19iZu1Adic8t2Go6pa1eShsNDrAAHcx7bH",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1F4BneDDh7pPUBAX1sBzB63uoqG1a3u3U5",
+      "pubkey": "",
+      "address": "1F4BneDDh7pPUBAX1sBzB63uoqG1a3u3U5",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:19Dq3dnqR9U5n8vP3EUHveohTsMvn5saXU",
+      "pubkey": "",
+      "address": "19Dq3dnqR9U5n8vP3EUHveohTsMvn5saXU",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        958288
+      ],
+      "r_bit_lengths": [
+        256
+      ],
+      "r_mean_bits": 256,
+      "r_min_bits": 256,
+      "r_max_bits": 256,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1BoYVuzADxJFv2TFqEeT4zuEWuYY1Vx7Bp",
+      "pubkey": "",
+      "address": "1BoYVuzADxJFv2TFqEeT4zuEWuYY1Vx7Bp",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        130667
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "addr:1EDvaFPbHzuMok6t5hn8jjim5GSY2caDJL",
+      "pubkey": "",
+      "address": "1EDvaFPbHzuMok6t5hn8jjim5GSY2caDJL",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        130667
+      ],
+      "r_bit_lengths": [
+        255
+      ],
+      "r_mean_bits": 255,
+      "r_min_bits": 255,
+      "r_max_bits": 255,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "tx:5c85ed63469aa9971b5d01063dbb8bcdafd412b2f51a3d24abf2e310c028bbf8:2",
+      "pubkey": "",
+      "address": "",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        130667
+      ],
+      "r_bit_lengths": [
+        253
+      ],
+      "r_mean_bits": 253,
+      "r_min_bits": 253,
+      "r_max_bits": 253,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    },
+    {
+      "key_id": "tx:5c85ed63469aa9971b5d01063dbb8bcdafd412b2f51a3d24abf2e310c028bbf8:3",
+      "pubkey": "",
+      "address": "",
+      "signature_count": 1,
+      "sources": [
+        "btcparser_sweep_signature_scan.json"
+      ],
+      "blocks": [
+        130667
+      ],
+      "r_bit_lengths": [
+        254
+      ],
+      "r_mean_bits": 254,
+      "r_min_bits": 254,
+      "r_max_bits": 254,
+      "low_r_count": 0,
+      "lattice_candidate": false,
+      "bias_hint": "none_detected",
+      "nonce_reuse_r_values": []
+    }
+  ],
+  "verdict": "No lattice recovery path: insufficient signatures per wallet (<8), no nonce reuse, no Block1 r hits, no systematic r-bit bias detected."
+}

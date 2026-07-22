@@ -29,6 +29,7 @@ output/*.log
 output/ctheory_gpu_d1/
 output/ctheory_wrapped/
 output/solve135_checkpoint.json
+weak_entropy_gen
 node_modules/
 client/dist/
 client/node_modules/
