@@ -764,6 +764,8 @@ The correct mental model remains: **structural exactness on solved keys + probab
 
 ### 4.16 Quantified C-Theory Advantage vs. Pure Kangaroo
 
+> **Superseded:** the C-Theory speedup figures below are retracted; see `output/PUZZLE_STATUS_NOTE.md`.
+
 C-Theory does not eliminate exponential search—it **reorders and narrows** it. The advantage is quantifiable by comparing expected total work across Phase 1–3 against classical Pollard kangaroo on the full puzzle interval.
 
 #### 4.16.1 Baseline: Puzzle #135

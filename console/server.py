@@ -37,6 +37,16 @@ def inside(path: Path, root: Path) -> bool:
         return False
 
 
+def resolve_artifact(requested: str | None) -> Path | None:
+    """Resolve an existing regular file strictly below output/."""
+    if not requested:
+        return None
+    candidate = (OUTPUT_ROOT / requested).resolve()
+    if not inside(candidate, OUTPUT_ROOT) or not candidate.is_file():
+        return None
+    return candidate
+
+
 def validate_value(param, value):
     if param.type == "bool":
         if not isinstance(value, bool):
@@ -163,8 +173,8 @@ class Handler(BaseHTTPRequestHandler):
         if not requested:
             self.send_error_json("path is required")
             return
-        candidate = (OUTPUT_ROOT / requested).resolve()
-        if not inside(candidate, OUTPUT_ROOT) or not candidate.is_file():
+        candidate = resolve_artifact(requested)
+        if candidate is None:
             self.send_error_json("artifact path is outside output/ or does not exist", 403)
             return
         if candidate.stat().st_size > MAX_ARTIFACT:
