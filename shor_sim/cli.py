@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .circuit import all_puzzle_circuit_reports, puzzle_circuit_report_by_number
 from .core import ORDER_METHODS, factor_fast, generate_semiprime, multiplicative_order, rust_available
+from .ecdsa import ECDSA_CANDIDATES as _ECDSA_CANDIDATES
 from .loop import self_improving_shor
 from .manifest import all_manifests256, manifest256_by_number
 from .quantum import estimate_quantum_resources
@@ -202,6 +203,93 @@ def _build_parser() -> argparse.ArgumentParser:
         help="per-trial seconds at which the bit ramp stops advancing",
     )
 
+    ecdsa = sub.add_parser(
+        "ecdsa",
+        help="self-improving secp256k1 ECDLP key-recovery simulation",
+    )
+    ecdsa.add_argument("--initial-bits", type=int, default=20)
+    ecdsa.add_argument("--max-bits", type=int, default=80)
+    ecdsa.add_argument("--max-gens", type=int, default=20)
+    ecdsa.add_argument("--p-target", type=float, default=0.92)
+    ecdsa.add_argument("--passes", type=int, default=4, dest="empirical_passes")
+    ecdsa.add_argument("--seed", type=int, default=None)
+    ecdsa.add_argument("--initial-trials", type=int, default=30)
+    ecdsa.add_argument(
+        "--method",
+        choices=_ECDSA_CANDIDATES,
+        default="bsgs",
+        help="initial discrete-log method (default: bsgs)",
+    )
+    ecdsa.add_argument(
+        "--tune-methods",
+        action="store_true",
+        help="search ECDLP methods for the fastest that meets --p-target",
+    )
+    ecdsa.add_argument(
+        "--candidate-methods",
+        nargs="+",
+        choices=_ECDSA_CANDIDATES,
+        default=None,
+        metavar="METHOD",
+        help="methods considered by --tune-methods (default: all)",
+    )
+    ecdsa.add_argument(
+        "--method-policy",
+        choices=("greedy", "ucb"),
+        default="greedy",
+        help="method-selection policy when tuning methods (default: greedy)",
+    )
+    ecdsa.add_argument(
+        "--ucb-c",
+        type=float,
+        default=2**0.5,
+        help="UCB exploration coefficient (default: sqrt(2))",
+    )
+    ecdsa.add_argument(
+        "--runtime-threshold",
+        type=float,
+        default=0.05,
+        dest="high_runtime_threshold",
+        help="mean per-trial seconds above which trials may decrease",
+    )
+    ecdsa.add_argument(
+        "--relax-factor",
+        type=float,
+        default=0.9,
+        help="multiplicative shrink when safely reducing trials",
+    )
+    ecdsa.add_argument(
+        "--p-hat-alpha",
+        type=float,
+        default=0.5,
+        help="EWMA weight of the newest p_hat sample (default: 0.5)",
+    )
+    ecdsa.add_argument(
+        "--max-bit-step",
+        type=int,
+        default=4,
+        help="largest adaptive bit-length increment (default: 4)",
+    )
+    ecdsa.add_argument(
+        "--ramp-time-threshold",
+        type=float,
+        default=10.0,
+        help="per-trial seconds at which the bit ramp stops advancing",
+    )
+    ecdsa.add_argument(
+        "--early-stop",
+        action="store_true",
+        help="stop once trials, p_hat and method plateau",
+    )
+    ecdsa.add_argument("--patience", type=int, default=3)
+    ecdsa.add_argument("--stability-tol", type=float, default=0.01)
+    ecdsa.add_argument("--json", action="store_true", help="emit JSON history")
+    ecdsa.add_argument(
+        "--tsv",
+        action="store_true",
+        help="stream machine-parseable TSV rows to stdout",
+    )
+
     quantum = sub.add_parser(
         "quantum", help="print quantum resource estimates for a bit length"
     )
@@ -289,6 +377,116 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "manifest":
         return _manifest(args)
+
+    if args.command == "ecdsa":
+        from .ecdsa import self_improving_ecdsa
+
+        if args.tsv and args.json:
+            parser.error("--tsv and --json are mutually exclusive")
+
+        ecdsa_tsv_columns = [
+            "generation",
+            "bit_length",
+            "public_key",
+            "trials",
+            "bit_step",
+            "agg_success",
+            "per_trial_success",
+            "p_hat",
+            "raw_p_hat",
+            "optimal_trials",
+            "mean_time_ms",
+            "wall_time_s",
+            "cumulative_time_s",
+            "method",
+            "new_method",
+            "method_reason",
+            "logical_qubits",
+            "converged",
+        ]
+        ecdsa_cumulative = 0.0
+
+        def _ecdsa_tsv_row(record) -> str:
+            a = record.analysis
+            i = record.improvement
+            aggregate = 1.0 - (1.0 - a.p_hat) ** i.old_trials
+            nonlocal ecdsa_cumulative
+            ecdsa_cumulative += record.wall_time_s
+            fields = [
+                str(record.generation),
+                str(record.bit_length),
+                record.public_key,
+                str(record.trials),
+                str(record.bit_step),
+                f"{aggregate:.6f}",
+                f"{a.success_rate:.6f}",
+                f"{a.p_hat:.6f}",
+                f"{a.raw_p_hat:.6f}",
+                str(a.optimal_trials),
+                f"{a.mean_time * 1e3:.6f}",
+                f"{record.wall_time_s:.6f}",
+                f"{ecdsa_cumulative:.6f}",
+                record.method,
+                i.new_method,
+                i.method_reason.replace("\t", " ").replace("\n", " "),
+                str(record.quantum.logical_qubits),
+                str(record.converged),
+            ]
+            return "\t".join(fields)
+
+        def _on_ecdsa_generation(record) -> None:
+            if args.tsv:
+                if record.generation == 1:
+                    print("\t".join(ecdsa_tsv_columns))
+                print(_ecdsa_tsv_row(record))
+
+        history, params = self_improving_ecdsa(
+            initial_bit_length=args.initial_bits,
+            p_target=args.p_target,
+            max_gens=args.max_gens,
+            max_bit=args.max_bits,
+            empirical_passes=args.empirical_passes,
+            seed=args.seed,
+            verbose=not args.json and not args.tsv,
+            initial_trials=args.initial_trials,
+            method=args.method,
+            tune_methods=args.tune_methods,
+            candidate_methods=args.candidate_methods,
+            method_policy=args.method_policy,
+            ucb_c=args.ucb_c,
+            high_runtime_threshold=args.high_runtime_threshold,
+            relax_factor=args.relax_factor,
+            p_hat_alpha=args.p_hat_alpha,
+            early_stop=args.early_stop,
+            patience=args.patience,
+            stability_tol=args.stability_tol,
+            max_bit_step=args.max_bit_step,
+            ramp_time_threshold=args.ramp_time_threshold,
+            on_generation=_on_ecdsa_generation if (args.tsv) else None,
+        )
+        if args.json:
+            payload = [
+                {
+                    "generation": r.generation,
+                    "bit_length": r.bit_length,
+                    "public_key": r.public_key,
+                    "trials": r.trials,
+                    "method": r.method,
+                    "bit_step": r.bit_step,
+                    "converged": r.converged,
+                    "analysis": asdict(r.analysis),
+                    "improvement": asdict(r.improvement),
+                    "quantum": asdict(r.quantum),
+                }
+                for r in history
+            ]
+            print(json.dumps(payload, indent=2))
+        elif not args.tsv:
+            print(f"Final method: {params.method}")
+            print(f"Final trials: {params.trials}")
+            print(f"Generations: {len(history)}")
+            print(f"Final bits: {history[-1].bit_length}")
+        return 0
 
     if args.command == "run":
         from .reporting import append_jsonl, plot_trajectories, print_trajectory_table

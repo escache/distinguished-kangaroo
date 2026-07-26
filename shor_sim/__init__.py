@@ -30,9 +30,12 @@ from .analysis import AnalysisResult, analyse, optimal_trial_count
 from .improvement import ImprovementResult, improve_parameters
 from .quantum import QuantumResourceEstimate, estimate_quantum_resources
 from .loop import GenerationRecord, Parameters, self_improving_shor
+from .ecdsa import ECDSA_CANDIDATES, self_improving_ecdsa
 from .reporting import append_jsonl, generation_to_dict, plot_trajectories, print_trajectory_table
 
 __all__ = [
+    "ECDSA_CANDIDATES",
+    "self_improving_ecdsa",
     "ShorResult",
     "factor_fast",
     "factor_with_shor",
