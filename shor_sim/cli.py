@@ -69,6 +69,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="append per-generation structured JSONL records to PATH",
     )
     run.add_argument(
+        "--tsv",
+        action="store_true",
+        help="stream machine-parseable TSV rows to stdout",
+    )
+    run.add_argument(
         "--plot",
         type=str,
         default=None,
@@ -288,9 +293,70 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         from .reporting import append_jsonl, plot_trajectories, print_trajectory_table
 
+        if args.tsv and args.json:
+            parser.error("--tsv and --json are mutually exclusive")
+
         jsonl_buffer: list = []
+        cumulative_time = 0.0
+
+        TSV_COLUMNS = [
+            "generation",
+            "bit_length",
+            "primary_n",
+            "trials",
+            "bit_step",
+            "agg_success",
+            "per_trial_success",
+            "p_hat",
+            "raw_p_hat",
+            "optimal_trials",
+            "mean_time_ms",
+            "wall_time_s",
+            "cumulative_time_s",
+            "order_method",
+            "new_order_method",
+            "max_order_steps",
+            "method_reason",
+            "order_steps_reason",
+            "logical_qubits",
+            "converged",
+        ]
+
+        def _tsv_row(record) -> str:
+            a = record.analysis
+            i = record.improvement
+            aggregate = 1.0 - (1.0 - a.p_hat) ** i.old_trials
+            nonlocal cumulative_time
+            cumulative_time += record.wall_time_s
+            fields = [
+                str(record.generation),
+                str(record.bit_length),
+                str(record.primary_n),
+                str(record.trials),
+                str(record.bit_step),
+                f"{aggregate:.6f}",
+                f"{a.success_rate:.6f}",
+                f"{a.p_hat:.6f}",
+                f"{a.raw_p_hat:.6f}",
+                str(a.optimal_trials),
+                f"{a.mean_time * 1e3:.6f}",
+                f"{record.wall_time_s:.6f}",
+                f"{cumulative_time:.6f}",
+                record.order_method,
+                i.new_method,
+                str(i.new_max_order_steps),
+                i.method_reason.replace("\t", " ").replace("\n", " "),
+                i.order_steps_reason.replace("\t", " ").replace("\n", " "),
+                str(record.quantum.logical_qubits),
+                str(record.converged),
+            ]
+            return "\t".join(fields)
 
         def _on_generation(record) -> None:
+            if args.tsv:
+                if record.generation == 1:
+                    print("\t".join(TSV_COLUMNS))
+                print(_tsv_row(record))
             if args.jsonl:
                 jsonl_buffer.append(record)
 
@@ -307,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
             max_order_steps=args.max_order_steps,
             order_method=args.order_method,
             seed=args.seed,
-            verbose=not args.json,
+            verbose=not args.json and not args.tsv,
             initial_trials=args.initial_trials,
             success_margin=args.success_margin,
             high_runtime_threshold=args.high_runtime_threshold,
@@ -328,15 +394,15 @@ def main(argv: list[str] | None = None) -> int:
             adaptive_ramp=args.adaptive_ramp,
             max_bit_step=args.max_bit_step,
             ramp_time_threshold=args.ramp_time_threshold,
-            on_generation=_on_generation if args.jsonl else None,
+            on_generation=_on_generation if (args.jsonl or args.tsv) else None,
         )
         if args.jsonl and jsonl_buffer:
             out = append_jsonl(args.jsonl, jsonl_buffer)
-            if not args.json:
+            if not args.json and not args.tsv:
                 print(f"JSONL log written to: {out}")
         if args.plot:
             plot_path = plot_trajectories(history, args.plot, p_target=args.p_target)
-            if plot_path is not None and not args.json:
+            if plot_path is not None and not args.json and not args.tsv:
                 print(f"Trajectory plot saved to: {plot_path}")
         if args.json:
             payload = [
@@ -356,7 +422,7 @@ def main(argv: list[str] | None = None) -> int:
                 for r in history
             ]
             print(json.dumps(payload, indent=2))
-        else:
+        elif not args.tsv:
             print_trajectory_table(history)
             print(f"\nFinal trial count: {params.trials}")
             print(f"Final order method: {params.order_method}")

@@ -318,17 +318,20 @@ def self_improving_shor(
 
         if verbose:
             aggregate = 1.0 - (1.0 - analysis.p_hat) ** improvement.old_trials
+            cumulative = sum(r.wall_time_s for r in history) + wall_time_s
             print(
                 f"gen {gen:>2} | bits {current_bit:>2} | N={primary_n} | "
+                f"step +{bit_step} | "
                 f"trials {improvement.old_trials}->{params.trials} | "
-                f"agg-success {aggregate:.3f} | "
-                f"per-trial {analysis.success_rate:.3f} | "
+                f"agg {aggregate:.3f} | "
                 f"p_hat {analysis.p_hat:.3f} | "
                 f"opt {analysis.optimal_trials} | "
                 f"t/trial {analysis.mean_time*1e3:.2f}ms | "
                 f"wall {wall_time_s:.3f}s | "
+                f"cum {cumulative:.3f}s | "
                 f"method {run_method}->{improvement.new_method} | "
-                f"logical-qubits {quantum.logical_qubits}"
+                f"order_steps {params.max_order_steps} | "
+                f"qubits {quantum.logical_qubits}"
             )
 
         if converged:
