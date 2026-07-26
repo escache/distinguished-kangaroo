@@ -36,6 +36,18 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--suite-window", type=int, default=3)
     run.add_argument("--parallel", action="store_true")
     run.add_argument(
+        "--max-workers",
+        type=int,
+        default=None,
+        help="process-pool worker count when --parallel (default: CPU count)",
+    )
+    run.add_argument(
+        "--chunk-size",
+        type=int,
+        default=None,
+        help="process-pool chunk size when --parallel (default: heuristic)",
+    )
+    run.add_argument(
         "--max-order-steps",
         type=int,
         default=None,
@@ -87,6 +99,67 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         default=0.9,
         help="multiplicative shrink when safely reducing trials",
+    )
+
+    run.add_argument(
+        "--tune-methods",
+        action="store_true",
+        help="search order-finding methods for the fastest that meets --p-target",
+    )
+    run.add_argument(
+        "--candidate-methods",
+        nargs="+",
+        choices=ORDER_METHODS,
+        default=None,
+        metavar="METHOD",
+        help="methods considered by --tune-methods (default: all available)",
+    )
+    run.add_argument(
+        "--no-smoothing",
+        action="store_false",
+        dest="smooth_p_hat",
+        help="disable EWMA smoothing of p_hat across generations",
+    )
+    run.add_argument(
+        "--p-hat-alpha",
+        type=float,
+        default=0.5,
+        help="EWMA weight of the newest p_hat sample (default: 0.5)",
+    )
+    run.add_argument(
+        "--early-stop",
+        action="store_true",
+        help="stop once trials, p_hat and method plateau",
+    )
+    run.add_argument(
+        "--patience",
+        type=int,
+        default=3,
+        help="stable generations required by --early-stop (default: 3)",
+    )
+    run.add_argument(
+        "--stability-tol",
+        type=float,
+        default=0.01,
+        help="max p_hat drift still counted as stable (default: 0.01)",
+    )
+    run.add_argument(
+        "--fixed-ramp",
+        action="store_false",
+        dest="adaptive_ramp",
+        help="use the legacy +1-bit-per-generation ramp",
+    )
+    run.add_argument(
+        "--max-bit-step",
+        type=int,
+        default=4,
+        help="largest adaptive bit-length increment (default: 4)",
+    )
+    run.add_argument(
+        "--ramp-time-threshold",
+        type=float,
+        default=0.05,
+        help="per-trial seconds at which the bit ramp stops advancing",
     )
 
     quantum = sub.add_parser(
@@ -194,6 +267,8 @@ def main(argv: list[str] | None = None) -> int:
             empirical_passes=args.empirical_passes,
             suite_window=args.suite_window,
             parallel=args.parallel,
+            max_workers=args.max_workers,
+            chunk_size=args.chunk_size,
             max_order_steps=args.max_order_steps,
             order_method=args.order_method,
             seed=args.seed,
@@ -202,6 +277,16 @@ def main(argv: list[str] | None = None) -> int:
             success_margin=args.success_margin,
             high_runtime_threshold=args.high_runtime_threshold,
             relax_factor=args.relax_factor,
+            tune_methods=args.tune_methods,
+            candidate_methods=args.candidate_methods,
+            smooth_p_hat=args.smooth_p_hat,
+            p_hat_alpha=args.p_hat_alpha,
+            early_stop=args.early_stop,
+            patience=args.patience,
+            stability_tol=args.stability_tol,
+            adaptive_ramp=args.adaptive_ramp,
+            max_bit_step=args.max_bit_step,
+            ramp_time_threshold=args.ramp_time_threshold,
             on_generation=_on_generation if args.jsonl else None,
         )
         if args.jsonl and jsonl_buffer:
@@ -221,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
                     "trials": r.trials,
                     "wall_time_s": r.wall_time_s,
                     "order_method": r.order_method,
+                    "bit_step": r.bit_step,
+                    "converged": r.converged,
                     "analysis": asdict(r.analysis),
                     "improvement": asdict(r.improvement),
                     "quantum": asdict(r.quantum),
@@ -231,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print_trajectory_table(history)
             print(f"\nFinal trial count: {params.trials}")
+            print(f"Final order method: {params.order_method}")
         return 0
 
     parser.error("unknown command")

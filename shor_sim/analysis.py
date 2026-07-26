@@ -11,6 +11,11 @@ The reliability constraint is
 which rearranges to the closed-form expression
 
     k = ceil( ln(1 - p_target) / ln(1 - p_hat) ).
+
+Because a single generation's batch is small, the raw per-generation estimate is
+noisy. :func:`analyse` therefore accepts a ``prior_p_hat`` (typically an
+exponentially weighted moving average over previous generations, see
+:func:`ewma`) and blends it with the current observation before deriving ``k``.
 """
 
 from __future__ import annotations
@@ -42,6 +47,7 @@ class AnalysisResult:
     mean_time: float
     std_time: float
     mean_order: float | None
+    raw_p_hat: float = 0.0
 
 
 def _wilson_lower_bound(successes: int, n: int, z: float = 1.96) -> float:
@@ -67,6 +73,20 @@ def optimal_trial_count(p_hat: float, p_target: float = 0.92) -> int:
     return max(1, math.ceil(k))
 
 
+def ewma(values: Sequence[float], alpha: float = 0.5) -> float | None:
+    """Exponentially weighted moving average of ``values`` (recent weighted most).
+
+    ``alpha`` is the weight of the newest sample; ``1 - alpha`` decays the
+    accumulated history. Returns ``None`` for an empty sequence.
+    """
+    if not 0.0 < alpha <= 1.0:
+        raise ValueError("alpha must lie in (0, 1]")
+    smoothed: float | None = None
+    for value in values:
+        smoothed = value if smoothed is None else alpha * value + (1 - alpha) * smoothed
+    return smoothed
+
+
 def _mean_std(values: Sequence[float]) -> tuple[float, float]:
     if not values:
         return 0.0, 0.0
@@ -83,6 +103,8 @@ def analyse(
     p_target: float = 0.92,
     *,
     conservative: bool = True,
+    prior_p_hat: float | None = None,
+    alpha: float = 0.5,
 ) -> AnalysisResult:
     """Aggregate empirical ``records`` and derive the optimal trial count.
 
@@ -91,6 +113,11 @@ def analyse(
     inflate the per-trial success probability of the genuine order-finding path.
     When ``conservative`` is set, the Wilson lower bound is used so the optimiser
     never under-provisions trials.
+
+    ``prior_p_hat`` smooths the estimate across generations: the reported
+    ``p_hat`` (and hence ``optimal_trials``) becomes
+    ``alpha * observed + (1 - alpha) * prior_p_hat``, while ``raw_p_hat`` keeps
+    the unsmoothed batch estimate.
     """
     records = list(records)
     n_total = len(records)
@@ -113,6 +140,12 @@ def analyse(
 
     # Guard against degenerate estimates that make k unstable.
     p_hat = min(max(p_hat, 1e-6), 1.0)
+    raw_p_hat = p_hat
+    if prior_p_hat is not None:
+        if not 0.0 < alpha <= 1.0:
+            raise ValueError("alpha must lie in (0, 1]")
+        p_hat = alpha * p_hat + (1 - alpha) * prior_p_hat
+        p_hat = min(max(p_hat, 1e-6), 1.0)
 
     times = [r.elapsed for r in records]
     mean_time, std_time = _mean_std(times)
@@ -129,4 +162,5 @@ def analyse(
         mean_time=mean_time,
         std_time=std_time,
         mean_order=mean_order,
+        raw_p_hat=raw_p_hat,
     )
