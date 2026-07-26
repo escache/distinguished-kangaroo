@@ -238,6 +238,47 @@ def test_method_tuning_disabled_keeps_requested_method():
     assert params.order_method == "brent"
 
 
+def test_ucb_method_policy_is_reproducible():
+    kwargs = dict(
+        initial_bit_length=8,
+        max_gens=3,
+        max_bit=10,
+        empirical_passes=1,
+        suite_window=1,
+        initial_trials=2,
+        order_method="bsgs",
+        tune_methods=True,
+        candidate_methods=("bsgs", "brent"),
+        method_policy="ucb",
+        seed=19,
+    )
+    h1, p1 = self_improving_shor(**kwargs)
+    h2, p2 = self_improving_shor(**kwargs)
+    assert [r.primary_n for r in h1] == [r.primary_n for r in h2]
+    assert [r.order_method for r in h1] == [r.order_method for r in h2]
+    assert p1.order_method == p2.order_method
+
+
+def test_order_steps_tuning_is_reproducible():
+    kwargs = dict(
+        initial_bit_length=8,
+        max_gens=3,
+        max_bit=10,
+        empirical_passes=1,
+        suite_window=1,
+        initial_trials=2,
+        tune_order_steps=True,
+        seed=23,
+    )
+    h1, p1 = self_improving_shor(**kwargs)
+    h2, p2 = self_improving_shor(**kwargs)
+    assert [r.primary_n for r in h1] == [r.primary_n for r in h2]
+    assert [
+        r.improvement.new_max_order_steps for r in h1
+    ] == [r.improvement.new_max_order_steps for r in h2]
+    assert p1.max_order_steps == p2.max_order_steps
+
+
 def test_default_candidate_methods_are_runnable():
     methods = default_candidate_methods()
     assert "bsgs" in methods and "brent" in methods

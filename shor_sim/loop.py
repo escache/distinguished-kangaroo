@@ -18,6 +18,7 @@ chosen method plateau.
 
 from __future__ import annotations
 
+import math
 import random
 import time
 from collections import deque
@@ -117,6 +118,12 @@ def self_improving_shor(
     relax_factor: float = 0.9,
     tune_methods: bool = False,
     candidate_methods: Sequence[str] | None = None,
+    method_policy: str = "greedy",
+    ucb_c: float = math.sqrt(2),
+    tune_order_steps: bool = False,
+    order_steps_shrink: float = 0.7,
+    order_steps_grow: float = 1.5,
+    order_steps_floor: int = 1,
     smooth_p_hat: bool = True,
     p_hat_alpha: float = 0.5,
     early_stop: bool = False,
@@ -161,12 +168,17 @@ def self_improving_shor(
         Starting trial count for generation 1.
     success_margin / high_runtime_threshold / min_trials / max_trials / relax_factor:
         Forwarded to :func:`improve_parameters`.
-    tune_methods:
+        tune_methods:
         Let the improvement subprocess search over ``candidate_methods`` for the
         fastest order-finding method that still reaches ``p_target``.
-    candidate_methods:
-        Methods considered when ``tune_methods`` is set (default: every method
-        available on this machine).
+        candidate_methods:
+            Methods considered when ``tune_methods`` is set (default: every method
+            available on this machine).
+        method_policy / ucb_c:
+            Method-selection policy and exploration strength when method tuning is
+            enabled.
+        tune_order_steps / order_steps_shrink / order_steps_grow / order_steps_floor:
+            Enable and configure adaptive tuning of the period-finding step cap.
     smooth_p_hat / p_hat_alpha:
         Blend each generation's noisy batch estimate with an exponentially
         weighted moving average over previous generations before deriving the
@@ -261,9 +273,18 @@ def self_improving_shor(
             current_method=run_method,
             method_stats=method_stats,
             candidate_methods=candidates,
+            method_policy=method_policy,
+            ucb_c=ucb_c,
+            current_max_order_steps=params.max_order_steps,
+            mean_order=analysis.mean_order,
+            tune_order_steps=tune_order_steps,
+            order_steps_shrink=order_steps_shrink,
+            order_steps_grow=order_steps_grow,
+            order_steps_floor=order_steps_floor,
         )
         params.trials = improvement.new_trials
         params.order_method = improvement.new_method
+        params.max_order_steps = improvement.new_max_order_steps
         quantum = estimate_quantum_resources(current_bit)
 
         previous = history[-1] if history else None
@@ -271,6 +292,7 @@ def self_improving_shor(
             previous is not None
             and improvement.delta == 0
             and improvement.new_method == previous.order_method
+            and improvement.new_max_order_steps == improvement.old_max_order_steps
             and abs(analysis.p_hat - previous.analysis.p_hat) <= stability_tol
         )
         stable_gens = stable_gens + 1 if stable else 0

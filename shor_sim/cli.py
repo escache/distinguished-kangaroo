@@ -115,6 +115,41 @@ def _build_parser() -> argparse.ArgumentParser:
         help="methods considered by --tune-methods (default: all available)",
     )
     run.add_argument(
+        "--method-policy",
+        choices=("greedy", "ucb"),
+        default="greedy",
+        help="method-selection policy when tuning methods (default: greedy)",
+    )
+    run.add_argument(
+        "--ucb-c",
+        type=float,
+        default=2**0.5,
+        help="UCB exploration coefficient (default: sqrt(2))",
+    )
+    run.add_argument(
+        "--tune-order-steps",
+        action="store_true",
+        help="adaptively tune the period-finding step cap",
+    )
+    run.add_argument(
+        "--order-steps-shrink",
+        type=float,
+        default=0.7,
+        help="multiplicative shrink when target is met but runtime is high",
+    )
+    run.add_argument(
+        "--order-steps-grow",
+        type=float,
+        default=1.5,
+        help="multiplicative growth when aggregate success is low",
+    )
+    run.add_argument(
+        "--order-steps-floor",
+        type=int,
+        default=1,
+        help="minimum adaptive period-finding step cap",
+    )
+    run.add_argument(
         "--no-smoothing",
         action="store_false",
         dest="smooth_p_hat",
@@ -279,6 +314,12 @@ def main(argv: list[str] | None = None) -> int:
             relax_factor=args.relax_factor,
             tune_methods=args.tune_methods,
             candidate_methods=args.candidate_methods,
+            method_policy=args.method_policy,
+            ucb_c=args.ucb_c,
+            tune_order_steps=args.tune_order_steps,
+            order_steps_shrink=args.order_steps_shrink,
+            order_steps_grow=args.order_steps_grow,
+            order_steps_floor=args.order_steps_floor,
             smooth_p_hat=args.smooth_p_hat,
             p_hat_alpha=args.p_hat_alpha,
             early_stop=args.early_stop,

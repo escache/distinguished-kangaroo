@@ -16,6 +16,7 @@ point.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from typing import Mapping, Sequence
 
@@ -54,6 +55,9 @@ class ImprovementResult:
     old_method: str = "auto"
     new_method: str = "auto"
     method_reason: str = "unchanged: method tuning disabled"
+    old_max_order_steps: int | None = None
+    new_max_order_steps: int | None = None
+    order_steps_reason: str = "disabled: order-step tuning disabled"
 
 
 def select_method(
@@ -63,6 +67,8 @@ def select_method(
     candidates: Sequence[str],
     trials: int,
     p_target: float,
+    method_policy: str = "greedy",
+    ucb_c: float = math.sqrt(2),
 ) -> tuple[str, str]:
     """Pick the fastest candidate method that still reaches ``p_target``.
 
@@ -71,6 +77,8 @@ def select_method(
     commits. Once every candidate has been measured the fastest feasible one is
     chosen; if none is feasible the most reliable one is kept instead.
     """
+    if method_policy not in {"greedy", "ucb"}:
+        raise ValueError(f"unknown method policy: {method_policy!r}")
     if not candidates:
         return current_method, "unchanged: no candidate methods"
 
@@ -84,6 +92,31 @@ def select_method(
         for m in candidates
         if 1.0 - (1.0 - stats[m].p_hat) ** max(1, trials) >= p_target
     ]
+    if method_policy == "ucb":
+        fastest_time = min(
+            (entry.mean_time for entry in feasible), default=0.0
+        )
+        epsilon = 1e-12
+        total_samples = max(1, sum(stats[m].samples for m in candidates))
+
+        def score(entry: MethodStats) -> float:
+            reward = 0.0
+            if entry in feasible:
+                reward = fastest_time / max(entry.mean_time, epsilon)
+            bonus = ucb_c * math.sqrt(
+                math.log(total_samples) / max(1, entry.samples)
+            )
+            return reward + bonus
+
+        best = min(
+            candidates,
+            key=lambda method: (-score(stats[method]), method),
+        )
+        reason = f"ucb: selected {best!r} (score {score(stats[best]):.3f})"
+        if best == current_method:
+            reason = f"stable: {reason}"
+        return best, reason
+
     if feasible:
         best = min(feasible, key=lambda s: (s.mean_time, s.method))
         reason = f"exploit: fastest feasible method ({best.mean_time*1e3:.3f}ms/trial)"
@@ -107,6 +140,14 @@ def improve_parameters(
     current_method: str = "auto",
     method_stats: Mapping[str, MethodStats] | None = None,
     candidate_methods: Sequence[str] | None = None,
+    method_policy: str = "greedy",
+    ucb_c: float = math.sqrt(2),
+    current_max_order_steps: int | None = None,
+    mean_order: float | None = None,
+    tune_order_steps: bool = False,
+    order_steps_shrink: float = 0.7,
+    order_steps_grow: float = 1.5,
+    order_steps_floor: int = 1,
 ) -> ImprovementResult:
     """Adjust ``current_trials`` (and optionally the method) based on ``analysis``.
 
@@ -168,10 +209,44 @@ def improve_parameters(
             candidates=candidate_methods,
             trials=new_trials,
             p_target=target,
+            method_policy=method_policy,
+            ucb_c=ucb_c,
         )
     else:
         new_method = current_method
         method_reason = "unchanged: method tuning disabled"
+
+    old_max_order_steps = current_max_order_steps
+    new_max_order_steps = current_max_order_steps
+    order_steps_reason = "disabled: order-step tuning disabled"
+    if tune_order_steps:
+        floor = max(1, int(order_steps_floor))
+        ceiling = 1_000_000
+        initial = None
+        if current_max_order_steps is None and mean_order is not None:
+            initial = max(floor, int(math.ceil(mean_order * 4)))
+            new_max_order_steps = min(ceiling, initial)
+            order_steps_reason = "initialize: cap from observed mean order"
+        elif current_max_order_steps is None:
+            order_steps_reason = "hold: no observed mean order for initialization"
+
+        if current_max_order_steps is not None:
+            current = max(floor, int(current_max_order_steps))
+            if achieved >= target and analysis.mean_time > high_runtime_threshold:
+                new_max_order_steps = max(
+                    floor, min(ceiling, int(math.ceil(current * order_steps_shrink)))
+                )
+                order_steps_reason = "decrease: target met and runtime high"
+            elif achieved < success_margin * target:
+                new_max_order_steps = max(
+                    floor, min(ceiling, int(math.ceil(current * order_steps_grow)))
+                )
+                order_steps_reason = "increase: aggregate success below target"
+            else:
+                new_max_order_steps = current
+                order_steps_reason = "stable: order-step cap within target"
+        elif initial is not None and achieved < success_margin * target:
+            order_steps_reason = "initialize: cap from observed mean order"
 
     return ImprovementResult(
         old_trials=current_trials,
@@ -181,4 +256,7 @@ def improve_parameters(
         old_method=current_method,
         new_method=new_method,
         method_reason=method_reason,
+        old_max_order_steps=old_max_order_steps,
+        new_max_order_steps=new_max_order_steps,
+        order_steps_reason=order_steps_reason,
     )
