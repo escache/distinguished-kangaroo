@@ -1,0 +1,7 @@
+# Minimal Python runtime for GPU solver orchestration on a cloud CUDA box.
+# Install with: python3 -m pip install -r vultr/requirements-gpu.txt
+coincurve>=18.0.0
+gmpy2>=2.1
+numpy>=1.24
+scipy>=1.10
+sympy>=1.12

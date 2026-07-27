@@ -52,6 +52,18 @@ pip3 install coincurve
 
 # One command: build RCKangaroo + run anchor hunt + recover k135
 bash vultr/run_anchor_hunt.sh
+
+# Faster solver (PSCKangaroo, a fork of RCKangaroo with concurrent mode,
+# -ramlimit, compact DPs, and crash-safe checkpoints):
+#   SOLVER=psckangaroo bash vultr/run_anchor_hunt.sh
+#
+# Unified CLI (list/run/batch/status/recover):
+#   python3 vultr/gpu_solve.py run output/forward/reduction_windows/block1/001_A_z_spm58b.txt \
+#     --solver psckangaroo --ramlimit 8
+#
+# One-shot any-config runner (sets up Python venv + builds solver + runs):
+#   SOLVER=psckangaroo RAMLIMIT=8 bash vultr/one_shot_gpu.sh \
+#     output/forward/reduction_windows/block1/001_A_z_spm58b.txt
 ```
 
 Your exact rckangaroo command (generated automatically):
