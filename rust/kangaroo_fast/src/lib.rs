@@ -187,9 +187,15 @@ impl KangarooHerd {
 
     fn step(&mut self) -> Vec<(XWords, DistanceWords, u8)> {
         let mut hits = Vec::new();
+        let mask = self.jumps.len() - 1;
+        let mut indices = Vec::with_capacity(self.points.len());
+        let mut lane_jumps = vec![self.jump_points[0]; self.points.len()];
         for (index, point) in self.points.iter().enumerate() {
             let Some(point) = point else { continue };
             let raw_words = point.x.retrieve().to_words();
+            let jump_index = (raw_words[0] as usize) & mask;
+            lane_jumps[index] = self.jump_points[jump_index];
+            indices.push(index);
             let distinguished = self.dp_bits == 0
                 || (self.dp_bits <= 64 && (raw_words[3] >> (64 - self.dp_bits as u32)) == 0);
             if distinguished {
@@ -210,19 +216,7 @@ impl KangarooHerd {
                     self.herd_tag,
                 ));
             }
-        }
-
-        let mask = self.jumps.len() - 1;
-        let mut indices = Vec::with_capacity(self.points.len());
-        let mut lane_jumps = vec![self.jump_points[0]; self.points.len()];
-        for (index, point) in self.points.iter().enumerate() {
-            if let Some(point) = point {
-                let x = point.x.retrieve().to_words();
-                let jump_index = (x[0] as usize) & mask;
-                self.distances[index] = self.distances[index].add_mod(&self.jumps[jump_index], &N);
-                lane_jumps[index] = self.jump_points[jump_index];
-                indices.push(index);
-            }
+            self.distances[index] = self.distances[index].add_mod(&self.jumps[jump_index], &N);
         }
         let updated = batch_add(&self.points, &lane_jumps, &indices);
         self.points = updated;
