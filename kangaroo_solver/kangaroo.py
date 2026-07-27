@@ -12,7 +12,7 @@ from .fast_ec import (
     native_available,
     native_herd,
     native_hit_distance,
-    native_hit_key,
+    native_hit_storage_key,
     point_add,
     scalar_mul,
     verify_private_key,
@@ -250,7 +250,7 @@ def _pollard_kangaroo_native(
     for _ in range(tame_steps):
         for words, distance_words, _ in tame_herd.step():
             tame.setdefault(
-                _x_key(native_hit_key(words), use_negation),
+                native_hit_storage_key(words),
                 native_hit_distance(distance_words),
             )
         if tame_herd.active() == 0:
@@ -281,7 +281,7 @@ def _pollard_kangaroo_native(
     for hop in range(1, max_wild_steps + 1):
         for words, distance_words, _ in wild_herd.step():
             distance = native_hit_distance(distance_words)
-            tame_dist = tame.get(_x_key(native_hit_key(words), use_negation))
+            tame_dist = tame.get(native_hit_storage_key(words))
             if tame_dist is not None:
                 k = (range_min + tame_dist - distance) % N
                 if range_min <= k <= range_max and verify_private_key(k, pubkey_hex):

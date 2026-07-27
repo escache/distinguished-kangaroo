@@ -45,6 +45,11 @@ fn point_to_tuple(point: Point) -> PointWords {
     (x[3], x[2], x[1], x[0], y[3], y[2], y[1], y[0])
 }
 
+fn x_to_words(value: U256) -> XWords {
+    let words = value.to_words();
+    (words[3], words[2], words[1], words[0])
+}
+
 fn distance_from_words(value: DistanceWords) -> U256 {
     U256::from_words([value.3, value.2, value.1, value.0])
 }
@@ -181,6 +186,32 @@ impl KangarooHerd {
     }
 
     fn step(&mut self) -> Vec<(XWords, DistanceWords, u8)> {
+        let mut hits = Vec::new();
+        for (index, point) in self.points.iter().enumerate() {
+            let Some(point) = point else { continue };
+            let raw_words = point.x.retrieve().to_words();
+            let distinguished = self.dp_bits == 0
+                || (self.dp_bits <= 64 && (raw_words[3] >> (64 - self.dp_bits as u32)) == 0);
+            if distinguished {
+                let x = U256::from_words(raw_words);
+                let key = if self.use_negation {
+                    let neg = P.wrapping_sub(&x);
+                    if neg < x {
+                        neg
+                    } else {
+                        x
+                    }
+                } else {
+                    x
+                };
+                hits.push((
+                    x_to_words(key),
+                    distance_to_words(self.distances[index]),
+                    self.herd_tag,
+                ));
+            }
+        }
+
         let mask = self.jumps.len() - 1;
         let mut indices = Vec::with_capacity(self.points.len());
         let mut lane_jumps = vec![self.jump_points[0]; self.points.len()];
@@ -195,29 +226,6 @@ impl KangarooHerd {
         }
         let updated = batch_add(&self.points, &lane_jumps, &indices);
         self.points = updated;
-
-        let mut hits = Vec::new();
-        for (index, point) in self.points.iter().enumerate() {
-            let Some(point) = point else { continue };
-            let words = point.x.retrieve().to_words();
-            let distinguished = self.dp_bits == 0
-                || (self.dp_bits <= 64 && (words[3] >> (64 - self.dp_bits as u32)) == 0);
-            if distinguished {
-                let x = U256::from_words(words);
-                let key = if self.use_negation {
-                    let neg = P.wrapping_sub(&x);
-                    let key = if neg < x { neg } else { x };
-                    key.to_words()
-                } else {
-                    words
-                };
-                hits.push((
-                    (key[0], key[1], key[2], key[3]),
-                    distance_to_words(self.distances[index]),
-                    self.herd_tag,
-                ));
-            }
-        }
         hits
     }
 

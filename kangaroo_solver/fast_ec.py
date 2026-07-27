@@ -95,6 +95,11 @@ def native_hit_key(words: tuple[int, int, int, int]) -> int:
     return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
 
 
+def native_hit_storage_key(words: tuple[int, int, int, int]) -> int:
+    """Return the Rust-owned DP key, already negation-normalized when enabled."""
+    return native_hit_key(words)
+
+
 def native_hit_distance(words: tuple[int, int, int, int]) -> int:
     return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
 
