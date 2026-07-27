@@ -248,6 +248,76 @@ def hmac_sha256(key: bytes, msg: bytes) -> bytes:
 HASH_MODES = ("sha256", "sha256_n_seed", "double_sha256", "hmac_sha256", "sha256_sep")
 
 
+class MT19937_64:
+    """64-bit Mersenne Twister (std::mt19937_64) used by Profanity to expand a 32-bit seed."""
+
+    NN = 312
+    MM = 156
+    MATRIX_A = 0xB5026F5AA96619E9
+    UM = 0xFFFFFFFF80000000
+    LM = 0x7FFFFFFF
+
+    def __init__(self, seed: int) -> None:
+        self.mt = [0] * self.NN
+        self.mt[0] = seed & 0xFFFFFFFFFFFFFFFF
+        for i in range(1, self.NN):
+            self.mt[i] = (
+                6364136223846793005
+                * (self.mt[i - 1] ^ (self.mt[i - 1] >> 62))
+                + i
+            ) & 0xFFFFFFFFFFFFFFFF
+        self.mti = self.NN
+
+    def random(self) -> int:
+        if self.mti >= self.NN:
+            for i in range(self.NN):
+                x = (self.mt[i] & self.UM) + (self.mt[(i + 1) % self.NN] & self.LM)
+                xA = x >> 1
+                if x & 1:
+                    xA ^= self.MATRIX_A
+                self.mt[i] = self.mt[(i + self.MM) % self.NN] ^ xA
+            self.mti = 0
+        y = self.mt[self.mti]
+        y ^= (y >> 29) & 0x5555555555555555
+        y ^= (y << 17) & 0x71D67FFFEDA60000
+        y ^= (y << 37) & 0xFFF7EEE000000000
+        y ^= y >> 43
+        self.mti += 1
+        return y & 0xFFFFFFFFFFFFFFFF
+
+
+def _seed_int32(seed: bytes | int | str) -> int:
+    """Reduce a generic seed to the 32-bit value Profanity's std::random_device would supply."""
+    if isinstance(seed, int):
+        return seed & 0xFFFFFFFF
+    if isinstance(seed, str):
+        if seed.startswith("0x"):
+            return int(seed, 16) & 0xFFFFFFFF
+        try:
+            return int(seed) & 0xFFFFFFFF
+        except ValueError:
+            return int.from_bytes(seed.encode(), "big") & 0xFFFFFFFF
+    if isinstance(seed, bytes):
+        if not seed:
+            return 0
+        return int.from_bytes(seed[:4], "big") & 0xFFFFFFFF
+    return 0
+
+
+def _profanity_base(seed32: int) -> int:
+    """Profanity's vulnerable seed expansion: 32-bit seed -> four mt19937_64 outputs -> 256-bit key.
+
+    OpenCL kernel interprets the ``ulong4`` as ``seed.wzyx``:
+    ``k = (w3 << 192) | (w2 << 128) | (w1 << 64) | w0``.
+    """
+    mt = MT19937_64(seed32 & 0xFFFFFFFF)
+    w0 = mt.random()
+    w1 = mt.random()
+    w2 = mt.random()
+    w3 = mt.random()
+    return (w3 << 192) | (w2 << 128) | (w1 << 64) | w0
+
+
 def score_seed(
     puzzles_solved: list[Puzzle],
     seed: bytes | int | str,
@@ -691,6 +761,106 @@ def gen_profanity_offset(
     return results
 
 
+def gen_profanity_vuln(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    max_offset: int = 1 << 32,
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> list[FitResult]:
+    """Exact vulnerable Profanity seed expansion: 32-bit seed -> 256-bit base key W.
+
+    CVE-2022-40769: Profanity seeds ``std::mt19937_64`` with the 32-bit value from
+    ``std::random_device``, so only ~4 billion 256-bit private keys are ever
+    generated.  This function tests whether a single small offset ``delta``
+    applied to one of those base keys reproduces the puzzle keys through the
+    creator mask:
+
+        ``k_n = puzzle_mask(W + delta, n)``
+
+    If the puzzle creator ran Profanity (or a clone) and then forced each key
+    into the puzzle ranges with the ``000...0001`` mask, a single seed+offset
+    would reproduce every known key.
+    """
+    solved = sorted([p for p in puzzles if p.solved], key=lambda p: p.bits, reverse=True)
+    if not solved:
+        return []
+
+    results: list[FitResult] = []
+    for seed in seeds:
+        s32 = _seed_int32(seed)
+        base = _profanity_base(s32)
+        seed_label = f"0x{s32:08x}"
+
+        largest = solved[0]
+        M = 1 << (largest.bits - 1)
+        target_low = largest.private_key - (1 << (largest.bits - 1))
+        base_low = base & (M - 1)
+        delta = (target_low - base_low) % M
+        if delta > M // 2:
+            delta -= M
+
+        matched_train: list[int] = []
+        mismatched_train: list[int] = []
+        matched_test: list[int] = []
+        mismatched_test: list[int] = []
+        significant: list[int] = []
+        predicted: dict[int, int] = {}
+
+        if abs(delta) <= max_offset:
+            for p in solved:
+                cand = puzzle_mask((base + delta) & ((1 << 256) - 1), p.bits)
+                predicted[p.bits] = cand
+                hit = cand == p.private_key
+                if p.bits <= train_max:
+                    (matched_train if hit else mismatched_train).append(p.bits)
+                else:
+                    (matched_test if hit else mismatched_test).append(p.bits)
+                if hit and p.bits >= significant_n:
+                    significant.append(p.bits)
+        else:
+            # No small constant offset can even match the largest puzzle.
+            for p in solved:
+                if p.bits <= train_max:
+                    mismatched_train.append(p.bits)
+                else:
+                    mismatched_test.append(p.bits)
+
+        results.append(
+            FitResult(
+                name=f"profanity_vuln/{seed_label}",
+                description=(
+                    f"k_n = puzzle_mask(profanity_mt19937_64(0x{s32:08x}) + delta, n), "
+                    f"|delta| <= {max_offset}"
+                ),
+                params={
+                    "seed": s32,
+                    "delta": delta if abs(delta) <= max_offset else None,
+                    "max_offset": max_offset,
+                    "train_matched": len(matched_train),
+                    "train_total": len(matched_train) + len(mismatched_train),
+                    "test_matched": len(matched_test),
+                    "test_total": len(matched_test) + len(mismatched_test),
+                    "significant_matched": significant,
+                },
+                matched=matched_train + matched_test,
+                mismatched=mismatched_train + mismatched_test,
+                predicted=predicted,
+            )
+        )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
 def gen_masked_kdf(
     puzzles: list[Puzzle],
     seeds: list[bytes | int | str],
@@ -981,6 +1151,8 @@ def run_oracle(
     profanity: bool = False,
     profanity_max_offset: int = 1 << 32,
     masked_kdf: bool = False,
+    profanity_vuln: bool = False,
+    profanity_vuln_max_offset: int = 1 << 32,
     encodings: tuple[str, ...] = ("int", "be4", "ascii"),
     modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
 ) -> int:
@@ -1054,6 +1226,31 @@ def run_oracle(
         _print_results(
             masked_interesting,
             title="Masked KDF: puzzle_mask(KDF(seed, n), n) vs known keys",
+        )
+
+    if profanity_vuln:
+        vuln_seeds = list(lore_seeds() if lore else DEFAULT_SEEDS)
+        print(
+            f"\nScoring vulnerable Profanity seed expansion: "
+            f"{len(vuln_seeds)} 32-bit seeds -> mt19937_64 -> 256-bit base + small offset, "
+            f"|offset| <= {profanity_vuln_max_offset} ..."
+        )
+        vuln_results = gen_profanity_vuln(
+            puzzles,
+            vuln_seeds,
+            max_offset=profanity_vuln_max_offset,
+        )
+        vuln_interesting = [r for r in vuln_results if r.params.get("significant_matched")]
+        if not vuln_interesting:
+            vuln_interesting = vuln_results[:top_k]
+        else:
+            vuln_interesting = vuln_interesting + [
+                r for r in vuln_results[:top_k] if r not in vuln_interesting
+            ]
+        results.extend(vuln_interesting)
+        _print_results(
+            vuln_interesting,
+            title="Vulnerable Profanity: puzzle_mask(mt19937_64(seed) + delta, n) vs known keys",
         )
 
     seeds: list[bytes | int | str] = list(lore_seeds() if lore else DEFAULT_SEEDS)
@@ -1175,6 +1372,7 @@ def run_oracle(
     print("  python3 analyze_creator_generator.py --coinvault --lore")
     print("  python3 analyze_creator_generator.py --profanity --lore")
     print("  python3 analyze_creator_generator.py --masked-kdf --lore")
+    print("  python3 analyze_creator_generator.py --profanity-vuln --lore")
     print("  python3 analyze_creator_generator.py --seed 'your-hypothesis'")
     return 1
 
@@ -1197,6 +1395,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="max |offset| for --profanity (default 2^32)")
     ap.add_argument("--masked-kdf", action="store_true",
                     help="also test puzzle_mask(KDF(seed, n), n) — 32-byte key then creator mask")
+    ap.add_argument("--profanity-vuln", action="store_true",
+                    help="also test the original Profanity CVE-2022-40769 vulnerable seed expansion")
+    ap.add_argument("--profanity-vuln-max-offset", type=int, default=1 << 32, metavar="BITS",
+                    help="max |offset| for --profanity-vuln (default 2^32)")
     ap.add_argument("--encodings", default="int,be4,ascii",
                     help="comma-separated n encodings: int,be4,le4,be8,ascii,hex2")
     ap.add_argument("--modes", default="sha256,hmac_sha256,double_sha256",
@@ -1213,6 +1415,8 @@ def main(argv: list[str] | None = None) -> int:
         profanity=args.profanity,
         profanity_max_offset=args.profanity_max_offset,
         masked_kdf=args.masked_kdf,
+        profanity_vuln=args.profanity_vuln,
+        profanity_vuln_max_offset=args.profanity_vuln_max_offset,
         encodings=enc,
         modes=modes,
     )
