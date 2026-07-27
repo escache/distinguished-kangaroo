@@ -10,6 +10,8 @@ from . import secp256k1 as _py
 _BACKEND = "python"
 _PublicKey = None
 _PrivateKey = None
+_NativeHerd = None
+_NATIVE_ENABLED = os.environ.get("KANGAROO_NATIVE", "1") != "0"
 
 # GLV Shamir path helps only on the pure-Python backend; coincurve/libsecp256k1
 # already uses GLV internally for k·G. Default off — enable with KANGAROO_GLV=1 to test.
@@ -23,9 +25,78 @@ try:
 except ImportError:
     pass
 
+if _NATIVE_ENABLED:
+    try:
+        from kangaroo_fast import KangarooHerd as _NativeHerd
+    except ImportError:
+        _NativeHerd = None
+
 
 def backend_name() -> str:
     return _BACKEND
+
+
+def native_available() -> bool:
+    return _NativeHerd is not None
+
+
+def _point_words(point: tuple[int, int] | None) -> tuple[int, ...] | None:
+    if point is None:
+        return None
+    x, y = point
+    return (
+        (x >> 192) & ((1 << 64) - 1),
+        (x >> 128) & ((1 << 64) - 1),
+        (x >> 64) & ((1 << 64) - 1),
+        x & ((1 << 64) - 1),
+        (y >> 192) & ((1 << 64) - 1),
+        (y >> 128) & ((1 << 64) - 1),
+        (y >> 64) & ((1 << 64) - 1),
+        y & ((1 << 64) - 1),
+    )
+
+
+def _distance_words(distance: int) -> tuple[int, int, int, int]:
+    if not 0 <= distance < (1 << 256):
+        raise OverflowError("kangaroo distance must fit in 256 bits")
+    return (
+        (distance >> 192) & ((1 << 64) - 1),
+        (distance >> 128) & ((1 << 64) - 1),
+        (distance >> 64) & ((1 << 64) - 1),
+        distance & ((1 << 64) - 1),
+    )
+
+
+def native_herd(
+    points: list[tuple[int, int] | None],
+    distances: list[int],
+    jumps: tuple[int, ...],
+    jump_points: tuple[tuple[int, int] | None, ...],
+    dp_bits: int,
+    herd_tag: int,
+    use_negation: bool,
+):
+    if _NativeHerd is None:
+        return None
+    if any(point is None for point in jump_points):
+        raise ValueError("native kangaroo backend requires non-infinity jump points")
+    return _NativeHerd(
+        [_point_words(point) for point in points],
+        [_distance_words(distance) for distance in distances],
+        list(jumps),
+        [_point_words(point) for point in jump_points],
+        dp_bits,
+        herd_tag,
+        use_negation,
+    )
+
+
+def native_hit_key(words: tuple[int, int, int, int]) -> int:
+    return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
+
+
+def native_hit_distance(words: tuple[int, int, int, int]) -> int:
+    return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
 
 
 def glv_enabled() -> bool:
