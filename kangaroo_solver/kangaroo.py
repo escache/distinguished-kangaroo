@@ -7,7 +7,16 @@ import random
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .fast_ec import decompress_pubkey, point_add, scalar_mul, verify_private_key
+from .fast_ec import (
+    decompress_pubkey,
+    native_available,
+    native_herd,
+    native_hit_distance,
+    native_hit_key,
+    point_add,
+    scalar_mul,
+    verify_private_key,
+)
 from .reduction import dp_storage_key, optimal_dp_bits
 from .secp256k1 import N, P
 
@@ -138,6 +147,22 @@ def pollard_kangaroo_fast(
     sqrt_w = max(1, int(math.isqrt(width)))
     tame_steps = min(max_wild_steps // 2, max(100_000, sqrt_w * 24))
 
+    if native_available():
+        return _pollard_kangaroo_native(
+            q,
+            pubkey_hex,
+            range_min,
+            range_max,
+            dp_bits,
+            max_wild_steps,
+            tame_kangaroos,
+            tame_steps,
+            seed,
+            use_negation,
+            jumps,
+            jump_pts,
+        )
+
     tame: dict[int, int] = {}
     for _ in range(tame_kangaroos):
         offset = rng.randrange(0, width)
@@ -181,6 +206,97 @@ def pollard_kangaroo_fast(
             if pos_w is None:
                 break
 
+    return None
+
+
+def _pollard_kangaroo_native(
+    q: tuple[int, int],
+    pubkey_hex: str,
+    range_min: int,
+    range_max: int,
+    dp_bits: int,
+    max_wild_steps: int,
+    tame_kangaroos: int,
+    tame_steps: int,
+    seed: int,
+    use_negation: bool,
+    jumps: tuple[int, ...],
+    jump_pts: tuple[tuple[int, int] | None, ...],
+) -> KangarooResult | None:
+    rng = random.Random(seed)
+    tame_points: list[tuple[int, int] | None] = []
+    tame_distances: list[int] = []
+    for _ in range(tame_kangaroos):
+        offset = rng.randrange(0, range_max - range_min + 1)
+        tame_distances.append(offset)
+        tame_points.append(scalar_mul(range_min + offset))
+
+    tame_herd = native_herd(
+        tame_points,
+        tame_distances,
+        jumps,
+        jump_pts,
+        dp_bits,
+        0,
+        use_negation,
+    )
+    if tame_herd is None:
+        return None
+
+    tame: dict[int, int] = {}
+    for point, distance in zip(tame_points, tame_distances):
+        if point is not None and _is_dp(point[0], dp_bits):
+            tame.setdefault(_x_key(point[0], use_negation), distance)
+    for _ in range(tame_steps):
+        for words, distance_words, _ in tame_herd.step():
+            tame.setdefault(
+                # Rust emits the already negation-normalized storage key.
+                native_hit_key(words),
+                native_hit_distance(distance_words),
+            )
+        if tame_herd.active() == 0:
+            break
+
+    tame_hits = len(tame)
+    if not tame:
+        return None
+
+    wild_points: list[tuple[int, int] | None] = []
+    wild_distances: list[int] = []
+    for _ in range(tame_kangaroos):
+        dist_w = rng.randrange(0, range_max - range_min + 1)
+        wild_distances.append(dist_w)
+        wild_points.append(point_add(q, scalar_mul(dist_w)))
+    wild_herd = native_herd(
+        wild_points,
+        wild_distances,
+        jumps,
+        jump_pts,
+        dp_bits,
+        1,
+        use_negation,
+    )
+    if wild_herd is None:
+        return None
+
+    for hop in range(1, max_wild_steps + 1):
+        for words, distance_words, _ in wild_herd.step():
+            distance = native_hit_distance(distance_words)
+            # Rust emits the already negation-normalized storage key.
+            tame_dist = tame.get(native_hit_key(words))
+            if tame_dist is not None:
+                k = (range_min + tame_dist - distance) % N
+                if range_min <= k <= range_max and verify_private_key(k, pubkey_hex):
+                    return KangarooResult(
+                        private_key=k,
+                        range_min=range_min,
+                        range_max=range_max,
+                        tame_hits=tame_hits,
+                        wild_hops=hop,
+                        dp_bits=dp_bits,
+                    )
+        if wild_herd.active() == 0:
+            break
     return None
 
 

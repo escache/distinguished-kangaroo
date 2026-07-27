@@ -1,0 +1,13 @@
+[package]
+name = "kangaroo_fast"
+version = "0.1.0"
+edition = "2021"
+description = "Native batched-affine Pollard kangaroo stepping for secp256k1"
+
+[lib]
+name = "kangaroo_fast"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+crypto-bigint = "0.5"
+pyo3 = { version = "0.22", features = ["extension-module"] }

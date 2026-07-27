@@ -22,3 +22,16 @@ pytest -q
 ```
 
 PyO3 call overhead dominates for small `u64` inputs; the native binary benchmark shows the core kernel speed. Wire into `shor_sim` as `method="rust"` only for large `n` once integrated.
+
+## Native kangaroo stepping (optional)
+
+The `kangaroo_fast` extension batches affine secp256k1 additions with
+Montgomery's trick. Build it into the active Python environment with:
+
+```bash
+python3 -m pip install maturin
+python3 -m maturin develop --release -m rust/kangaroo_fast/Cargo.toml
+```
+
+`kangaroo_solver` detects the extension automatically. Set
+`KANGAROO_NATIVE=0` to force the existing Python stepping path.
