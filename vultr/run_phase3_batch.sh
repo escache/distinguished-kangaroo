@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run C-Theory Phase-3 configs on one GPU (correct RCKangaroo CLI).
+# Run C-Theory Phase-3 configs on one GPU (RCKangaroo or PSCKangaroo).
 # Usage: ./run_phase3_batch.sh [START_IDX] [END_IDX] [GPU_ID]
 set -euo pipefail
 
@@ -10,16 +10,24 @@ REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 CONFIG_DIR="${CONFIG_DIR:-$REPO/output/ctheory_phase3}"
 LOG="${LOG:-$REPO/output/vultr_phase3.log}"
 SOLVED="${SOLVED:-$REPO/output/SOLVED.txt}"
+SOLVER="${SOLVER:-rckangaroo}"
 
 mkdir -p "$(dirname "$LOG")"
 exec >>"$LOG" 2>&1
 
-echo "=== Phase-3 batch host=$(hostname) gpu=$GPU_ID configs $START-$END $(date -Iseconds) ==="
+echo "=== Phase-3 batch host=$(hostname) solver=$SOLVER gpu=$GPU_ID configs $START-$END $(date -Iseconds) ==="
 
 export CUDA_VISIBLE_DEVICES="$GPU_ID"
+export PATH="$REPO/bin:${PATH:-}"
 
-if ! command -v rckangaroo &>/dev/null; then
-  echo "ERROR: rckangaroo not in PATH — run vultr/setup_rckangaroo.sh"
+if [[ "$SOLVER" == "psckangaroo" ]]; then
+  SOLVER_DIR="${SOLVER_DIR:-$REPO/vendor/PSCKangaroo}"
+else
+  SOLVER_DIR="${SOLVER_DIR:-$REPO/vendor/RCKangaroo}"
+fi
+
+if ! command -v "$SOLVER" &>/dev/null; then
+  echo "ERROR: $SOLVER not in PATH — run vultr/setup_${SOLVER}.sh"
   exit 1
 fi
 
@@ -33,16 +41,17 @@ run_config() {
   fi
 
   local cmd
-  cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$cfg_file" --gpu 0)
+  cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$cfg_file" --solver "$SOLVER" --gpu 0)
 
   echo "--- [$idx] $(basename "$cfg_file") ---"
   echo "CMD: $cmd"
   local t0=$SECONDS
   local out="$REPO/output/vultr_phase3_${idx}.log"
 
-  (cd "$REPO" && eval "$cmd") 2>&1 | tee "$out"
+  mkdir -p "$SOLVER_DIR"
+  (cd "$SOLVER_DIR" && eval "$cmd") 2>&1 | tee "$out"
 
-  for rf in "$REPO/RESULTS.TXT" /root/RCKangaroo/RESULTS.TXT ./RESULTS.TXT; do
+  for rf in "$SOLVER_DIR/RESULTS.TXT" "$REPO/RESULTS.TXT" /root/PSCKangaroo/RESULTS.TXT /root/RCKangaroo/RESULTS.TXT ./RESULTS.TXT; do
     if [[ -f "$rf" ]]; then
       echo "*** HIT in $rf ***"
       cat "$rf" | tee "$SOLVED"

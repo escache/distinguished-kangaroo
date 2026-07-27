@@ -8,11 +8,12 @@ REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 CONFIG_DIR="$REPO/output/ctheory_phase3"
 LOG_DIR="$REPO/output/vultr_workers"
 SOLVED="$REPO/output/SOLVED.txt"
+SOLVER="${SOLVER:-rckangaroo}"
 
 mkdir -p "$LOG_DIR"
 
-if ! command -v rckangaroo &>/dev/null; then
-  echo "Run: bash vultr/setup_rckangaroo.sh"
+if ! command -v "$SOLVER" &>/dev/null; then
+  echo "Run: bash vultr/setup_${SOLVER}.sh"
   exit 1
 fi
 
@@ -31,8 +32,10 @@ for gpu in $(seq 0 $((NUM_GPUS - 1))); do
 
   (
     export CUDA_VISIBLE_DEVICES="$gpu"
+    export SOLVER
+    export PATH="$REPO/bin:${PATH:-}"
     exec >"$LOG_DIR/gpu${gpu}.log" 2>&1
-    echo "GPU $gpu: configs $START-$END"
+    echo "GPU $gpu: configs $START-$END solver=$SOLVER"
     bash "$REPO/vultr/run_phase3_batch.sh" "$START" "$END"
   ) &
   PIDS+=($!)
@@ -46,10 +49,16 @@ for pid in "${PIDS[@]}"; do
   wait "$pid" || FAIL=1
 done
 
-# Collect RESULTS.TXT from RCKangaroo cwd
-for f in "$REPO"/RESULTS.TXT "$HOME"/RESULTS.TXT /root/RCKangaroo/RESULTS.TXT; do
+# Collect RESULTS.TXT from solver cwd
+if [[ "$SOLVER" == "psckangaroo" ]]; then
+  solver_dirs=("$REPO/vendor/PSCKangaroo" /root/PSCKangaroo)
+else
+  solver_dirs=("$REPO/vendor/RCKangaroo" /root/RCKangaroo)
+fi
+for d in "${solver_dirs[@]}"; do
+  f="$d/RESULTS.TXT"
   if [[ -f "$f" ]]; then
-    echo "=== RCKangaroo RESULTS ==="
+    echo "=== $SOLVER RESULTS ==="
     cat "$f"
     cp "$f" "$SOLVED"
     python3 "$REPO/vultr/verify_solution.py" "$SOLVED" || true
