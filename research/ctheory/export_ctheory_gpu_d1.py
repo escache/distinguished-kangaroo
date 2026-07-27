@@ -5,8 +5,8 @@ Export GPU D1 kangaroo configs for puzzle #135 (honest ~2^44–47 ops/slot).
 For N≥130 the correct per-slot phase-3 path is direct D1 kangaroo on [0, R1²),
 not small-span Wrapped CT. Use with RCKangaroo on GPU.
 
-  python3 export_ctheory_gpu_d1.py --tier minimal   # 1 slot, ~$44
-  python3 export_ctheory_gpu_d1.py --tier focus     # 96 slots, ~$1k
+  python3 export_ctheory_gpu_d1.py --tier minimal   # 1 slot
+  python3 export_ctheory_gpu_d1.py --tier focus     # 96 slots
   bash vultr/run_gpu_d1_batch.sh
 """
 
@@ -89,9 +89,13 @@ def main() -> int:
     (args.o / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     print(f"Exported {len(configs)} GPU D1 configs → {args.o}")
+    cost_text = (
+        f"${cost['cost_usd']:.0f}" if cost["cost_usd"] is not None
+        else "n/a (no matching provider price)"
+    )
     print(
         f"  tier={args.tier}  ops≈2^{cost['ops_bits_per_slot']}  "
-        f"wall≈{cost['wall_hours']}h  cost≈${cost['cost_usd']:.0f} ({args.gpus}× {cost['gpu']})"
+        f"wall≈{cost['wall_hours']}h  cost≈{cost_text} ({args.gpus}× {cost['gpu']})"
     )
     for c in configs[:5]:
         print(f"  id={c['id']} R2={c['r2']} C1={c['c1']} Δ2={c['delta2']} ops≈2^{c['ops_bits']}")

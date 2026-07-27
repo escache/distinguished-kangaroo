@@ -44,6 +44,7 @@ from kangaroo_solver.research import (
     trailing_decomp,
 )
 from kangaroo_solver.wrapped_export import build_wrapped_slots
+from kangaroo_solver.gpu_cost import GPU_PROFILE_SOURCE, GPU_THROUGHPUT_PROFILES
 from kangaroo_solver.wrapped_kangaroo import d1_kangaroo
 
 REPORT = Path("output/ctheory_confidence_report.md")
@@ -190,26 +191,21 @@ def check_gpu_cost() -> list[str]:
         return lines
 
     ops_per_slot = d1_kangaroo_required_ops(d1_slots[0]["r1"])
-    gpus = [
-        ("RTX 4090", 0.69, 3.0e9),
-        ("RTX 5090", 0.99, 4.0e9),
-        ("A100 SXM", 1.49, 5.0e9),
-        ("H100 SXM", 3.29, 8.0e9),
-    ]
+    gpus = GPU_THROUGHPUT_PROFILES.items()
     lines.append(f"- Slots: **{len(d1_slots)}** D1 kangaroo")
     lines.append(f"- Ops/slot: **~2^{math.log2(ops_per_slot):.2f}**")
     lines.append("")
-    lines.append("| GPU | $/hr | est Gops/s | hr/slot | 4-GPU wall (12 slots each) | est cost |")
-    lines.append("|-----|------|------------|---------|----------------------------|----------|")
-    for name, rate, gops in gpus:
+    lines.append("| GPU | $/hr | published Gops/s | hr/slot | 4-GPU wall (12 slots each) | est cost |")
+    lines.append("|-----|------|------------------|---------|----------------------------|----------|")
+    for name, gops in gpus:
         hr_slot = ops_per_slot / gops / 3600
         wall = hr_slot * math.ceil(len(d1_slots) / 4)
-        cost = wall * 4 * rate
         lines.append(
-            f"| {name} | ${rate:.2f} | {gops/1e9:.1f} | {hr_slot:.1f} | {wall:.1f} | ${cost:.0f} |"
+            f"| {name} | n/a | {gops/1e9:.1f} | {hr_slot:.1f} | {wall:.1f} | n/a |"
         )
     lines.append("")
     lines.append(
+        f"Published throughput source: {GPU_PROFILE_SOURCE}. "
         "Assumes ~√-law completion at 2.5× expected ops. "
         "Parallel 4-GPU batch: each GPU runs 12 slots sequentially."
     )

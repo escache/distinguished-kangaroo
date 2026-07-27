@@ -22,6 +22,7 @@ from kangaroo_solver.ctheory import (
     r2_pn_weighted,
     r2_search_window,
 )
+from kangaroo_solver.gpu_cost import GPU_THROUGHPUT_PROFILES
 
 OUT = _ROOT / "papers" / "figures"
 
@@ -145,19 +146,20 @@ def fig_expected_work() -> None:
 
 def fig_gpu_cost_curve() -> None:
     slots = [1, 10, 25, 50, 99, 200, 500, 1881]
-    rate, gops, gpus = 0.69, 3e9, 4
+    gops = GPU_THROUGHPUT_PROFILES["RTX 4090"]
+    gpus = 4
     ops_per = 2**47.28
-    costs = []
+    gpu_hours = []
     for s in slots:
         hours = (s * ops_per / gops) / gpus / 3600
-        costs.append(hours * gpus * rate)
+        gpu_hours.append(hours * gpus)
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(slots, costs, marker="o")
+    ax.plot(slots, gpu_hours, marker="o")
     ax.set_xscale("log")
     ax.set_xlabel("D1 slots (log scale)")
-    ax.set_ylabel("Estimated USD (4× RTX 4090 @ $0.69/hr)")
-    ax.set_title("GPU cost vs slot count (#135, ~2^47 ops/slot)")
+    ax.set_ylabel("GPU-hours (4× RTX 4090 throughput)")
+    ax.set_title("GPU-hours vs slot count (#135, ~2^47 ops/slot)")
     ax.grid(True, alpha=0.3)
     ax.axvline(99, color="gray", linestyle="--", alpha=0.5, label="focus tier")
     ax.legend()

@@ -44,16 +44,19 @@ Recurses through (γ, δ) bands. `decompose_full(k)` exact on **82/82** solved k
 
 D₁ band: `D₁/R₁² ∈ [0.3167, 0.7744]` from solved #105–#130.
 
-## Cost snapshot (4× RTX 4090)
+## Throughput snapshot (external RTX 4090; Vultr does not sell it)
 
 | Tier | Slots | Wall | Cost |
 |------|-------|------|------|
-| minimal (FUSED rank #1) | 1 | ~4–16 hr* | ~$11–44 |
-| **narrow** (two_phase R₂, C₁=2) | 96 | ~16 hr | ~$1k |
+| minimal (FUSED rank #1) | 1 | ~1.3–3.4 hr* | provider price required |
+| **narrow** (two_phase R₂, C₁=2) | 96 | ~14 days | provider price required |
 | + `high_n_minmax` D₁ | same | ~same | ~32% less ops/slot if band hits |
 | lattice (2429 R₂ ranked) | cap | varies | if narrow misses |
 
-\*Optimistic model ~$11/4h; conservative 2.5× safety → ~$44/16h.
+\*Raw export model uses 8 GKeys/s; conservative 2.5× safety changes wall time
+from ~1.3h to ~3.4h. Throughput is from the
+[RCKangaroo README](https://raw.githubusercontent.com/RetiredC/RCKangaroo/main/README.md).
+No Vultr price applies because Vultr does not sell an RTX 4090.
 
 ## LOO hit rates (FUSED R₂, N=40–130)
 

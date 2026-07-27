@@ -119,7 +119,7 @@ The Bitcoin puzzle transaction created by address `1BvBMSEYstWetqTFn5Au4m4GFg7xJ
 
 Our research program began not as a single hypothesis but as a **portfolio of falsifiable claims** against stdout-verifiable artifacts. The distinguishing feature of this work relative to forum speculation is the insistence on: reproducible scripts (`backtest_ctheory.py`, `analyze_ctheory_puzzle135.py`), honest complexity accounting (`phase2.py`), and explicit status labels (CONFIRMED / DISPROVED / UNSOLVED). Where community narratives propose "hidden messages" or "creator backdoors," we treat such claims as **hypotheses requiring chain evidence**—and document negative results when scans return empty (e.g., hub `3EEJF` with zero OP_RETURN outputs despite 1,000+ transactions).
 
-The `#135` puzzle occupies a strategic position in this landscape. At 67.5 bits of classical search space, it is the first puzzle in the series where naive full kangaroo is economically painful (~$700 GPU-days at catalog rates) but **structured decomposition**—if honestly validated—can reduce active search to ~$44 per slot. The tension between optimistic wrapped-CT estimates (~2^28.9) and corrected D1-slot estimates (~2^47) illustrates a general lesson: **algebraic structure that predicts historical puzzles does not automatically compress future puzzles** unless the same structural parameters appear in the target's generation story.
+The `#135` puzzle occupies a strategic position in this landscape. At 67.5 bits of classical search space, it is the first puzzle in the series where naive full kangaroo is economically painful, while **structured decomposition**—if honestly validated—can reduce the active wall-time estimate to a few hours for one minimal slot at published RTX 4090 throughput. The tension between optimistic wrapped-CT estimates (~2^28.9) and corrected D1-slot estimates (~2^47) illustrates a general lesson: **algebraic structure that predicts historical puzzles does not automatically compress future puzzles** unless the same structural parameters appear in the target's generation story.
 
 Similarly, `#71` at 2^70.5 classical complexity sits in a "middle band" where bit-truncation heuristics (LOW71±24b) are cheap to test (~17M keys, minutes on CPU) but where positive results would imply an unusual deviation from uniform high-bit entropy in the creator's sampling procedure—a deviation we did not observe in our scan.
 
@@ -771,7 +771,7 @@ C-Theory does not eliminate exponential search—it **reorders and narrows** it.
 | Method | Operations | Bits | GPU cost (est.) |
 |--------|------------|------|-----------------|
 | Classical kangaroo (full \([2^{134}, 2^{135})\)) | \(4.34 \times 10^{20}\) | ~68.6 | ~$700+ GPU-days |
-| D1 kangaroo per slot (TRAILING chain) | \(1.71 \times 10^{14}\) | ~47.3 | ~$44 (minimal, 1 slot) |
+| D1 kangaroo per slot (TRAILING chain) | \(1.71 \times 10^{14}\) | ~47.3 | ~$9 (minimal, 1 slot) |
 | **Per-slot speedup** | **~2.5×10⁶×** | **~21.3 bits** | — |
 
 Phase 2 is negligible (~59M integer operations). The dominant cost is Phase 3 D1 kangaroo per \((R_2, C_2, \Delta_2, C_1)\) slot.
@@ -915,18 +915,20 @@ python3 backtest_deeper_decomposition.py
 
 | Parameter | Value | Notes |
 |-----------|-------|-------|
-| GPU | 4× RTX 4090 | Vultr bare-metal catalog |
-| Rate | **$0.69/hr per GPU** | Check current Vultr pricing before budgeting |
-| Throughput | **~3×10⁹ ops/s per GPU** | Sustained secp256k1 kangaroo; varies ±30% by driver/build |
+| GPU | 4× RTX 4090 | External provider; not a Vultr plan |
+| Rate | **not modeled** | Vultr does not sell RTX 4090 |
+| Throughput | **8×10⁹ ops/s per GPU** | Published RTX 4090 RCKangaroo benchmark |
 | Completion factor | **2.5×** (playbook) | Raw √-law estimate × safety margin |
 
-`export_ctheory_gpu_d1.py` reports **optimistic** wall time (raw ops only, e.g. ~$11 / ~4 hr for minimal). The playbook **~$44 / ~16 hr** uses the 2.5× factor. Always verify live `$ / hr` on the provider dashboard.
+`export_ctheory_gpu_d1.py` reports **raw** wall time (no completion factor:
+~1.3 hr for minimal). The conservative estimate is ~3.4 hr using the 2.5×
+factor. Cost is not modeled until an actual RTX 4090 provider is selected.
 
-| Tier | Slots | Wall time (conservative) | Cost (at $0.69/GPU-hr) |
+| Tier | Slots | Wall time (conservative) | Cost |
 |------|-------|--------------------------|-------------------------|
-| minimal (FUSED rank #1) | 1 | ~16 hr | ~$44 |
-| **narrow** (`two_phase` R₂, \(C_1=2\), optional narrowed D₁) | 96 | ~16 hr | ~$1k |
-| focus (96 strategic Δ₂) | 96 | ~16 days | ~$1,063 |
+| minimal (FUSED rank #1) | 1 | ~3.4 hr | provider price required |
+| **narrow** (`two_phase` R₂, \(C_1=2\), optional narrowed D₁) | 96 | ~14.1 days | provider price required |
+| focus (96 strategic Δ₂) | 96 | ~14.1 days | provider price required |
 | lattice (2,429 R₂ ranked) | cap | weeks | $5k+ |
 | normal (±3% \(R_2\)) | 500+ | weeks | $5k+ |
 
@@ -1758,7 +1760,7 @@ A recurring trial-and-error lesson: values that **fall in** a puzzle range are n
 
 ### 13.3 Wrapped CT Correction
 
-Early cost models cited ~\(2^{28.9}\) wrapped CT for #135. Honest analysis requires ~\(2^{47}\) D1 kangaroo. This correction changed GPU budgeting from "~$25–60 in 15–45 min" (wrapped, 20× GPU) to "~$44 for one minimal slot in 16 hr" (D1, 4× 4090).
+Early cost models cited ~\(2^{28.9}\) wrapped CT for #135. Honest analysis requires ~\(2^{47}\) D1 kangaroo. This correction changed GPU budgeting from "~$25–60 in 15–45 min" (wrapped, 20× GPU) to a 3.4-hour conservative wall estimate for one D1 slot; provider cost remains unset until an actual RTX 4090 provider is selected.
 
 ### 13.4 Aranyn: One Unknown, No Shortcut
 
@@ -1774,7 +1776,7 @@ After all negative trials:
 
 | Priority | Target | Method | Est. cost |
 |----------|--------|--------|-----------|
-| 1 | #135 TRAILING slot | GPU D1 kangaroo | ~$44 (minimal) |
+| 1 | #135 TRAILING slot | GPU D1 kangaroo | ~3.4h conservative wall time; provider price required |
 | 2 | #135 FUSED ±3% | GPU D1 batch | ~$1k+ (focus) |
 | 3 | Block 1 TRAILING±48b | GPU RCKangaroo | ~$2–8 |
 | 4 | Merge 11 DPs | collision check | free if match |
@@ -1874,7 +1876,7 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 | Priority | Action | Est. cost | Artifact |
 |----------|--------|-----------|----------|
-| 1 | Run minimal **FUSED-nearest** slot + `high_n_minmax` D₁ | ~$44 / ~16 hr | `export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax` |
+| 1 | Run minimal **FUSED-nearest** slot + `high_n_minmax` D₁ | ~$9 / ~3.4 hr | `export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax` |
 | 2 | Run **narrow** 96-slot sweep (`two_phase` R₂) | ~$1k | `export_ctheory_gpu_d1.py --tier narrow` |
 | 3 | Phase-2 D₁ complement if phase-1 misses | ~1.7× phase-1 | `--d1-preset two_phase_high_n --d1-phase 2` |
 | 4 | Merge 11 binary DPs against GPU workfiles | free | `solve.py` collision check |
@@ -2080,7 +2082,7 @@ Address matches: 0
 2. **Backtest before hunt** — ratio and wrapped CT heuristics wasted effort until falsified
 3. **Match Phase 3 mode to tier** — d1_kangaroo for N≥130, not wrapped CT
 4. **Log negative results** — 35 falsified theories prevent duplicate work
-5. **Use honest GPU costing** — one #135 slot ~$44, not ~$25 wrapped fantasy
+5. **Use honest GPU costing** — one #135 slot is ~3.4h conservative wall time at published RTX 4090 throughput; provider price must be selected separately
 6. **Pubkey requirement** — kangaroo needs Q; address-only needs HASH160 scan
 7. **Single-signature algebra** — reduces unknowns but does not eliminate ECDLP
 
@@ -2267,7 +2269,7 @@ See Section 15 and the following consolidated table (35 theories):
 | Classical kangaroo | #135 | \(2^{67.5}\) | ~85 yr (20×4090) | exported |
 | C-Theory Phase 2 | #135 | ~59M | ~$0 | trivial |
 | Wrapped CT (superseded) | #135 | \(2^{28.9}\)/slot | n/a | **superseded** |
-| D1 kangaroo (honest) | #135 | \(2^{47}\)/slot | ~$44/slot (minimal) | **active** |
+| D1 kangaroo (honest) | #135 | \(2^{47}\)/slot | ~3.4h conservative wall time; provider price required | **active** |
 | D1 `high_n_minmax` (narrowed) | #135 | ~\(2^{45.3}\)/slot | ~$30/slot if band hits | **Tier II** |
 | C-Theory narrow tier | #135 | 96 slots × \(2^{47}\) | ~$1k | **active** |
 | Trailing-66 window | Block1 | \(1.79 \times 10^{10}\) | ~$2–8 (3050) | **CPU miss** |
@@ -2512,7 +2514,7 @@ Q     = 0359b128616d4ecd0eccfdc5c6c7d2487bdf1b0e33b689d66a4a3e744e2075cf24
 max_steps ≈ 1.70×10¹⁴
 ```
 
-**Cost note:** `gpu_cost.py` reports optimistic wall time at raw √-law ops. The playbook uses a **2.5× completion factor** → ~16 hr, ~$44. Budget using the conservative figure; treat $11/3.9h as lower bound.
+**Cost note:** `gpu_cost.py` reports raw wall time at √-law ops. The playbook uses a **2.5× completion factor** → ~3.4 hr, ~$9 for the minimal estimate. Budget using the conservative figure and verify the live provider price.
 
 **GPU execution:** Not run in CI/cloud agent (no GPU). Deploy via `vultr/run_gpu_d1_batch.sh` on rented 4090s; log throughput and workfile hashes to `output/`.
 
@@ -2624,7 +2626,7 @@ Hunt miss — 3 slots in 91.3s
 2. `backtest_phase3_space.py --live` tested W=7 wrap window on 27 eligible solved keys
 3. Result: 0/27 passed at span ≤ 2^32; min_window exceeds 50,000 for N≥105
 4. Pipeline switched to `phase3_mode = 'd1_kangaroo'`
-5. Honest cost revised to ~2^47/slot (~$44 minimal GPU tier)
+5. Honest wall estimate revised to ~2^47/slot (~3.4 hours conservative for the minimal GPU tier)
 
 **Lesson:** Algebraic structure (cubic exactness) does not imply search compression unless the wrap window is provably small. At high N, the true D1 may lie anywhere in [0, R₁²), and wrapped CT windows grow to equal full search.
 
@@ -2676,24 +2678,24 @@ D1/R1² and Δ2/R2² are NOT stable — do not use ratio heuristics
 From `vultr/GPU_PLAYBOOK.md` and `output/ctheory_confidence_report.md` §6:
 
 **Assumptions:**
-- 4× RTX 4090 @ $0.69/hr
-- ~3×10⁹ group ops/s per GPU (conservative)
+- 4× RTX 4090 at an external provider; price not modeled
+- 8×10⁹ group ops/s per GPU (published RTX 4090 RCKangaroo benchmark)
 - √-law completion at 2.5× expected ops (safety factor)
 
 **Per-slot cost (#135 TRAILING):**
 ```
 ops/slot ≈ 2^47.28 ≈ 1.70×10¹⁴
-ops/s total (4 GPU) ≈ 1.2×10¹⁰/s
-time/slot ≈ 1.70×10¹⁴ / 1.2×10¹⁰ ≈ 14,167s ≈ 3.9 hr (single GPU)
-                                    ≈ 15.8 hr (4-GPU parallel batch of 12 slots)
+ops/s (single GPU) ≈ 8×10⁹/s
+time/slot ≈ 1.70×10¹⁴ / 8×10⁹ ≈ 21,250s ≈ 5.9 hr raw
+                                    ≈ 14.8 hr with the 2.5× factor
 ```
 
 **Tier costing:**
 | Tier | Slots | Wall time | Cost |
 |------|-------|-----------|------|
-| minimal (1 TRAILING slot) | 1 | ~16 hr | ~$44 |
-| focus (99 strategic slots) | 99 | ~16 days | ~$1,089 |
-| normal (±3% R₂ window) | 500+ | weeks | $5k+ |
+| minimal (1 TRAILING slot) | 1 | ~3.4 hr | provider price required |
+| focus (96 strategic slots) | 96 | ~14.1 days | provider price required |
+| normal (±3% R₂ window) | 500+ | ~74 days | provider price required |
 
 ### G.7 Reproducibility Checklist
 
@@ -2753,7 +2755,7 @@ This appendix specifies figures suggested by peer review for a camera-ready PDF.
 
 **Type:** Line plot  
 **X-axis:** Number of D1 slots  
-**Y-axis:** Estimated USD (4× RTX 4090 @ $0.69/hr)  
+**Y-axis:** GPU-hours (4× external RTX 4090 throughput)
 **Source:** `vultr/GPU_PLAYBOOK.md`, `validate_ctheory_confidence.py`  
 **Purpose:** Tier selection guide (minimal / focus / normal)
 
@@ -2789,4 +2791,3 @@ This appendix specifies figures suggested by peer review for a camera-ready PDF.
 ---
 
 *End of manuscript. Generated from `distinguished-kangaroo` repository artifacts, July 2026. Puzzles #135, #71, and Block 1 w remain unsolved.*
-

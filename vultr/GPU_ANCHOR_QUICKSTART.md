@@ -6,11 +6,15 @@ This Cursor Cloud agent **has no GPU**. Run the hunt on any NVIDIA CUDA machine.
 
 | Provider | Plan | Est. cost | Est. time |
 |----------|------|-----------|-----------|
-| **Vultr** bare metal | 1× RTX 4090 | ~$0.69/hr → **&lt;$0.20** | **2–10 min** |
+| **RunPod/Vast/Lambda** | 1× RTX 4090 | provider rate required → **&lt;$0.20** | **2–10 min** |
 | **RunPod** | RTX 4090 pod | ~$0.40/hr | 2–10 min |
 | **Lambda** | 1× A10/4090 | ~$0.60/hr | 2–10 min |
 
 ---
+
+Vultr does not currently list an RTX 4090 plan. Use a provider that actually
+offers the benchmark hardware; Vultr's available GPU plans are different
+hardware and have no RCKangaroo throughput figure in this repository.
 
 ## Option A — Vultr API (automated)
 

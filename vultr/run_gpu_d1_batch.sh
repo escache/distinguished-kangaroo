@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run GPU D1 configs via RCKangaroo (honest ~2^44–46 ops/slot for #135).
+# Run GPU D1 configs via RCKangaroo (honest ~2^47 ops/slot for #135).
 set -euo pipefail
 
 REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
