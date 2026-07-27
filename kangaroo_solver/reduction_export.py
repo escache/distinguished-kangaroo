@@ -263,7 +263,7 @@ def export_reduction_targets(
                 f"  {e['label']}  ~2^{e['bits']}  ops≈{e['ops_est']}  dp_bits={e['dp_bits']}\n"
                 f"  {e['rckangaroo']}\n"
             )
-        (target_dir / "manifest.txt").write_text("\n".join(lines) + "\n")
+        (target_dir / "manifest.md").write_text("\n".join(lines) + "\n")
 
     manifest_path = out / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2))
