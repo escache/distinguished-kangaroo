@@ -5,6 +5,7 @@ use rayon::prelude::*;
 use std::env;
 use std::fs::File;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::Instant;
 
 /// 64-bit Mersenne Twister (std::mt19937_64) used by Profanity.
@@ -91,36 +92,131 @@ fn load_targets(path: &str) -> Vec<(u16, BigUint)> {
 ///
 /// We maintain `offset` modulo 2^(max_bits-1) seen so far (CRT over powers of two).
 /// If a new congruence is incompatible, the seed is rejected immediately.
-fn check_chain(base: &BigUint, targets: &[(u16, BigUint)]) -> Option<(BigUint, BigUint)> {
-    let mut offset_mod: BigUint = BigUint::zero();
-    let mut modulus = BigUint::one(); // 2^0
+///
+enum Mode {
+    Full,
+    Hex,
+    Prng,
+}
 
-    for (i, (bits, target)) in targets.iter().enumerate() {
-        let bits = *bits as u64;
-        let m = BigUint::one() << (bits - 1);
-        let target_low = target - (BigUint::one() << (bits - 1));
-        let gen_const = base + i;
-        let gen_mod = &gen_const % &m;
-        let required_offset = if target_low >= gen_mod {
-            &target_low - &gen_mod
-        } else {
-            &m + &target_low - &gen_mod
-        };
-
-        // Current offset must agree with this new congruence modulo the old modulus.
-        if modulus > BigUint::one() {
-            let mask = &modulus - BigUint::one();
-            let required_low = &required_offset & &mask;
-            if required_low != offset_mod {
-                return None;
+/// Returns `Ok((offset, modulus))` if every target is consistent, otherwise `Err(i)`
+/// where `i` is the index of the first target that broke the chain.
+fn check_chain(
+    base: &BigUint,
+    targets: &[(u16, BigUint)],
+    mode: &Mode,
+    _masked: &[MaskedTarget],
+) -> Result<(BigUint, BigUint), usize> {
+    match mode {
+        Mode::Hex => {
+            for (i, (bits, target)) in targets.iter().enumerate() {
+                let hex_digits = ((*bits as usize) + 3) / 4;
+                let mask = (BigUint::one() << (4 * hex_digits)) - BigUint::one();
+                let gen_val = (base + i) & &mask;
+                let target_val = target & &mask;
+                if gen_val != target_val {
+                    return Err(i);
+                }
             }
+            Ok((BigUint::zero(), BigUint::one()))
         }
+        Mode::Full => {
+            let mut offset_mod: BigUint = BigUint::zero();
+            let mut modulus = BigUint::one(); // 2^0
 
-        offset_mod = required_offset;
-        modulus = m;
+            for (i, (bits, target)) in targets.iter().enumerate() {
+                let bits = *bits as u64;
+                let m = BigUint::one() << (bits - 1);
+                let target_low = target - (BigUint::one() << (bits - 1));
+                let gen_const = base + i;
+                let gen_mod = &gen_const % &m;
+                let required_offset = if target_low >= gen_mod {
+                    &target_low - &gen_mod
+                } else {
+                    &m + &target_low - &gen_mod
+                };
+
+                // Current offset must agree with this new congruence modulo the old modulus.
+                if modulus > BigUint::one() {
+                    let mask = &modulus - BigUint::one();
+                    let required_low = &required_offset & &mask;
+                    if required_low != offset_mod {
+                        return Err(i);
+                    }
+                }
+
+                offset_mod = required_offset;
+                modulus = m;
+            }
+
+            Ok((offset_mod, modulus))
+        }
+        Mode::Prng => unreachable!(),
     }
+}
 
-    Some((offset_mod, modulus))
+/// Precomputed target for one puzzle: a mask and the target value masked by it.
+struct MaskedTarget {
+    mask: BigUint,
+    target: BigUint,
+    hex_digits: usize,
+}
+
+/// Format the lowest `hex_digits` hex digits of a BigUint, padded with leading zeros.
+fn hex_low(value: &BigUint, hex_digits: usize) -> String {
+    let s = value.to_str_radix(16);
+    if s.len() >= hex_digits {
+        s[s.len() - hex_digits..].to_string()
+    } else {
+        format!("{:0>width$}", s, width = hex_digits)
+    }
+}
+
+/// Check a seed when each key is a fresh 256-bit draw from `mt19937_64`.
+/// For puzzle i, draw four `mt19937_64` words to form the 256-bit private key
+/// and compare its lowest `ceil(bits/4)*4` bits to the puzzle key.
+fn check_prng_sequence(seed: u32, targets: &[MaskedTarget]) -> usize {
+    let mut rng = MT19937_64::new(seed as u64);
+    for (i, mt) in targets.iter().enumerate() {
+        let w0 = rng.next();
+        let w1 = rng.next();
+        let w2 = rng.next();
+        let w3 = rng.next();
+        let key = (BigUint::from(w3) << 192)
+            | (BigUint::from(w2) << 128)
+            | (BigUint::from(w1) << 64)
+            | BigUint::from(w0);
+        let key_low = &key & &mt.mask;
+        if key_low != mt.target {
+            return i;
+        }
+    }
+    targets.len()
+}
+
+/// Generate and format the first `count` keys of a PRNG sequence for verbose output.
+fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize) -> String {
+    let mut rng = MT19937_64::new(seed as u64);
+    let mut lines = Vec::with_capacity(count);
+    for i in 0..count.min(targets.len()) {
+        let mt = &targets[i];
+        let w0 = rng.next();
+        let w1 = rng.next();
+        let w2 = rng.next();
+        let w3 = rng.next();
+        let key = (BigUint::from(w3) << 192)
+            | (BigUint::from(w2) << 128)
+            | (BigUint::from(w1) << 64)
+            | BigUint::from(w0);
+        let key_low = &key & &mt.mask;
+        lines.push(format!(
+            "  [{}] key_low={} target={}",
+            i,
+            hex_low(&key_low, mt.hex_digits),
+            hex_low(&mt.target, mt.hex_digits)
+        ));
+    }
+    lines.join("\n")
 }
 
 fn main() {
@@ -142,6 +238,11 @@ fn main() {
         .get(5)
         .and_then(|s| s.parse().ok())
         .unwrap_or(0);
+    let mode = match args.get(6).map(|s| s.as_str()) {
+        Some("hex") => Mode::Hex,
+        Some("prng") => Mode::Prng,
+        _ => Mode::Full,
+    };
 
     if threads > 0 {
         rayon::ThreadPoolBuilder::new()
@@ -151,11 +252,27 @@ fn main() {
     }
 
     let targets = load_targets(csv_path);
-    println!("Loaded {} solved puzzle targets", targets.len());
+    let masked_targets: Vec<MaskedTarget> = targets
+        .iter()
+        .map(|(bits, target)| {
+            let hex_digits = ((*bits as usize) + 3) / 4;
+            let mask = (BigUint::one() << (4 * hex_digits)) - BigUint::one();
+            let target_val = target & &mask;
+            MaskedTarget { mask, target: target_val, hex_digits }
+        })
+        .collect();
+
+    let mode_str = match mode {
+        Mode::Hex => "hex",
+        Mode::Full => "full",
+        Mode::Prng => "prng",
+    };
+    println!("Loaded {} solved puzzle targets (mode={})", targets.len(), mode_str);
     println!("Scanning seeds {:#010x}..{:#010x}", start_seed, end_seed);
 
     let checked = AtomicU64::new(0);
     let candidates = AtomicU64::new(0);
+    let best: Mutex<(u64, u64)> = Mutex::new((0, 0));
     let t0 = Instant::now();
     let report_every = 1_000_000u64;
 
@@ -166,44 +283,103 @@ fn main() {
     };
 
     (start_seed..end_seed).into_par_iter().for_each(|seed| {
-        let base = profanity_base(seed as u32);
-        if let Some((offset, modulus)) = check_chain(&base, &targets) {
-            // If a max offset is given, require the smallest absolute representative to fit.
-            let keep = if let Some(limit) = &max_offset_big {
-                let alt = if &offset == &BigUint::zero() {
-                    BigUint::zero()
+        let seed32 = seed as u32;
+        let (reached, is_candidate, offset_str) = match mode {
+            Mode::Prng => {
+                let reached = check_prng_sequence(seed32, &masked_targets) as u64;
+                if reached == targets.len() as u64 {
+                    (reached, true, String::from(" (prng sequence)"))
                 } else {
-                    &modulus - &offset
+                    (reached, false, String::new())
+                }
+            }
+            _ => {
+                let base = profanity_base(seed32);
+                match check_chain(&base, &targets, &mode, &masked_targets) {
+                    Ok((offset, modulus)) => {
+                        let keep = if let Some(limit) = &max_offset_big {
+                            let alt = if &offset == &BigUint::zero() {
+                                BigUint::zero()
+                            } else {
+                                &modulus - &offset
+                            };
+                            let min_abs = if offset <= alt { offset.clone() } else { alt };
+                            &min_abs <= limit
+                        } else {
+                            true
+                        };
+                        if keep {
+                            candidates.fetch_add(1, Ordering::Relaxed);
+                            (targets.len() as u64, true, format!(" offset={}", offset))
+                        } else {
+                            (targets.len() as u64, false, String::new())
+                        }
+                    }
+                    Err(i) => (i as u64, false, String::new()),
+                }
+            }
+        };
+
+        if is_candidate {
+            println!("CANDIDATE seed={:#010x}{}", seed, offset_str);
+        }
+
+        // Track the highest chain index reached by any seed so far and dump the chain.
+        {
+            let mut best_lock = best.lock().unwrap();
+            let is_new_best = reached > best_lock.0;
+            if is_new_best {
+                *best_lock = (reached, seed);
+                let dump_count = if reached < targets.len() as u64 {
+                    reached as usize + 1
+                } else {
+                    targets.len()
                 };
-                let min_abs = if offset <= alt { offset.clone() } else { alt };
-                &min_abs <= limit
-            } else {
-                true
-            };
-            if keep {
-                candidates.fetch_add(1, Ordering::Relaxed);
-                println!("CANDIDATE seed={:#010x} offset={}", seed, offset);
+                let dump = match mode {
+                    Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count),
+                    _ => String::new(),
+                };
+                if !dump.is_empty() {
+                    println!(
+                        "NEW BEST seed={:#010x} reached={}/{}\n{}",
+                        seed, reached, targets.len(), dump
+                    );
+                } else {
+                    println!(
+                        "NEW BEST seed={:#010x} reached={}/{}",
+                        seed, reached, targets.len()
+                    );
+                }
             }
         }
+
         let n = checked.fetch_add(1, Ordering::Relaxed) + 1;
         if n % report_every == 0 {
             let elapsed = t0.elapsed().as_secs_f64();
             let rate = n as f64 / elapsed;
+            let (best_len, best_seed) = *best.lock().unwrap();
             println!(
-                "... checked {}M seeds, candidates={}, {:.2} seeds/s",
+                "... checked {}M seeds, candidates={}, best={}/{} @ seed={:#010x}, {:.2} seeds/s",
                 n / 1_000_000,
                 candidates.load(Ordering::Relaxed),
+                best_len,
+                targets.len(),
+                best_seed,
                 rate
             );
         }
     });
 
     let elapsed = t0.elapsed().as_secs_f64();
+    let (best_len, best_seed) = *best.lock().unwrap();
     println!(
-        "Done. Checked {} seeds in {:.2}s ({:.2} seeds/s), candidates={}",
+        "Done. Checked {} seeds in {:.2}s ({:.2} seeds/s), candidates={}, best={}/{} @ seed={:#010x}",
         checked.load(Ordering::Relaxed),
         elapsed,
         checked.load(Ordering::Relaxed) as f64 / elapsed,
-        candidates.load(Ordering::Relaxed)
+        candidates.load(Ordering::Relaxed),
+        best_len,
+        targets.len(),
+        best_seed,
     );
 }
