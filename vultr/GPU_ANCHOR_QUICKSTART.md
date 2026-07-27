@@ -48,6 +48,10 @@ pip3 install coincurve
 
 # One command: build RCKangaroo + run anchor hunt + recover k135
 bash vultr/run_anchor_hunt.sh
+
+# Faster solver (PSCKangaroo, a fork of RCKangaroo with concurrent mode,
+# -ramlimit, compact DPs, and crash-safe checkpoints):
+#   SOLVER=psckangaroo bash vultr/run_anchor_hunt.sh
 ```
 
 Your exact rckangaroo command (generated automatically):

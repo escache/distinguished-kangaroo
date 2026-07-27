@@ -5,6 +5,9 @@
 ```bash
 bash vultr/run_anchor_hunt.sh
 # or auto on Vultr first boot: paste vultr/userdata-gpu-anchor.yaml into User Data
+
+# Use PSCKangaroo (faster fork, concurrent mode, RAM-safe checkpoints):
+# SOLVER=psckangaroo bash vultr/run_anchor_hunt.sh
 ```
 
 ---
@@ -13,7 +16,7 @@ bash vultr/run_anchor_hunt.sh
 
 | Mode | When | Ops/slot | Runner |
 |------|------|----------|--------|
-| **d1_kangaroo** | **#135 (N≥130)** | **~2^47** | `export_ctheory_gpu_d1.py` + RCKangaroo |
+| **d1_kangaroo** | **#135 (N≥130)** | **~2^47** | `export_ctheory_gpu_d1.py` + RCKangaroo / `SOLVER=psckangaroo` |
 | **wrapped_ct** | N<130 | ~2^25 | `export_ctheory_wrapped.py` + CPU parallel |
 
 Puzzle #135 requires **GPU D1 kangaroo** on [0, R1²) — small-span Wrapped CT cannot
