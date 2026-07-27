@@ -60,15 +60,6 @@ impl MT19937_64 {
     }
 }
 
-fn profanity_key(seed: u32) -> BigUint {
-    let mut rng = MT19937_64::new(seed as u64);
-    let w0 = BigUint::from(rng.next());
-    let w1 = BigUint::from(rng.next());
-    let w2 = BigUint::from(rng.next());
-    let w3 = BigUint::from(rng.next());
-    (w3 << 192) | (w2 << 128) | (w1 << 64) | w0
-}
-
 fn puzzle_mask(key: &BigUint, bits: usize) -> BigUint {
     if bits == 0 {
         return BigUint::zero();
@@ -102,7 +93,7 @@ struct Target {
     bits: usize,
     address: String,
     hash160: [u8; 20],
-    pubkey: Option<Vec<u8>>,
+
     btc_value: f64,
     solved: bool,
 }
@@ -120,19 +111,12 @@ fn load_targets(path: &str) -> Vec<Target> {
         if h160_hex.len() == 40 {
             hash160.copy_from_slice(&hex::decode(h160_hex).expect("hash160 hex decode"));
         }
-        let pubkey_hex = rec.get(6).unwrap_or("").trim();
-        let pubkey = if pubkey_hex.is_empty() {
-            None
-        } else {
-            hex::decode(pubkey_hex).ok()
-        };
         let btc_value: f64 = rec[4].parse().unwrap_or(0.0);
         let solved = !rec.get(7).unwrap_or("").trim().is_empty();
         out.push(Target {
             bits,
             address,
             hash160,
-            pubkey,
             btc_value,
             solved,
         });
@@ -178,7 +162,7 @@ fn check_seed(seed: u32, targets: &[(usize, [u8; 20])], curve_order: &BigUint) -
             continue;
         }
         let bytes = scalar_to_32bytes(&k);
-        if let Ok(sk) = SecpSecretKey::from_slice(&bytes) {
+        if let Ok(sk) = SecpSecretKey::from_byte_array(bytes) {
             let pk = SecpPublicKey::from_secret_key_global(&sk);
             let h160 = hash160(&pk.serialize());
             if h160 == *target_h160 {
@@ -241,7 +225,7 @@ fn main() {
     seeds.into_par_iter().for_each(|seed| {
         let local_hits = check_seed(seed, &target_list, &curve_order);
         if !local_hits.is_empty() {
-            let n = hits.fetch_add(local_hits.len() as u64, Ordering::Relaxed);
+            let _n = hits.fetch_add(local_hits.len() as u64, Ordering::Relaxed);
             let mut file = out_file.lock().unwrap();
             for (idx, _h160, seed_str) in local_hits {
                 let t = &target_map[&_h160];

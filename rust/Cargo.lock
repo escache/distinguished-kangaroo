@@ -323,6 +323,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "profanity_scan"
+version = "0.1.0"
+dependencies = [
+ "ripemd",
+ "secp256k1",
+ "sha2",
+]
+
+[[package]]
 name = "pyo3"
 version = "0.22.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
