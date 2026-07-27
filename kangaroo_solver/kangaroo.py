@@ -11,6 +11,7 @@ from .fast_ec import (
     decompress_pubkey,
     native_available,
     native_herd,
+    native_hit_distance,
     native_hit_key,
     point_add,
     scalar_mul,
@@ -247,8 +248,11 @@ def _pollard_kangaroo_native(
         if point is not None and _is_dp(point[0], dp_bits):
             tame.setdefault(_x_key(point[0], use_negation), distance)
     for _ in range(tame_steps):
-        for words, distance, _ in tame_herd.step():
-            tame.setdefault(_x_key(native_hit_key(words), use_negation), distance)
+        for words, distance_words, _ in tame_herd.step():
+            tame.setdefault(
+                _x_key(native_hit_key(words), use_negation),
+                native_hit_distance(distance_words),
+            )
         if tame_herd.active() == 0:
             break
 
@@ -275,7 +279,8 @@ def _pollard_kangaroo_native(
         return None
 
     for hop in range(1, max_wild_steps + 1):
-        for words, distance, _ in wild_herd.step():
+        for words, distance_words, _ in wild_herd.step():
+            distance = native_hit_distance(distance_words)
             tame_dist = tame.get(_x_key(native_hit_key(words), use_negation))
             if tame_dist is not None:
                 k = (range_min + tame_dist - distance) % N

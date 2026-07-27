@@ -56,6 +56,17 @@ def _point_words(point: tuple[int, int] | None) -> tuple[int, ...] | None:
     )
 
 
+def _distance_words(distance: int) -> tuple[int, int, int, int]:
+    if not 0 <= distance < (1 << 256):
+        raise OverflowError("kangaroo distance must fit in 256 bits")
+    return (
+        (distance >> 192) & ((1 << 64) - 1),
+        (distance >> 128) & ((1 << 64) - 1),
+        (distance >> 64) & ((1 << 64) - 1),
+        distance & ((1 << 64) - 1),
+    )
+
+
 def native_herd(
     points: list[tuple[int, int] | None],
     distances: list[int],
@@ -71,7 +82,7 @@ def native_herd(
         raise ValueError("native kangaroo backend requires non-infinity jump points")
     return _NativeHerd(
         [_point_words(point) for point in points],
-        distances,
+        [_distance_words(distance) for distance in distances],
         list(jumps),
         [_point_words(point) for point in jump_points],
         dp_bits,
@@ -81,6 +92,10 @@ def native_herd(
 
 
 def native_hit_key(words: tuple[int, int, int, int]) -> int:
+    return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
+
+
+def native_hit_distance(words: tuple[int, int, int, int]) -> int:
     return words[0] << 192 | words[1] << 128 | words[2] << 64 | words[3]
 
 

@@ -1,39 +1,41 @@
-use crypto_bigint::{
-    modular::runtime_mod::{DynResidue, DynResidueParams},
-    U256,
-};
+use crypto_bigint::{impl_modulus, modular::constant_mod::Residue, U256};
 use pyo3::{exceptions::PyValueError, prelude::*};
 
 const P: U256 =
     U256::from_be_hex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F");
+const N: U256 =
+    U256::from_be_hex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141");
 
-type F = DynResidue<4>;
+impl_modulus!(
+    FieldModulus,
+    U256,
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F"
+);
+
+type F = Residue<FieldModulus, 4>;
 type PointWords = (u64, u64, u64, u64, u64, u64, u64, u64);
 type XWords = (u64, u64, u64, u64);
+type DistanceWords = (u64, u64, u64, u64);
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 struct Point {
     x: F,
     y: F,
 }
 
-fn params() -> DynResidueParams<4> {
-    DynResidueParams::new(&P)
+fn field(value: U256) -> F {
+    F::new(&value)
 }
 
-fn field(value: U256, params: DynResidueParams<4>) -> F {
-    F::new(&value, params)
+fn field_u64(value: u64) -> F {
+    field(U256::from_u64(value))
 }
 
-fn field_u64(value: u64, params: DynResidueParams<4>) -> F {
-    field(U256::from_u64(value), params)
-}
-
-fn point_from_tuple(value: PointWords, params: DynResidueParams<4>) -> Point {
+fn point_from_tuple(value: PointWords) -> Point {
     let (x3, x2, x1, x0, y3, y2, y1, y0) = value;
     Point {
-        x: field(U256::from_words([x0, x1, x2, x3]), params),
-        y: field(U256::from_words([y0, y1, y2, y3]), params),
+        x: field(U256::from_words([x0, x1, x2, x3])),
+        y: field(U256::from_words([y0, y1, y2, y3])),
     }
 }
 
@@ -43,6 +45,15 @@ fn point_to_tuple(point: Point) -> PointWords {
     (x[3], x[2], x[1], x[0], y[3], y[2], y[1], y[0])
 }
 
+fn distance_from_words(value: DistanceWords) -> U256 {
+    U256::from_words([value.3, value.2, value.1, value.0])
+}
+
+fn distance_to_words(value: U256) -> DistanceWords {
+    let words = value.to_words();
+    (words[3], words[2], words[1], words[0])
+}
+
 fn finish_add(a: Point, b: Point, numerator: F, inverse: F) -> Point {
     let slope = numerator * inverse;
     let x3 = slope * slope - a.x - b.x;
@@ -50,30 +61,27 @@ fn finish_add(a: Point, b: Point, numerator: F, inverse: F) -> Point {
     Point { x: x3, y: y3 }
 }
 
-fn affine_add(a: Point, b: Point, params: DynResidueParams<4>) -> Option<Point> {
-    let zero = F::zero(params);
+fn affine_add(a: Point, b: Point) -> Option<Point> {
+    let zero = F::ZERO;
     if a.x == b.x {
         if a.y + b.y == zero {
             return None;
         }
         let denominator = a.y + a.y;
-        let inverse = denominator.invert().0;
-        let numerator = field_u64(3, params) * a.x * a.x;
+        let (inverse, invertible) = denominator.invert();
+        assert!(bool::from(invertible), "doubling denominator was zero");
+        let numerator = field_u64(3) * a.x * a.x;
         return Some(finish_add(a, a, numerator, inverse));
     }
     let denominator = b.x - a.x;
-    let inverse = denominator.invert().0;
+    let (inverse, invertible) = denominator.invert();
+    assert!(bool::from(invertible), "addition denominator was zero");
     let numerator = b.y - a.y;
     Some(finish_add(a, b, numerator, inverse))
 }
 
-fn batch_add(
-    points: &[Option<Point>],
-    jumps: &[Point],
-    indices: &[usize],
-    params: DynResidueParams<4>,
-) -> Vec<Option<Point>> {
-    let zero = F::zero(params);
+fn batch_add(points: &[Option<Point>], jumps: &[Point], indices: &[usize]) -> Vec<Option<Point>> {
+    let zero = F::ZERO;
     let mut out = vec![None; points.len()];
     let mut denominators = Vec::with_capacity(indices.len());
     let mut numerators = Vec::with_capacity(indices.len());
@@ -93,7 +101,7 @@ fn batch_add(
                 continue;
             }
             denominators.push(denominator);
-            numerators.push(field_u64(3, params) * a.x * a.x);
+            numerators.push(field_u64(3) * a.x * a.x);
             pairs.push((index, a, a));
         } else {
             denominators.push(b.x - a.x);
@@ -106,18 +114,15 @@ fn batch_add(
     }
 
     let mut prefix = Vec::with_capacity(denominators.len());
-    let mut product = F::one(params);
+    let mut product = F::ONE;
     for denominator in &denominators {
         product *= *denominator;
         prefix.push(product);
     }
-    let mut inverse = product.invert().0;
+    let (mut inverse, invertible) = product.invert();
+    assert!(bool::from(invertible), "batch denominator product was zero");
     for i in (0..denominators.len()).rev() {
-        let before = if i == 0 {
-            F::one(params)
-        } else {
-            prefix[i - 1]
-        };
+        let before = if i == 0 { F::ONE } else { prefix[i - 1] };
         let inverse_i = inverse * before;
         inverse *= denominators[i];
         let (index, a, b) = pairs[i];
@@ -129,13 +134,12 @@ fn batch_add(
 #[pyclass]
 struct KangarooHerd {
     points: Vec<Option<Point>>,
-    distances: Vec<u128>,
-    jumps: Vec<u128>,
+    distances: Vec<U256>,
+    jumps: Vec<U256>,
     jump_points: Vec<Point>,
     dp_bits: u8,
     herd_tag: u8,
     use_negation: bool,
-    params: DynResidueParams<4>,
 }
 
 #[pymethods]
@@ -144,7 +148,7 @@ impl KangarooHerd {
     #[pyo3(signature = (points, distances, jumps, jump_points, dp_bits, herd_tag, use_negation=true))]
     fn new(
         points: Vec<Option<PointWords>>,
-        distances: Vec<u128>,
+        distances: Vec<DistanceWords>,
         jumps: Vec<u128>,
         jump_points: Vec<PointWords>,
         dp_bits: u8,
@@ -162,44 +166,34 @@ impl KangarooHerd {
         if dp_bits > 32 {
             return Err(PyValueError::new_err("dp_bits must be <= 32"));
         }
-        let params = params();
         Ok(Self {
             points: points
                 .into_iter()
-                .map(|point| point.map(|value| point_from_tuple(value, params)))
+                .map(|point| point.map(point_from_tuple))
                 .collect(),
-            distances,
-            jumps,
-            jump_points: jump_points
-                .into_iter()
-                .map(|value| point_from_tuple(value, params))
-                .collect(),
+            distances: distances.into_iter().map(distance_from_words).collect(),
+            jumps: jumps.into_iter().map(U256::from_u128).collect(),
+            jump_points: jump_points.into_iter().map(point_from_tuple).collect(),
             dp_bits,
             herd_tag,
             use_negation,
-            params,
         })
     }
 
-    fn step(&mut self) -> Vec<(XWords, u128, u8)> {
+    fn step(&mut self) -> Vec<(XWords, DistanceWords, u8)> {
         let mask = self.jumps.len() - 1;
         let mut indices = Vec::with_capacity(self.points.len());
+        let mut lane_jumps = vec![self.jump_points[0]; self.points.len()];
         for (index, point) in self.points.iter().enumerate() {
             if let Some(point) = point {
                 let x = point.x.retrieve().to_words();
                 let jump_index = (x[0] as usize) & mask;
-                self.distances[index] = self.distances[index].wrapping_add(self.jumps[jump_index]);
+                self.distances[index] = self.distances[index].add_mod(&self.jumps[jump_index], &N);
+                lane_jumps[index] = self.jump_points[jump_index];
                 indices.push(index);
             }
         }
-        let mut lane_jumps = vec![self.jump_points[0]; self.points.len()];
-        for (index, point) in self.points.iter().enumerate() {
-            if point.is_some() {
-                let words = point.unwrap().x.retrieve().to_words();
-                lane_jumps[index] = self.jump_points[(words[0] as usize) & mask];
-            }
-        }
-        let updated = batch_add(&self.points, &lane_jumps, &indices, self.params);
+        let updated = batch_add(&self.points, &lane_jumps, &indices);
         self.points = updated;
 
         let mut hits = Vec::new();
@@ -219,7 +213,7 @@ impl KangarooHerd {
                 };
                 hits.push((
                     (key[0], key[1], key[2], key[3]),
-                    self.distances[index],
+                    distance_to_words(self.distances[index]),
                     self.herd_tag,
                 ));
             }
@@ -242,12 +236,11 @@ impl KangarooHerd {
 #[pyfunction]
 #[pyo3(signature = (a=None, b=None))]
 fn point_add(a: Option<PointWords>, b: Option<PointWords>) -> Option<PointWords> {
-    let params = params();
-    let a = a.map(|point| point_from_tuple(point, params));
-    let b = b.map(|point| point_from_tuple(point, params));
+    let a = a.map(point_from_tuple);
+    let b = b.map(point_from_tuple);
     match (a, b) {
         (None, point) | (point, None) => point.map(point_to_tuple),
-        (Some(a), Some(b)) => affine_add(a, b, params).map(point_to_tuple),
+        (Some(a), Some(b)) => affine_add(a, b).map(point_to_tuple),
     }
 }
 
@@ -256,4 +249,52 @@ fn kangaroo_fast(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<KangarooHerd>()?;
     m.add_function(wrap_pyfunction!(point_add, m)?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const G: PointWords = (
+        0x79BE667EF9DCBBAC,
+        0x55A06295CE870B,
+        0x07029BFCDB2DCE28,
+        0xD959F2815B16F817,
+        0x483ADA7726A3C465,
+        0x5DA4FBFC0E1108A8,
+        0x8FD17B448A685541,
+        0x99C47D08FFB10D4B,
+    );
+    const NEG_G: PointWords = (
+        0x79BE667EF9DCBBAC,
+        0x55A06295CE870B,
+        0x07029BFCDB2DCE28,
+        0xD959F2815B16F817,
+        0xB7C52588D95C3B9A,
+        0xA25B0403F1EEF757,
+        0x702E84BB7597AABE,
+        0x663B82F6004EEEE4,
+    );
+    #[test]
+    fn batch_matches_scalar_for_mixed_lanes() {
+        let g = point_from_tuple(G);
+        let neg_g = point_from_tuple(NEG_G);
+        assert_eq!(neg_g.x, g.x);
+        assert_eq!(neg_g.y + g.y, F::ZERO);
+        let points = vec![Some(g), Some(g), Some(neg_g), None];
+        let jumps = vec![g; points.len()];
+        let indices = vec![0, 1, 2];
+        let actual = batch_add(&points, &jumps, &indices);
+
+        assert_eq!(actual[0], affine_add(g, g));
+        assert_eq!(actual[1], affine_add(g, g));
+        assert_eq!(actual[2], None);
+        assert_eq!(actual[3], None);
+    }
+
+    #[test]
+    fn distance_addition_reduces_mod_order() {
+        let distance = N.wrapping_sub(&U256::ONE);
+        assert_eq!(distance.add_mod(&U256::from_u64(2), &N), U256::ONE);
+    }
 }
