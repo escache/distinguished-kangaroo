@@ -43,6 +43,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from kangaroo_solver.bip32 import puzzle_mask
+from kangaroo_solver.secp256k1 import N, verify_private_key
+
 ROOT = Path(__file__).resolve().parent
 CSV_PATH = ROOT / "data" / "puzzle_targets.csv"
 
@@ -595,6 +598,178 @@ def gen_double_plus(puzzles: list[Puzzle]) -> FitResult:
     )
 
 
+def gen_profanity_offset(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    max_offset: int = 1 << 32,
+    encodings: tuple[str, ...] = ("int", "be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> list[FitResult]:
+    """Profanity-style generator: k_n = KDF(seed, n) + small_offset.
+
+    Models a weak-seed vanity grinder that derives base private keys from a
+    seed and adds a small search increment until the public key matches a
+    target.  If the puzzle creator used a Profanity/Profanity2-like tool,
+    many solved keys will share the same seed and have small offsets.
+
+    The offset is allowed to be positive or negative (mod N) so that base
+    keys above or below the target can still match.
+    """
+    solved = [p for p in puzzles if p.solved and p.public_key]
+    results: list[FitResult] = []
+    for seed in seeds:
+        sb = _seed_bytes(seed)
+        seed_label = (
+            seed.hex()
+            if isinstance(seed, bytes)
+            else (seed if isinstance(seed, str) else hex(seed))
+        )
+        for enc in encodings:
+            for mode in modes:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                for p in solved:
+                    base = _digest(sb, p.bits, enc, mode)
+                    delta = (p.private_key - base) % N
+                    if delta > N // 2:
+                        delta -= N
+                    if abs(delta) <= max_offset:
+                        cand = (base + delta) % N
+                        if verify_private_key(cand, p.public_key):
+                            predicted[p.bits] = cand
+                            if p.bits <= train_max:
+                                matched_train.append(p.bits)
+                            else:
+                                matched_test.append(p.bits)
+                            if p.bits >= significant_n:
+                                significant.append(p.bits)
+                            continue
+                    if p.bits <= train_max:
+                        mismatched_train.append(p.bits)
+                    else:
+                        mismatched_test.append(p.bits)
+
+                results.append(
+                    FitResult(
+                        name=f"profanity/{mode}/{enc}/{seed_label}",
+                        description=(
+                            f"k_n = {mode}(seed, n as {enc}) + small_offset "
+                            f"(|offset| <= {max_offset})"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "encoding": enc,
+                            "mode": mode,
+                            "max_offset": max_offset,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
+def gen_masked_kdf(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    encodings: tuple[str, ...] = ("int", "be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> list[FitResult]:
+    """Creator mask applied to a seed-derived 256-bit wallet key.
+
+    ``k_n = puzzle_mask(KDF(seed, n), n) = 2**(n-1) + (wallet_key & (2**(n-1)-1))``
+
+    This models generating a normal 32-byte private key per puzzle index and
+    then manually forcing the leading ``000...0001`` bit pattern so that the
+    key falls in the published ``[2**(n-1), 2**n)`` range.  It is the direct
+    KDF cousin of the BIP32 path + mask test in ``gen_bip32_mask``.
+    """
+    solved = [p for p in puzzles if p.solved]
+    results: list[FitResult] = []
+    for seed in seeds:
+        sb = _seed_bytes(seed)
+        seed_label = (
+            seed.hex()
+            if isinstance(seed, bytes)
+            else (seed if isinstance(seed, str) else hex(seed))
+        )
+        for enc in encodings:
+            for mode in modes:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                for p in solved:
+                    wallet = _digest(sb, p.bits, enc, mode)
+                    cand = puzzle_mask(wallet, p.bits)
+                    predicted[p.bits] = cand
+                    hit = cand == p.private_key
+                    if p.bits <= train_max:
+                        (matched_train if hit else mismatched_train).append(p.bits)
+                    else:
+                        (matched_test if hit else mismatched_test).append(p.bits)
+                    if hit and p.bits >= significant_n:
+                        significant.append(p.bits)
+                results.append(
+                    FitResult(
+                        name=f"masked_kdf/{mode}/{enc}/{seed_label}",
+                        description=(
+                            f"k_n = puzzle_mask({mode}(seed, n as {enc}), n)"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "encoding": enc,
+                            "mode": mode,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
 # --------------------------------------------------------------------------- #
 # Uniform-random null model
 # --------------------------------------------------------------------------- #
@@ -803,6 +978,9 @@ def run_oracle(
     sweep: int = 0,
     lore: bool = False,
     coinvault: bool = False,
+    profanity: bool = False,
+    profanity_max_offset: int = 1 << 32,
+    masked_kdf: bool = False,
     encodings: tuple[str, ...] = ("int", "be4", "ascii"),
     modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
 ) -> int:
@@ -821,6 +999,62 @@ def run_oracle(
     results.append(gen_lcg_per_tier(puzzles))
     results.append(gen_counter_increment(puzzles))
     results.append(gen_double_plus(puzzles))
+
+    if profanity:
+        print(
+            f"\nScoring Profanity-style weak-seed + small-offset: "
+            f"{len(lore_seeds() if lore else DEFAULT_SEEDS)} seeds × "
+            f"{len(encodings)} encodings × {len(modes)} modes "
+            f"(|offset| <= {profanity_max_offset})..."
+        )
+        profanity_results = gen_profanity_offset(
+            puzzles,
+            list(lore_seeds() if lore else DEFAULT_SEEDS),
+            max_offset=profanity_max_offset,
+            encodings=encodings,
+            modes=modes,
+        )
+        profanity_interesting = [
+            r for r in profanity_results if r.params.get("significant_matched")
+        ]
+        if not profanity_interesting:
+            profanity_interesting = profanity_results[:top_k]
+        else:
+            profanity_interesting = profanity_interesting + [
+                r for r in profanity_results[:top_k] if r not in profanity_interesting
+            ]
+        results.extend(profanity_interesting)
+        _print_results(
+            profanity_interesting,
+            title="Profanity-style KDF(seed, n) + small offset vs known keys",
+        )
+
+    if masked_kdf:
+        print(
+            f"\nScoring masked KDF: "
+            f"{len(lore_seeds() if lore else DEFAULT_SEEDS)} seeds × "
+            f"{len(encodings)} encodings × {len(modes)} modes ..."
+        )
+        masked_results = gen_masked_kdf(
+            puzzles,
+            list(lore_seeds() if lore else DEFAULT_SEEDS),
+            encodings=encodings,
+            modes=modes,
+        )
+        masked_interesting = [
+            r for r in masked_results if r.params.get("significant_matched")
+        ]
+        if not masked_interesting:
+            masked_interesting = masked_results[:top_k]
+        else:
+            masked_interesting = masked_interesting + [
+                r for r in masked_results[:top_k] if r not in masked_interesting
+            ]
+        results.extend(masked_interesting)
+        _print_results(
+            masked_interesting,
+            title="Masked KDF: puzzle_mask(KDF(seed, n), n) vs known keys",
+        )
 
     seeds: list[bytes | int | str] = list(lore_seeds() if lore else DEFAULT_SEEDS)
     if seed_extra:
@@ -939,6 +1173,8 @@ def run_oracle(
     print("  python3 analyze_creator_generator.py --lore")
     print("  python3 analyze_creator_generator.py --lore --sweep 1000000")
     print("  python3 analyze_creator_generator.py --coinvault --lore")
+    print("  python3 analyze_creator_generator.py --profanity --lore")
+    print("  python3 analyze_creator_generator.py --masked-kdf --lore")
     print("  python3 analyze_creator_generator.py --seed 'your-hypothesis'")
     return 1
 
@@ -955,6 +1191,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--sweep", type=int, default=0, metavar="N",
                     help="also brute integer seeds 0..N-1 (e.g. 1000000)")
+    ap.add_argument("--profanity", action="store_true",
+                    help="also test Profanity-style KDF(seed, n) + small-offset generator")
+    ap.add_argument("--profanity-max-offset", type=int, default=1 << 32, metavar="BITS",
+                    help="max |offset| for --profanity (default 2^32)")
+    ap.add_argument("--masked-kdf", action="store_true",
+                    help="also test puzzle_mask(KDF(seed, n), n) — 32-byte key then creator mask")
     ap.add_argument("--encodings", default="int,be4,ascii",
                     help="comma-separated n encodings: int,be4,le4,be8,ascii,hex2")
     ap.add_argument("--modes", default="sha256,hmac_sha256,double_sha256",
@@ -968,6 +1210,9 @@ def main(argv: list[str] | None = None) -> int:
         sweep=args.sweep,
         lore=args.lore,
         coinvault=args.coinvault,
+        profanity=args.profanity,
+        profanity_max_offset=args.profanity_max_offset,
+        masked_kdf=args.masked_kdf,
         encodings=enc,
         modes=modes,
     )
