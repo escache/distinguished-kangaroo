@@ -21,7 +21,13 @@ SOLVER="${SOLVER:-psckangaroo}"
 GPU="${GPU:-0}"
 RAMLIMIT="${RAMLIMIT:-4}"
 DP="${DP:-0}"
-REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+# Detect repo/package root: if this script lives in vultr/, go up one level.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [[ "$(basename "$SCRIPT_DIR")" == "vultr" ]]; then
+  REPO="${REPO:-$(cd "$SCRIPT_DIR/.." && pwd)}"
+else
+  REPO="${REPO:-$SCRIPT_DIR}"
+fi
 
 if [[ -z "$CONFIG" || ! -f "$CONFIG" ]]; then
   echo "Usage: SOLVER=psckangaroo GPU=0 RAMLIMIT=4 bash $0 <config.txt>"
