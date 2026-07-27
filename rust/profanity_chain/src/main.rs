@@ -297,6 +297,7 @@ fn main() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(1_000_000);
     let best_log_path = args.get(8).map(|s| s.as_str()).unwrap_or("profanity_chain_best_seeds.log");
+    let score5_log_path = args.get(9).map(|s| s.as_str()).unwrap_or("profanity_chain_score5_seeds.log");
 
     if threads > 0 {
         rayon::ThreadPoolBuilder::new()
@@ -341,6 +342,13 @@ fn main() {
             .append(true)
             .open(best_log_path)
             .expect("failed to open best-seed log"),
+    );
+    let score5_log = Mutex::new(
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(score5_log_path)
+            .expect("failed to open score5-seed log"),
     );
     let t0 = Instant::now();
 
@@ -393,24 +401,32 @@ fn main() {
         }
 
         // Track the highest chain index reached by any seed so far and dump the chain.
-        {
+        // Also record every Prng seed that reaches score >= 5 for later analysis.
+        let is_new_best = {
             let mut best_lock = best.lock().unwrap();
-            let is_new_best = reached > best_lock.0;
-            if is_new_best {
+            if reached > best_lock.0 {
                 *best_lock = (reached, seed);
-                let dump_count = if reached < targets.len() as u64 {
-                    reached as usize + 1
-                } else {
-                    targets.len()
-                };
-                let dump = match mode {
-                    Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order),
-                    _ => String::new(),
-                };
-                let timestamp = SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_secs();
+                true
+            } else {
+                false
+            }
+        };
+        let log_score5 = matches!(mode, Mode::Prng) && reached >= 5;
+        if is_new_best || log_score5 {
+            let dump_count = if reached < targets.len() as u64 {
+                reached as usize + 1
+            } else {
+                targets.len()
+            };
+            let dump = match mode {
+                Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order),
+                _ => String::new(),
+            };
+            let timestamp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            if is_new_best {
                 if !dump.is_empty() {
                     let msg = format!(
                         "[{}] NEW BEST seed={:#010x} reached={}/{}\n{}\n",
@@ -426,6 +442,13 @@ fn main() {
                     print!("{}", msg);
                     let _ = best_log.lock().unwrap().write_all(msg.as_bytes());
                 }
+            }
+            if log_score5 && !dump.is_empty() {
+                let msg = format!(
+                    "[{}] SCORE5+ seed={:#010x} reached={}/{}\n{}\n",
+                    timestamp, seed, reached, targets.len(), dump
+                );
+                let _ = score5_log.lock().unwrap().write_all(msg.as_bytes());
             }
         }
 
