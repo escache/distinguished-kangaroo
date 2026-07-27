@@ -3,11 +3,12 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 use rayon::prelude::*;
 use std::env;
-use std::fs::File;
+use std::fs::{File, OpenOptions};
+use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use secp256k1::{PublicKey as SecpPublicKey, SecretKey as SecpSecretKey};
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 /// 64-bit Mersenne Twister (std::mt19937_64) used by Profanity.
 struct MT19937_64 {
@@ -291,6 +292,11 @@ fn main() {
         Some("prng") => Mode::Prng,
         _ => Mode::Full,
     };
+    let report_every: u64 = args
+        .get(7)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1_000_000);
+    let best_log_path = args.get(8).map(|s| s.as_str()).unwrap_or("profanity_chain_best_seeds.log");
 
     if threads > 0 {
         rayon::ThreadPoolBuilder::new()
@@ -324,13 +330,19 @@ fn main() {
         Mode::Prng => "prng",
     };
     println!("Loaded {} solved puzzle targets (mode={})", targets.len(), mode_str);
-    println!("Scanning seeds {:#010x}..{:#010x}", start_seed, end_seed);
+    println!("Scanning seeds {:#010x}..{:#010x} (report every {} seeds)", start_seed, end_seed, report_every);
 
     let checked = AtomicU64::new(0);
     let candidates = AtomicU64::new(0);
     let best: Mutex<(u64, u64)> = Mutex::new((0, 0));
+    let best_log = Mutex::new(
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(best_log_path)
+            .expect("failed to open best-seed log"),
+    );
     let t0 = Instant::now();
-    let report_every = 1_000_000u64;
 
     let max_offset_big = if max_offset > 0 {
         Some(BigUint::from(max_offset))
@@ -395,16 +407,24 @@ fn main() {
                     Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order),
                     _ => String::new(),
                 };
+                let timestamp = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs();
                 if !dump.is_empty() {
-                    println!(
-                        "NEW BEST seed={:#010x} reached={}/{}\n{}",
-                        seed, reached, targets.len(), dump
+                    let msg = format!(
+                        "[{}] NEW BEST seed={:#010x} reached={}/{}\n{}\n",
+                        timestamp, seed, reached, targets.len(), dump
                     );
+                    println!("{}", msg.trim_end());
+                    let _ = best_log.lock().unwrap().write_all(msg.as_bytes());
                 } else {
-                    println!(
-                        "NEW BEST seed={:#010x} reached={}/{}",
-                        seed, reached, targets.len()
+                    let msg = format!(
+                        "[{}] NEW BEST seed={:#010x} reached={}/{}\n",
+                        timestamp, seed, reached, targets.len()
                     );
+                    print!("{}", msg);
+                    let _ = best_log.lock().unwrap().write_all(msg.as_bytes());
                 }
             }
         }
