@@ -116,6 +116,7 @@ enum Mode {
     Full,
     Hex,
     Prng,
+    PrngExact,
 }
 
 /// Returns `Ok((offset, modulus))` if every target is consistent, otherwise `Err(i)`
@@ -139,6 +140,7 @@ fn check_chain(
             }
             Ok((BigUint::zero(), BigUint::one()))
         }
+        Mode::Prng | Mode::PrngExact => unreachable!(),
         Mode::Full => {
             let mut offset_mod: BigUint = BigUint::zero();
             let mut modulus = BigUint::one(); // 2^0
@@ -170,7 +172,6 @@ fn check_chain(
 
             Ok((offset_mod, modulus))
         }
-        Mode::Prng => unreachable!(),
     }
 }
 
@@ -180,6 +181,8 @@ struct MaskedTarget {
     mask: BigUint,
     target: BigUint,
     full_target: BigUint,
+    lo_mask: BigUint,
+    lo_target: BigUint,
     hex_digits: usize,
     pubkey: Option<Vec<u8>>,
 }
@@ -211,7 +214,7 @@ fn scalar_to_32bytes(n: &BigUint) -> [u8; 32] {
 /// Check a seed when each key is a fresh 256-bit draw from `mt19937_64`.
 /// For puzzle i, draw four `mt19937_64` words to form the 256-bit private key
 /// and compare its lowest `ceil(bits/4)*4` bits to the puzzle key.
-fn check_prng_sequence(seed: u32, targets: &[MaskedTarget]) -> usize {
+fn check_prng_sequence(seed: u32, targets: &[MaskedTarget], exact: bool) -> usize {
     let mut rng = MT19937_64::new(seed as u64);
     for (i, mt) in targets.iter().enumerate() {
         let w0 = rng.next();
@@ -222,9 +225,16 @@ fn check_prng_sequence(seed: u32, targets: &[MaskedTarget]) -> usize {
             | (BigUint::from(w2) << 128)
             | (BigUint::from(w1) << 64)
             | BigUint::from(w0);
-        let key_low = &key & &mt.mask;
-        if key_low != mt.target {
-            return i;
+        if exact {
+            let key_low = &key & &mt.lo_mask;
+            if key_low != mt.lo_target {
+                return i;
+            }
+        } else {
+            let key_low = &key & &mt.mask;
+            if key_low != mt.target {
+                return i;
+            }
         }
     }
     targets.len()
@@ -233,7 +243,7 @@ fn check_prng_sequence(seed: u32, targets: &[MaskedTarget]) -> usize {
 /// Generate and format the first `count` keys of a PRNG sequence for verbose output,
 /// also deriving the secp256k1 public key for any matched index and checking it
 /// against the puzzle public key (the ECDSA artifact check).
-fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize, curve_order: &BigUint) -> String {
+fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize, curve_order: &BigUint, exact: bool) -> String {
     let mut rng = MT19937_64::new(seed as u64);
     let mut lines = Vec::with_capacity(count * 2);
     for i in 0..count.min(targets.len()) {
@@ -246,19 +256,25 @@ fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize, curve_orde
             | (BigUint::from(w2) << 128)
             | (BigUint::from(w1) << 64)
             | BigUint::from(w0);
-        let key_low = &key & &mt.mask;
+        let (key_low, target_low, matched, candidate_priv) = if exact {
+            let low = &key & &mt.lo_mask;
+            (low.clone(), mt.lo_target.clone(), low == mt.lo_target, mt.full_target.clone())
+        } else {
+            let low = &key & &mt.mask;
+            (low.clone(), mt.target.clone(), low == mt.target, key.clone())
+        };
         lines.push(format!(
             "  [{}] key_low={} target_low={} key={} target={}",
             i,
             hex_low(&key_low, mt.hex_digits),
-            hex_low(&mt.target, mt.hex_digits),
+            hex_low(&target_low, mt.hex_digits),
             hex_full(&key),
             hex_full(&mt.full_target)
         ));
-        // ECDSA/secp256k1 artifact check: does the generated full key (mod n)
+        // ECDSA/secp256k1 artifact check: does the generated/masked key (mod n)
         // produce the puzzle public key?
-        if key_low == mt.target {
-            let key_mod = &key % curve_order;
+        if matched {
+            let key_mod = &candidate_priv % curve_order;
             if key_mod != BigUint::zero() {
                 let bytes = scalar_to_32bytes(&key_mod);
                 if let Ok(sk) = SecpSecretKey::from_byte_array(bytes) {
@@ -298,6 +314,7 @@ fn main() {
     let mode = match args.get(6).map(|s| s.as_str()) {
         Some("hex") => Mode::Hex,
         Some("prng") => Mode::Prng,
+        Some("prng_exact") => Mode::PrngExact,
         _ => Mode::Full,
     };
     let report_every: u64 = args
@@ -324,10 +341,19 @@ fn main() {
             let hex_digits = ((*bits as usize) + 3) / 4;
             let mask = (BigUint::one() << (4 * hex_digits)) - BigUint::one();
             let target_val = target & &mask;
+            // puzzle_mask exact: keep lower (bits-1) bits and set bit (bits-1)
+            let lo_mask = if *bits >= 1 {
+                (BigUint::one() << (*bits as usize - 1)) - BigUint::one()
+            } else {
+                BigUint::zero()
+            };
+            let lo_target = target & &lo_mask;
             MaskedTarget {
                 mask,
                 target: target_val,
                 full_target: target.clone(),
+                lo_mask,
+                lo_target,
                 hex_digits,
                 pubkey: pk.clone(),
             }
@@ -338,6 +364,7 @@ fn main() {
         Mode::Hex => "hex",
         Mode::Full => "full",
         Mode::Prng => "prng",
+        Mode::PrngExact => "prng_exact",
     };
     println!("Loaded {} solved puzzle targets (mode={})", targets.len(), mode_str);
     println!("Scanning seeds {:#010x}..{:#010x} (report every {} seeds)", start_seed, end_seed, report_every);
@@ -371,9 +398,17 @@ fn main() {
         let seed32 = seed as u32;
         let (reached, is_candidate, offset_str) = match mode {
             Mode::Prng => {
-                let reached = check_prng_sequence(seed32, &masked_targets) as u64;
+                let reached = check_prng_sequence(seed32, &masked_targets, false) as u64;
                 if reached == targets.len() as u64 {
                     (reached, true, String::from(" (prng sequence)"))
+                } else {
+                    (reached, false, String::new())
+                }
+            }
+            Mode::PrngExact => {
+                let reached = check_prng_sequence(seed32, &masked_targets, true) as u64;
+                if reached == targets.len() as u64 {
+                    (reached, true, String::from(" (prng_exact sequence)"))
                 } else {
                     (reached, false, String::new())
                 }
@@ -420,7 +455,11 @@ fn main() {
                 false
             }
         };
-        let log_score5 = matches!(mode, Mode::Prng) && reached >= 5;
+        let score_log_threshold: u64 = match mode {
+            Mode::PrngExact => 8,
+            _ => 5,
+        };
+        let log_score5 = matches!(mode, Mode::Prng | Mode::PrngExact) && reached >= score_log_threshold;
         if is_new_best || log_score5 {
             let dump_count = if reached < targets.len() as u64 {
                 reached as usize + 1
@@ -428,7 +467,8 @@ fn main() {
                 targets.len()
             };
             let dump = match mode {
-                Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order),
+                Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order, false),
+                Mode::PrngExact => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order, true),
                 _ => String::new(),
             };
             let timestamp = SystemTime::now()
