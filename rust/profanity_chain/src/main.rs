@@ -174,11 +174,12 @@ fn check_chain(
     }
 }
 
-/// Precomputed target for one puzzle: a mask and the target value masked by it,
-/// plus the compressed public key for the ECDSA artifact check.
+/// Precomputed target for one puzzle: a mask, the masked target value,
+/// the original full private key, and the compressed public key.
 struct MaskedTarget {
     mask: BigUint,
     target: BigUint,
+    full_target: BigUint,
     hex_digits: usize,
     pubkey: Option<Vec<u8>>,
 }
@@ -191,6 +192,11 @@ fn hex_low(value: &BigUint, hex_digits: usize) -> String {
     } else {
         format!("{:0>width$}", s, width = hex_digits)
     }
+}
+
+/// Format a full 256-bit BigUint as a 64-character, zero-padded hex string.
+fn hex_full(value: &BigUint) -> String {
+    format!("{:0>64}", value.to_str_radix(16))
 }
 
 /// Convert a reduced scalar to a fixed 32-byte big-endian array.
@@ -242,10 +248,12 @@ fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize, curve_orde
             | BigUint::from(w0);
         let key_low = &key & &mt.mask;
         lines.push(format!(
-            "  [{}] key_low={} target={}",
+            "  [{}] key_low={} target_low={} key={} target={}",
             i,
             hex_low(&key_low, mt.hex_digits),
-            hex_low(&mt.target, mt.hex_digits)
+            hex_low(&mt.target, mt.hex_digits),
+            hex_full(&key),
+            hex_full(&mt.full_target)
         ));
         // ECDSA/secp256k1 artifact check: does the generated full key (mod n)
         // produce the puzzle public key?
@@ -319,6 +327,7 @@ fn main() {
             MaskedTarget {
                 mask,
                 target: target_val,
+                full_target: target.clone(),
                 hex_digits,
                 pubkey: pk.clone(),
             }
