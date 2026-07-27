@@ -771,7 +771,7 @@ C-Theory does not eliminate exponential search—it **reorders and narrows** it.
 | Method | Operations | Bits | GPU cost (est.) |
 |--------|------------|------|-----------------|
 | Classical kangaroo (full \([2^{134}, 2^{135})\)) | \(4.34 \times 10^{20}\) | ~68.6 | ~$700+ GPU-days |
-| D1 kangaroo per slot (TRAILING chain) | \(1.71 \times 10^{14}\) | ~47.3 | ~$9 (minimal, 1 slot) |
+| D1 kangaroo per slot (TRAILING chain) | \(1.71 \times 10^{14}\) | ~47.3 | provider price required (minimal, 1 slot) |
 | **Per-slot speedup** | **~2.5×10⁶×** | **~21.3 bits** | — |
 
 Phase 2 is negligible (~59M integer operations). The dominant cost is Phase 3 D1 kangaroo per \((R_2, C_2, \Delta_2, C_1)\) slot.
@@ -1876,7 +1876,7 @@ The program's value lies not only in positive structural discoveries but in **sy
 
 | Priority | Action | Est. cost | Artifact |
 |----------|--------|-----------|----------|
-| 1 | Run minimal **FUSED-nearest** slot + `high_n_minmax` D₁ | ~$9 / ~3.4 hr | `export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax` |
+| 1 | Run minimal **FUSED-nearest** slot + `high_n_minmax` D₁ | provider price required / ~3.4 hr | `export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax` |
 | 2 | Run **narrow** 96-slot sweep (`two_phase` R₂) | ~$1k | `export_ctheory_gpu_d1.py --tier narrow` |
 | 3 | Phase-2 D₁ complement if phase-1 misses | ~1.7× phase-1 | `--d1-preset two_phase_high_n --d1-phase 2` |
 | 4 | Merge 11 binary DPs against GPU workfiles | free | `solve.py` collision check |
@@ -2514,7 +2514,7 @@ Q     = 0359b128616d4ecd0eccfdc5c6c7d2487bdf1b0e33b689d66a4a3e744e2075cf24
 max_steps ≈ 1.70×10¹⁴
 ```
 
-**Cost note:** `gpu_cost.py` reports raw wall time at √-law ops. The playbook uses a **2.5× completion factor** → ~3.4 hr, ~$9 for the minimal estimate. Budget using the conservative figure and verify the live provider price.
+**Cost note:** `gpu_cost.py` reports raw wall time at √-law ops. The playbook uses a **2.5× completion factor** → ~3.4 hr for the minimal estimate. Provider cost remains unset until an actual RTX 4090 provider is selected.
 
 **GPU execution:** Not run in CI/cloud agent (no GPU). Deploy via `vultr/run_gpu_d1_batch.sh` on rented 4090s; log throughput and workfile hashes to `output/`.
 
