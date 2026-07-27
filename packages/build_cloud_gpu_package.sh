@@ -13,6 +13,14 @@ cp "$REPO/vultr/one_shot_gpu.sh" "$PKG/one_shot_gpu.sh"
 cp "$REPO/vultr/requirements-gpu.txt" "$PKG/requirements-gpu.txt"
 cp "$REPO/vultr/rckangaroo_cmd.py" "$PKG/vultr/rckangaroo_cmd.py"
 cp "$REPO/vultr/verify_solution.py" "$PKG/vultr/verify_solution.py"
+cp "$REPO/vultr/gpu_solve.py" "$PKG/vultr/gpu_solve.py"
+
+# Convenience launcher at package root
+cat > "$PKG/gpu_solve" <<'EOF'
+#!/usr/bin/env bash
+exec python3 "$(dirname "$0")/vultr/gpu_solve.py" "$@"
+EOF
+chmod +x "$PKG/gpu_solve"
 cp "$REPO/scripts/setup_psckangaroo_local.sh" "$PKG/scripts/setup_psckangaroo_local.sh"
 cp "$REPO/scripts/setup_rckangaroo_local.sh" "$PKG/scripts/setup_rckangaroo_local.sh"
 cp "$REPO/scripts/recover_k135_from_d1.py" "$PKG/scripts/recover_k135_from_d1.py"
@@ -37,7 +45,15 @@ fresh cloud GPU Ubuntu instance.
 
 ```bash
 # On the GPU box, after extracting this directory:
+
+# One-shot runner
 SOLVER=psckangaroo RAMLIMIT=8 bash one_shot_gpu.sh /path/to/config.txt
+
+# Unified CLI
+./gpu_solve run /path/to/config.txt --solver psckangaroo --ramlimit 8
+./gpu_solve batch /path/to/configs_dir --solver psckangaroo --ramlimit 8
+./gpu_solve list /path/to/configs_dir
+./gpu_solve status
 ```
 
 `config.txt` must be a 3-line kangaroo config:
@@ -54,6 +70,15 @@ SOLVER=psckangaroo RAMLIMIT=8 bash one_shot_gpu.sh /path/to/config.txt
 3. Creates a Python venv and installs runtime deps.
 4. Builds PSCKangaroo (or RCKangaroo) for the detected GPU architecture.
 5. Runs the solver and attempts to recover/verify any `RESULTS.TXT` hit.
+
+## CLI subcommands
+
+- `setup` — install deps and build solver
+- `list <dir>` — show 3-line config files
+- `run <config>` — run a single config
+- `batch <dir>` — run all configs sequentially
+- `status` — show `RESULTS.TXT` and latest log
+- `recover <RESULTS.TXT>` — recover/verify a hit
 
 ## Rebuild from the main repo
 
