@@ -768,6 +768,7 @@ def gen_profanity_vuln(
     max_offset: int = 1 << 32,
     train_max: int = 70,
     significant_n: int = 16,
+    progress_every: int = 0,
 ) -> list[FitResult]:
     """Exact vulnerable Profanity seed expansion: 32-bit seed -> 256-bit base key W.
 
@@ -788,8 +789,10 @@ def gen_profanity_vuln(
         return []
 
     results: list[FitResult] = []
-    for seed in seeds:
+    for idx, seed in enumerate(seeds):
         s32 = _seed_int32(seed)
+        if progress_every and idx and idx % progress_every == 0:
+            print(f"  ... profanity_vuln seed {idx}/{len(seeds)} (last {seeds[idx-1]})...")
         base = _profanity_base(s32)
         seed_label = f"0x{s32:08x}"
 
@@ -1153,6 +1156,8 @@ def run_oracle(
     masked_kdf: bool = False,
     profanity_vuln: bool = False,
     profanity_vuln_max_offset: int = 1 << 32,
+    profanity_vuln_sweep: int = 0,
+    profanity_vuln_progress: int = 0,
     encodings: tuple[str, ...] = ("int", "be4", "ascii"),
     modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
 ) -> int:
@@ -1229,7 +1234,12 @@ def run_oracle(
         )
 
     if profanity_vuln:
-        vuln_seeds = list(lore_seeds() if lore else DEFAULT_SEEDS)
+        if profanity_vuln_sweep > 0:
+            vuln_seeds = list(range(profanity_vuln_sweep))
+            progress = profanity_vuln_progress or max(1, profanity_vuln_sweep // 20)
+        else:
+            vuln_seeds = list(lore_seeds() if lore else DEFAULT_SEEDS)
+            progress = profanity_vuln_progress
         print(
             f"\nScoring vulnerable Profanity seed expansion: "
             f"{len(vuln_seeds)} 32-bit seeds -> mt19937_64 -> 256-bit base + small offset, "
@@ -1239,6 +1249,7 @@ def run_oracle(
             puzzles,
             vuln_seeds,
             max_offset=profanity_vuln_max_offset,
+            progress_every=progress,
         )
         vuln_interesting = [r for r in vuln_results if r.params.get("significant_matched")]
         if not vuln_interesting:
@@ -1399,6 +1410,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="also test the original Profanity CVE-2022-40769 vulnerable seed expansion")
     ap.add_argument("--profanity-vuln-max-offset", type=int, default=1 << 32, metavar="BITS",
                     help="max |offset| for --profanity-vuln (default 2^32)")
+    ap.add_argument("--profanity-vuln-sweep", type=int, default=0, metavar="N",
+                    help="brute 32-bit integer seeds 0..N-1 with --profanity-vuln")
+    ap.add_argument("--profanity-vuln-progress", type=int, default=0, metavar="N",
+                    help="print progress every N seeds during --profanity-vuln-sweep")
     ap.add_argument("--encodings", default="int,be4,ascii",
                     help="comma-separated n encodings: int,be4,le4,be8,ascii,hex2")
     ap.add_argument("--modes", default="sha256,hmac_sha256,double_sha256",
@@ -1417,6 +1432,8 @@ def main(argv: list[str] | None = None) -> int:
         masked_kdf=args.masked_kdf,
         profanity_vuln=args.profanity_vuln,
         profanity_vuln_max_offset=args.profanity_vuln_max_offset,
+        profanity_vuln_sweep=args.profanity_vuln_sweep,
+        profanity_vuln_progress=args.profanity_vuln_progress,
         encodings=enc,
         modes=modes,
     )

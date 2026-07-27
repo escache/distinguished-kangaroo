@@ -1,3 +1,3 @@
 [workspace]
-members = ["shor_fast"]
+members = ["shor_fast", "profanity_chain"]
 resolver = "2"

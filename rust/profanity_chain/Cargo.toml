@@ -1,0 +1,15 @@
+[package]
+name = "profanity_chain"
+version = "0.1.0"
+edition = "2021"
+description = "Profanity CVE-2022-40769 32-bit seed chain scanner for Bitcoin puzzle keys"
+
+[[bin]]
+name = "profanity_chain"
+path = "src/main.rs"
+
+[dependencies]
+num-bigint = "0.4"
+num-traits = "0.2"
+csv = "1.3"
+rayon = "1.10"
