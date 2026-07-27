@@ -6,6 +6,7 @@ use std::env;
 use std::fs::File;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use secp256k1::{PublicKey as SecpPublicKey, SecretKey as SecpSecretKey};
 use std::time::Instant;
 
 /// 64-bit Mersenne Twister (std::mt19937_64) used by Profanity.
@@ -84,6 +85,23 @@ fn load_targets(path: &str) -> Vec<(u16, BigUint)> {
     out
 }
 
+/// Load compressed public keys from the CSV (column 6, hex with 02/03 prefix).
+fn load_pubkeys(path: &str) -> Vec<Option<Vec<u8>>> {
+    let file = File::open(path).expect("failed to open puzzle CSV");
+    let mut rdr = Reader::from_reader(file);
+    let mut out = Vec::new();
+    for result in rdr.records() {
+        let rec = result.expect("bad CSV row");
+        let pub_hex = rec.get(6).unwrap_or("").trim();
+        if pub_hex.is_empty() {
+            out.push(None);
+        } else {
+            out.push(hex::decode(pub_hex).ok());
+        }
+    }
+    out
+}
+
 /// Check whether a single seed can produce the known keys through the creator mask
 /// with *one* shared offset and consecutive generated keys.
 ///
@@ -155,11 +173,13 @@ fn check_chain(
     }
 }
 
-/// Precomputed target for one puzzle: a mask and the target value masked by it.
+/// Precomputed target for one puzzle: a mask and the target value masked by it,
+/// plus the compressed public key for the ECDSA artifact check.
 struct MaskedTarget {
     mask: BigUint,
     target: BigUint,
     hex_digits: usize,
+    pubkey: Option<Vec<u8>>,
 }
 
 /// Format the lowest `hex_digits` hex digits of a BigUint, padded with leading zeros.
@@ -170,6 +190,15 @@ fn hex_low(value: &BigUint, hex_digits: usize) -> String {
     } else {
         format!("{:0>width$}", s, width = hex_digits)
     }
+}
+
+/// Convert a reduced scalar to a fixed 32-byte big-endian array.
+fn scalar_to_32bytes(n: &BigUint) -> [u8; 32] {
+    let mut out = [0u8; 32];
+    let bytes = n.to_bytes_be();
+    let len = bytes.len().min(32);
+    out[32 - len..].copy_from_slice(&bytes[bytes.len() - len..]);
+    out
 }
 
 /// Check a seed when each key is a fresh 256-bit draw from `mt19937_64`.
@@ -194,10 +223,12 @@ fn check_prng_sequence(seed: u32, targets: &[MaskedTarget]) -> usize {
     targets.len()
 }
 
-/// Generate and format the first `count` keys of a PRNG sequence for verbose output.
-fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize) -> String {
+/// Generate and format the first `count` keys of a PRNG sequence for verbose output,
+/// also deriving the secp256k1 public key for any matched index and checking it
+/// against the puzzle public key (the ECDSA artifact check).
+fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize, curve_order: &BigUint) -> String {
     let mut rng = MT19937_64::new(seed as u64);
-    let mut lines = Vec::with_capacity(count);
+    let mut lines = Vec::with_capacity(count * 2);
     for i in 0..count.min(targets.len()) {
         let mt = &targets[i];
         let w0 = rng.next();
@@ -215,6 +246,23 @@ fn prng_chain_dump(seed: u32, targets: &[MaskedTarget], count: usize) -> String 
             hex_low(&key_low, mt.hex_digits),
             hex_low(&mt.target, mt.hex_digits)
         ));
+        // ECDSA/secp256k1 artifact check: does the generated full key (mod n)
+        // produce the puzzle public key?
+        if key_low == mt.target {
+            let key_mod = &key % curve_order;
+            if key_mod != BigUint::zero() {
+                let bytes = scalar_to_32bytes(&key_mod);
+                if let Ok(sk) = SecpSecretKey::from_byte_array(bytes) {
+                    let pk = SecpPublicKey::from_secret_key_global(&sk);
+                    let pk_bytes = pk.serialize();
+                    if let Some(target_pk) = &mt.pubkey {
+                        if pk_bytes.as_ref() == target_pk.as_slice() {
+                            lines.push(format!("  [MATCH {}] pubkey {} matches puzzle public key", i, hex::encode(&pk_bytes)));
+                        }
+                    }
+                }
+            }
+        }
     }
     lines.join("\n")
 }
@@ -252,13 +300,21 @@ fn main() {
     }
 
     let targets = load_targets(csv_path);
+    let pubkeys = load_pubkeys(csv_path);
+    let curve_order = BigUint::from_bytes_be(&secp256k1::constants::CURVE_ORDER);
     let masked_targets: Vec<MaskedTarget> = targets
         .iter()
-        .map(|(bits, target)| {
+        .zip(pubkeys.iter())
+        .map(|((bits, target), pk)| {
             let hex_digits = ((*bits as usize) + 3) / 4;
             let mask = (BigUint::one() << (4 * hex_digits)) - BigUint::one();
             let target_val = target & &mask;
-            MaskedTarget { mask, target: target_val, hex_digits }
+            MaskedTarget {
+                mask,
+                target: target_val,
+                hex_digits,
+                pubkey: pk.clone(),
+            }
         })
         .collect();
 
@@ -336,7 +392,7 @@ fn main() {
                     targets.len()
                 };
                 let dump = match mode {
-                    Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count),
+                    Mode::Prng => prng_chain_dump(seed as u32, &masked_targets, dump_count, &curve_order),
                     _ => String::new(),
                 };
                 if !dump.is_empty() {
