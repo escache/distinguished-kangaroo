@@ -41,11 +41,22 @@ for ((idx=START; idx<=END && idx<TOTAL; idx++)); do
   [[ "$MAX" != "0" ]] && max_arg="--max $MAX"
   cmd=$(python3 "$REPO/vultr/rckangaroo_cmd.py" "$cfg" --solver "$SOLVER" $GPU_FLAG $max_arg)
   echo "CMD: $cmd"
-  (cd "$SOLVER_DIR" && eval "$cmd") && {
+
+  # RCKangaroo/PSCKangaroo both write a singleton RESULTS.TXT on a hit. A stale
+  # file left over from a prior run or a copied build directory produces a false
+  # positive, so wipe it before each fresh config.
+  rm -f "$SOLVER_DIR/RESULTS.TXT" "$REPO/RESULTS.TXT" /root/PSCKangaroo/RESULTS.TXT /root/RCKangaroo/RESULTS.TXT
+
+  if (cd "$SOLVER_DIR" && eval "$cmd"); then
     for rf in "$SOLVER_DIR/RESULTS.TXT" "$REPO/RESULTS.TXT" /root/PSCKangaroo/RESULTS.TXT /root/RCKangaroo/RESULTS.TXT; do
-      if [[ -f "$rf" ]] && python3 "$REPO/scripts/recover_k135_from_d1.py" -f "$rf" -o "$SOLVED"; then
-        python3 "$REPO/vultr/verify_solution.py" "$SOLVED" && exit 0
+      if [[ -f "$rf" ]]; then
+        if python3 "$REPO/scripts/recover_k135_from_d1.py" -f "$rf" -o "$SOLVED"; then
+          python3 "$REPO/vultr/verify_solution.py" "$SOLVED" && exit 0
+        fi
+        # Remove processed (or rejected) result files so the next slot doesn’t
+        # trip over them again.
+        rm -f "$rf"
       fi
     done
-  } || true
+  fi
 done

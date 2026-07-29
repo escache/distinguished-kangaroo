@@ -23,6 +23,10 @@ if [[ ! -d "$RC_DIR" ]]; then
   git clone --depth 1 https://github.com/RetiredC/RCKangaroo.git "$RC_DIR"
 fi
 
+# RCKangaroo writes a singleton RESULTS.TXT on a hit. A stale one from a prior
+# run or a copied build directory will otherwise be re-processed as a false hit.
+rm -f "$RC_DIR/RESULTS.TXT"
+
 cd "$RC_DIR"
 
 if [[ -d /usr/local/cuda ]]; then

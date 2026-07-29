@@ -12,7 +12,9 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -224,6 +226,20 @@ def main() -> int:
         )
         print(f"written → {args.out}")
         return 0
+
+    # A leftover RESULTS.TXT that failed verification would otherwise be
+    # re-processed on the next slot with the wrong (r1, c1). Move it aside
+    # so it can't fire again while keeping the raw data for analysis.
+    if args.file and args.file.is_file():
+        fail_dir = REPO / "output" / "unverified_results"
+        fail_dir.mkdir(parents=True, exist_ok=True)
+        stamp = int(time.time())
+        fail_path = fail_dir / f"{args.file.name}.{stamp}.fail"
+        try:
+            shutil.move(str(args.file), str(fail_path))
+            print(f"stale/unverified result moved → {fail_path}")
+        except Exception as e:
+            print(f"warning: could not move stale result: {e}", file=sys.stderr)
     return 1
 
 
