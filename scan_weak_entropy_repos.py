@@ -124,6 +124,73 @@ PATTERNS: list[WeakPattern] = [
         _rx(r"\brand\s*\([^)]*\).*(?:key|priv|seed|entropy)|srand\s*\("),
         "libc rand() is trivially predictable.",
     ),
+    WeakPattern(
+        "java_util_random",
+        "java.util.Random for key material",
+        "critical",
+        "CWE-338; modelled by weak_entropy_families.java_util_random",
+        _rx(r"new\s+java\.util\.Random\s*\(|new\s+Random\s*\((?!\s*\)\s*\.secure)"),
+        "48-bit LCG; a currentTimeMillis seed leaves ~2^41 keys.",
+    ),
+    WeakPattern(
+        "java_securerandom_setseed",
+        "SecureRandom.setSeed() with a low-entropy value",
+        "critical",
+        "CWE-336; SHA1PRNG determinism",
+        _rx(r"setSeed\s*\(\s*(?:System\.(?:currentTimeMillis|nanoTime)\s*\(\s*\)|\d+L?|new\s+Date)"),
+        "setSeed() before first use replaces SHA1PRNG state — output is enumerable.",
+    ),
+    WeakPattern(
+        "dotnet_system_random",
+        "System.Random for key material (.NET)",
+        "critical",
+        "CWE-338; modelled by weak_entropy_families.dotnet_system_random",
+        _rx(r"new\s+Random\s*\(\s*(?:Environment\.TickCount|DateTime\.\w+|\d*)\s*\)"),
+        "Knuth subtractive PRNG seeded from TickCount: ~2^32 and often far less.",
+    ),
+    WeakPattern(
+        "go_math_rand",
+        "Go math/rand instead of crypto/rand",
+        "critical",
+        "CWE-338",
+        _rx(r"math/rand|rand\.Seed\s*\(|rand\.Intn?\s*\("),
+        "Before Go 1.20 an unseeded math/rand is seeded with 1 — fully deterministic.",
+    ),
+    WeakPattern(
+        "python_random_key",
+        "Python random module for key material",
+        "critical",
+        "CWE-338",
+        _rx(r"random\.(?:seed|randint|randrange|getrandbits|choice)\s*\("),
+        "MT19937 seeded from time; also state-recoverable from 624 outputs.",
+    ),
+    WeakPattern(
+        "timestamp_hash_key",
+        "Hash of a timestamp/UUID used as key material",
+        "critical",
+        "Paper-wallet / tutorial keygen pattern",
+        _rx(
+            r"sha256\s*\(\s*(?:str\s*\()?\s*(?:time\s*\(|Date\.now|microtime|uuid|"
+            r"System\.currentTimeMillis)"
+        ),
+        "Key entropy collapses to the timestamp resolution (~2^31 for seconds).",
+    ),
+    WeakPattern(
+        "weak_uuid_key",
+        "UUID used as wallet entropy",
+        "high",
+        "CWE-338",
+        _rx(r"uuid(?:4|1|v4|v1)?\s*\(\s*\).*(?:key|seed|entropy|wallet)"),
+        "UUIDv1 leaks clock+MAC; UUIDv4 from a weak PRNG inherits its state.",
+    ),
+    WeakPattern(
+        "arduino_random",
+        "Arduino/avr-libc random() for seed generation",
+        "critical",
+        "DIY hardware wallet sketches",
+        _rx(r"randomSeed\s*\(|analogRead\s*\([^)]*\)\s*(?:%|\^|\+)?.*random\s*\("),
+        "Lehmer LCG seeded from analogRead()/millis(): a few thousand states.",
+    ),
 ]
 
 WALLET_CONTEXT = re.compile(
@@ -221,6 +288,47 @@ CURATED_REPOS: list[dict] = [
         "files": [],
         "note": "Historical platform bug; wallet later fixed.",
     },
+    {
+        "repo": "coinables/PHPCoinAddress",
+        "weak_method": "PHPCoinAddress fork; mt_rand() key loop on PHP 5.x (broken twist)",
+        "ref": "Milk Sad update #17",
+        "files": [],
+        "note": "Pre-7.1 PHP produces a different stream than MT19937 — see "
+        "weak_entropy_families.php_mt_rand_legacy.",
+    },
+    {
+        "repo": "brainwalletX/brainwalletX.github.io",
+        "weak_method": "Browser keygen mixing Math.random() into the entropy pool",
+        "ref": "Randstorm",
+        "files": [],
+    },
+    {
+        "repo": "pointbiz/bitaddress.org",
+        "weak_method": "SecureRandom.js pool seeded from Math.random() + mouse timing",
+        "ref": "Randstorm",
+        "files": ["src/securerandom.js", "src/ninja.key.js"],
+    },
+    {
+        "repo": "bitcoinjs/bip39",
+        "weak_method": "Callers passing a weak RNG into mnemonicToSeed/entropy",
+        "ref": "Milk Sad update #4",
+        "files": [],
+        "note": "Library is safe by default; the weakness is caller-supplied entropy.",
+    },
+    {
+        "repo": "iancoleman/bip39",
+        "weak_method": "Offline mnemonic tool; forks replacing crypto.getRandomValues",
+        "ref": "Milk Sad update #4",
+        "files": [],
+        "note": "Upstream uses getRandomValues; scan forks for downgrades.",
+    },
+    {
+        "repo": "trustwallet/wallet-core",
+        "weak_method": "iOS builds via trezor-crypto random32() -> MINSTD_RAND0",
+        "ref": "CVE-2024-23660",
+        "files": ["src/PrivateKey.cpp"],
+        "tag": "3.1.0",
+    },
 ]
 
 # Randstorm-affected products (may not all have public repos)
@@ -242,7 +350,7 @@ CODE_SEARCH_QUERIES = [
 TEXT_EXTENSIONS = {
     ".py", ".js", ".ts", ".jsx", ".tsx", ".php", ".c", ".cc", ".cpp", ".h",
     ".hpp", ".java", ".kt", ".dart", ".rs", ".go", ".cs", ".rb", ".swift",
-    ".m", ".mm", ".sh", ".rs", ".sol", ".vue",
+    ".m", ".mm", ".sh", ".rs", ".sol", ".vue", ".ino", ".scala",
 }
 
 SKIP_FILE_NAMES = {"jquery.min.js", "jquery-2.0.3.min.js", "paper-wallet.min.js"}
@@ -259,6 +367,14 @@ PATTERN_EXTENSIONS: dict[str, set[str]] = {
     "minstd_lcg": {".c", ".cpp", ".cc", ".h", ".hpp"},
     "c_rand_key": {".c", ".cpp", ".cc", ".h", ".hpp"},
     "cpp_random_device_wallet": {".cpp", ".cc", ".h", ".hpp"},
+    "java_util_random": {".java", ".kt", ".scala"},
+    "java_securerandom_setseed": {".java", ".kt", ".scala"},
+    "dotnet_system_random": {".cs"},
+    "go_math_rand": {".go"},
+    "python_random_key": {".py"},
+    "timestamp_hash_key": {".py", ".js", ".ts", ".php", ".java", ".rb", ".go", ".cs"},
+    "weak_uuid_key": {".py", ".js", ".ts", ".php", ".java", ".rb", ".go", ".cs"},
+    "arduino_random": {".ino", ".c", ".cpp", ".cc", ".h"},
 }
 
 
@@ -363,8 +479,8 @@ def scan_curated(clone_dir: Path) -> list[RepoResult]:
     for entry in CURATED_REPOS:
         repo = entry["repo"]
         name = repo.split("/")[-1]
-        dest = clone_dir / name
         tag = entry.get("tag")
+        dest = clone_dir / (f"{name}@{tag}" if tag else name)
         cloned = clone_repo(repo, dest, tag=tag)
         rr = RepoResult(
             repo=repo,

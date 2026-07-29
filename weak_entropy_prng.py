@@ -119,21 +119,17 @@ def iter_libbitcoin_seeds(
         ns += stride_ns
 
 
-def php_mt_rand_range(rng: StdMT19937, lo: int, hi: int) -> int:
-    """PHP 7.1+ mt_rand(lo, hi) using MT19937 (simplified; no PHP global state)."""
-    if lo > hi:
-        lo, hi = hi, lo
-    return rng.uniform_u16(lo, hi) if hi <= 0xFFFF else rng.uniform_u16(lo, min(hi, 0xFFFF))
+def phpcoinaddress_privkey(seed_u32: int, mode: str = "php") -> bytes:
+    """PHPCoinAddress create_key_pair() mt_rand loop.
 
+    Defaults to the pre-7.1 twist (`mode="php"`), which is what the PHP 5.x
+    deployments of that script ran; pass ``mode="mt19937"`` for PHP >= 7.1.
+    Both variants are verified against a real PHP interpreter in
+    `tests/test_weak_entropy_families.py`.
+    """
+    from weak_entropy_families import phpcoinaddress_privkey_php
 
-def phpcoinaddress_privkey(seed_u32: int) -> bytes:
-    """PHPCoinAddress create_key_pair() mt_rand loop (PHP 7.1 MT19937, per-seed)."""
-    rng = StdMT19937(seed_u32)
-    out = bytearray()
-    for i in range(32):
-        hi = 0xFE if i == 0 else 0xFF
-        out.append(php_mt_rand_range(rng, 0, hi) & 0xFF)
-    return bytes(out)
+    return phpcoinaddress_privkey_php(seed_u32, mode)
 
 
 def verify_milksad_test_vector() -> bool:
