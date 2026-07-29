@@ -85,12 +85,19 @@ python3 vultr/verify_solution.py output/SOLVED.txt
 
 ---
 
-## Option C — RunPod (no user-data)
+## Option C — RunPod (automated, recommended)
 
-1. [RunPod](https://www.runpod.io/) → GPU pod → **RTX 4090** → Ubuntu + CUDA template
-2. Connect → **Web Terminal** or SSH
-3. Run **Option B** commands above
-4. **Stop pod** when done (pay per minute)
+Only RunPod/Lambda sell the cards with RCKangaroo turbo kernels.
+
+```bash
+export RUNPOD_API_KEY="from https://console.runpod.io/user/settings"
+bash runpod/deploy_gpu_bench.sh --list-only   # GPU types + $/hr, no spend
+bash runpod/deploy_gpu_bench.sh               # 5090 → benchmark → auto-destroy
+HUNT=1 bash runpod/deploy_gpu_bench.sh        # also run the anchor hunt
+```
+
+The pod is destroyed on every exit path unless `KEEP=1`. Manual route: create a
+pod with a CUDA **devel** image (needs `nvcc`), then run **Option B** above.
 
 ---
 

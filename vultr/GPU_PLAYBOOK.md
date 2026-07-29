@@ -86,10 +86,19 @@ that plan is `deploy_ondemand: false` — preemptible only, so checkpoint.
 | 32 vCPU cloud | — | CPU smoke only — cannot finish D1 at N=135 |
 
 ```bash
-bash vultr/deploy_gpu_anchor_api.sh --list-only    # plans + live availability
+bash runpod/deploy_gpu_bench.sh --list-only        # RunPod GPU types + $/hr
+bash runpod/deploy_gpu_bench.sh                    # 5090 -> benchmark -> auto-destroy
+
+bash vultr/deploy_gpu_anchor_api.sh --list-only    # Vultr plans + live availability
 VULTR_PLAN=vbm-112c-2048gb-8-a100-gpu VULTR_REGION=ewr \
   bash vultr/deploy_gpu_anchor_api.sh              # bare metal via /v2/bare-metals
 ```
+
+**Vultr GPU access is gated per account.** Every `vbm-*` GPU plan and every
+`vcg-*` slice returns `Please open a support request for access to this product`
+until Vultr enables it, and large plans additionally hit
+`You have reached the maximum monthly fee limit for this account`. Check with
+`--list-only` before planning a run.
 
 ---
 
