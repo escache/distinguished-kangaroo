@@ -582,7 +582,7 @@ HD void add_mod_n(uint8_t a[32], const uint8_t b[32]) {
 }
 
 struct Hit {
-  uint32_t seed;
+  uint64_t seed;  // scanner-defined tag: MT seed, scalar, wordlist offset
   uint8_t variant;  // 0 comp, 1 uncomp, 2 p2sh
   uint8_t key[32];
   uint8_t h160[20];
@@ -733,7 +733,7 @@ HD bool pubkey_compressed(const uint8_t key[32], const affine *tbl, uint8_t out[
 
 // Derives the three hash160s a secp256k1 key can be funded under and reports
 // any that are present in the index. Shared by every scanner in this directory.
-__device__ __forceinline__ void check_key(const uint8_t key[32], uint32_t tag, uint32_t variant_mask,
+__device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, uint32_t variant_mask,
                                           const affine *__restrict__ tbl, const uint32_t *__restrict__ bloom,
                                           uint64_t bloom_mask, const uint8_t *__restrict__ records,
                                           uint64_t record_count, Hit *hits, uint32_t *hit_count,
