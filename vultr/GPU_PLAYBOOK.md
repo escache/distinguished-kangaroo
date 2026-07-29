@@ -1,12 +1,14 @@
-# Vultr — Puzzle #135 C-Theory GPU Run
+# Puzzle #135 C-Theory GPU Run
 
-**Fastest start (anchor ±40b, minutes on 4090):** see [`GPU_ANCHOR_QUICKSTART.md`](GPU_ANCHOR_QUICKSTART.md)
+**Fastest start (anchor ±40b, minutes on any CUDA GPU):** see [`GPU_ANCHOR_QUICKSTART.md`](GPU_ANCHOR_QUICKSTART.md)
 
 ```bash
 bash vultr/run_anchor_hunt.sh
 # or auto on Vultr first boot: paste vultr/userdata-gpu-anchor.yaml into User Data
 
-# Use PSCKangaroo (faster fork, concurrent mode, RAM-safe checkpoints):
+# PSCKangaroo: same kernel, adds -ramlimit and crash-safe checkpoints. Prefer it
+# for multi-hour slots and preemptible boxes; RCKangaroo v4 turbo is faster on
+# 4090/5090, where it is the better choice for short runs.
 # SOLVER=psckangaroo bash vultr/run_anchor_hunt.sh
 ```
 
@@ -32,41 +34,71 @@ cover D1 at this tier.
 
 ---
 
-## Honest budget math (4× RTX 4090)
+## Honest budget math
 
-**Assumptions (verify at deploy time — cloud pricing changes):**
+**Measure, don't assume** — `bash vultr/benchmark_gpu.sh` runs RCKangaroo's
+benchmark mode plus PSCKangaroo on the actual box and writes measured GKeys/s
+and per-tier ETAs to `output/gpu_benchmark.json`.
 
 | Parameter | Default | Source |
 |-----------|---------|--------|
-| $/GPU/hr | **$0.69** | Vultr RTX 4090 bare metal (July 2026 catalog) |
-| Ops/s/GPU | **~3×10⁹** | RCKangaroo + coincurve, sustained |
-| Completion factor | **2.5×** | Playbook safety margin on √-law expected ops |
-| Parallel GPUs | 4 | One slot per GPU at a time |
+| Ops/s (4090 / 5090) | **14.5 / 19.3 ×10⁹** | RCKangaroo v4 turbo kernels (upstream README) |
+| Ops/s (A100 / H100) | **~5 / ~8 ×10⁹** | Estimate — **no turbo kernel**, see below |
+| Completion factor | **2.5×** | Already inside `d1_kangaroo_required_ops` |
 
-`export_ctheory_gpu_d1.py` prints **raw** wall time (no 2.5×) — e.g. ~$11 / ~4 hr minimal. This playbook uses **conservative** estimates (~$44 / ~16 hr). Check your instance's actual $/hr before spending.
+**Turbo kernels only exist for compute cap 8.9 (4090) and 12.0 (5090).** On
+A100 (8.0) / H100 (9.0) RCKangaroo v4 prints `use 3.x version ... for better
+performance` and falls back to the generic CUDA kernel, so datacenter cards are
+not 3× a 4090 here — they are slower per card despite costing more.
 
-Assumes sequential slots across parallel GPUs (one slot per GPU at a time).
+One D1 slot is ~2^47 ops. Sequential slots across parallel GPUs:
 
-| Tier | Slots | Wall time | Cost | Notes |
-|------|-------|-----------|------|-------|
-| **minimal** | 1 (TRAILING prime) | ~16 hr | **~$44** | Single highest-confidence bet |
-| **focus** | 128 (diverse) | ~21 days | **~$1,400** | FUSED ±3% + model anchors; strategic Δ2 |
-| **normal** | ~500+ | weeks | $5k+ | Wider R2 window ±3% |
+| Tier | Slots | 1× 4090 | 8× A100 | Notes |
+|------|-------|---------|---------|-------|
+| **minimal** | 1 (TRAILING prime) | ~3 hr | ~1 hr | Single highest-confidence bet |
+| **focus** | 96 (diverse) | ~12 days | ~4 days | FUSED ±3% + model anchors; strategic Δ2 |
+| **normal** | 90,816 | ~31 yr | ~11 yr | Not a shortcut — see below |
+
+**Unconditional floor:** with no C-Theory narrowing, #135 is 1.15·2^67 ≈ 1.7e20
+ops — **~370 GPU-years on a 4090**. Past the focus tier the narrowed search
+converges on that cost, so tiers wider than focus are not worth funding.
 
 CPU parallel hunt is useful for **smoke tests only** at N=135 — each D1 slot needs ~2^47
 ops; a 500M-step cap covers <0.001% of one slot.
 
-**$250 budget:** run **minimal** tier once (~$44), then widen to focus if miss.
+**$250 budget:** benchmark the box (minutes), run **minimal** tier once (~$2 on a
+4090, ~$13 on 8× A100 preemptible), then widen to focus if it misses.
 
 ---
 
 ## Step 1 — Deploy GPU instance
 
-| Plan | Best for |
-|------|----------|
-| **4× RTX 4090 bare metal** | **Recommended** — ~$2.76/hr, honest D1 throughput |
-| 4× A100 | Similar wall time, higher $/hr |
-| 32 vCPU cloud | CPU smoke only — cannot finish D1 at N=135 |
+**Vultr sells no RTX 4090 or 5090** (checked against `/v2/plans-metal` and
+`/v2/plans?type=vcg`, July 2026). Its only multi-GPU box is 8× A100 SXM, and
+that plan is `deploy_ondemand: false` — preemptible only, so checkpoint.
+
+| Provider / plan | $/hr | Best for |
+|-----------------|------|----------|
+| RunPod / Lambda **RTX 5090** | ~$1 | **Fastest per dollar** — turbo kernel, 19.3 GKeys/s |
+| RunPod / Lambda **RTX 4090** | ~$0.7 | Turbo kernel, 14.5 GKeys/s |
+| Vultr `vbm-112c-2048gb-8-a100-gpu` (ewr, fra) | $11.92 preemptible | Only real GPU on Vultr; no turbo kernel |
+| Vultr `vcg-*` A16/A40 slices | $0.08–1.88 | Build smoke test only |
+| 32 vCPU cloud | — | CPU smoke only — cannot finish D1 at N=135 |
+
+```bash
+bash runpod/deploy_gpu_bench.sh --list-only        # RunPod GPU types + $/hr
+bash runpod/deploy_gpu_bench.sh                    # 5090 -> benchmark -> auto-destroy
+
+bash vultr/deploy_gpu_anchor_api.sh --list-only    # Vultr plans + live availability
+VULTR_PLAN=vbm-112c-2048gb-8-a100-gpu VULTR_REGION=ewr \
+  bash vultr/deploy_gpu_anchor_api.sh              # bare metal via /v2/bare-metals
+```
+
+**Vultr GPU access is gated per account.** Every `vbm-*` GPU plan and every
+`vcg-*` slice returns `Please open a support request for access to this product`
+until Vultr enables it, and large plans additionally hit
+`You have reached the maximum monthly fee limit for this account`. Check with
+`--list-only` before planning a run.
 
 ---
 
@@ -78,11 +110,11 @@ git clone https://github.com/escache/distinguished-kangaroo.git
 cd distinguished-kangaroo
 pip3 install coincurve
 
-# Minimal bet (~$44)
+# Minimal bet (~$2 on 1x 4090, ~$13 on 8x A100)
 python3 export_ctheory_gpu_d1.py --tier minimal
 bash vultr/run_gpu_d1_batch.sh
 
-# Or full focus sweep (~$1k)
+# Or full focus sweep (~$200 on 1x 4090, ~$1.1k on 8x A100)
 python3 export_ctheory_gpu_d1.py --tier focus
 bash vultr/run_gpu_d1_batch.sh
 ```
@@ -93,6 +125,19 @@ Environment variables:
 |-----|---------|---------|
 | `TIER` | `focus` | Export tier: minimal, focus, quick, normal, wide |
 | `NUM_GPUS` | `4` | Parallel GPU workers |
+
+---
+
+## Step 2b — Benchmark before committing hours
+
+```bash
+bash vultr/benchmark_gpu.sh                 # both solvers, 120 s each
+BENCH_SECS=300 SOLVERS=rckangaroo bash vultr/benchmark_gpu.sh
+cat output/gpu_benchmark.json
+```
+
+Measured throughput feeds `kangaroo_solver.gpu_cost.measured_gops()`, so tier
+ETAs reflect the box you are actually paying for.
 
 ---
 
