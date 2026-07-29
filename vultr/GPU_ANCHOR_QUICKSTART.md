@@ -4,11 +4,17 @@ This Cursor Cloud agent **has no GPU**. Run the hunt on any NVIDIA CUDA machine.
 
 ## Fastest path (anchor ±40b, ~2^21 ops)
 
+The hunt itself is seconds of GPU work — build and boot time dominate.
+
 | Provider | Plan | Est. cost | Est. time |
 |----------|------|-----------|-----------|
-| **Vultr** bare metal | 1× RTX 4090 | ~$0.69/hr → **&lt;$0.20** | **2–10 min** |
-| **RunPod** | RTX 4090 pod | ~$0.40/hr | 2–10 min |
+| **RunPod** | RTX 5090 pod | ~$1/hr | 2–10 min |
+| **RunPod** | RTX 4090 pod | ~$0.40/hr → **&lt;$0.20** | 2–10 min |
 | **Lambda** | 1× A10/4090 | ~$0.60/hr | 2–10 min |
+| **Vultr** | no 4090/5090 in catalog — 8× A100 bare metal only | $11.92/hr preemptible | 2–10 min |
+
+Prefer a 4090/5090: RCKangaroo v4's turbo kernels only exist for compute cap 8.9
+and 12.0, so an A100 runs the slower generic kernel at several times the price.
 
 ---
 
@@ -94,7 +100,7 @@ python3 vultr/verify_solution.py output/SOLVED.txt
 # Wider window (~2^25 ops, still minutes on 4090)
 ANCHOR_BITS=48 bash vultr/run_anchor_hunt.sh
 
-# Full D1 slot (~2^47 ops, ~4–16 h on 4090, ~$3–11)
+# Full D1 slot (~2^47 ops, ~3 h on one 4090, ~$2)
 python3 export_ctheory_gpu_d1.py --tier minimal
 bash vultr/run_gpu_d1_batch.sh
 ```
@@ -108,6 +114,8 @@ See `vultr/GPU_PLAYBOOK.md` for focus-tier multi-slot runs.
 ```bash
 nvidia-smi                    # must show GPU
 nvcc --version                # CUDA toolkit (for RCKangaroo build)
+cmake --version               # RCKangaroo v4 builds with CMake, not make
+bash vultr/benchmark_gpu.sh   # measured GKeys/s + #135 ETAs for this box
 python3 -m agentflow ...      # optional: pip install -e ".[dev]" in repo
 python3 analyze_ctheory_puzzle135.py --self-test
 ```

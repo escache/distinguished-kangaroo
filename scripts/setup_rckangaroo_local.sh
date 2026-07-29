@@ -32,11 +32,30 @@ elif compgen -G "/usr/local/cuda-*" >/dev/null; then
 fi
 export PATH="${CUDA_PATH:-/usr/local/cuda}/bin:$PATH"
 
-make clean 2>/dev/null || true
-make -j"$(nproc)" CUDA_PATH="${CUDA_PATH:-/usr/local/cuda}"
+# Upstream ships gencode for compute 61/75/86/89 only, so cards like A100 (80) and
+# H100 (90) would run JIT-compiled sm_75 PTX. Build natively for what's installed.
+CUDA_ARCH="${CUDA_ARCH:-}"
+if [[ -z "$CUDA_ARCH" ]] && command -v nvidia-smi &>/dev/null; then
+  CUDA_ARCH=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null \
+    | head -1 | tr -d '. ')
+fi
+
+# Upstream v4 dropped the Makefile for CMake; keep the old path for pinned checkouts.
+if [[ -f CMakeLists.txt ]]; then
+  command -v cmake &>/dev/null || { echo "ERROR: cmake required (apt-get install -y cmake)"; exit 1; }
+  cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCUDAToolkit_ROOT="${CUDA_PATH:-/usr/local/cuda}" \
+    -DCMAKE_CUDA_COMPILER="${CUDA_PATH:-/usr/local/cuda}/bin/nvcc" \
+    ${CUDA_ARCH:+-DCMAKE_CUDA_ARCHITECTURES="$CUDA_ARCH"}
+  cmake --build build -j"$(nproc)"
+else
+  make clean 2>/dev/null || true
+  make -j"$(nproc)" CUDA_PATH="${CUDA_PATH:-/usr/local/cuda}"
+fi
 
 BIN=""
-for candidate in ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do
+for candidate in ./build/bin/rckangaroo ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do
   if [[ -x "$candidate" ]]; then
     BIN="$candidate"
     break
