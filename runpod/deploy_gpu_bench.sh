@@ -33,7 +33,8 @@ REPO_BRANCH="${REPO_BRANCH:-main}"
 HUNT="${HUNT:-0}"
 KEEP="${KEEP:-0}"
 
-log() { echo "[$(date +%H:%M:%S)] $*"; }
+# stderr: wait_for_ssh's return value is read from stdout, so progress must not land there.
+log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
 need() { command -v "$1" &>/dev/null || { echo "Install $1" >&2; exit 1; }; }
 auth() { [[ -n "${RUNPOD_API_KEY:-}" ]] || { echo "Set RUNPOD_API_KEY (https://console.runpod.io/user/settings)" >&2; exit 1; }; }
 

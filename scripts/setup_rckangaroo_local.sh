@@ -67,9 +67,28 @@ if [[ -z "$BIN" ]]; then
   exit 1
 fi
 
+# GpuKang.cpp has GetExeDir() commented out and cuModuleLoads "kernel_sm120.cubin"
+# relative to the *working directory*, so running the binary from anywhere but
+# RC_DIR gives "cuModuleLoad Error: 301", no turbo kernel, and 0 MKeys/s. The
+# wrapper links the cubins into whatever CWD it is invoked from.
 mkdir -p "$REPO/bin"
-ln -sf "$(realpath "$BIN")" "$REPO/bin/rckangaroo"
+BIN_ABS=$(realpath "$BIN")
+# rm first: on a re-run bin/rckangaroo is a symlink to the compiled binary, and
+# `cat >` follows symlinks — it would overwrite the ELF with this wrapper.
+rm -f "$REPO/bin/rckangaroo"
+cat > "$REPO/bin/rckangaroo" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+for cubin in "$RC_DIR"/kernel_sm*.cubin; do
+  dest="./\$(basename "\$cubin")"
+  # -ef: invoked from RC_DIR itself, where source and destination are one file.
+  if [[ -e "\$cubin" && ! "\$cubin" -ef "\$dest" ]]; then
+    ln -sf "\$cubin" "\$dest"
+  fi
+done
+exec "$BIN_ABS" "\$@"
+EOF
+chmod +x "$REPO/bin/rckangaroo"
 export PATH="$REPO/bin:$PATH"
-echo "OK: $($REPO/bin/rckangaroo 2>&1 | head -3 || true)"
-echo "Binary: $REPO/bin/rckangaroo"
+echo "Binary: $REPO/bin/rckangaroo -> $BIN_ABS"
 echo "=== Setup complete ==="

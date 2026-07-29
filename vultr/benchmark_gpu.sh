@@ -68,9 +68,11 @@ run_bench() {
   fi
 
   log "running: ${cmd[*]} (${BENCH_SECS}s)"
+  # stdbuf: both solvers printf their speed lines without flushing, so piping to
+  # tee buffers them into a 4 KB block and a killed run leaves an empty log.
   # SIGINT lets the solvers flush their final speed line; the timer expiring is
   # the expected exit path, so a non-zero status here is not a failure.
-  timeout -s INT "$BENCH_SECS" "${cmd[@]}" 2>&1 | tee "$logfile" || true
+  stdbuf -oL -eL timeout -s INT "$BENCH_SECS" "${cmd[@]}" 2>&1 | tee "$logfile" || true
 
   if ! grep -q "Speed:" "$logfile"; then
     log "WARNING: no speed lines from $solver — see $logfile"

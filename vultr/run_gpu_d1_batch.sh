@@ -16,13 +16,13 @@ else
   SOLVER_DIR="${SOLVER_DIR:-$REPO/vendor/RCKangaroo}"
 fi
 
-if ! command -v "$SOLVER" &>/dev/null; then
-  echo "Run: bash vultr/setup_${SOLVER}.sh"
-  exit 1
-fi
-
 export CUDA_VISIBLE_DEVICES="$GPU"
 export PATH="$REPO/bin:${PATH:-}"
+
+if ! command -v "$SOLVER" &>/dev/null; then
+  echo "Solver '$SOLVER' not found. Run: REPO=$REPO bash scripts/setup_${SOLVER}_local.sh"
+  exit 1
+fi
 shopt -s nullglob
 files=("$CONFIG_DIR"/p135_d1_*.txt)
 TOTAL=${#files[@]}
