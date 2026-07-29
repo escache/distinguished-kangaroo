@@ -83,8 +83,9 @@ def find_slot_by_config(config_path: Path, manifest: dict) -> dict | None:
 def find_slot_by_runlog(runlog: Path, manifest: dict) -> dict | None:
     text = runlog.read_text(errors="ignore")
 
-    # Most precise: match the filename recorded in the run log header.
-    for m in re.finditer(r"--- GPU D1 config \d+: (\S+) ---", text):
+    # Most precise: match the filename recorded in the run log header (last header = current slot).
+    headers = list(re.finditer(r"--- GPU D1 config \d+: (\S+) ---", text))
+    for m in reversed(headers):
         basename = m.group(1)
         for cfg in manifest.get("configs", manifest.get("slots", [])):
             file_field = cfg.get("file", "")
