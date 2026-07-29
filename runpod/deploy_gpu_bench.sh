@@ -37,10 +37,12 @@ log() { echo "[$(date +%H:%M:%S)] $*"; }
 need() { command -v "$1" &>/dev/null || { echo "Install $1" >&2; exit 1; }; }
 auth() { [[ -n "${RUNPOD_API_KEY:-}" ]] || { echo "Set RUNPOD_API_KEY (https://console.runpod.io/user/settings)" >&2; exit 1; }; }
 
+# --fail-with-body, not -f: RunPod puts the actionable reason ("account balance
+# is too low", quota, capacity) in the body of a 4xx/5xx.
 rest() {
   local method=$1 path=$2
   shift 2
-  curl -fsS -X "$method" "$REST$path" \
+  curl --fail-with-body -sS -X "$method" "$REST$path" \
     -H "Authorization: Bearer $RUNPOD_API_KEY" \
     -H "Content-Type: application/json" "$@"
 }
@@ -111,7 +113,7 @@ create_pod() {
       supportPublicIp: true,
       env: { PUBLIC_KEY: $pub },
       dockerStartCmd: ["bash", "-lc", $cmd]
-    }' | rest POST /pods --data @- | jq -r '.id'
+    }' | rest POST /pods --data @-
 }
 
 wait_for_ssh() {
@@ -147,8 +149,10 @@ main() {
   log "Renting $GPU_COUNT x $gpu at \$$price/hr each"
 
   trap cleanup EXIT INT TERM
-  POD_ID=$(create_pod "$gpu")
-  [[ -n "$POD_ID" && "$POD_ID" != "null" ]] || { echo "Pod creation failed" >&2; exit 1; }
+  local created
+  created=$(create_pod "$gpu") || { echo "Pod creation failed (see error above)" >&2; exit 1; }
+  POD_ID=$(jq -r '.id // empty' <<<"$created")
+  [[ -n "$POD_ID" ]] || { echo "Pod creation returned no id: $created" >&2; exit 1; }
   log "Pod $POD_ID created; waiting for SSH..."
   read -r IP PORT < <(wait_for_ssh "$POD_ID")
   log "SSH up at $IP:$PORT"
