@@ -1,7 +1,8 @@
 # Puzzle #140 — diagram hub
 
 Live calibration: [`output/puzzle140_calibration.json`](../output/puzzle140_calibration.json)  
-Full playbook: [`output/puzzle140_playbook.md`](../output/puzzle140_playbook.md)
+Full playbook: [`output/puzzle140_playbook.md`](../output/puzzle140_playbook.md)  
+**PDF fact sheet:** [`output/puzzle140_factsheet.pdf`](../output/puzzle140_factsheet.pdf)
 
 ## Index
 
