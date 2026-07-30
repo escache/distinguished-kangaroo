@@ -128,7 +128,7 @@ int main(int argc, char **argv) {
                                                  index.d_hits, index.d_hit_count, ScanIndex::hit_capacity);
     cuda_check(cudaGetLastError(), "kernel launch");
     cuda_check(cudaDeviceSynchronize(), "kernel sync");
-    reported = index.drain(reported, out, "k");
+    reported = index.drain(reported, out, "k", false);
 
     float ms = 0;
     cudaEventRecord(t1);

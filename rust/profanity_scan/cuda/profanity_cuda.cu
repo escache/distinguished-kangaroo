@@ -5,6 +5,9 @@
 // P2PKH (compressed + uncompressed) and P2SH-P2WPKH hash160s are matched
 // against a sorted packed hash160 index.
 //
+// With --offset-window N, each base seed is checked at offsets 0..N via
+// incremental point addition (+G per step) after the initial scalar multiply.
+//
 // Only the first four MT outputs are consumed, and after the twist those
 // depend on state[0..4] and state[156..159] alone, so the generator is
 // unrolled to a 160-step init over eight registers instead of a 312-word
@@ -50,25 +53,58 @@ HD bool profanity_privkey(uint32_t seed, int word_order_low, uint8_t key[32]) {
   return key_in_range(key);
 }
 
-__global__ void profanity_kernel(uint32_t start, uint32_t count, int word_order_low, uint32_t variant_mask,
-                                 const affine *__restrict__ tbl, const uint32_t *__restrict__ bloom,
+// key = key + delta (integer addition), valid only when the result is a usable scalar.
+HD bool add_scalar_offset(uint8_t key[32], uint64_t delta) {
+  if (delta == 0) return key_in_range(key);
+  uint64_t carry = delta;
+  for (int i = 31; i >= 0; i--) {
+    uint64_t sum = (uint64_t)key[i] + (carry & 0xff);
+    key[i] = (uint8_t)sum;
+    carry = (carry >> 8) + (sum >> 8);
+  }
+  if (carry != 0) return false;
+  return key_in_range(key);
+}
+
+__global__ void profanity_kernel(uint32_t start, uint32_t count, int word_order_low, uint32_t offset_window,
+                                 uint32_t variant_mask, const affine *__restrict__ tbl,
+                                 const affine *__restrict__ generator, const uint32_t *__restrict__ bloom,
                                  uint64_t bloom_mask, const uint8_t *__restrict__ records,
                                  uint64_t record_count, Hit *hits, uint32_t *hit_count,
                                  uint32_t hit_capacity) {
   uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx >= count) return;
   uint32_t seed = start + idx;
+  uint8_t base_key[32];
+  if (!profanity_privkey(seed, word_order_low, base_key)) return;
+
+  jacobian point;
+  scalar_mul_g(&point, base_key, tbl);
   uint8_t key[32];
-  if (!profanity_privkey(seed, word_order_low, key)) return;
-  check_key(key, seed, variant_mask, tbl, bloom, bloom_mask, records, record_count, hits, hit_count,
-            hit_capacity);
+  memcpy(key, base_key, 32);
+
+  for (uint32_t off = 0; off <= offset_window; off++) {
+    if (off > 0) {
+      j_add_affine(&point, generator);
+      if (!add_scalar_offset(key, 1)) break;
+    }
+    affine pub;
+    j_to_affine(&pub, &point);
+    uint64_t tag = offset_window ? (((uint64_t)seed << 32) | off) : seed;
+    check_pubkey(key, tag, variant_mask, &pub, bloom, bloom_mask, records, record_count, hits, hit_count,
+                 hit_capacity);
+  }
 }
 
 // Reference CPU path, used by --verify to prove the device code agrees.
-static void host_derive(uint32_t seed, int low, const std::vector<affine> &tbl) {
+static void host_derive(uint32_t seed, int low, uint32_t offset, const std::vector<affine> &tbl) {
   uint8_t key[32];
   if (!profanity_privkey(seed, low, key)) {
-    printf("seed=%u invalid\n", seed);
+    printf("seed=%u offset=%u invalid\n", seed, offset);
+    return;
+  }
+  if (!add_scalar_offset(key, offset)) {
+    printf("seed=%u offset=%u invalid_after_offset\n", seed, offset);
     return;
   }
   jacobian j;
@@ -83,20 +119,23 @@ static void host_derive(uint32_t seed, int low, const std::vector<affine> &tbl) 
   memcpy(comp + 1, xb, 32);
   uint8_t h[20];
   hash160(comp, 33, h);
-  printf("seed=%u word_order=%s privkey_hex=%s p2pkh=%s\n", seed, low ? "low" : "high",
+  printf("seed=%u offset=%u word_order=%s privkey_hex=%s p2pkh=%s\n", seed, offset, low ? "low" : "high",
          hex_of(key, 32).c_str(), base58check(0, h).c_str());
 }
 
 int main(int argc, char **argv) {
   std::vector<affine> tbl = build_table();
+  affine generator = tbl[0];
 
   int low = 0;
   const char *wo = arg_value(argc, argv, "--word-order");
   if (wo && strcmp(wo, "low") == 0) low = 1;
 
   if (arg_flag(argc, argv, "--verify")) {
-    for (uint32_t s = 0; s < 3; s++) host_derive(s, 0, tbl);
-    for (uint32_t s = 0; s < 3; s++) host_derive(s, 1, tbl);
+    for (uint32_t s = 0; s < 3; s++) host_derive(s, 0, 0, tbl);
+    for (uint32_t s = 0; s < 3; s++) host_derive(s, 1, 0, tbl);
+    for (uint32_t s = 0; s < 3; s++) host_derive(s, 0, 1, tbl);
+    for (uint32_t s = 0; s < 3; s++) host_derive(s, 1, 1, tbl);
     return 0;
   }
 
@@ -104,7 +143,8 @@ int main(int argc, char **argv) {
   if (!index_path) {
     fprintf(stderr,
             "usage: profanity_cuda --index PATH [--start N] [--count N] [--word-order high|low]\n"
-            "                      [--variants comp,uncomp,p2sh] [--out PATH] [--block N] [--verify]\n");
+            "                      [--offset-window N] [--variants comp,uncomp,p2sh] [--out PATH]\n"
+            "                      [--block N] [--verify]\n");
     return 1;
   }
 
@@ -112,6 +152,10 @@ int main(int argc, char **argv) {
   uint64_t count =
       arg_value(argc, argv, "--count") ? strtoull(arg_value(argc, argv, "--count"), nullptr, 10) : (1ULL << 32);
   if (start + count > (1ULL << 32)) count = (1ULL << 32) - start;
+  uint32_t offset_window =
+      arg_value(argc, argv, "--offset-window") ? (uint32_t)strtoull(arg_value(argc, argv, "--offset-window"), nullptr, 10)
+                                               : 0u;
+  bool packed_tags = offset_window > 0;
 
   uint32_t variant_mask = 7;
   if (const char *v = arg_value(argc, argv, "--variants"))
@@ -138,26 +182,33 @@ int main(int argc, char **argv) {
   cudaEventCreate(&t1);
   cudaEventRecord(t0);
 
+  affine *d_generator = nullptr;
+  cuda_check(cudaMalloc(&d_generator, sizeof(affine)), "malloc generator");
+  cuda_check(cudaMemcpy(d_generator, &generator, sizeof(affine), cudaMemcpyHostToDevice), "copy generator");
+
+  const uint64_t keys_per_seed = (uint64_t)offset_window + 1;
   for (uint64_t done = 0; done < count; done += chunk) {
     uint32_t n = (uint32_t)std::min<uint64_t>(chunk, count - done);
     uint32_t blocks = (n + threads - 1) / threads;
-    profanity_kernel<<<blocks, threads>>>((uint32_t)(start + done), n, low, variant_mask, index.d_tbl,
-                                          index.d_bloom, index.bloom_mask, index.d_records,
-                                          index.record_count, index.d_hits, index.d_hit_count,
-                                          ScanIndex::hit_capacity);
+    profanity_kernel<<<blocks, threads>>>((uint32_t)(start + done), n, low, offset_window, variant_mask, index.d_tbl,
+                                          d_generator, index.d_bloom, index.bloom_mask, index.d_records,
+                                          index.record_count, index.d_hits, index.d_hit_count, ScanIndex::hit_capacity);
     cuda_check(cudaGetLastError(), "kernel launch");
     cuda_check(cudaDeviceSynchronize(), "kernel sync");
-    reported = index.drain(reported, out, "seed");
+    reported = index.drain(reported, out, "seed", packed_tags);
 
     float ms = 0;
     cudaEventRecord(t1);
     cudaEventSynchronize(t1);
     cudaEventElapsedTime(&ms, t0, t1);
-    fprintf(stderr, "progress seeds=%llu/%llu rate=%.1f keys/s hits=%u\n",
-            (unsigned long long)(done + n), (unsigned long long)count, (double)(done + n) / (ms / 1000.0),
-            reported);
+    uint64_t keys_done = (done + n) * keys_per_seed;
+    uint64_t keys_total = count * keys_per_seed;
+    fprintf(stderr, "progress seeds=%llu/%llu keys=%llu/%llu rate=%.1f keys/s hits=%u\n",
+            (unsigned long long)(done + n), (unsigned long long)count, (unsigned long long)keys_done,
+            (unsigned long long)keys_total, (double)keys_done / (ms / 1000.0), reported);
   }
 
+  cudaFree(d_generator);
   if (out) fclose(out);
   index.free_device();
   return 0;
