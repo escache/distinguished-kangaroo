@@ -1,0 +1,62 @@
+#cloud-config
+# RunPod / Vultr GPU — Bitcoin legacy vanity search on first boot
+#
+# Set VANITY_PREFIX before deploy, or edit below.
+
+ssh_pwauth: true
+disable_root: false
+
+packages:
+  - git
+  - build-essential
+  - tmux
+
+write_files:
+  - path: /etc/vanity-btc.env
+    permissions: "0644"
+    content: |
+      REPO_URL=https://github.com/escache/distinguished-kangaroo.git
+      REPO_BRANCH=cursor/cuda-vanity-multi-gpu-5058
+      REPO_DIR=/opt/distinguished-kangaroo
+      VANITY_PREFIX=1Test
+      VANITY_BLOCKS=2048
+      VANITY_ITERS=1024
+      LOG_DIR=/var/log/vanity-btc
+
+  - path: /usr/local/bin/vanity-btc-hunt.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/vanity-btc.env
+      LOG_DIR="${LOG_DIR:-/var/log/vanity-btc}"
+      mkdir -p "$LOG_DIR"
+      exec > >(tee -a "$LOG_DIR/bootstrap.log") 2>&1
+
+      echo "=== vanity-btc bootstrap $(date -Iseconds) ==="
+      nvidia-smi || { echo "FATAL: no GPU"; exit 1; }
+
+      if [[ ! -d "$REPO_DIR/cuda/vanity" ]]; then
+        git clone --branch "$REPO_BRANCH" --depth 1 "$REPO_URL" "$REPO_DIR"
+      fi
+      cd "$REPO_DIR"
+
+      arch=sm_86
+      cap=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -1 | tr -d '.')
+      case "$cap" in
+        120) arch=sm_120 ;; 100) arch=sm_100 ;; 90) arch=sm_90 ;;
+        89) arch=sm_89 ;; 86) arch=sm_86 ;; 80) arch=sm_80 ;; 75) arch=sm_75 ;;
+      esac
+
+      make -C cuda/vanity vanity-btc CUDA_ARCH="$arch"
+      make -C cuda/vanity self-test-host-btc
+
+      exec ./cuda/vanity/vanity-btc \
+        --prefix "$VANITY_PREFIX" \
+        --devices all \
+        --blocks "$VANITY_BLOCKS" \
+        --iters "$VANITY_ITERS"
+
+runcmd:
+  - mkdir -p /var/log/vanity-btc
+  - nohup /usr/local/bin/vanity-btc-hunt.sh >/var/log/vanity-btc/service.log 2>&1 &
