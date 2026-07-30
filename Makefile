@@ -1,4 +1,4 @@
-.PHONY: install setup welcome new-user dashboard demo test run report docs docs-serve
+.PHONY: install setup welcome new-user dashboard demo test run report docs docs-serve wiki wiki-check
 
 install:
 	pip install -e ".[dev]"
@@ -37,3 +37,12 @@ docs:
 docs-serve:
 	pip install -e ".[docs]" -q
 	mkdocs serve -a 127.0.0.1:8000
+
+wiki:
+	git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+	python3 scripts/gen_wiki_branch_catalog.py --refresh-prs
+	python3 -m pytest -q tests/test_wiki_knowledge_base.py
+
+wiki-check:
+	python3 scripts/gen_wiki_branch_catalog.py --check
+	python3 -m pytest -q tests/test_wiki_knowledge_base.py

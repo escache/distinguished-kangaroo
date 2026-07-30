@@ -4,6 +4,7 @@
 
 | Resource | Link |
 |----------|------|
+| **Knowledge base (start here)** | [`wiki/Home.md`](wiki/Home.md) — every workstream, plus the 14 unmerged branches |
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
