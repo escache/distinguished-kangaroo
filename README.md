@@ -9,6 +9,7 @@
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
+| **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) · [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
 | **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
 | **BIP32 / chain-code / GLV diagram** | [`papers/bip32_mask_chaincode_glv.md`](papers/bip32_mask_chaincode_glv.md) · [`fig SVG`](papers/figures/fig_bip32_mask_chaincode_glv.svg) |
 
@@ -62,6 +63,7 @@ See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deploymen
 | Path | Purpose |
 |------|---------|
 | `kangaroo_solver/ctheory.py` | 5-level cubic hierarchy (R1→R2→S3→S4→S5) |
+| `kangaroo_solver/ctheory_arithmetic.py` | Exact integer roots, digit bounds, anchor criterion, slot budget |
 | `kangaroo_solver/phase2.py` | Strategic Δ2 feasibility |
 | `kangaroo_solver/research.py` | Hunt priorities, TRAILING hints |
 | `kangaroo_solver/wrapped_export.py` | Slot builder (Phase 2 → Phase 3) |

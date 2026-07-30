@@ -1,0 +1,846 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Breakable monospace paths (url's \path allows line breaks at / and _).
+\newcommand{\file}[1]{\path{#1}}
+
+\title{%
+  \textbf{The Arithmetic of C-Theory}\\[0.4em]
+  \large Which Bitcoin Puzzle Regularities Are Theorems,\\
+  and What a Cubic Tower Can Cost
+}
+
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+C-Theory re-encodes a Bitcoin puzzle private key~$k$ as a nested tower of cubic
+forms, $k = R_1^3 + C_1R_1^2 + D_1$ with $R_1 = R_2^3 + C_2R_2^2 + \Delta_2$ and
+deterministic anchors $S_\ell = \lfloor 2^{(N-1)/3^\ell}\rfloor$, and reports
+that a battery of ``universal laws'' holds on all 82 solved keys.  This paper
+supplies the missing arithmetic.  We prove that the tower is a mixed-radix
+positional representation of~$k$ in a key-dependent base: the coefficient bound
+$C \in \{0,1,2,3\}$ and the remainder bound $D < R^2$ are theorems about
+integers, tight and independent of how the key was generated, and the maximal
+coefficient occurs with probability below $1/R$.  We prove that iterated cube
+roots collapse, $S_\ell = \lfloor k^{1/3^\ell}\rfloor$, so the anchor tower is a
+single radical and the deterministic anchor formula is exact precisely when no
+perfect $3^\ell$-th power lies in $(2^{N-1}, k]$; this predicts the lone
+observed miss ($S_3$ at $N = 63$, where $5^{27}$ falls inside the tier and
+breaks the top $38.4\%$ of it) and explains why levels 4--8 match on $82/82$:
+they are constant across each entire tier.  Five draws of uniform random keys
+reproduce every Tier~I law at the same rates, and Kolmogorov--Smirnov and
+$\chi^2$ tests on the normalised digits reject nothing at the $1\%$ level, so
+the corpus evidence for designed structure is empty.  We then price the tower.
+Covering an $M$-bit interval with slots of width~$w$ and one interval kangaroo
+per slot costs $\kappa 2^M/\sqrt{w}$ operations, so exhausting the cubic tower
+costs $2^{2M/3}$ against $2^{M/2}$ for a single full-interval kangaroo:
+$2^{90.1}$ versus $2^{68.1}$ at puzzle~\#135.  A hunt breaks even only by
+supplying $M/6$ bits of correct prior information about~$R_1$ ($22.3$ bits at
+\#135), which is also the largest speedup a perfect anchor oracle can ever buy.
+For a radix-$b$ tower both quantities are $M/(2b)$, monotonically decreasing
+in~$b$, so the choice of the cube is not distinguished.  Finally we account for
+the published \#135 hunt tiers: enumerating 96 slots asserts $38.1$ bits of
+prior, of which at most $11.3$ can come from the level-2 anchor that
+leave-one-out validation actually measures.  All results are machine-checked by
+\texttt{scripts/verify\_ctheory\_theorems.py}.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+Bitcoin puzzle, ECDLP, secp256k1, Pollard kangaroo, mixed-radix representation,
+integer roots, C-Theory, search-space accounting
+
+\noindent\textbf{Evidence tier:} I (proofs and exact corpus counts); the
+falsified claims of Section~\ref{sec:consequences} are Tier~III.
+
+\section{Introduction}
+\label{sec:intro}
+
+The Bitcoin puzzle series locks the private key of puzzle~\#$N$ into the
+interval $[2^{N-1}, 2^N)$.  Puzzles \#135 and beyond remain unsolved with
+exposed public keys, making them interval-ECDLP targets for Pollard's kangaroo
+method~\cite{pollard1978kangaroo,pollard2000kangaroos,galbraith2013interval}.
+C-Theory~\cite{thorbeck2026ctheory} is the structural hypothesis at the centre
+of the \repo{} research program: every solved key admits a nested cubic
+decomposition
+\begin{equation}
+  \label{eq:tower}
+  k = R_1^3 + C_1R_1^2 + D_1,\quad
+  R_1 = R_2^3 + C_2R_2^2 + \Delta_2,\quad
+  R_2 = S_3^3 + \gamma_3S_3^2 + \delta_3,\ \ldots
+\end{equation}
+whose anchors are claimed to follow the tier-only formula
+$S_\ell = \lfloor 2^{(N-1)/3^\ell}\rfloor$.  The accompanying backtest reports a
+list of ``universal laws'': round-trip reconstruction exact on $82/82$ solved
+keys, $C_1, C_2 \in \{0,1,2\}$ on $16/16$ keys at $N \geq 67$, $D_1 < R_1^2$ and
+$\Delta_2 < R_2^2$ on $82/82$, anchors $S_4$--$S_8$ exact on $82/82$ and $S_3$ on
+$81/82$.
+
+Those counts are correct.  This paper asks a different question: what do they
+mean, and what does the tower cost?  Every law above is a statement about
+integers that holds for any key whatsoever, and the tower's search geometry is
+strictly worse than the flat interval unless a prior does specific, measurable
+work.  Establishing both facts is more useful than either confirming or
+dismissing the hypothesis, because it converts an open-ended structural search
+into a bounded engineering question: exactly how many bits must a hunt supply,
+and where do they currently come from?
+
+\subsection{Contributions}
+
+\begin{itemize}
+  \item \textbf{The tower is a mixed-radix numeral system}
+        (Section~\ref{sec:digits}).  Theorem~\ref{thm:digit-bounds} proves
+        $C \leq 3 + \lfloor 3/R\rfloor$ and $D < R^2$ for every integer, with
+        the bound attained; Proposition~\ref{prop:top-density} shows the maximal
+        coefficient has density below $1/R$.  The observed maxima $C_1 = C_2 = 6$
+        occur exactly where the theorem allows them ($R = 1$).
+  \item \textbf{The anchor tower is one radical}
+        (Section~\ref{sec:anchors}).  Theorem~\ref{thm:nested} proves
+        $S_\ell = \lfloor k^{1/3^\ell}\rfloor$, and
+        Theorem~\ref{thm:anchor-exact} gives a necessary and sufficient
+        condition for the tier formula: it fails exactly when
+        $k \geq (\lfloor 2^{(N-1)/3^\ell}\rfloor + 1)^{3^\ell}$.
+        Corollary~\ref{cor:n63} identifies $5^{27}$ as the sole witness in the
+        corpus, and Corollary~\ref{cor:info} shows deep anchors are constants
+        of the tier carrying zero bits.
+  \item \textbf{The feasible $R_2$ lattice is a plain integer range}
+        (Corollary~\ref{cor:lattice}).  The $\gamma/\delta$ band enumeration that
+        produces 2{,}429 candidates at \#135 returns exactly
+        $[\lfloor 2^{134/9}\rfloor, \lfloor (2^{135}-1)^{1/9}\rfloor] \cap \mathbb{Z}$,
+        verified as a set equality for $N = 130$ and $N = 135$.
+  \item \textbf{The corpus carries no evidence of design}
+        (Section~\ref{sec:evidence}).  Uniform random keys pass every Tier~I law
+        at the same rates over five draws, and no digit statistic rejects
+        uniformity at the $1\%$ level.
+  \item \textbf{A slot budget} (Section~\ref{sec:cost}).
+        Theorem~\ref{thm:budget}: exhausting the tower costs $\sqrt{M_{\text{slots}}}$
+        times a plain kangaroo, so a hunt must supply
+        $\tfrac{1}{2}\log_2 M_{\text{slots}} = (N-1)/6$ bits to break even, and
+        that is also the maximum attainable speedup.
+        Theorem~\ref{thm:radix} generalises to radix~$b$, where both quantities
+        are $M/(2b)$ --- the cube is not a distinguished choice.
+  \item \textbf{A prior ledger for \#135} (Section~\ref{sec:consequences}),
+        separating the bits a published hunt tier asserts from the bits its
+        leave-one-out validation measures.
+  \item \textbf{Machine-checked reproduction.}
+        \file{kangaroo_solver/ctheory_arithmetic.py} (exact integer arithmetic,
+        no floating point in the root computations),
+        \file{scripts/verify_ctheory_theorems.py}, 32 tests in
+        \file{tests/test_ctheory_arithmetic.py}, and the frozen snapshot
+        \file{papers/snapshots/ctheory_arithmetic.md}.
+\end{itemize}
+
+\subsection{What this paper does not claim}
+
+Nothing here shows C-Theory is wrong.  The decomposition is exact, the counts
+are accurate, and as a coordinate system for distributing GPU work it remains
+serviceable (Section~\ref{sec:consequences}).  What we show is that the Tier~I
+laws are not evidence, and that the Tier~II heuristics carry the entire
+argument and must be measured against a quantified budget.  Puzzles \#135 and
+\#71 remain \textbf{unsolved} as of July~2026.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Notation}
+
+Throughout, $N$ is the puzzle tier, $M = N - 1$ the interval bit-width, and
+$k \in [2^{N-1}, 2^N)$ the private key.  For integers $x \geq 0$ and $e \geq 1$,
+$\rho_e(x) = \lfloor x^{1/e}\rfloor$ denotes the integer $e$-th root, computed by
+Newton iteration with an exact integer correction step
+(\texttt{ctheory\_arithmetic.iroot}); no floating-point root is used anywhere in
+the verification, since doubles lose exactness well below 256 bits.
+
+\subsection{Interval ECDLP cost}
+
+Given $P = kG$ on secp256k1~\cite{sec2} with $k$ known to lie in an interval of
+width~$W$, the kangaroo method solves for~$k$ in $\kappa\sqrt{W}$ expected group
+operations~\cite{pollard1978kangaroo,pollard2000kangaroos}.  The constant is
+$\kappa \approx 2$ for the classical two-kangaroo method, $\kappa \approx 1.71$
+for the four-kangaroo variant of Galbraith, Pollard and
+Ruprai~\cite{galbraith2013interval}, and can be lowered further using
+equivalence classes~\cite{galbraith2010equivalence} or precomputation for many
+targets~\cite{bernstein2012small}.  The \repo{} cost model uses
+$\kappa = 2.08$~\cite{jeanlucpons2020,rckangaroo2024}; we keep that value so
+that our figures are directly comparable to the published ones, and note that
+every statement below is invariant under the choice of~$\kappa$ because it
+appears on both sides of each comparison.
+
+\section{The tower is a mixed-radix numeral system}
+\label{sec:digits}
+
+\begin{definition}[Cubic digits]
+\label{def:digits}
+For an integer $x \geq 1$ set $a = \rho_3(x)$, $\varepsilon = x - a^3$,
+$c = \lfloor \varepsilon/a^2\rfloor$ and $d = \varepsilon \bmod a^2$.  We call
+$(a, c, d)$ the \emph{cubic digits} of~$x$ and write $x = a^3 + ca^2 + d$.
+\end{definition}
+
+Definition~\ref{def:digits} is exactly \texttt{decompose\_level1} in
+\texttt{kangaroo\_solver/ctheory.py}, and level~2 is the same operation applied
+to~$a$.  It is a positional representation of~$x$ in the key-dependent radix~$a$
+--- a mixed-radix system in the sense of~\cite[\S4.1]{knuth1997seminumerical} ---
+which immediately bounds its digits.
+
+\begin{theorem}[Digit bounds]
+\label{thm:digit-bounds}
+Let $x \geq 1$ have cubic digits $(a, c, d)$.  Then
+\begin{equation}
+  0 \leq d < a^2
+  \qquad\text{and}\qquad
+  0 \leq c \leq 3 + \left\lfloor \tfrac{3}{a} \right\rfloor,
+\end{equation}
+so $c \leq 3$ whenever $a \geq 4$, while $c \leq 6, 4, 4$ for $a = 1, 2, 3$.
+Both bounds are attained: $x = (a+1)^3 - 1$ realises the maximal~$c$.
+\end{theorem}
+
+\begin{proof}
+$d = \varepsilon \bmod a^2 < a^2$ by construction, which is the first bound and
+holds for every integer without exception.  For the second, $a = \rho_3(x)$ gives
+$a^3 \leq x < (a+1)^3$, hence
+$0 \leq \varepsilon \leq (a+1)^3 - a^3 - 1 = 3a^2 + 3a$.  Dividing by~$a^2$,
+$c = \lfloor \varepsilon/a^2 \rfloor \leq \lfloor (3a^2+3a)/a^2 \rfloor
+   = 3 + \lfloor 3/a \rfloor$,
+which is $3$ for $a \geq 4$, $4$ for $a \in \{2,3\}$ and $6$ for $a = 1$.
+Taking $x = (a+1)^3 - 1$ gives $\varepsilon = 3a^2 + 3a$ and attains the bound.
+\end{proof}
+
+\begin{proposition}[Density of the maximal coefficient]
+\label{prop:top-density}
+Fix $a \geq 4$.  Among the $3a^2 + 3a + 1$ integers of the band
+$[a^3, (a+1)^3)$, exactly $3a + 1$ have $c = 3$.  Hence a uniformly random
+element of the band has $c = 3$ with probability
+$(3a+1)/(3a^2+3a+1) < 1/a$.
+\end{proposition}
+
+\begin{proof}
+$c = 3$ iff $\varepsilon \geq 3a^2$, i.e.\ $\varepsilon \in [3a^2, 3a^2 + 3a]$,
+which contains $3a+1$ integers.  The inequality
+$a(3a+1) < 3a^2 + 3a + 1$ gives the bound.
+\end{proof}
+
+\begin{corollary}[The small-coefficient law is arithmetic]
+\label{cor:coeff-law}
+The reported law ``$C_1, C_2 \in \{0,1,2\}$ for $N \geq 67$'' carries no
+information about key generation.  Summing
+Proposition~\ref{prop:top-density} over the 16 corpus keys with $N \geq 67$, the
+expected number exhibiting a maximal coefficient at level~1 or level~2 is
+$0.03$; zero were observed.  Over all 82 keys the expectation is $1.81$ (level~1)
+and $5.27$ (level~2) against $1$ and $3$ observed, the discrepancy coming
+entirely from tiny tiers where the key is a single-digit integer and the uniform
+model is meaningless.  The observed maxima $C_1 = C_2 = 6$ both occur at anchor
+$R = 1$, where Theorem~\ref{thm:digit-bounds} permits exactly~6.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Coefficient bound and maximal-coefficient density by anchor.  Generated
+by \texttt{scripts/verify\_ctheory\_theorems.py}.}
+\label{tab:digit-bounds}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+Anchor $R$ & Max possible $C$ & $\Pr[C \text{ maximal}]$ \\
+\midrule
+1 & 6 & $1.43 \times 10^{-1}$ \\
+2 & 4 & $1.58 \times 10^{-1}$ \\
+3 & 4 & $2.70 \times 10^{-2}$ \\
+4 & 3 & $2.13 \times 10^{-1}$ \\
+10 & 3 & $9.37 \times 10^{-2}$ \\
+$10^6$ & 3 & $1.00 \times 10^{-6}$ \\
+$2^{44}$ & 3 & $5.68 \times 10^{-14}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Twenty thousand uniformly random integers of 1--160 bits produced zero
+violations of Theorem~\ref{thm:digit-bounds}, as expected of a theorem.
+
+\begin{proposition}[Losslessness is definitional]
+\label{prop:bijection}
+The map $x \mapsto (a, c, d)$ of Definition~\ref{def:digits} is injective with
+explicit inverse $x = a^3 + ca^2 + d$.  Iterating it down the tower and
+retaining every digit yields a bijection between keys and admissible digit
+tuples.  Consequently, for any distribution on~$k$ the digit tuple has exactly
+the same entropy as~$k$.
+\end{proposition}
+
+\begin{proof}
+The inverse is immediate from Definition~\ref{def:digits}; a bijection between
+finite sets preserves the distribution and hence the entropy.
+\end{proof}
+
+Proposition~\ref{prop:bijection} is why ``round-trip exact on $82/82$'' cannot
+fail: it is a restatement of the division algorithm, and it holds for arbitrary
+integers, not merely for puzzle keys.  It also fixes the ceiling for the rest of
+the paper --- no re-encoding of~$k$ can reveal anything about~$k$ that was not
+already there, so any search advantage must come from a \emph{prior} over
+digits, priced in Section~\ref{sec:cost}.
+
+\section{The anchor tower is a single radical}
+\label{sec:anchors}
+
+\begin{theorem}[Nested radicals collapse]
+\label{thm:nested}
+For positive integers $x$, $a$, $b$,
+\begin{equation}
+  \bigl\lfloor \lfloor x^{1/a}\rfloor^{1/b} \bigr\rfloor
+  = \lfloor x^{1/(ab)} \rfloor .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For any positive integer~$m$ and real $y \geq 0$ we have $m \leq \lfloor y\rfloor$
+iff $m \leq y$.  Applying this twice, with $m^b$ an integer,
+\[
+  m \leq \bigl\lfloor x^{1/a}\bigr\rfloor^{1/b}
+  \iff m^b \leq \bigl\lfloor x^{1/a}\bigr\rfloor
+  \iff m^b \leq x^{1/a}
+  \iff m^{ab} \leq x
+  \iff m \leq x^{1/(ab)} .
+\]
+The two reals therefore dominate the same set of positive integers, so their
+floors coincide.
+\end{proof}
+
+\begin{corollary}[The tower has no per-level freedom]
+\label{cor:single-radical}
+$R_1 = \rho_3(k)$, $R_2 = \rho_9(k)$, and $S_\ell = \rho_{3^\ell}(k)$ for every
+$\ell$.  Verified on all 82 corpus keys and on 12{,}000 randomised trials at
+depths 1--6 with zero mismatches.
+\end{corollary}
+
+So the five ``levels'' of the hierarchy are five roots of the same number.  The
+coefficients $\gamma_\ell$ and remainders $\delta_\ell$ are then determined,
+which is why they can be tabulated but never predicted from a shallower level.
+
+\begin{theorem}[Anchor exactness criterion]
+\label{thm:anchor-exact}
+Fix a tier~$N$ and level~$\ell$, and let
+$A = \lfloor 2^{(N-1)/3^\ell}\rfloor$ be the tier-only anchor prediction.  For
+every $k \in [2^{N-1}, 2^N)$,
+\begin{equation}
+  S_\ell \geq A,
+  \qquad\text{and}\qquad
+  S_\ell = A \iff k < (A+1)^{3^\ell}.
+\end{equation}
+Hence the formula is exact for the entire tier iff $(A+1)^{3^\ell} \geq 2^N$,
+and otherwise the fraction of the tier on which it fails is
+$\bigl(2^N - (A+1)^{3^\ell}\bigr)/2^{N-1}$.
+\end{theorem}
+
+\begin{proof}
+$A \leq 2^{(N-1)/3^\ell}$ gives $A^{3^\ell} \leq 2^{N-1} \leq k$, so
+$S_\ell = \rho_{3^\ell}(k) \geq A$ by Corollary~\ref{cor:single-radical}.  By the
+same corollary $S_\ell \geq A + 1$ iff $(A+1)^{3^\ell} \leq k$, which is the
+stated equivalence.  The failing keys are exactly those in
+$[(A+1)^{3^\ell}, 2^N)$, and the tier has width $2^{N-1}$.
+\end{proof}
+
+Theorem~\ref{thm:anchor-exact} says the anchor formula is not a law about keys
+at all: it is a statement about whether a perfect $3^\ell$-th power happens to
+fall inside a tier.  The criterion held on every one of the $82 \times 6$
+(key, level) pairs checked.
+
+\begin{corollary}[The single miss, and why]
+\label{cor:n63}
+At $N = 63$, $\ell = 3$ we have $A = 4$ and
+$(A+1)^{27} = 5^{27} = 7{,}450{,}580{,}596{,}923{,}828{,}125$, which lies strictly
+between $2^{62}$ and $2^{63}$.  The formula therefore fails on the top
+$38.4\%$ of tier~63, and the published key falls in that region.  Summing the
+failure fractions of Theorem~\ref{thm:anchor-exact} over the 82 corpus tiers
+predicts $2.06$ expected level-3 misses for uniformly drawn keys, against $1$
+observed; at levels 4--8 the predicted count is $0.00$ and $0$ were observed.
+The reported scores of $81/82$ and $82/82$ are therefore exactly what uniform
+keys produce.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Anchor formula behaviour on the 82-key corpus.  ``Tier-exact'' counts
+tiers where \emph{no} key can break the formula.}
+\label{tab:anchor-exact}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Level $\ell$ & Divisor $3^\ell$ & Tier-exact & Observed misses & Expected misses \\
+\midrule
+3 & 27 & 75/82 & 1 & 2.06 \\
+4 & 81 & 82/82 & 0 & 0.00 \\
+5 & 243 & 82/82 & 0 & 0.00 \\
+6 & 729 & 82/82 & 0 & 0.00 \\
+7 & 2{,}187 & 82/82 & 0 & 0.00 \\
+8 & 6{,}561 & 82/82 & 0 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Anchor information content]
+\label{cor:info}
+The number of values $S_\ell$ can take across tier~$N$ is
+$\rho_{3^\ell}(2^N - 1) - \rho_{3^\ell}(2^{N-1}) + 1$, so an anchor carries at
+most the logarithm of that count in bits.  In particular $S_\ell \equiv 1$ for
+the whole tier whenever $3^\ell \geq N$.  Table~\ref{tab:info} gives the counts:
+at $N = 135$ every anchor from level~3 down is a constant of the tier, and even
+level~2 spans only $11.25$ bits.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Attainable anchor values per tier, in bits (count in parentheses).}
+\label{tab:info}
+\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+$N$ & Level 1 & Level 2 & Level 3 & Level 4 & Level 5 \\
+\midrule
+67  & 20.06 (1{,}090{,}188) & 3.81 (14) & 0.00 (1) & 0.00 (1) & 0.00 (1) \\
+100 & 31.06 ($2.23\times10^9$) & 7.36 (164) & 1.00 (2) & 0.00 (1) & 0.00 (1) \\
+130 & 41.06 ($2.29\times10^{12}$) & 10.69 (1{,}654) & 1.00 (2) & 0.00 (1) & 0.00 (1) \\
+135 & 42.72 ($7.26\times10^{12}$) & 11.25 (2{,}429) & 0.00 (1) & 0.00 (1) & 0.00 (1) \\
+160 & 51.06 ($2.34\times10^{15}$) & 14.02 (16{,}659) & 1.00 (2) & 0.00 (1) & 0.00 (1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[The feasible $R_2$ lattice is an interval of integers]
+\label{cor:lattice}
+For every tier~$N$,
+\begin{equation}
+  \bigl\{\, \rho_9(k) : k \in [2^{N-1}, 2^N) \,\bigr\}
+  = \bigl[\rho_9(2^{N-1}),\ \rho_9(2^N - 1)\bigr] \cap \mathbb{Z},
+\end{equation}
+because $\rho_9$ is non-decreasing and takes every intermediate value.  The
+$\gamma_3/\delta_3$ band enumeration of
+\texttt{research.enumerate\_feasible\_r2\_lattice} returns precisely this set:
+1{,}654 values in $[20{,}642, 22{,}295]$ at $N = 130$ and 2{,}429 values in
+$[30{,}339, 32{,}767]$ at $N = 135$, verified as set equalities.
+\end{corollary}
+
+\begin{remark}
+Corollary~\ref{cor:lattice} matters operationally.  The published pipeline
+describes the 2{,}429-value lattice as a Tier~I consequence of the deterministic
+anchors, which suggests that fixing $S_3 = 31$ has pruned the space.  It has
+not: 2{,}429 is simply the number of integers between the ninth root of the
+bottom of the tier and the ninth root of the top.  Any procedure that enumerates
+$R_2$ candidates starts from the same set with or without the anchor tower.
+\end{remark}
+
+\section{Does the corpus show design?}
+\label{sec:evidence}
+
+The laws of Sections~\ref{sec:digits}--\ref{sec:anchors} hold for all integers,
+so they cannot discriminate between a designed generator and uniform sampling.
+We verify this directly and then test the digits themselves.
+
+\subsection{Control experiment}
+
+For each of the 82 corpus tiers we drew a uniform random key from the same
+interval and re-ran the full Tier~I battery, repeating for five independent
+draws (seed \texttt{20260730}).  Table~\ref{tab:control} reports the results.
+Every law that the real corpus passes, random keys pass at statistically
+indistinguishable rates; no law separates the real corpus from every random
+draw.
+
+\begin{table}[t]
+\centering
+\caption{Tier~I laws on the real corpus versus five draws of uniform random keys
+in the same tiers (82 keys per draw).}
+\label{tab:control}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Law & Real & Random min & Random mean & Random max \\
+\midrule
+Round-trip exact            & 82 & 82 & 82.0 & 82 \\
+$C_1 \in \{0,1,2\}$         & 80 & 76 & 78.4 & 81 \\
+$C_2 \in \{0,1,2\}$         & 75 & 71 & 74.2 & 77 \\
+$D_1 < R_1^2$               & 82 & 82 & 82.0 & 82 \\
+$\Delta_2 < R_2^2$          & 82 & 82 & 82.0 & 82 \\
+$S_3$ formula exact         & 81 & 78 & 79.6 & 81 \\
+$S_4$--$S_8$ formulas exact & 82 & 82 & 82.0 & 82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Are the digits uniform?}
+
+A genuine structural claim must live in the digits, not in their bounds.  We
+normalised the level-1, level-2 and level-3 remainders to $[0,1)$ and applied a
+two-sided Kolmogorov--Smirnov test against the uniform distribution, and a
+$\chi^2$ test to the coefficient histograms, restricted to $N \geq 20$ where the
+anchors exceed the degenerate range of Theorem~\ref{thm:digit-bounds}.
+
+\begin{table}[t]
+\centering
+\caption{Goodness-of-fit on normalised digits, 63 keys with $N \geq 20$.}
+\label{tab:gof}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Statistic & Samples & Value & $p$ \\
+\midrule
+KS: $D_1/R_1^2$      & 63 & 0.101 & 0.518 \\
+KS: $\Delta_2/R_2^2$ & 63 & 0.121 & 0.292 \\
+KS: $\delta_3/S_3^2$ & 55 & 0.174 & 0.063 \\
+$\chi^2$: $C_1$ histogram (22/21/20) & 63 & 0.095 & 0.953 \\
+$\chi^2$: $C_2$ histogram (25/20/18) & 63 & 1.238 & 0.538 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nothing rejects at the $1\%$ level, and only $\delta_3/S_3^2$ comes close, on the
+statistic with the coarsest quantisation ($S_3 \leq 27$ over this range).  This
+is consistent with the previously reported observation that $D_1/R_1^2$ and
+$\Delta_2/R_2^2$ span $[0.002, 0.953]$ and $[0.019, 0.999]$ with means near
+$0.48$: those are the summary statistics of a uniform variable, which is why
+ratio-based Phase~3 sampling was correctly abandoned.
+
+\section{What a tower search costs}
+\label{sec:cost}
+
+We now price the pipeline that the tower induces.  Write $M = N - 1$ for the
+interval bit-width and $\kappa$ for the kangaroo constant.
+
+\begin{lemma}[Covering cost]
+\label{lem:cover}
+Suppose the target lies in an interval of width~$W$, and a search covers that
+interval with slots of width at most~$w$, running one interval kangaroo per
+slot.  Exhausting the cover costs at least
+\begin{equation}
+  \frac{W}{w}\cdot\kappa\sqrt{w} = \frac{\kappa W}{\sqrt{w}}
+\end{equation}
+expected group operations, and if the correct slot is uniformly distributed the
+expected cost until success is about half of that.  Since $W/\sqrt{w}$ is
+decreasing in~$w$, the cheapest cover is the trivial one $w = W$, costing
+$\kappa\sqrt{W}$.
+\end{lemma}
+
+\begin{proof}
+Let the cover consist of slots of widths $w_1, \ldots, w_m \leq w$ with
+$\sum_i w_i \geq W$; the total cost is $\kappa\sum_i \sqrt{w_i}$.  Since
+$\sqrt{\cdot}$ is concave and vanishes at~0, for a fixed total width the sum
+$\sum_i\sqrt{w_i}$ is minimised by making the parts as large as the constraint
+allows, i.e.\ $w_i = w$ for $m = \lceil W/w\rceil$ slots, giving
+$\kappa (W/w)\sqrt{w} = \kappa W/\sqrt{w}$.  If the correct slot is uniform
+among the~$m$, the expected number searched is $(m+1)/2$, which is the stated
+factor of about one half.  Finally $W/\sqrt{w}$ is decreasing in~$w$, so the
+bound is weakest --- and met --- at $w = W$.
+\end{proof}
+
+Lemma~\ref{lem:cover} already contains the essential point: subdividing an
+interval before running a square-root search is always a loss, because the
+square root rewards width.  The cubic tower is a particular subdivision.
+
+\begin{theorem}[Slot budget]
+\label{thm:budget}
+For the cubic tower at tier~$N$, slots have width $R_1^2 \approx 2^{2M/3}$ and
+number $m \approx 2^{M/3}$.  Then:
+\begin{enumerate}
+  \item exhausting the tower costs $\approx \kappa\,2^{2M/3}$ operations, which
+        exceeds the plain interval kangaroo $\kappa\,2^{M/2}$ by a factor
+        $\sqrt{m} = 2^{M/6}$;
+  \item a hunt that enumerates $B$ slots stays inside the plain-kangaroo budget
+        iff $B \leq \sqrt{m} = 2^{M/6}$, so it must discard all but a
+        $m^{-1/2}$ fraction of slots, i.e.\ supply at least
+        $\tfrac{1}{2}\log_2 m = M/6$ bits of correct prior information about
+        $R_1$;
+  \item its speedup, if the prior is correct, is $\sqrt{m}/B$, maximised at
+        $B = 1$ with value $2^{M/6}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Slot width and count follow from $R_1 = \rho_3(k) \approx 2^{M/3}$ and
+$D_1 < R_1^2$.  Substituting $w = 2^{2M/3}$, $W = 2^{M}$ into
+Lemma~\ref{lem:cover} gives the exhaustive cost $\kappa 2^{M - M/3} = \kappa 2^{2M/3}$
+and the ratio $2^{2M/3 - M/2} = 2^{M/6} = \sqrt{m}$.  A hunt running $B$ slots
+costs $B\kappa\sqrt{w} = B\kappa 2^{M/3}$, which is at most $\kappa 2^{M/2}$ iff
+$B \leq 2^{M/6}$; the speedup is the ratio of the two, and $B \geq 1$.
+\end{proof}
+
+Table~\ref{tab:budget} instantiates Theorem~\ref{thm:budget}.  The figures use
+exact integer anchor ranges rather than the asymptotic $2^{M/3}$, and are
+deliberately generous to the tower: the exhaustive cost uses the widest slot in
+the tier (fewest kangaroos) and the affordable count uses the narrowest
+(cheapest kangaroo).
+
+\begin{table}[t]
+\centering
+\caption{Slot budget by tier.  All entries are $\log_2$ of group operations or
+counts.  ``Prior'' is the information a hunt must supply about $R_1$ to match a
+plain full-interval kangaroo.}
+\label{tab:budget}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & Slots & Slot width & Tower cost $\geq$ & Plain kangaroo & Affordable slots & Prior \\
+\midrule
+67  & 22.06 & 44.67  & 44.72  & 34.06 & 11.00 & 11.06 bits \\
+80  & 26.39 & 53.33  & 53.39  & 40.56 & 13.17 & 13.22 bits \\
+100 & 33.06 & 66.67  & 66.72  & 50.56 & 16.50 & 16.56 bits \\
+115 & 38.06 & 76.67  & 76.72  & 58.06 & 19.00 & 19.06 bits \\
+130 & 43.06 & 86.67  & 86.72  & 65.56 & 21.50 & 21.56 bits \\
+\textbf{135} & \textbf{44.72} & \textbf{90.00} & \textbf{90.06} & \textbf{68.06} & \textbf{22.33} & \textbf{22.39 bits} \\
+140 & 46.39 & 93.33  & 93.39  & 70.56 & 23.17 & 23.22 bits \\
+150 & 49.72 & 100.00 & 100.06 & 75.56 & 24.83 & 24.89 bits \\
+160 & 53.06 & 106.67 & 106.72 & 80.56 & 26.50 & 26.56 bits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At puzzle~\#135 the numbers are stark: a full tower sweep needs at least
+$2^{90.1}$ group operations against $2^{68.1}$ for a single kangaroo on the
+whole interval, and even an oracle that names $R_1$ exactly leaves $2^{45.7}$
+operations to do.  The published per-slot figure of ${\sim}2^{47}$ (which
+includes a $2.5\times$ safety factor) is consistent with this.
+
+\begin{theorem}[Radix generalisation]
+\label{thm:radix}
+Replace the cube by a $b$-th power, $x = a^b + ca^{b-1} + d$ with
+$a = \rho_b(x)$.  Then slots have width $2^{M(b-1)/b}$ and number $2^{M/b}$,
+exhausting the tower costs $\kappa\,2^{M(b+1)/(2b)}$, and the prior needed to
+reach parity with a plain kangaroo --- equivalently, the maximum attainable
+speedup --- is $M/(2b)$ bits.  Both are strictly decreasing in~$b$ and tend to
+the plain kangaroo as $b \to \infty$.
+\end{theorem}
+
+\begin{proof}
+$a = \rho_b(x) \approx 2^{M/b}$ and $d < a^{b-1}$ give the slot width; the count
+is $2^M$ divided by the width.  Lemma~\ref{lem:cover} gives cost
+$\kappa 2^{M - M(b-1)/(2b)} = \kappa 2^{M(b+1)/(2b)}$.  The required prior is
+half the log-count, $M/(2b)$, and the exhaustive cost exceeds $\kappa 2^{M/2}$ by
+exactly $2^{M(b+1)/(2b) - M/2} = 2^{M/(2b)}$.  Both expressions decrease in~$b$,
+with limit $\kappa2^{M/2}$ and $0$ bits.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Radix generalisation evaluated at $N = 135$ ($M = 134$).}
+\label{tab:radix}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Radix $b$ & Cost exponent $\frac{b+1}{2b}$ & Prior exponent $\frac{1}{2b}$ & Tower cost & Prior needed \\
+\midrule
+2  & 0.7500 & 0.2500 & $2^{101.3}$ & 33.8 bits \\
+3  & 0.6667 & 0.1667 & $2^{90.1}$  & 22.4 bits \\
+4  & 0.6250 & 0.1250 & $2^{84.4}$  & 16.7 bits \\
+5  & 0.6000 & 0.1000 & $2^{81.1}$  & 13.2 bits \\
+8  & 0.5625 & 0.0625 & $2^{76.0}$  & 8.1 bits \\
+16 & 0.5312 & 0.0312 & $2^{71.8}$  & 3.9 bits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:radix} removes any special status from the cube.  Squares are
+worse, higher powers are better, and the best tower is the degenerate one with a
+single slot --- the plain kangaroo.  A cubic tower is a defensible engineering
+choice only because $2^{M/3}$-wide slot indices are convenient to distribute,
+not because three is arithmetically privileged.
+
+\section{Consequences for the published pipeline}
+\label{sec:consequences}
+
+\subsection{A prior ledger for \#135}
+
+Theorem~\ref{thm:budget} turns any hunt configuration into a falsifiable claim.
+Enumerating $B$ slots out of $2^{44.72}$ asserts $44.72 - \log_2 B$ bits of
+correct prior information about $R_1$.  Table~\ref{tab:ledger} converts the
+published \#135 tiers into that currency.
+
+\begin{table}[t]
+\centering
+\caption{Prior ledger at $N = 135$.  Total slots $2^{44.72}$; affordable within
+the plain-kangaroo budget $2^{22.33}$.  Speedup is realised only if the asserted
+prior is correct.}
+\label{tab:ledger}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Slots enumerated & Prior asserted & Total cost & Speedup vs plain kangaroo \\
+\midrule
+1     & 44.72 bits & $2^{45.7}$ & $2^{22.3}$ \\
+96    & 38.14 bits & $2^{52.3}$ & $2^{15.8}$ \\
+1{,}195 & 34.50 bits & $2^{56.0}$ & $2^{12.1}$ \\
+2{,}429 & 33.48 bits & $2^{57.0}$ & $2^{11.1}$ \\
+7{,}287 & 31.89 bits & $2^{58.6}$ & $2^{9.5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every configuration is comfortably inside the budget, so the pipeline is not
+absurd --- it is a wager.  The question is whether the asserted prior is
+supported.  By Corollary~\ref{cor:info} the level-2 anchor $R_2$ can contribute
+at most $11.25$ bits at this tier even if predicted perfectly, and the
+leave-one-out evidence for the FUSED $R_2$ predictor puts the true value inside
+a $\pm 1\%$ window only $53.5\%$ of the time.  The 96-slot ``narrow'' tier
+therefore asserts $38.14$ bits while its validated component covers at most
+$11.25$; the remaining ${\sim}26.9$ bits are claims about $C_2$, $\Delta_2$ and
+$C_1$ for which no leave-one-out hit rate has been published.  That is the
+precise location of the risk, and it is measurable: the same leave-one-out
+protocol applied to $\Delta_2$ on solved tiers $N \geq 105$ would settle it.
+
+\subsection{Restating the Tier~I claims}
+
+\begin{center}
+\begin{tabular}{@{}p{0.44\linewidth}p{0.5\linewidth}@{}}
+\toprule
+Published claim & Status after this paper \\
+\midrule
+Round-trip exact on 82/82 & True; a restatement of the division algorithm
+(Prop.~\ref{prop:bijection}). Holds for every integer. \\
+$D_1 < R_1^2$, $\Delta_2 < R_2^2$ on 82/82 & True by construction
+(Thm.~\ref{thm:digit-bounds}). Cannot fail. \\
+$C_1, C_2 \in \{0,1,2\}$ for $N \geq 67$ & True; expected count of exceptions
+under uniform keys is $0.03$ (Cor.~\ref{cor:coeff-law}). No evidential value. \\
+$S_4$--$S_8$ exact on 82/82 & True; those anchors are constants of each tier
+(Cor.~\ref{cor:info}). No evidential value. \\
+$S_3$ exact on 81/82, miss at $N = 63$ & True; the miss is forced by
+$5^{27} \in [2^{62}, 2^{63})$ and $2.06$ misses were expected
+(Cor.~\ref{cor:n63}). \\
+Feasible $R_2$ lattice: 2{,}429 values at \#135 & True, but equal to the plain
+integer range of $\rho_9$ over the tier (Cor.~\ref{cor:lattice}); the anchor
+tower contributes no pruning. \\
+$\log_2 R_2 \approx (N-1)/9$ & True and now explained: $R_2 = \rho_9(k)$, so
+$\lfloor 2^{(N-1)/9}\rfloor \leq R_2 < 2^{N/9}$ identically. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Tier~II claims are untouched.  Whether FUSED $R_2$ predicts the ninth root
+of an unseen key better than chance is a genuine empirical question about the
+puzzle creator's choices, and the published leave-one-out numbers ($2.56\%$ mean
+error, $53.5\%$ within $\pm1\%$) are the right kind of evidence for it.  What
+Sections~\ref{sec:digits}--\ref{sec:anchors} remove is the impression that those
+heuristics rest on a proven structural foundation; they rest on themselves.
+Likewise the Tier~III falsifications --- wrapped CT at $N \geq 105$, blind ratio
+sampling, TRAILING-as-key --- are unaffected, and Table~\ref{tab:gof} now
+supplies the reason the ratio heuristics failed: the ratios are uniform.
+
+\subsection{What C-Theory is still good for}
+
+The tower remains a convenient \emph{coordinate system}.  It gives a canonical,
+collision-free way to name a sub-interval of a puzzle tier ($R_1$ and $C_1$
+determine a $D_1$ window exactly), which is a real asset when sharding work
+across a GPU fleet, and it gives a place to attach a prior.
+Theorem~\ref{thm:budget} does not forbid a speedup; it prices one.  A hunt that
+can honestly demonstrate $M/6$ bits of predictive power about $\rho_3(k)$ beats
+the plain kangaroo, and the decomposition is exactly the language in which such
+a demonstration would be phrased.
+
+\section{Related work}
+\label{sec:related}
+
+Interval ECDLP cost is classical: Pollard's kangaroo
+method~\cite{pollard1978kangaroo,pollard2000kangaroos} solves a width-$W$
+interval in $\Theta(\sqrt{W})$ group operations, refined to
+$(1.71 + o(1))\sqrt{W}$ by Galbraith, Pollard and
+Ruprai~\cite{galbraith2013interval}, with further constant-factor gains from
+equivalence classes~\cite{galbraith2010equivalence} and multi-target
+precomputation~\cite{bernstein2012small}.  Van Oorschot and
+Wiener~\cite{vanOorschot1999} give the parallel distinguished-point framework
+used by the GPU implementations~\cite{jeanlucpons2020,rckangaroo2024} that the
+\repo{} pipeline drives.  Lemma~\ref{lem:cover} is the folklore observation that
+these square-root methods reward wide intervals; we state it explicitly because
+the tower literature implicitly assumes the opposite.
+
+Mixed-radix positional representations are standard~\cite[\S4.1]{knuth1997seminumerical};
+what Section~\ref{sec:digits} adds is the observation that the C-Theory levels
+are one, with the radix chosen as the integer cube root of the value being
+represented.  Theorem~\ref{thm:nested} is elementary and appears in various
+guises in the integer-root literature; we include a proof because
+Corollary~\ref{cor:single-radical} is what deflates the ``five-level hierarchy''
+framing.
+
+Within the \repo{} program, this paper is the arithmetic companion to the
+C-Theory technical report~\cite{thorbeck2026ctheory} and supersedes the
+interpretation --- not the arithmetic --- of its Tier~I section.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+C-Theory's structural laws are theorems about integers.  The cubic form is a
+mixed-radix representation whose digit bounds are forced, the five-level anchor
+tower is a single integer root, and the deterministic anchor formula is a
+statement about where perfect powers fall relative to a tier --- accurate to
+$81/82$ and $82/82$ for reasons that have nothing to do with the puzzle
+creator.  Uniform random keys reproduce every one of these scores, and no digit
+statistic distinguishes the corpus from uniform.
+
+Pricing the tower gives the operative result.  Covering an $M$-bit interval with
+$2^{M/3}$ slots of width $2^{2M/3}$ costs $2^{2M/3}$ group operations against
+$2^{M/2}$ for a single kangaroo, so structured search starts $2^{M/6}$ behind
+and can only break even by spending prior information.  At puzzle~\#135 the
+entrance fee is $22.3$ bits about $R_1$, which is simultaneously the best
+possible payoff.  A radix-$b$ tower moves both to $M/(2b)$, so the cube confers
+no arithmetic advantage over any other exponent.
+
+The practical recommendation follows directly.  Effort should move from
+verifying identities that cannot fail to measuring the one thing that decides
+the outcome: the leave-one-out predictive power of the hunt's priors on
+$R_2$, $\Delta_2$ and $C_1$ over solved tiers, reported in bits and compared
+against the $M/6$ threshold of Theorem~\ref{thm:budget}.  Until that ledger
+balances, a full-interval kangaroo remains the honest baseline.
+
+\section*{Acknowledgments}
+
+The author thanks the open Bitcoin puzzle research community, and the
+contributors to the \repo{} reproducibility pipeline whose frozen snapshots made
+the control experiments in Section~\ref{sec:evidence} possible.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{Reproducibility}
+\label{app:repro}
+
+Every number in this paper is regenerated by a single command, which writes
+\file{papers/snapshots/ctheory_arithmetic.md} and the matching JSON, and exits
+non-zero if any check fails.
+
+\begin{lstlisting}
+python3 scripts/verify_ctheory_theorems.py
+python3 -m pytest tests/test_ctheory_arithmetic.py -q
+\end{lstlisting}
+
+\section{Source index}
+\label{app:source}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Role \\
+\midrule
+\texttt{kangaroo\_solver/ctheory\_arithmetic.py} & Exact roots, digit bounds, anchors, cost model \\
+\texttt{kangaroo\_solver/ctheory.py} & The decomposition under analysis \\
+\texttt{kangaroo\_solver/research.py} & \texttt{enumerate\_feasible\_r2\_lattice} (Cor.~\ref{cor:lattice}) \\
+\texttt{scripts/verify\_ctheory\_theorems.py} & Machine-checks every theorem \\
+\texttt{tests/test\_ctheory\_arithmetic.py} & 32 regression tests \\
+\texttt{papers/snapshots/ctheory\_arithmetic.md} & Frozen results \\
+\texttt{papers/ctheory\_main.tex} & Companion empirical report \\
+\bottomrule
+\end{tabular}
+
+\section{Selected proofs in code}
+\label{app:code}
+
+The exactness criterion of Theorem~\ref{thm:anchor-exact} is a two-line
+predicate; the test asserts it against the decomposition for all
+$82 \times 6$ (key, level) pairs.
+
+\begin{lstlisting}
+def anchor_break_point(n, level, radix_exp=3):
+    """Smallest k in tier n for which the anchor formula is wrong."""
+    return (anchor_formula(n, level, radix_exp) + 1) ** (radix_exp ** level)
+
+def test_anchor_miss_criterion_on_corpus():
+    for n, k in solved_keys():
+        for level in (3, 4, 5, 6, 7, 8):
+            miss = tower_anchor_closed_form(k, level) != anchor_formula(n, level)
+            assert miss == (k >= anchor_break_point(n, level))
+\end{lstlisting}
+
+\end{document}
