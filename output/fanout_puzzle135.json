@@ -19384,5 +19384,30 @@
       "puzzle#130"
     ],
     "input_split_pattern": "90%/9%/1% of puzzle bounty"
+  },
+  "tx_payload_audit": {
+    "sweep_txid": "817535430c600810080662dd425a2e335f771effd950d28fc443bce4a92fa812",
+    "sweep_has_op_return": false,
+    "sweep_has_nulldata": false,
+    "sweep_has_witness": false,
+    "sweep_locktime": 959945,
+    "sweep_rbf": true,
+    "sweep_pubkey": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+    "dust_followup_txid": "840d3ed5183fd1309c364d5f5a71a9686e78b24ec2e8a502062fc5a9258a9ba7",
+    "dust_followup_dest": "bc1q8742wwqvxhfaxpahe23a9ggr3lflutq9fds4fr",
+    "dust_followup_note": "busy third-party dust collector, not solver cold path",
+    "inbound_op_returns_on_cold_wallet": [
+      {
+        "when": "2025-02-23",
+        "ascii": "a6m5s5p6w4l5r5a5w7b3g3w6",
+        "from": "1LMvk8iEA5Hw6vPUXr7YCKjZCy5JwiBKx9"
+      },
+      {
+        "when": "2026-04-29",
+        "ascii": "Why don't you spend? You have no ideas? Can I get 1 for development?",
+        "from": "1JCKHdbwHAAEZro4ZsNmX3sDQtcx3PP28p"
+      }
+    ],
+    "solver_authored_op_return": false
   }
 }

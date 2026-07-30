@@ -1,84 +1,99 @@
-# Puzzle #135 fanout (Esplora)
+# Puzzle #135 fanout + TX payload audit (Esplora)
 
-Queried via `research.chain.multi_esplora.MultiEsplora` (mempool.space /
-blockstream.info / emzy / ninja / bitaroo).
+## Is there data in the TX?
 
-## Money path
+### #135 sweep (`81753543…`, block 959946) — **no payload**
+
+No OP_RETURN, no nulldata, no witness, no unusual scripts. It is a vanilla
+P2PKH consolidation:
+
+| Field | Value |
+| --- | --- |
+| version | 2 |
+| locktime | **959945** (= tip − 1) |
+| RBF | yes (`sequence = 0xfffffffd` on all 3 inputs) |
+| fee | 48,500 sats |
+| size / weight | 485 / 1940 |
+| outputs | 1× P2PKH → `1Prestige…` |
+
+Each input scriptsig is the standard `<DER-sig> <compressed-pubkey>`:
 
 ```
-puzzle #135  16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v   (empty)
-        │  2026-07-28  block 959946
-        │  tx 817535430c600810…   13.49951500 BTC
-        ▼
-1Prestige1zSYorBdz94KA2UbJW3hYLTn4              balance ≈ 13.49963937 BTC  ← LIVE
+pubkey = 02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16
 ```
 
-The #135 coins are still sitting on `1Prestige…`. They have not been moved again.
+That is the known on-chain pubkey for puzzle #135 (matches `data/puzzle_targets.csv`).
+Three distinct ECDSA signatures (one per UTXO); nothing else in the scriptsigs.
 
-That same vanity address previously received and forwarded earlier puzzle
-solves. The older trail:
+### Next-day leftover dust (`840d3ed5…`, block 960138) — **no payload either**
 
-```
-puzzle #120  17s2b9ksz5y7abUm92cHwG8jEPCzK3dLnT
-        │  2023-02-27  → 1.19995381 BTC
-        ▼
-puzzle #125  1PXAyUB8ZoH3WD8n5zoAthYjN15yN5CVq5
-        │  2023-07-09  → 12.49990340 BTC
-        ▼
-3Emiwzxme7Mrj4d89uqohXNncnRM15YESs              (P2SH hub, now empty)
-        ▲
-puzzle #130  1Fo65aKq8s8iquMt6weF1rku1moWVEd5Ua
-        │  2024-09-23  → 1Prestige  12.99999680 BTC
-        │  2024-09-24  → 3Emiwzxme… 12.99995900 BTC
-        │
-        │  2024-11-13  block 870137
-        │  consolidate 26.69960114 BTC
-        ▼
-bc1q0fm3tkmhel9vuvq4fzpv6mq3nx2shqsmpc65pf     (one-block hop)
-        │  2024-11-13  block 870138
-        ▼
-bc1qrvyn8teh3nalcq4dlnq4plskuuvncjpku76mka     balance ≈ 26.69984758 BTC  ← LIVE
-```
+Swept three leftover dust UTXOs (600 + 600 + 2208 sats) from the #135 address to:
 
-So two live sinks share the same operator:
+`bc1q8742wwqvxhfaxpahe23a9ggr3lflutq9fds4fr`
 
-| Address | Holds | Source |
-| --- | ---: | --- |
-| `1Prestige1zSYorBdz94KA2UbJW3hYLTn4` | **13.49963937** | puzzle **#135** (2026-07-28) |
-| `bc1qrvyn8teh3nalcq4dlnq4plskuuvncjpku76mka` | **26.69984758** | puzzles **#120 + #125 + #130** (via `3Emiwzxme…`) |
+Same pubkey in the scriptsigs. That bech32 is a busy dust-collector (369 txs) —
+not the solver's cold path. Ignore for money-flow.
 
-## Seed sweep detail
+### Prestige itself — **no OP_RETURN on money moves**
 
-`817535430c600810080662dd425a2e335f771effd950d28fc443bce4a92fa812`
-block **959946** · 2026-07-28 08:20 UTC · fee 48,500 sats
+The #130→Prestige and Prestige→hub spends are also clean P2PKH/P2SH with
+locktime = tip−1. Prestige *was* spam-dusted on 2024-09-24 by a 36-output vanity
+message tx (`69888f5e…`) whose outputs spell things like `1This…`, `1Scam…`,
+`1Fraud…`, `1Hacker…`, `1Fucko…`, `1Donat…` — third-party graffiti, not the solver.
 
-| Dir | Address | BTC |
-| --- | --- | ---: |
-| IN | `16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v` **puzzle #135** | 12.15000000 |
-| IN | same | 0.13500000 |
-| IN | same | 1.21500000 |
-| OUT | `1Prestige1zSYorBdz94KA2UbJW3hYLTn4` | **13.49951500** |
+---
 
-Note the input split `12.15 + 1.215 + 0.135 = 13.5` — same 90%/9%/1% pattern as
-the #130 and #125 sweeps into this cluster.
+## OP_RETURNs that *do* touch the older cluster
 
-## Prestige history (≥ 0.01 BTC)
+These are **inbound dust / taunts** onto the cold wallet (or spam onto the hub),
+not messages authored by the solver's consolidations.
 
-| When | Tx | Event |
+| When | On | ASCII |
 | --- | --- | --- |
-| 2024-09-23 | `91ec88f5…` | **#130 → Prestige** 12.99999680 |
-| 2024-09-24 | `56a7f43c…` | Prestige → `3Emiwzxme…` 12.99995900 |
-| 2026-07-28 | `81753543…` | **#135 → Prestige** 13.49951500 (unspent) |
+| 2025-02-23 | cold `bc1qrvyn8…` | `a6m5s5p6w4l5r5a5w7b3g3w6` |
+| 2026-04-29 | cold `bc1qrvyn8…` | `Why don't you spend? You have no ideas? Can I get 1 for development?` |
+| 2024-05-12 | hub `3Emiwzxme…` (spam) | `Please donate any BTC @ 1HELPAKUTA4n4YdpYQSEK2Rhot6ZnL5P8Y . #HELPAKUTA` |
 
-Dust / tip txs on Prestige (2024-09-23..24) are ignored here.
+The HELPAKUTA one is a 201-output tip-jar spam that happened to include the hub
+among hundreds of famous addresses. The other two are people poking the
+unspent ~26.7 BTC cold wallet.
 
-## Why this matters for the open Profanity branch
+`a6m5s5p6w4l5r5a5w7b3g3w6` looks like a share-code / passphrase string (24 chars,
+lowercase+digits). It arrived as a 10k-sat dust tip from `1LMvk8iEA5Hw6vPUXr7YCKjZCy5JwiBKx9`,
+not from the solver.
 
-[`cursor/profanity-offset-grind-8a23`](https://github.com/escache/distinguished-kangaroo/pull/81)
-already targets exactly `1Prestige1zSYorBdz94KA2UbJW3hYLTn4`. The #135 coins are
-on that address right now. The cold wallet
-`bc1qrvyn8teh3nalcq4dlnq4plskuuvncjpku76mka` is the 2024 consolidation of the same
-solver's earlier prizes — a second watch target if Prestige ever moves again.
+---
+
+## Money path (unchanged, confirmed)
+
+```
+#135 ──2026-07-28──► 1Prestige…                 ~13.4996 BTC  LIVE
+#130 ──2024-09-23──► 1Prestige… ──2024-09-24──► 3Emiwzxme… ─┐
+#125 ──2023-07-09──► 3Emiwzxme… ─────────────────────────────┼─2024-11-13─►
+#120 ──2023-02-27──► 3Emiwzxme… ─────────────────────────────┘
+                                                              │
+                                                              ▼
+                                              bc1q0fm3… (1-block hop)
+                                                              │
+                                                              ▼
+                                              bc1qrvyn8teh3nalcq4dlnq4plskuuvncjpku76mka
+                                                              ~26.6998 BTC  LIVE
+```
+
+Cold wallet has **never spent**. Only received dust/taunts since Nov 2024.
+
+## What the TX metadata *does* say
+
+Across the solver's own spends (#120/#125/#130/#135 and consolidations):
+
+- **locktime = previous block height** almost always (anti-fee-sniping)
+- **RBF enabled** on the #135 sweep and the final bech32 hop
+- **90% / 9% / 1% UTXO split** of the puzzle bounty before sweeping
+  (#135: `12.15 + 1.215 + 0.135`; same shape on #125/#130)
+- Destination style shift: P2PKH vanity (`1Prestige`) for the prize, then P2SH
+  hub, then native bech32 cold storage — no further movement
+
+No memo, no commitment scheme, no hash in an OP_RETURN from the solver.
 
 ## Reproduce
 
@@ -86,4 +101,4 @@ solver's earlier prizes — a second watch target if Prestige ever moves again.
 PYTHONPATH=. python3 research/chain/fanout_puzzle135.py --depth 3 --max-addr 35
 ```
 
-Artifacts: `output/fanout_puzzle135.json`, this file.
+Artifacts: this file + `output/fanout_puzzle135.json`.
