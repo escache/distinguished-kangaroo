@@ -10,6 +10,7 @@ from pathlib import Path
 from kangaroo_solver.ctheory import (
     d1_kangaroo_required_ops,
     decompose_full,
+    decompose_level3,
     estimate_delta2,
     fused_r2,
     iter_r2_from_g3_band,
@@ -134,15 +135,29 @@ def format_report(n: int) -> str:
         f"- S3 = {s3}, S4 = {s4_deterministic(n)}, S5 = {s5_deterministic(n)}",
         f"- γ3 candidates: {list(g3_candidates)}",
         "",
-        "### γ3 bands containing center",
+        "### Decomposed level-3 at key R2 values",
+        "",
+    ])
+    for label, r2_val in (
+        ("FUSED", int(round(preds["fused"]))),
+        ("blend center", r2_center),
+    ):
+        s3_d, g3_d, d3_d = decompose_level3(r2_val)
+        lines.append(
+            f"- {label} R2={r2_val:,} → **S3={s3_d}, γ3={g3_d}, δ3={d3_d}** "
+            f"(anchor S3={s3}{' — mismatch' if s3_d != s3 else ''})"
+        )
+    lines.extend([
+        "",
+        "### Anchor γ3 bands (S3 anchor only — can disagree with decomp above)",
         "",
     ])
     for g3 in g3_candidates:
         band = list(iter_r2_from_g3_band(n, g3, s3))
         hit = band[0] <= r2_center <= band[-1]
         lines.append(
-            f"- γ3={g3}: [{band[0]:,}, {band[-1]:,}] "
-            f"({'**contains center**' if hit else 'miss'})"
+            f"- anchor γ3={g3}: [{band[0]:,}, {band[-1]:,}] "
+            f"({'contains blend center' if hit else 'miss'})"
         )
 
     lattice = enumerate_feasible_r2_lattice(n)
