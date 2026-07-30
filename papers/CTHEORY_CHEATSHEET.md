@@ -77,20 +77,18 @@ No Vultr price applies because Vultr does not sell an RTX 4090.
 - Orbit score 9 → address (0/1800)
 - Nonce reuse in 51 early-coinbase sigs
 
-## Contract-driven unified hunt (agentflow)
+## Contract-driven unified hunt (GPU-first)
 
-C-Theory plans → kangaroo executes → agentflow enforces → everything else advises.
-Do **not** fuse GLV / OSINT / Shor / weak-entropy into the cubic hot path.
+C-Theory plans → **PSC/RC GPU kangaroo** executes → agentflow enforces → everything else advises.
+CPU `kangaroo_fast` is smoke-only. Do **not** fuse GLV / OSINT / Shor into the cubic hot path.
 
 ```bash
-# Master runbook: gates → priors(advise) → two_phase export → seal BEC → PWSK budgets → GPU(dry) → miss ladder
-python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 unified hunt"
-# or: python3 -m agentflow runbook --name ctheory_unified_hunt
+# Modular stack → sealed GPU configs (prefer psckangaroo)
+python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
 
-python3 scripts/gate_unified_hunt.py --banner
-python3 scripts/gate_unified_hunt.py --manifest output/ctheory_gpu_d1/manifest.json
-python3 scripts/allocate_pwsk_slot_budgets.py output/ctheory_gpu_d1/manifest.json
-# Real GPU: RUN_GPU=1 python3 -m agentflow runbook --name ctheory_unified_hunt
+# Master runbook (GPU dry-run unless RUN_GPU=1)
+python3 -m agentflow runbook --name ctheory_unified_hunt --goal "p135 gpu hunt"
+RUN_GPU=1 KANGAROO_GPU_SOLVER=psckangaroo python3 -m agentflow runbook --name ctheory_unified_hunt
 ```
 
 ## Key commands
@@ -100,7 +98,7 @@ python3 backtest_deeper_decomposition.py
 python3 analyze_search_narrowing.py
 python3 analyze_d1_narrowing.py
 python3 export_p135_r2_ranked.py
-python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+python3 scripts/compose_gpu_hunt_stack.py --tier minimal --d1-preset high_n_minmax
 python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 scripts/validate_ctheory_math.py

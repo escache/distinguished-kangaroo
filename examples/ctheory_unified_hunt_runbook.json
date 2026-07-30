@@ -1,6 +1,6 @@
 {
   "name": "ctheory_unified_hunt",
-  "description": "Contract-driven #135 pipeline: agentflow gates → optional priors → C-Theory planner (two_phase R₂ → D₁ band → BEC slots) → PSC/RC kangaroo (+ PWSK budgets) → verify / miss ladder. Side adapters (Block1, #71, weak-entropy, Shor, OSINT) stay parallel — never fused into the cubic identity. GLV is Block1/late only. Tier III methods are denied.",
+  "description": "Contract-driven #135 GPU pipeline: agentflow gates → optional priors → modular C-Theory stack (Σ → HuntSlot → BEC) → PSC/RC GPU kangaroo (+ PWSK budgets) → verify / miss ladder. CPU kangaroo_fast is smoke-only. Side adapters stay parallel — never fused into the cubic identity.",
   "steps": [
     {
       "id": "declare_contract",
@@ -15,7 +15,7 @@
           "export_tier": "narrow",
           "d1_preset": "two_phase_high_n",
           "d1_phase": "1",
-          "executor": "d1_kangaroo",
+          "executor": "gpu_psckangaroo",
           "gpu_outdir": "output/ctheory_gpu_d1",
           "pwsk_outdir": "output/ctheory_gpu_d1/manifest_pwsk.json",
           "forbid": "wrapped_ct,trailing_as_key,blind_ratio,glv_d1,osint_narrow,shor_hotpath"
@@ -88,38 +88,38 @@
     {
       "id": "export_gpu_d1",
       "type": "shell",
-      "name": "C. Export #135 hot path: two_phase R₂ → D₁ band → BEC slots",
+      "name": "C/D. Compose modular stack → sealed GPU D1 configs (PSC/RC)",
       "params": {
-        "cmd": "python3 export_ctheory_gpu_d1.py --tier {{declare_contract.export_tier}} --d1-preset {{declare_contract.d1_preset}} --d1-phase {{declare_contract.d1_phase}} -o {{declare_contract.gpu_outdir}}",
+        "cmd": "python3 scripts/compose_gpu_hunt_stack.py --puzzle {{declare_contract.puzzle}} --tier {{declare_contract.export_tier}} --d1-preset {{declare_contract.d1_preset}} --d1-phase {{declare_contract.d1_phase}} -o {{declare_contract.gpu_outdir}}",
         "timeout": 300
       }
     },
     {
       "id": "seal_contract",
       "type": "shell",
-      "name": "C. Seal slot contract (Σ + Hunt Slot + BEC digest) on manifest",
-      "params": {
-        "cmd": "python3 scripts/gate_unified_hunt.py --seal-manifest {{declare_contract.gpu_outdir}}/manifest.json -o {{declare_contract.gpu_outdir}}/manifest.json"
-      }
-    },
-    {
-      "id": "gate_manifest",
-      "type": "shell",
-      "name": "A/C. Re-validate sealed manifest before GPU",
+      "name": "C. Confirm slot contract already sealed by compose (re-validate)",
       "params": {
         "cmd": "python3 scripts/gate_unified_hunt.py --manifest {{declare_contract.gpu_outdir}}/manifest.json"
       }
     },
     {
+      "id": "gate_manifest",
+      "type": "shell",
+      "name": "A/C. GPU manifest must declare executor=gpu",
+      "params": {
+        "cmd": "python3 -c \"import json; m=json.load(open('{{declare_contract.gpu_outdir}}/manifest.json')); assert m.get('executor',{}).get('kind')=='gpu', m.get('executor'); assert m.get('tier_discipline',{}).get('ok') is True; print('gpu_manifest_ok', m.get('count'), m.get('executor'))\""
+      }
+    },
+    {
       "id": "export_gate",
       "type": "check",
-      "name": "Gate: export + seal + manifest validation succeeded",
+      "name": "Gate: GPU compose + manifest validation succeeded",
       "params": {
         "assertions": [
           { "ref": "export_gpu_d1.exit", "op": "equals", "value": 0 },
           { "ref": "seal_contract.exit", "op": "equals", "value": 0 },
           { "ref": "gate_manifest.exit", "op": "equals", "value": 0 },
-          { "ref": "gate_manifest.stdout", "op": "contains", "value": "\"ok\": true" }
+          { "ref": "gate_manifest.stdout", "op": "contains", "value": "gpu_manifest_ok" }
         ]
       }
     },
@@ -136,9 +136,9 @@
     {
       "id": "gpu_batch",
       "type": "shell",
-      "name": "D. #135 executor: PSC/RC D1 kangaroo batch (dry-run unless RUN_GPU=1)",
+      "name": "D. Production executor: PSC/RC GPU D1 batch (dry-run unless RUN_GPU=1)",
       "params": {
-        "cmd": "if [ \"${RUN_GPU:-0}\" = \"1\" ]; then bash vultr/run_gpu_d1_batch.sh 0 95 0; else echo \"DRY_RUN gpu_batch skipped (set RUN_GPU=1 to execute PSC/RC on {{declare_contract.gpu_outdir}})\"; echo \"executor={{declare_contract.executor}} pwsk={{declare_contract.pwsk_outdir}}\"; fi"
+        "cmd": "if [ \"${RUN_GPU:-0}\" = \"1\" ]; then SOLVER=${KANGAROO_GPU_SOLVER:-psckangaroo} bash vultr/run_gpu_d1_batch.sh 0 95 0; else echo \"DRY_RUN gpu_batch — production executor is GPU (prefer psckangaroo)\"; echo \"configs={{declare_contract.gpu_outdir}} solver=${KANGAROO_GPU_SOLVER:-psckangaroo}\"; python3 -c \"import json; m=json.load(open('{{declare_contract.gpu_outdir}}/manifest.json')); print('executor', m.get('executor')); print('slots', m.get('count'))\"; fi"
       }
     },
 
