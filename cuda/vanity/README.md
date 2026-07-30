@@ -1,100 +1,81 @@
-# CUDA vanity address generator (multi-GPU)
+# CUDA Bitcoin legacy vanity generator (multi-GPU)
 
-High-throughput Ethereum vanity address search using NVIDIA CUDA. Reuses the
-secp256k1 field arithmetic from `cuda/secp256k1_gpu.cuh` and adds Keccak-256
-for EVM address derivation.
-
-## How it works
-
-Same cryptographic pipeline as [privatekeyfinder.io](https://privatekeyfinder.io/vanity-generator),
-but on the GPU instead of WASM:
-
-1. **Random private key** → secp256k1 scalar multiply (`k * G`)
-2. **Keccak-256** of uncompressed public key `(x || y)` → last 20 bytes = address
-3. **Pattern match** on prefix/suffix (case-insensitive hex)
-4. **Incremental EC**: after the first `k*G`, each next key is `P += G` (one point
-   add instead of a full scalar multiply — the same trick profanity/VanitySearch use)
-
-Multi-GPU: one host thread per GPU, each with a disjoint key subspace via
-`(gpu_id, thread_id, counter)` seeding and strided counters.
+High-throughput **Bitcoin P2PKH (legacy `1...`)** vanity search on NVIDIA GPUs.
+Uses incremental EC (`P += G`) like profanity/BitCrack, with hash160 + base58check
+in the hot loop.
 
 ## Build
 
-Requires CUDA toolkit (`nvcc`) and an NVIDIA GPU.
-
 ```bash
-make -C cuda/vanity
-```
-
-Override GPU arch if needed:
-
-```bash
+make -C cuda/vanity              # builds vanity-btc
 make -C cuda/vanity CUDA_ARCH=sm_89   # RTX 4090
-make -C cuda/vanity CUDA_ARCH=sm_90   # H100
 ```
 
-CPU-only self-test (no GPU required — exercises host-side keccak + secp256k1):
+Host self-test (no GPU):
 
 ```bash
-make -C cuda/vanity self-test-host
+make -C cuda/vanity self-test-host-btc
 ```
 
 ## Usage
 
 ```bash
-# Single GPU
-./cuda/vanity/vanity-evm --prefix dead
+# All GPUs on the pod
+./cuda/vanity/vanity-btc --prefix 1Love --devices all
 
 # Prefix + suffix
-./cuda/vanity/vanity-evm --prefix cafe --suffix beef
+./cuda/vanity/vanity-btc --prefix 1CAFE --suffix BTC
 
-# Multi-GPU (all devices)
-./cuda/vanity/vanity-evm --prefix 1234 --devices all
-
-# Specific GPUs
-./cuda/vanity/vanity-evm --prefix abcd --devices 0,1,2,3
+# Tune throughput (defaults: 1024 blocks × 256 threads × 512 iters ≈ 134M keys/launch/GPU)
+./cuda/vanity/vanity-btc --prefix 1Test --blocks 2048 --iters 1024
 ```
 
-Output is JSON with address, private key, timing, and throughput.
+Output JSON includes `address`, `private_key_hex`, `private_key_wif`, and `keys_per_sec`.
 
-## Expected performance
+## Multi-GPU / multi-pod
 
-| Hardware | Approx. throughput (EVM) |
-|----------|--------------------------|
-| Browser WASM (8 threads) | ~0.05–0.2 M keys/s |
-| RTX 3090 (1 GPU) | ~500–1,500 M keys/s |
-| RTX 4090 (1 GPU) | ~1,000–2,500 M keys/s |
-| 4× RTX 4090 | ~4–10 B keys/s |
+- **Within one pod**: `--devices all` — one host thread per GPU, disjoint key subspaces.
+- **Across pods**: run the same command on each pod with different patterns, or rely on
+  random key seeding (`gpu_id`, `thread_id`, `counter`) so pods rarely collide.
 
-This implementation is a clean research baseline — not hand-tuned to profanity2 /
-ProVanity levels (~2–3 B keys/s per RTX 4090). Further gains come from:
+## Performance tuning
 
-- PTX/SASS tuning and register blocking
-- Larger batch sizes and persistent kernels
-- Precomputed point tables for `+G` additions
-- SIMD/warp-level parallelism on hash + compare
+If you're seeing only ~60M keys/s across pods, check:
 
-## Security
+| Issue | Fix |
+|-------|-----|
+| Running EVM binary | Use `vanity-btc`, not `vanity-evm` |
+| Small launch config | Increase `--blocks` and `--iters` (try `2048` / `1024`) |
+| 1 GPU per pod | Expected; 4× RTX 4090 pod ≈ 2–4B keys/s |
+| Base58 overhead | BTC legacy is ~3–5× slower per key than EVM hex compare |
 
-- All keys are generated locally; nothing is sent to a server.
-- Use `--prefix` patterns of 4–6 hex chars for quick tests; 7+ chars take minutes
-  to hours depending on GPU count.
-- Never share private keys. Verify addresses before sending funds.
+Expected single-GPU throughput (legacy P2PKH):
+
+| GPU | Approx. keys/s |
+|-----|----------------|
+| RTX 3090 | 300–800M |
+| RTX 4090 | 500M–1.2B |
+| RTX 5090 | 800M–1.5B |
+
+## Difficulty (base58)
+
+Each extra character ≈ **58×** harder.
+
+| Prefix length | Expected attempts | 1× RTX 4090 (~800M/s) |
+|---------------|-------------------|------------------------|
+| `1` + 3 chars | ~195K | <1 ms |
+| `1` + 4 chars | ~11M | ~14 ms |
+| `1` + 5 chars | ~656M | ~0.8 s |
+| `1` + 6 chars | ~38B | ~48 s |
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `keccak256.cuh` | Device/host Keccak-256 (Ethereum) |
-| `vanity_evm_cuda.cu` | Kernel + multi-GPU host launcher |
-| `Makefile` | Build rules |
+| `vanity_btc_cuda.cu` | BTC legacy kernel + multi-GPU host |
+| `base58.cuh` | Device/host base58check |
+| `vanity_evm_cuda.cu` | EVM generator (optional) |
 
-## Difficulty reference (EVM, hex)
+## Security
 
-| Pattern length | Expected attempts | 1× RTX 4090 (~2B/s) |
-|----------------|-------------------|---------------------|
-| 4 hex chars | 65,536 | <1 ms |
-| 5 hex chars | ~1M | ~0.5 ms |
-| 6 hex chars | ~16M | ~8 ms |
-| 7 hex chars | ~268M | ~130 ms |
-| 8 hex chars | ~4.3B | ~2 s |
+Keys are generated locally. Never share WIF or hex private keys.
