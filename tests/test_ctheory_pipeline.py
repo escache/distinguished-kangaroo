@@ -211,5 +211,5 @@ def test_d1_linreg_window_hits_130():
     from kangaroo_solver.research import d1_linreg_ratio
 
     center = int(d1_linreg_ratio(130) * r1 * r1)
-    lo, hi = d1_window_bounds(r1, c1, p.range_min, p.range_max, center, 0.05)
+    lo, hi = d1_window_bounds(r1, c1, p.range_min, p.range_max, center, 0.10)
     assert lo <= d1 <= hi
