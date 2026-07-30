@@ -161,26 +161,37 @@ def test_cached_pull_request_metadata_is_usable():
         assert {"number", "title", "state", "headRefName", "url"} <= set(pr)
 
 
+def test_catalogued_branches_and_branch_pages_agree():
+    """Every branch in the catalogue has a page, and every page is catalogued.
+
+    Whether the catalogue itself is current is a separate question, answered by
+    `scripts/gen_wiki_branch_catalog.py --check` rather than by the test suite —
+    the live remote gains branches all the time.
+    """
+    catalogue = (WIKI / "Unmerged-Work.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"\]\((Branch-[^)#]+)\.md\)", catalogue))
+    on_disk = {page.stem for page in WIKI.glob("Branch-*.md")}
+
+    assert not (listed - on_disk), f"catalogued branches without a page: {listed - on_disk}"
+    assert not (on_disk - listed), f"branch pages missing from the catalogue: {on_disk - listed}"
+
+
 @pytest.mark.skipif(
     not has_origin_main(), reason="needs full remote refs (git fetch origin)"
 )
-def test_every_unmerged_branch_has_a_page():
-    missing = [
-        name
-        for name in unmerged_branches()
-        if not (WIKI / f"Branch-{name.replace('/', '-')}.md").exists()
+def test_no_documented_branch_has_quietly_merged():
+    """A page for a branch that has landed is misleading; it should be removed."""
+    unmerged = {f"Branch-{name.replace('/', '-')}" for name in unmerged_branches()}
+    remotes = {
+        line.strip()[len("origin/") :]
+        for line in git("branch", "-r").splitlines()
+        if line.strip().startswith("origin/")
+    }
+    stale = [
+        page.stem
+        for page in WIKI.glob("Branch-*.md")
+        # Only judge branches that still exist on the remote.
+        if any(page.stem == f"Branch-{r.replace('/', '-')}" for r in remotes)
+        and page.stem not in unmerged
     ]
-    assert not missing, (
-        "unmerged branches without a wiki page: "
-        + ", ".join(missing)
-        + " (run scripts/gen_wiki_branch_catalog.py to list them)"
-    )
-
-
-@pytest.mark.skipif(
-    not has_origin_main(), reason="needs full remote refs (git fetch origin)"
-)
-def test_unmerged_work_page_names_every_unmerged_branch():
-    text = (WIKI / "Unmerged-Work.md").read_text(encoding="utf-8")
-    missing = [name for name in unmerged_branches() if name not in text]
-    assert not missing, f"Unmerged-Work.md is stale, missing: {missing}"
+    assert not stale, f"branch pages for branches now merged into main: {stale}"

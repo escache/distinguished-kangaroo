@@ -67,7 +67,17 @@ def page_name(name: str) -> str:
     return f"Branch-{branch_slug(name)}"
 
 
+def current_branch() -> str:
+    return git("rev-parse", "--abbrev-ref", "HEAD")
+
+
 def remote_branches() -> list[str]:
+    """Remote branches, minus the one this script is being run from.
+
+    A branch does not catalogue itself: it is unmerged by construction and will
+    drop out of the catalogue as soon as it lands.
+    """
+    skip = current_branch()
     out = git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin")
     names = []
     for line in out.splitlines():
@@ -75,7 +85,9 @@ def remote_branches() -> list[str]:
         # `origin/HEAD` resolves to the short name `origin`; skip it.
         if not short.startswith("origin/"):
             continue
-        names.append(short[len("origin/") :])
+        name = short[len("origin/") :]
+        if name != skip:
+            names.append(name)
     return sorted(names)
 
 

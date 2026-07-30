@@ -31,6 +31,10 @@ python3 scripts/gen_wiki_branch_catalog.py                 # offline, uses the c
 python3 scripts/gen_wiki_branch_catalog.py --check         # non-zero exit if stale
 ```
 
+A branch never catalogues itself — the generator skips whichever branch it is run
+from, since that branch is unmerged by construction and drops out as soon as it
+lands.
+
 The generator needs full remote refs. If `origin/main` is missing:
 
 ```bash
