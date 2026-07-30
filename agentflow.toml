@@ -25,6 +25,7 @@ production = "examples/production_incident_runbook.json"
 #   python3 -m agentflow runbook examples/bitsavers_ctheory_runbook.json --goal "C-Theory on bitsavers"
 bitsavers_ctheory = "examples/bitsavers_ctheory_offline_runbook.json"
 bitsavers_ctheory_live = "examples/bitsavers_ctheory_runbook.json"
+ctheory_structure_web = "examples/ctheory_structure_web_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"

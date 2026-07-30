@@ -1,0 +1,52 @@
+{
+  "name": "ctheory_structure_web_search",
+  "description": "Literature hunt for structures similar to C-Theory nested cubic key decomposition (curated multi-source catalogue; not a bulk web crawl).",
+  "steps": [
+    {
+      "id": "declare",
+      "type": "set",
+      "name": "Declare target structure",
+      "params": {
+        "values": {
+          "identity": "k = R1^3 + C1*R1^2 + D1",
+          "nested": "R1 = R2^3 + C2*R2^2 + Delta2",
+          "anchors": "S_L = floor(2^((N-1)/3^L))"
+        }
+      }
+    },
+    {
+      "id": "search",
+      "type": "shell",
+      "name": "Emit ranked structural-analogue catalogue",
+      "params": {
+        "cmd": "python3 research/scans/search_ctheory_structure_web.py",
+        "timeout": 60
+      }
+    },
+    {
+      "id": "search_ok",
+      "type": "check",
+      "name": "Gate: catalogue writer exited 0",
+      "params": {
+        "assertions": [
+          { "ref": "search.exit", "op": "equals", "value": 0 },
+          { "ref": "search.stdout", "op": "contains", "value": "No identical" }
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "type": "shell",
+      "name": "Confirm reports and same_structure_yes == 0",
+      "params": {
+        "cmd": "python3 -c \"import json; d=json.load(open('output/ctheory_structure_web_hits.json')); assert d['meta']['same_structure_yes']==0; print('analogues', d['meta']['count'], 'best', d['meta']['best_name'], d['meta']['best_score'])\""
+      }
+    },
+    {
+      "id": "report_gate",
+      "type": "check",
+      "name": "Gate: report assertions passed",
+      "params": { "ref": "report.exit", "op": "equals", "value": 0 }
+    }
+  ]
+}
