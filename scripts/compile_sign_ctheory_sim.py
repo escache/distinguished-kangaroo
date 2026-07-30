@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import hmac
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -201,10 +202,56 @@ def append_signature_block(body: str, sig: dict) -> str:
         "",
         "```bash",
         "python3 scripts/compile_sign_ctheory_sim.py --verify output/ctheory_sim_compiled.md",
+        "python3 scripts/compile_sign_ctheory_sim.py --unpack output/ctheory_sim_compiled.md",
         "```",
         "",
     ]
     return body.rstrip() + "\n" + "\n".join(block)
+
+
+def split_signed_body(text: str) -> str:
+    marker = "\n---\n\n## ECDSA attestation (puzzle #135)"
+    if marker not in text:
+        raise ValueError("no signature block found")
+    return text.split(marker, 1)[0].rstrip() + "\n"
+
+
+_SECTION_HEADER_RE = re.compile(r"^## (?P<path>.+?) \{#.+?\}$")
+
+
+def unpack_document(text: str, dest: Path) -> list[Path]:
+    """Extract source files from a compiled bundle into ``dest``."""
+    body = split_signed_body(text)
+    lines = body.splitlines()
+    written: list[Path] = []
+    i = 0
+    while i < len(lines):
+        header = _SECTION_HEADER_RE.match(lines[i])
+        if not header:
+            i += 1
+            continue
+        rel = header.group("path").strip()
+        i += 1
+        if i >= len(lines) or lines[i] != "":
+            raise ValueError(f"malformed section for {rel}")
+        i += 1
+        if i >= len(lines) or not lines[i].startswith("```"):
+            raise ValueError(f"missing code fence for {rel}")
+        i += 1
+        chunk: list[str] = []
+        while i < len(lines) and lines[i] != "```":
+            chunk.append(lines[i])
+            i += 1
+        if i >= len(lines):
+            raise ValueError(f"unclosed code fence for {rel}")
+        i += 1  # skip closing ```
+        out = dest / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("\n".join(chunk).rstrip() + "\n", encoding="utf-8")
+        written.append(out)
+    if not written:
+        raise ValueError("no file sections found in bundle")
+    return written
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,15 +270,40 @@ def main(argv: list[str] | None = None) -> int:
         help="JSON signature sidecar path",
     )
     parser.add_argument("--verify", type=Path, metavar="PATH", help="verify an existing signed document")
+    parser.add_argument(
+        "--unpack",
+        type=Path,
+        metavar="PATH",
+        help="extract source files from a compiled bundle",
+    )
+    parser.add_argument(
+        "-d",
+        "--dest",
+        type=Path,
+        default=REPO / "output" / "ctheory_sim_unpacked",
+        help="destination directory for --unpack (default: output/ctheory_sim_unpacked)",
+    )
     args = parser.parse_args(argv)
+
+    if args.unpack:
+        text = args.unpack.read_text(encoding="utf-8")
+        try:
+            files = unpack_document(text, args.dest)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        print(f"Unpacked {len(files)} files → {args.dest}")
+        for path in files:
+            print(f"  {path.relative_to(args.dest)}")
+        return 0
 
     if args.verify:
         text = args.verify.read_text(encoding="utf-8")
-        marker = "\n---\n\n## ECDSA attestation (puzzle #135)"
-        if marker not in text:
-            print("no signature block found", file=sys.stderr)
+        try:
+            body = split_signed_body(text)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
             return 1
-        body = text.split(marker, 1)[0].rstrip() + "\n"
         sig_path = args.verify.with_suffix(".signature.json")
         if not sig_path.is_file():
             sig_path = args.signature if args.signature.is_file() else args.verify.parent / "ctheory_sim_signature.json"
