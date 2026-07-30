@@ -14,7 +14,10 @@
 #endif
 #endif
 
-static const char BASE58_ALPHABET[] = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+HD char base58_lookup(int rem) {
+  // String literal is usable from both host and device.
+  return "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[rem];
+}
 
 // Encode exactly 25 bytes (version + 20-byte payload + 4-byte checksum) to base58.
 // out must hold at least 35 chars (+ NUL). Returns encoded length.
@@ -39,7 +42,7 @@ HD int base58_encode_25(const uint8_t in[25], char *out, int outcap) {
       rem = cur % 58u;
       if (digits[i]) nonzero = true;
     }
-    if (tmplen < (int)sizeof(tmp)) tmp[tmplen++] = BASE58_ALPHABET[rem];
+    if (tmplen < (int)sizeof(tmp)) tmp[tmplen++] = base58_lookup(rem);
     if (!nonzero) break;
   }
 
@@ -73,7 +76,7 @@ HD int base58_encode(const uint8_t *in, int inlen, char *out, int outcap) {
       rem = cur % 58u;
       if (digits[i]) nonzero = true;
     }
-    if (tmplen < (int)sizeof(tmp)) tmp[tmplen++] = BASE58_ALPHABET[rem];
+    if (tmplen < (int)sizeof(tmp)) tmp[tmplen++] = base58_lookup(rem);
     if (!nonzero) break;
   }
 

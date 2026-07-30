@@ -15,6 +15,7 @@ mkdir -p /workspace/vanity
 cd "$REPO"
 
 echo "=== vanity-btc bootstrap $(date -Iseconds) ===" | tee "$LOG"
+export PATH="/usr/local/cuda/bin:/usr/local/cuda-12.8/bin:/usr/local/cuda-12/bin:${PATH:-}"
 nvidia-smi | tee -a "$LOG" || { echo "FATAL: no GPU" | tee -a "$LOG"; exit 1; }
 
 if ! command -v nvcc &>/dev/null; then

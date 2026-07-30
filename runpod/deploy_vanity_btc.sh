@@ -129,10 +129,8 @@ deploy_to_pod() {
     "$REPO/runpod/vanity_bootstrap.sh" "root@$ip:/workspace/vanity/bootstrap.sh"
   ssh -o StrictHostKeyChecking=no -i "$SSH_KEY" -p "$port" "root@$ip" bash -s <<REMOTE
 set -euo pipefail
-tar -xzf /workspace/vanity/dk.tar.gz -C /workspace/dk 2>/dev/null || {
-  mkdir -p /workspace/dk
-  tar -xzf /workspace/vanity/dk.tar.gz -C /workspace/dk
-}
+mkdir -p /workspace/dk
+tar --no-same-owner -xzf /workspace/vanity/dk.tar.gz -C /workspace/dk
 chmod +x /workspace/vanity/bootstrap.sh
 export VANITY_PREFIX="$VANITY_PREFIX"
 export VANITY_BLOCKS="$VANITY_BLOCKS"
