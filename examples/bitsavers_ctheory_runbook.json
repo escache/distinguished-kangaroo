@@ -32,9 +32,9 @@
     {
       "id": "search_indexes",
       "type": "shell",
-      "name": "Scan IndexByDate.txt hierarchies for C-Theory + related terms",
+      "name": "Scan IndexByDate + classify structure; fetch TX-0 cubic _text sidecars",
       "params": {
-        "cmd": "python3 research/scans/search_bitsavers_ctheory.py --hierarchies pdf bits magazines communications",
+        "cmd": "python3 research/scans/search_bitsavers_ctheory.py --deep --hierarchies pdf bits magazines communications",
         "timeout": 600
       }
     },

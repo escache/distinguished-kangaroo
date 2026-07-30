@@ -1,6 +1,8 @@
 2024-01-01 00:00:00 research/ctheory/C-Theory_Hierarchical_Cubic_Decomposition.pdf
 2024-01-02 00:00:00 research/misc/Notes_On_CTheory_And_ECDLP.pdf
 2005-06-16 22:11:38 mit/tx-0/Daly_Thesis_Feb61_Cubic/mastersthesisprogram.pdf
+2010-06-28 22:52:08 mit/whirlwind/M-series/M-1496_Signed_Ternary_Arithmetic_May52.pdf
+2010-06-27 01:01:40 mit/whirlwind/DCL-series/DCL-094_Polynomial_Factorization_Jul55.pdf
 2025-09-13 04:09:38 xerox/parc/techReports/CSL-82-1_Cryptographic_Sealing_for_Information_Secrecy_and_Authentication_198202.pdf
 2025-11-19 16:24:41 ibm/IBM_Journal_of_Research_and_Development/474/hellman.pdf
 2008-08-26 00:22:25 ibm/sage/Basic_Theory_Of_Digital_Computers_Vol1_Jan57.pdf
