@@ -41,7 +41,7 @@ def b58encode(payload: bytes) -> str:
     while n:
         n, r = divmod(n, 58)
         chars.append(alphabet[r])
-    pad = sum(1 for b in payload if b == 0)
+    pad = len(payload) - len(payload.lstrip(b"\x00"))
     return alphabet[0] * pad + "".join(reversed(chars))
 
 
