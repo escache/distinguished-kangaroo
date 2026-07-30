@@ -29,7 +29,7 @@ GPU_PREFERENCE=(
   "NVIDIA L40S"
 )
 
-log() { echo "[$(date +%H:%M:%S)] $*"; }
+log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
 need() { command -v "$1" &>/dev/null || { echo "Install $1" >&2; exit 1; }; }
 auth() { [[ -n "${RUNPOD_API_KEY:-}" ]] || { echo "Set RUNPOD_API_KEY" >&2; exit 1; }; }
 
