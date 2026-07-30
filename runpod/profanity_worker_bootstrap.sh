@@ -17,6 +17,7 @@ exec > >(tee -a "$LOG") 2>&1
 echo "=== profanity worker $WORKER_ID seeds $START +$COUNT order=$WORD_ORDER offset_window=$OFFSET_WINDOW $(date -Iseconds) ==="
 
 export DEBIAN_FRONTEND=noninteractive
+export PATH="/usr/local/cuda/bin:${PATH:-}"
 apt-get update -qq
 apt-get install -y -qq build-essential python3 curl
 
@@ -67,8 +68,10 @@ run_order() {
     run_count=$((START + COUNT - run_start))
     echo "Resuming $order from seed $run_start"
   fi
-  echo "CMD: $BIN --index $INDEX --start $run_start --count $run_count --word-order $order --offset-window $OFFSET_WINDOW --out $out"
-  "$BIN" --index "$INDEX" --start "$run_start" --count "$run_count" --word-order "$order" \
+  echo "CMD: $BIN --index $INDEX --target-address $TARGET_ADDR --verbose --closest-out $WORKDIR/closest-${WORKER_ID}-${order}.jsonl --start $run_start --count $run_count --word-order $order --offset-window $OFFSET_WINDOW --out $out"
+  "$BIN" --index "$INDEX" --target-address "$TARGET_ADDR" --verbose \
+    --closest-out "$WORKDIR/closest-${WORKER_ID}-${order}.jsonl" \
+    --start "$run_start" --count "$run_count" --word-order "$order" \
     --offset-window "$OFFSET_WINDOW" --out "$out"
   echo "$((START + COUNT - 1))" > "$cp"
 }

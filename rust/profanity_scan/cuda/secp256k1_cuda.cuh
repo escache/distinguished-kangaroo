@@ -588,6 +588,31 @@ struct Hit {
   uint8_t h160[20];
 };
 
+struct ClosestMatch {
+  uint32_t h160_prefix;
+  uint64_t tag;
+  uint8_t h160[20];
+  uint8_t key[32];
+};
+
+__device__ __forceinline__ void maybe_update_closest(const uint8_t key[32], uint64_t tag, const uint8_t h[20],
+                                                     const uint8_t *target_h160, ClosestMatch *closest) {
+  if (!target_h160 || !closest) return;
+  uint32_t prefix = 0;
+  while (prefix < 20 && h[prefix] == target_h160[prefix]) prefix++;
+  if (prefix == 0) return;
+  for (;;) {
+    uint32_t cur = closest->h160_prefix;
+    if (prefix <= cur) return;
+    if (atomicCAS(&closest->h160_prefix, cur, prefix) == cur) {
+      closest->tag = tag;
+      for (int i = 0; i < 20; i++) closest->h160[i] = h[i];
+      for (int i = 0; i < 32; i++) closest->key[i] = key[i];
+      return;
+    }
+  }
+}
+
 __device__ __forceinline__ bool bloom_probe(const uint32_t *bloom, uint64_t mask, const uint8_t h[20]) {
   uint64_t a = 0, b = 0;
   for (int i = 0; i < 8; i++) a |= (uint64_t)h[i] << (8 * i);
@@ -737,7 +762,8 @@ __device__ __forceinline__ void check_pubkey(const uint8_t key[32], uint64_t tag
                                              const affine *p, const uint32_t *__restrict__ bloom,
                                              uint64_t bloom_mask, const uint8_t *__restrict__ records,
                                              uint64_t record_count, Hit *hits, uint32_t *hit_count,
-                                             uint32_t hit_capacity) {
+                                             uint32_t hit_capacity, const uint8_t *target_h160 = nullptr,
+                                             ClosestMatch *closest = nullptr) {
   if (fe_is_zero(&p->x) && fe_is_zero(&p->y)) return;
 
   uint8_t xb[32], yb[32];
@@ -772,6 +798,7 @@ __device__ __forceinline__ void check_pubkey(const uint8_t key[32], uint64_t tag
       for (int i = 0; i < 20; i++) redeem[2 + i] = ch[i];
       hash160(redeem, 22, h);
     }
+    if (variant == 0) maybe_update_closest(key, tag, h, target_h160, closest);
     if (!bloom_probe(bloom, bloom_mask, h)) continue;
     if (!index_contains(records, record_count, h)) continue;
     uint32_t slot = atomicAdd(hit_count, 1u);
@@ -788,13 +815,14 @@ __device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, u
                                           const affine *__restrict__ tbl, const uint32_t *__restrict__ bloom,
                                           uint64_t bloom_mask, const uint8_t *__restrict__ records,
                                           uint64_t record_count, Hit *hits, uint32_t *hit_count,
-                                          uint32_t hit_capacity) {
+                                          uint32_t hit_capacity, const uint8_t *target_h160 = nullptr,
+                                          ClosestMatch *closest = nullptr) {
   jacobian j;
   scalar_mul_g(&j, key, tbl);
   affine p;
   j_to_affine(&p, &j);
   check_pubkey(key, tag, variant_mask, &p, bloom, bloom_mask, records, record_count, hits, hit_count,
-               hit_capacity);
+               hit_capacity, target_h160, closest);
 }
 
 // -------------------------------------------------------------- scan host ----
