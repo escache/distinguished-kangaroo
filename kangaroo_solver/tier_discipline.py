@@ -1,9 +1,9 @@
-"""Tier discipline for the contract-driven #135 hunt.
+"""Tier discipline for the contract-driven hunt hot path.
 
-C-Theory plans, kangaroo executes, agentflow enforces, everything else advises.
-This module is the enforcement layer: block Tier-III retries on the hot path
-without fusing falsified math (GLV, OSINT, Shor, wrapped CT, …) into the cubic
-identity.
+C-Theory plans, kangaroo (Rust base → CUDA modules) executes, agentflow
+enforces, everything else advises.  This module blocks Tier-III retries
+without fusing falsified structure (GLV, OSINT, Shor, wrapped CT, …) into
+the cubic identity.
 """
 
 from __future__ import annotations
@@ -13,11 +13,25 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-# Methods that must never re-enter the #135 GPU hot path.
+__all__ = [
+    "TIER_III_FORBIDDEN",
+    "ALLOWED_PHASE3_ALGORITHMS",
+    "ALLOWED_D1_PRESETS",
+    "SIDE_ADAPTER_TARGETS",
+    "GateFinding",
+    "GateReport",
+    "is_forbidden_method",
+    "validate_plan_methods",
+    "validate_manifest",
+    "load_and_validate_manifest",
+    "deny_list_markdown",
+]
+
+# Methods that must never re-enter the pubkey D1 hot path (#135/#140 class).
 TIER_III_FORBIDDEN: dict[str, str] = {
     "wrapped_ct": "Wrapped CT falsified at W=7 for N≥105; use d1_kangaroo",
-    "wrapped": "Alias of wrapped_ct — blocked for #135",
-    "puzzle_bounded_d1": "puzzle_bounded does not narrow D1 at N≥67/#135 tier",
+    "wrapped": "Alias of wrapped_ct — blocked on hot path",
+    "puzzle_bounded_d1": "puzzle_bounded does not narrow D1 at N≥67 hot-path tier",
     "puzzle_bounded": "Alias of puzzle_bounded_d1 — blocked as D1 preset",
     "blind_ratio": "Blind universal D1/R1² heuristics (0.02–1.0) falsified",
     "trailing_as_key": "TRAILING_138 is not k135 (pubkey verify False)",
@@ -27,21 +41,17 @@ TIER_III_FORBIDDEN: dict[str, str] = {
     "remainder_subkangaroo": "Remainder R0/ε sub-kangaroo vs full D1 falsified",
     "rest106_as_key": "REST106 / DP distances are not puzzle private keys",
     "dp_distance_as_key": "DP distances are metadata, not keys",
-    "glv_d1": "GLV≠C-Theory; GLV degenerate for D1≪n at #135 — Block1/late only",
-    "gcs": "GLV–Cubic composition not eligible at #135 D1 width",
-    "osint_narrow": "OSINT/CLI clustering does not narrow #135 keyspace",
+    "glv_d1": "GLV≠C-Theory; GLV degenerate for D1≪n — Block1/late only",
+    "gcs": "GLV–Cubic composition not eligible at high-N D1 width",
+    "osint_narrow": "OSINT/CLI clustering does not narrow the keyspace",
     "shor_hotpath": "Shor/quantum threat model is audit-only, not a hunt executor",
-    "weak_entropy_hotpath": "Weak-entropy PRNG sweeps are side adapters, not #135",
-    "bitcrack_135": "#135 has pubkey — use kangaroo, not HASH160/BitCrack",
+    "weak_entropy_hotpath": "Weak-entropy PRNG sweeps are side adapters",
+    "bitcrack_135": "Pubkey puzzles use kangaroo, not HASH160/BitCrack",
 }
 
-# Allowed phase-3 algorithms on the #135 contract path.
 ALLOWED_PHASE3_ALGORITHMS = frozenset({"d1_kangaroo", "pwsk"})
-
-# Allowed D1 presets on the #135 contract path.
 ALLOWED_D1_PRESETS = frozenset({"full", "high_n_minmax", "two_phase_high_n"})
 
-# Side adapters that may run in parallel but must not rewrite the cubic plan.
 SIDE_ADAPTER_TARGETS = frozenset({
     "block1_reduction",
     "block1_glv",
@@ -53,8 +63,12 @@ SIDE_ADAPTER_TARGETS = frozenset({
     "literature_agent",
 })
 
+_GLV_ALIASES = frozenset({"glv", "glv_2d", "glv_kangaroo"})
+# Short keys only match exactly; longer keys may appear as substrings.
+_FUZZY_MIN_LEN = 8
 
-@dataclass
+
+@dataclass(frozen=True)
 class GateFinding:
     code: str
     message: str
@@ -83,19 +97,28 @@ def _norm(value: Any) -> str:
 
 
 def is_forbidden_method(name: str) -> str | None:
-    """Return deny reason if *name* is a Tier-III / off-hot-path method."""
+    """Return deny reason if *name* is Tier-III / off-hot-path."""
     key = _norm(name)
+    if not key:
+        return None
     if key in TIER_III_FORBIDDEN:
         return TIER_III_FORBIDDEN[key]
-    # Fuzzy contains for composite labels like "export_wrapped_ct_slot".
+
+    tokens = {t for t in key.split("_") if t}
     for forbidden, reason in TIER_III_FORBIDDEN.items():
-        if forbidden in key:
+        if forbidden in tokens:
+            return reason
+        if len(forbidden) >= _FUZZY_MIN_LEN and forbidden in key:
             return reason
     return None
 
 
-def validate_plan_methods(methods: list[str], *, target: str = "135") -> GateReport:
-    """Gate a declared method list before any GPU spend."""
+def validate_plan_methods(
+    methods: list[str],
+    *,
+    target: str = "135",
+) -> GateReport:
+    """Gate a declared method list before any search spend."""
     findings: list[GateFinding] = []
     for method in methods:
         reason = is_forbidden_method(method)
@@ -104,16 +127,20 @@ def validate_plan_methods(methods: list[str], *, target: str = "135") -> GateRep
                 code="tier_iii_blocked",
                 message=f"blocked method {method!r}: {reason}",
             ))
-        elif target == "135" and _norm(method) in {"glv", "glv_2d", "glv_kangaroo"}:
+            continue
+        if target in {"135", "140"} and _norm(method) in _GLV_ALIASES:
             findings.append(GateFinding(
                 code="glv_off_hotpath",
-                message="GLV kept for Block 1 / late puzzles only — not #135 hot path",
+                message=f"GLV kept for Block 1 / late puzzles only — not #{target} hot path",
             ))
-    return GateReport(ok=not any(f.severity == "error" for f in findings), findings=findings)
+    return GateReport(
+        ok=not any(f.severity == "error" for f in findings),
+        findings=findings,
+    )
 
 
 def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateReport:
-    """Validate an exported GPU manifest against the slot contract + Tier discipline."""
+    """Validate an exported manifest against Σ + HuntSlot + BEC + Tier rules."""
     findings: list[GateFinding] = []
     contract: dict[str, Any] = {
         "puzzle": puzzle,
@@ -123,7 +150,15 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
         "allowed_d1_presets": sorted(ALLOWED_D1_PRESETS),
     }
 
-    if int(manifest.get("puzzle", puzzle)) != puzzle:
+    try:
+        mpuzzle = int(manifest.get("puzzle", puzzle))
+    except (TypeError, ValueError):
+        mpuzzle = -1
+        findings.append(GateFinding(
+            code="wrong_puzzle",
+            message=f"manifest puzzle {manifest.get('puzzle')!r} is not an int",
+        ))
+    if mpuzzle != puzzle:
         findings.append(GateFinding(
             code="wrong_puzzle",
             message=f"manifest puzzle {manifest.get('puzzle')!r} != {puzzle}",
@@ -135,6 +170,7 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
             code="missing_bec",
             message="manifest missing BEC envelope (slot contract requires Σ+HS+BEC)",
         ))
+        bec = {}
     else:
         if not bec.get("schema_version"):
             findings.append(GateFinding(code="bec_schema", message="bec.schema_version missing"))
@@ -143,22 +179,24 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
         if bec.get("manifest_sha256") in (None, ""):
             findings.append(GateFinding(
                 code="missing_digest",
-                message="bec.manifest_sha256 missing — finalize_manifest before GPU",
+                message="bec.manifest_sha256 missing — finalize_manifest before hunt",
                 severity="warn",
             ))
-        # Ensure Tier-III calibration notes stay falsified, not promoted.
         sigma = bec.get("sigma") or {}
         for key in ("popcount_narrowing", "trailing_as_key"):
             entry = sigma.get(key) or {}
-            if entry.get("status") not in (None, "falsified") and entry.get("tier") == "III":
+            if entry.get("tier") == "III" and entry.get("status") not in (None, "falsified"):
                 findings.append(GateFinding(
                     code="tier_iii_promoted",
-                    message=f"sigma.{key} must remain falsified/Tier III",
+                    message=f"sigma.{key} must remain falsified / Tier III",
                 ))
 
-    d1_preset = _norm(manifest.get("d1_preset") or (bec or {}).get("hunt", {}).get("d1_preset"))
+    d1_preset = _norm(
+        manifest.get("d1_preset")
+        or (bec.get("hunt") or {}).get("d1_preset")
+    )
     if d1_preset and d1_preset not in ALLOWED_D1_PRESETS:
-        reason = is_forbidden_method(d1_preset) or "not on allowed #135 preset list"
+        reason = is_forbidden_method(d1_preset) or "not on allowed hot-path preset list"
         findings.append(GateFinding(
             code="bad_d1_preset",
             message=f"d1_preset {d1_preset!r} blocked: {reason}",
@@ -173,14 +211,20 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
         ))
 
     for i, cfg in enumerate(configs):
+        if not isinstance(cfg, dict):
+            findings.append(GateFinding(
+                code="bad_config",
+                message=f"config[{i}] is not an object",
+            ))
+            continue
+
         algo = _norm(cfg.get("algorithm") or cfg.get("phase3_mode") or "d1_kangaroo")
-        # phase3_mode uses "d1" / "wrapped" shorthand in slot builders.
         if algo in {"d1", "d1_kangaroo"}:
             algo = "d1_kangaroo"
         elif algo in {"wrapped", "wrapped_ct"}:
             findings.append(GateFinding(
                 code="wrapped_on_hotpath",
-                message=f"config[{i}] uses wrapped CT — Tier III for #135",
+                message=f"config[{i}] uses wrapped CT — Tier III on hot path",
             ))
             continue
         if algo not in ALLOWED_PHASE3_ALGORITHMS:
@@ -197,7 +241,6 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
                 message=f"config[{i}] d1_preset {preset!r} blocked",
             ))
 
-        # Slot contract fields: Hunt Slot identity + D1 bounds.
         for req in ("r2", "r1", "c1", "d1_lo", "d1_hi"):
             if cfg.get(req) is None:
                 findings.append(GateFinding(
@@ -205,22 +248,19 @@ def validate_manifest(manifest: dict[str, Any], *, puzzle: int = 135) -> GateRep
                     message=f"config[{i}] missing Hunt Slot field {req}",
                 ))
 
-        # Reject GLV / OSINT markers if someone stashes them on configs.
-        for key, val in cfg.items():
-            blob = f"{key}={val}"
-            reason = is_forbidden_method(blob) if isinstance(val, str) else is_forbidden_method(str(key))
-            if reason and _norm(str(key)) in TIER_III_FORBIDDEN:
+        for key in cfg:
+            nkey = _norm(str(key))
+            if nkey in TIER_III_FORBIDDEN:
                 findings.append(GateFinding(
                     code="forbidden_config_key",
-                    message=f"config[{i}] key {key!r}: {reason}",
+                    message=f"config[{i}] key {key!r}: {TIER_III_FORBIDDEN[nkey]}",
                 ))
 
-    report = GateReport(
+    return GateReport(
         ok=not any(f.severity == "error" for f in findings),
         findings=findings,
         contract=contract,
     )
-    return report
 
 
 def load_and_validate_manifest(path: Path | str, *, puzzle: int = 135) -> GateReport:
@@ -238,5 +278,7 @@ def deny_list_markdown() -> str:
     for name, reason in sorted(TIER_III_FORBIDDEN.items()):
         lines.append(f"- `{name}` — {reason}")
     lines.append("")
-    lines.append("Side adapters (parallel only): " + ", ".join(sorted(SIDE_ADAPTER_TARGETS)))
+    lines.append(
+        "Side adapters (parallel only): " + ", ".join(sorted(SIDE_ADAPTER_TARGETS))
+    )
     return "\n".join(lines)

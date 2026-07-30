@@ -87,6 +87,19 @@ def test_allocate_slot_budgets_sums_to_total():
     out = allocate_slot_budgets(configs, total_budget=10_000, use_d1_histogram=False)
     assert sum(c["pwsk_budget"] for c in out) == 10_000
     assert all(c["pwsk_budget"] >= 1 for c in out)
+    # Nearest-FUSED slot should not get less than a far slot when widths equal.
+    assert out[0]["pwsk_budget"] >= out[2]["pwsk_budget"]
+
+
+def test_allocate_largest_remainder_exact_with_uneven_widths():
+    configs = [
+        {"r2": 31341, "d1_lo": 0, "d1_hi": 1_000_000, "r1": 1000},
+        {"r2": 31342, "d1_lo": 0, "d1_hi": 10, "r1": 1000},
+    ]
+    out = allocate_slot_budgets(configs, total_budget=1000, use_d1_histogram=False)
+    assert sum(c["pwsk_budget"] for c in out) == 1000
+    assert out[0]["pwsk_budget"] > out[1]["pwsk_budget"]
+
 
 
 def test_seal_and_validate_minimal_export(tmp_path):

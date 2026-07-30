@@ -1,10 +1,14 @@
-"""Miss ladder after a #135 GPU miss — ordered widen, never Tier-III retry.
+"""Miss ladder after a hot-path miss — ordered widen, never Tier-III retry.
 
-Order:
-  1. pubkey / SOLVED verify (HIT ends the ladder)
-  2. D₁ complement (two_phase_high_n phase 2)
-  3. full lattice / focus widen
-  4. classical full-range kangaroo ~2^67.5
+Order
+-----
+1. pubkey / SOLVED verify (HIT ends the ladder)
+2. D₁ complement (``two_phase_high_n`` phase 2)
+3. full lattice widen
+4. classical full-range kangaroo (~2^67.5 at #135)
+
+Widen steps prefer the modular compose path; legacy export CLIs remain as
+fallbacks in the command strings.
 """
 
 from __future__ import annotations
@@ -15,6 +19,17 @@ from pathlib import Path
 from typing import Any, Literal
 
 from .tier_discipline import is_forbidden_method
+
+__all__ = [
+    "MissStep",
+    "LADDER",
+    "STEP_COMMANDS",
+    "LadderState",
+    "next_after",
+    "plan_miss_ladder",
+    "ladder_to_dict",
+    "write_ladder_plan",
+]
 
 MissStep = Literal[
     "verify_pubkey",
@@ -30,33 +45,46 @@ LADDER: tuple[MissStep, ...] = (
     "classical_2e67",
 )
 
-STEP_COMMANDS: dict[MissStep, str] = {
-    "verify_pubkey": "python3 vultr/verify_solution.py output/SOLVED.txt",
-    "d1_complement": (
-        "python3 export_ctheory_gpu_d1.py --tier narrow "
-        "--d1-preset two_phase_high_n --d1-phase 2 -o output/ctheory_gpu_d1_p2"
-    ),
-    "full_lattice": (
-        "python3 export_ctheory_gpu_d1.py --tier lattice --d1-preset full "
-        "-o output/ctheory_gpu_d1_lattice"
-    ),
-    "classical_2e67": (
-        "python3 solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt"
-    ),
-}
+
+def _step_commands(puzzle: int = 135) -> dict[MissStep, str]:
+    return {
+        "verify_pubkey": "python3 vultr/verify_solution.py output/SOLVED.txt",
+        "d1_complement": (
+            f"python3 scripts/compose_gpu_hunt_stack.py --puzzle {puzzle} "
+            f"--tier narrow --d1-preset two_phase_high_n --d1-phase 2 "
+            f"-o output/ctheory_gpu_d1_p2"
+        ),
+        "full_lattice": (
+            f"python3 scripts/compose_gpu_hunt_stack.py --puzzle {puzzle} "
+            f"--tier lattice --d1-preset full -o output/ctheory_gpu_d1_lattice"
+        ),
+        "classical_2e67": (
+            f"python3 solve.py export-kangaroo --puzzle {puzzle} "
+            f"-o output/puzzle{puzzle}_kangaroo.txt"
+        ),
+    }
 
 
-@dataclass
+# Default #135 commands (back-compat for imports / tests).
+STEP_COMMANDS: dict[MissStep, str] = _step_commands(135)
+
+
+@dataclass(frozen=True)
 class LadderState:
     current: MissStep
-    completed: list[str]
+    completed: tuple[str, ...]
     next_step: MissStep | None
     next_command: str | None
-    blocked: list[str]
+    blocked: tuple[str, ...]
     note: str
+    puzzle: int = 135
 
 
-def next_after(completed: list[str]) -> MissStep | None:
+def _norm_step(value: str) -> str:
+    return value.strip().lower().replace("-", "_")
+
+
+def next_after(completed: list[str] | tuple[str, ...]) -> MissStep | None:
     done = {_norm_step(s) for s in completed}
     for step in LADDER:
         if step not in done:
@@ -64,33 +92,38 @@ def next_after(completed: list[str]) -> MissStep | None:
     return None
 
 
-def _norm_step(value: str) -> str:
-    return value.strip().lower().replace("-", "_")
-
-
 def plan_miss_ladder(
     *,
     completed: list[str] | None = None,
     proposed_retry: str | None = None,
+    puzzle: int = 135,
 ) -> LadderState:
     """Return the next honest widen step; block Tier-III retries."""
-    completed = list(completed or [])
+    completed_norm = tuple(_norm_step(s) for s in (completed or []))
     blocked: list[str] = []
     if proposed_retry:
         reason = is_forbidden_method(proposed_retry)
         if reason:
             blocked.append(f"{proposed_retry}: {reason}")
 
-    nxt = next_after(completed)
+    nxt = next_after(completed_norm)
+    cmds = _step_commands(puzzle)
+    current: MissStep
+    if completed_norm and completed_norm[-1] in LADDER:
+        current = completed_norm[-1]  # type: ignore[assignment]
+    else:
+        current = "verify_pubkey"
+
     return LadderState(
-        current=completed[-1] if completed else "verify_pubkey",  # type: ignore[arg-type]
-        completed=[_norm_step(s) for s in completed],
+        current=current,
+        completed=completed_norm,
         next_step=nxt,
-        next_command=STEP_COMMANDS.get(nxt) if nxt else None,
-        blocked=blocked,
+        next_command=cmds.get(nxt) if nxt else None,
+        blocked=tuple(blocked),
+        puzzle=puzzle,
         note=(
             "Widen only along the miss ladder; never retry Tier III "
-            "(wrapped CT, TRAILING-as-key, blind ratios, GLV-on-#135, …)."
+            "(wrapped CT, TRAILING-as-key, blind ratios, GLV-on-hot-path, …)."
         ),
     )
 
@@ -100,4 +133,6 @@ def ladder_to_dict(state: LadderState) -> dict[str, Any]:
 
 
 def write_ladder_plan(path: Path | str, state: LadderState) -> None:
-    Path(path).write_text(json.dumps(ladder_to_dict(state), indent=2) + "\n")
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(ladder_to_dict(state), indent=2) + "\n")

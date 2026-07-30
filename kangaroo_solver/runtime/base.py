@@ -1,4 +1,12 @@
-"""Rust kangaroo_fast — required base for herd stepping."""
+"""Rust kangaroo_fast — required base for herd stepping.
+
+Build order for the owned stack::
+
+    1. BASE   — this module (``rust/kangaroo_fast``, ~40–50× Python)
+    2. MODULE — ports registered in :mod:`kangaroo_solver.runtime.modules`
+    3. CUDA   — ``cuda/ctheory_modules/<id>/``
+    4. PKG    — ``packages/ctheory-kangaroo``
+"""
 
 from __future__ import annotations
 
@@ -7,6 +15,15 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from ..fast_ec import native_available, native_herd
+
+__all__ = [
+    "BackendName",
+    "BackendInfo",
+    "ModuleBackend",
+    "rust_base_available",
+    "require_rust_base",
+    "create_rust_herd",
+]
 
 BackendName = Literal["rust", "cuda", "python", "external_psc_rc"]
 
@@ -20,11 +37,16 @@ class BackendInfo:
 
 
 def rust_base_available() -> bool:
+    """True when the ``kangaroo_fast`` extension imported successfully."""
     return native_available()
 
 
 def require_rust_base(*, allow_python_fallback: bool = False) -> BackendInfo:
-    """Resolve herd-step base: Rust kangaroo_fast (~40–50×), else optional Python."""
+    """Resolve the herd-step base backend.
+
+    Default: Rust only.  Pass ``allow_python_fallback=True`` or set
+    ``KANGAROO_ALLOW_PYTHON=1`` when the extension is unavailable.
+    """
     env_allow = os.environ.get("KANGAROO_ALLOW_PYTHON", "0") == "1"
     if rust_base_available():
         return BackendInfo(
@@ -57,6 +79,7 @@ def create_rust_herd(
     herd_tag: int,
     use_negation: bool = True,
 ) -> Any:
+    """Construct a ``KangarooHerd`` from the Rust base (raises if missing)."""
     require_rust_base()
     herd = native_herd(
         points, distances, jumps, jump_points, dp_bits, herd_tag, use_negation,
@@ -67,6 +90,8 @@ def create_rust_herd(
 
 
 class ModuleBackend(Protocol):
+    """Port every kangaroo / C-Theory capability must implement."""
+
     name: str
     backend: BackendName
 

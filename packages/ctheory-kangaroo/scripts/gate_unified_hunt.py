@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from kangaroo_solver.miss_ladder import plan_miss_ladder, write_ladder_plan
+from kangaroo_solver.miss_ladder import ladder_to_dict, plan_miss_ladder, write_ladder_plan
 from kangaroo_solver.slot_contract import (
     SLOT_CONTRACT_VERSION,
     contract_banner,
@@ -77,10 +77,9 @@ def main() -> int:
         state = plan_miss_ladder(
             completed=args.completed,
             proposed_retry=args.propose_retry,
+            puzzle=args.puzzle,
         )
-        payload = {
-            **state.__dict__,
-        }
+        payload = ladder_to_dict(state)
         text = json.dumps(payload, indent=2, default=str)
         if args.o:
             write_ladder_plan(args.o, state)
