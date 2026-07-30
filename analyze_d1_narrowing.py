@@ -127,8 +127,8 @@ def render_md(
         "",
         "### Cost sketch (96 narrow slots, 4× RTX 4090)",
         "",
-        f"- Full D1: **${slot_cost_full['cost_usd']:.0f}** (~2^{slot_cost_full['ops_bits_per_slot']} ops/slot)",
-        f"- Narrow phase 1: **${slot_cost_narrow['cost_usd']:.0f}** "
+        f"- Full D1: **{_cost_text(slot_cost_full)}** (~2^{slot_cost_full['ops_bits_per_slot']} ops/slot)",
+        f"- Narrow phase 1: **{_cost_text(slot_cost_narrow)}** "
         f"(~2^{slot_cost_narrow['ops_bits_per_slot']} ops/slot, "
         f"{interval_reduction_pct(r1, p1.d1_lo, p1.d1_hi):.0f}% width cut)",
         "",
@@ -137,6 +137,11 @@ def render_md(
         "calibration tier at ~1.41× single-pass ops if both phases run.",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _cost_text(estimate: dict) -> str:
+    cost = estimate.get("cost_usd")
+    return f"${cost:.0f}" if cost is not None else "n/a (no provider price)"
 
 
 def main() -> int:

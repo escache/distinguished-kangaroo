@@ -60,12 +60,17 @@ def render_md(rows: list[dict], slot_info: dict) -> str:
         f"- Preset: `{slot_info['preset']}`",
         f"- R₂ in preset: **{slot_info['r2_count']:,}**",
         f"- Exported slots: **{slot_info['exported_slots']}**",
-        f"- Raw cost (96 cap): **${slot_info['cost_usd']:.0f}** / ~{slot_info['wall_hours']:.0f}h",
+        f"- Raw cost (96 cap): **{_cost_text(slot_info)}** / ~{slot_info['wall_hours']:.0f}h",
         "",
         "**two_phase** = γ3=1∩FUSED±1% (626) then γ3=2∩FUSED±3%\\phase1 (569).",
         "Covers FUSED center and TRAILING band without TRAILING-first ordering.",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _cost_text(estimate: dict) -> str:
+    cost = estimate.get("cost_usd")
+    return f"${cost:.0f}" if cost is not None else "n/a (no provider price)"
 
 
 def main() -> int:

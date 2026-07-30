@@ -153,17 +153,15 @@ CPU smoke cap = 500,000,000 steps. GPU export uses `for_gpu=True` (required_ops,
 
 ## 6. GPU cost estimate (focus tier, 48 slots)
 
-- Slots: **99** D1 kangaroo
-- Ops/slot: **~2^47.28**
+- Slots: **96** D1 kangaroo
+- Ops/slot: **~2^47.24**
 
-| GPU | $/hr | est Gops/s | hr/slot | 4-GPU wall (12 slots each) | est cost |
-|-----|------|------------|---------|----------------------------|----------|
-| RTX 4090 | $0.69 | 3.0 | 15.8 | 394.5 | $1089 |
-| RTX 5090 | $0.99 | 4.0 | 11.8 | 295.9 | $1172 |
-| A100 SXM | $1.49 | 5.0 | 9.5 | 236.7 | $1411 |
-| H100 SXM | $3.29 | 8.0 | 5.9 | 148.0 | $1947 |
+| GPU | $/hr | published Gops/s | hr/slot | 4-GPU wall (12 slots each) | est cost |
+|-----|------|------------------|---------|----------------------------|----------|
+| RTX 4090 | n/a | 8.0 | 5.8 | 138.1 | n/a |
+| RTX 3090 | n/a | 4.0 | 11.5 | 276.2 | n/a |
 
-Assumes ~√-law completion at 2.5× expected ops. Parallel 4-GPU batch: each GPU runs 12 slots sequentially.
+Published throughput source: RetiredC/RCKangaroo README, https://raw.githubusercontent.com/RetiredC/RCKangaroo/main/README.md. Assumes ~√-law completion at 2.5× expected ops. Parallel 4-GPU batch: each GPU runs 12 slots sequentially.
 
 ## 7. High-N tier coverage (N≥105 only)
 
