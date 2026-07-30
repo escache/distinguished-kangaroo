@@ -1,4 +1,4 @@
-"""GPU-path shortcuts — cut wasted work without changing cubic math."""
+"""Shortcuts — prefer Rust base; block Tier-III; skip if already solved."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ..executors import ExecutorChoice, recommend_executor
 from ..tier_discipline import is_forbidden_method
 from .hunt_slot import HuntPlan, HuntSlot
-from ..executors import ExecutorChoice, recommend_executor
 
 
 @dataclass(frozen=True)
@@ -24,14 +24,6 @@ def apply_shortcuts(
     solved_path: Path | str | None = Path("output/SOLVED.txt"),
     proposed_methods: list[str] | None = None,
 ) -> tuple[HuntPlan, list[Shortcut]]:
-    """
-    GPU-oriented shortcuts:
-
-    1. HIT already on disk → empty plan (skip GPU)
-    2. Block Tier-III method proposals
-    3. Prefer FUSED-nearest / priority-0 slots first (minimal-first reorder)
-    4. Drop zero-width slots
-    """
     notes: list[Shortcut] = []
     slots = list(plan.slots)
 
@@ -39,7 +31,7 @@ def apply_shortcuts(
     if sp and sp.is_file() and "private_key" in sp.read_text():
         notes.append(Shortcut(
             "solved_exists",
-            f"{sp} already has private_key — skip GPU batch",
+            f"{sp} already has private_key — skip search",
             "skip",
         ))
         return HuntPlan(
@@ -64,22 +56,20 @@ def apply_shortcuts(
             "skip",
         ))
 
-    # Minimal-first: lowest priority, then nearest fused (already encoded in priority).
     reordered = sorted(slots, key=lambda s: (s.priority, s.r2, s.c1))
     if reordered and slots and reordered[0].id != slots[0].id:
         notes.append(Shortcut(
             "minimal_first",
-            f"GPU order starts at r2={reordered[0].r2} (FUSED-nearest / priority)",
+            f"order starts at r2={reordered[0].r2}",
             "reorder",
         ))
     slots = reordered
 
-    # Annotate preferred executor per leading slot (GPU).
     if slots:
-        choice: ExecutorChoice = recommend_executor(slots[0], force_gpu=True)
+        choice: ExecutorChoice = recommend_executor(slots[0])
         notes.append(Shortcut(
             "executor",
-            f"{choice.kind}/{choice.solver}: {choice.reason}",
+            f"{choice.kind}/{choice.detail}: {choice.reason}",
             "prefer",
         ))
 

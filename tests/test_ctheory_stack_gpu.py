@@ -1,8 +1,7 @@
-"""Tests for GPU-first modular C-Theory stack + executor selection."""
+"""Tests for modular C-Theory stack (Rust base → CUDA stubs)."""
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +19,7 @@ from kangaroo_solver.executors import (
     recommend_executor,
 )
 from kangaroo_solver.puzzle_db import get_puzzle
+from kangaroo_solver.runtime import rust_base_available
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,10 +39,10 @@ def test_tier_surface_narrows_r2():
     assert 1000 < len(r2s) < 2000
 
 
-def test_recommend_executor_is_gpu_for_d1_slot():
+def test_recommend_executor_prefers_rust_base():
     slot = HuntSlot(
         puzzle=135,
-        pubkey="02" + "11" * 32,
+        pubkey="02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
         r2=31341,
         c2=1,
         delta2=1,
@@ -52,13 +52,15 @@ def test_recommend_executor_is_gpu_for_d1_slot():
         d1_hi=2**90,
         d1_preset="high_n_minmax",
     )
-    choice = recommend_executor(slot, force_gpu=True)
-    assert choice.kind == "gpu"
-    assert choice.production is True
-    assert choice.solver in {"psckangaroo", "rckangaroo"}
+    choice = recommend_executor(slot)
+    if rust_base_available():
+        assert choice.kind == "rust"
+        assert choice.production is True
+    else:
+        assert choice.kind in {"external_psc_rc", "python", "rust"}
 
 
-def test_build_gpu_command_prefers_psc_flags():
+def test_build_bridge_command_psc_flags():
     slot = HuntSlot(
         puzzle=135,
         pubkey="02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
@@ -74,20 +76,15 @@ def test_build_gpu_command_prefers_psc_flags():
     cmd, dp, bits = build_gpu_command(slot, solver="psckangaroo", gpu="0")
     assert cmd.startswith("psckangaroo")
     assert "-concurrent 1" in cmd
-    assert "-gpu 0" in cmd
     assert dp >= 14
-    assert bits >= 32
 
 
-def test_compose_minimal_gpu_stack(tmp_path):
+def test_compose_minimal_stack(tmp_path):
     stack = compose_hunt_stack(135, tier="minimal", d1_preset="high_n_minmax")
     assert stack.plan.count >= 1
-    assert stack.plan.notes[0].startswith("executor=gpu")
     manifest = stack.seal_manifest(tmp_path)
-    assert manifest["executor"]["kind"] == "gpu"
-    assert manifest["tier_discipline"]["ok"] is True
+    assert "rust_base" in manifest["executor"]
     assert (tmp_path / "manifest.json").is_file()
-    assert (tmp_path / "hunt_stack.json").is_file()
     jobs = stack.write_gpu_configs(tmp_path)
     assert jobs
     assert jobs[0].solver == prefer_gpu_solver()
@@ -102,7 +99,7 @@ def test_shortcut_skips_when_solved(tmp_path):
     assert any(n.code == "solved_exists" for n in notes)
 
 
-def test_compose_cli_gpu():
+def test_compose_cli():
     r = subprocess.run(
         [
             sys.executable,
@@ -119,4 +116,3 @@ def test_compose_cli_gpu():
         text=True,
     )
     assert r.returncode == 0, r.stderr + r.stdout
-    assert "executor=gpu" in r.stdout

@@ -1,6 +1,6 @@
 {
   "name": "ctheory_unified_hunt",
-  "description": "Contract-driven #135 GPU pipeline: agentflow gates → optional priors → modular C-Theory stack (Σ → HuntSlot → BEC) → PSC/RC GPU kangaroo (+ PWSK budgets) → verify / miss ladder. CPU kangaroo_fast is smoke-only. Side adapters stay parallel — never fused into the cubic identity.",
+  "description": "Contract-driven hunt: Rust kangaroo_fast BASE → modular ports → CUDA module stubs → package. Agentflow gates Tier-III. PSC/RC is an optional bridge until CUDA d1_search ships. Side adapters stay parallel.",
   "steps": [
     {
       "id": "declare_contract",
@@ -23,6 +23,14 @@
       }
     },
 
+    {
+      "id": "runtime_base",
+      "type": "shell",
+      "name": "A0. Require Rust kangaroo_fast base (status)",
+      "params": {
+        "cmd": "python3 scripts/ctheory_runtime_status.py --json | tee output/ctheory_runtime_status.json; python3 scripts/ctheory_runtime_status.py --require-rust || echo 'WARN: rust base missing — build kangaroo_fast'"
+      }
+    },
     {
       "id": "gate_banner",
       "type": "shell",
@@ -105,21 +113,21 @@
     {
       "id": "gate_manifest",
       "type": "shell",
-      "name": "A/C. GPU manifest must declare executor=gpu",
+      "name": "A/C. Manifest must record rust base + executor preference",
       "params": {
-        "cmd": "python3 -c \"import json; m=json.load(open('{{declare_contract.gpu_outdir}}/manifest.json')); assert m.get('executor',{}).get('kind')=='gpu', m.get('executor'); assert m.get('tier_discipline',{}).get('ok') is True; print('gpu_manifest_ok', m.get('count'), m.get('executor'))\""
+        "cmd": "python3 -c \"import json; m=json.load(open('{{declare_contract.gpu_outdir}}/manifest.json')); assert 'rust_base' in m.get('executor',{}), m.get('executor'); assert m.get('tier_discipline',{}).get('ok') is True; print('manifest_ok', m.get('count'), m.get('executor'))\""
       }
     },
     {
       "id": "export_gate",
       "type": "check",
-      "name": "Gate: GPU compose + manifest validation succeeded",
+      "name": "Gate: compose + manifest validation succeeded",
       "params": {
         "assertions": [
           { "ref": "export_gpu_d1.exit", "op": "equals", "value": 0 },
           { "ref": "seal_contract.exit", "op": "equals", "value": 0 },
           { "ref": "gate_manifest.exit", "op": "equals", "value": 0 },
-          { "ref": "gate_manifest.stdout", "op": "contains", "value": "gpu_manifest_ok" }
+          { "ref": "gate_manifest.stdout", "op": "contains", "value": "manifest_ok" }
         ]
       }
     },

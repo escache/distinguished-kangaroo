@@ -77,18 +77,17 @@ No Vultr price applies because Vultr does not sell an RTX 4090.
 - Orbit score 9 → address (0/1800)
 - Nonce reuse in 51 early-coinbase sigs
 
-## Contract-driven unified hunt (GPU-first)
+## Contract-driven hunt (Rust base → CUDA modules → package)
 
-C-Theory plans → **PSC/RC GPU kangaroo** executes → agentflow enforces → everything else advises.
-CPU `kangaroo_fast` is smoke-only. Do **not** fuse GLV / OSINT / Shor into the cubic hot path.
+1. **BASE** `rust/kangaroo_fast` (~40–50×) — required herd engine  
+2. **MODULE** ports in `kangaroo_solver/runtime/`  
+3. **CUDA** stubs in `cuda/ctheory_modules/<id>/`  
+4. **PKG** `packages/ctheory-kangaroo` via `bash packages/build_ctheory_kangaroo_package.sh`
 
 ```bash
-# Modular stack → sealed GPU configs (prefer psckangaroo)
+python3 scripts/ctheory_runtime_status.py --require-rust
 python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
-
-# Master runbook (GPU dry-run unless RUN_GPU=1)
-python3 -m agentflow runbook --name ctheory_unified_hunt --goal "p135 gpu hunt"
-RUN_GPU=1 KANGAROO_GPU_SOLVER=psckangaroo python3 -m agentflow runbook --name ctheory_unified_hunt
+python3 -m agentflow runbook --name ctheory_unified_hunt --goal "p135 rust-base hunt"
 ```
 
 ## Key commands

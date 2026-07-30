@@ -1,4 +1,4 @@
-"""Compose typed C-Theory layers into a GPU-ready HuntStack."""
+"""Compose typed C-Theory layers into a HuntStack (Rust base → CUDA modules)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ from ..wrapped_export import (
     build_narrow_slots,
     manifest_summary,
 )
-from ..executors import GpuJob, plan_gpu_jobs, prefer_gpu_solver
+from ..executors import plan_gpu_jobs, prefer_gpu_solver, recommend_executor
+from ..runtime import get_registry, rust_base_available
 from .bec_cert import BoundedECDLPCert
 from .hunt_slot import HuntPlan, HuntSlot
 from .shortcuts import Shortcut, apply_shortcuts
@@ -31,9 +32,9 @@ ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal",
 @dataclass
 class HuntStack:
     """
-    Modular product surface: Σ → HuntSlots → BEC → GPU jobs.
+    Modular product: Σ → HuntSlots → BEC, executed on Rust base (→ CUDA modules).
 
-    Kangaroo execution is GPU (PSC/RC). CPU backends are not used here.
+    External PSC/RC configs are emitted only as a bridge when needed.
     """
 
     puzzle: int
@@ -41,13 +42,19 @@ class HuntStack:
     plan: HuntPlan
     bec: BoundedECDLPCert
     shortcuts: list[Shortcut] = field(default_factory=list)
-    gpu_jobs: list[GpuJob] = field(default_factory=list)
+    gpu_jobs: list[Any] = field(default_factory=list)
     pubkey: str = ""
     address: str = ""
 
     def as_dict(self) -> dict[str, Any]:
+        runtime = get_registry().status()
+        choice = (
+            recommend_executor(self.plan.slots[0]).kind
+            if self.plan.slots else "none"
+        )
         return {
-            "product": "ctheory_gpu_hunt_stack",
+            "product": "ctheory_kangaroo",
+            "architecture": runtime["architecture"],
             "slot_contract": SLOT_CONTRACT_VERSION,
             "puzzle": self.puzzle,
             "pubkey": self.pubkey,
@@ -59,10 +66,15 @@ class HuntStack:
                 {"code": s.code, "message": s.message, "action": s.action}
                 for s in self.shortcuts
             ],
-            "gpu": {
+            "runtime": {
+                "rust_base": rust_base_available(),
+                "preferred_executor": choice,
+                "modules": runtime["modules"],
+            },
+            "external_bridge": {
                 "solver": prefer_gpu_solver(),
                 "jobs": len(self.gpu_jobs),
-                "commands_sample": [j.command for j in self.gpu_jobs[:3]],
+                "note": "optional until CUDA d1_search ready",
             },
         }
 
@@ -102,9 +114,13 @@ class HuntStack:
             "count": len(configs),
             "configs": configs,
             "executor": {
-                "kind": "gpu",
-                "solver": prefer_gpu_solver(),
-                "note": "PSC/RC GPU kangaroo — production path",
+                "kind": (
+                    recommend_executor(self.plan.slots[0]).kind
+                    if self.plan.slots else "none"
+                ),
+                "rust_base": rust_base_available(),
+                "bridge_solver": prefer_gpu_solver(),
+                "note": "Prefer Rust kangaroo_fast base; CUDA modules next; PSC/RC bridge only",
             },
         }
         manifest = self.bec.attach_to_manifest(manifest)
@@ -145,7 +161,7 @@ def compose_hunt_stack(
     max_delta2: int = 16,
     apply_gpu_shortcuts: bool = True,
 ) -> HuntStack:
-    """Build Σ → slots → BEC stack for GPU kangaroo (no CPU fuse)."""
+    """Build Σ → slots → BEC stack; execute via Rust base / CUDA modules."""
     target = get_puzzle(puzzle)
     if target is None or not target.public_key:
         raise ValueError(f"puzzle #{puzzle} missing or has no pubkey")
@@ -185,12 +201,13 @@ def compose_hunt_stack(
                 algorithm="d1_kangaroo",
             ))
 
+    base_note = "rust_base" if rust_base_available() else "rust_base_MISSING"
     plan = HuntPlan(
         puzzle=puzzle,
         slots=slots,
         tier=tier,
         d1_preset=d1_preset,
-        notes=["executor=gpu", f"solver={prefer_gpu_solver()}"],
+        notes=[f"executor_pref=cuda|rust", base_note],
     )
     shortcuts: list[Shortcut] = []
     if apply_gpu_shortcuts:

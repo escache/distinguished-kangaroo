@@ -54,14 +54,14 @@ def main() -> int:
 
     print(f"GPU hunt stack → {args.o}")
     print(f"  puzzle=#{args.puzzle}  tier={args.tier}  d1={args.d1_preset}")
-    print(f"  slots={manifest.get('count')}  solver={prefer_gpu_solver()}")
+    print(f"  slots={manifest.get('count')}  bridge_solver={prefer_gpu_solver()}")
     print(f"  slot_contract={manifest.get('slot_contract', {}).get('version')}")
     print(f"  bec={((manifest.get('bec') or {}).get('manifest_sha256') or '')[:16]}…")
-    print(f"  executor=gpu  jobs_written={len(jobs)}")
+    print(f"  executor={manifest.get('executor')}  bridge_jobs={len(jobs)}")
     for s in stack.shortcuts:
         print(f"  shortcut[{s.action}] {s.code}: {s.message}")
     if jobs:
-        print(f"  sample_cmd: {jobs[0].command}")
+        print(f"  sample_bridge_cmd: {jobs[0].command}")
     if args.json:
         print(json.dumps(stack.as_dict(), indent=2))
     return 0
