@@ -313,8 +313,11 @@ int main(int argc, char **argv) {
   }
 
   const uint32_t threads = 256;
+  uint64_t default_chunk = (1ULL << 24);
+  if (offset_window > 0) default_chunk = (1ULL << 14);
+  if (verbose) default_chunk = (1ULL << 12);
   uint64_t chunk =
-      arg_value(argc, argv, "--block") ? strtoull(arg_value(argc, argv, "--block"), nullptr, 10) : (1ULL << 24);
+      arg_value(argc, argv, "--block") ? strtoull(arg_value(argc, argv, "--block"), nullptr, 10) : default_chunk;
   uint32_t reported = 0;
   VerboseBest verbose_best;
   cudaEvent_t t0, t1;

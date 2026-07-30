@@ -68,8 +68,8 @@ run_order() {
     run_count=$((START + COUNT - run_start))
     echo "Resuming $order from seed $run_start"
   fi
-  echo "CMD: $BIN --index $INDEX --target-address $TARGET_ADDR --verbose --closest-out $WORKDIR/closest-${WORKER_ID}-${order}.jsonl --start $run_start --count $run_count --word-order $order --offset-window $OFFSET_WINDOW --out $out"
-  "$BIN" --index "$INDEX" --target-address "$TARGET_ADDR" --verbose \
+  echo "CMD: $BIN --index $INDEX --target-address $TARGET_ADDR --verbose --block 4096 --closest-out $WORKDIR/closest-${WORKER_ID}-${order}.jsonl --start $run_start --count $run_count --word-order $order --offset-window $OFFSET_WINDOW --out $out"
+  "$BIN" --index "$INDEX" --target-address "$TARGET_ADDR" --verbose --block 4096 \
     --closest-out "$WORKDIR/closest-${WORKER_ID}-${order}.jsonl" \
     --start "$run_start" --count "$run_count" --word-order "$order" \
     --offset-window "$OFFSET_WINDOW" --out "$out"

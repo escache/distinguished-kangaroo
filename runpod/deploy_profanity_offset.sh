@@ -191,7 +191,7 @@ status() {
   rest GET /pods | jq -r --arg p "$POD_PREFIX" '.[] | select(.desiredStatus=="RUNNING" and (.name|startswith($p))) | [.name,.id,.publicIp,(.portMappings["22"]//""),.costPerHr] | @tsv' | while IFS=$'\t' read -r name id ip port cost; do
     echo "=== $name ($id) \$${cost}/hr $ip:$port ==="
     ssh -o StrictHostKeyChecking=no -o ConnectTimeout=8 -i "$SSH_KEY" -p "$port" "root@$ip" \
-      'tail -12 /workspace/profanity/worker-*.log 2>/dev/null | tail -12; echo "--- hits ---"; wc -l /workspace/profanity/hits-*.jsonl 2>/dev/null || true; ps aux | grep profanity_cuda | grep -v grep | head -2; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader 2>/dev/null || echo "(no gpu)"' \
+      'echo "--- progress ---"; tail -20 /workspace/profanity/worker-*.log 2>/dev/null | tail -20; echo "--- closest ---"; tail -3 /workspace/profanity/closest-*.jsonl 2>/dev/null | tail -3 || echo "(none yet)"; echo "--- hits ---"; wc -l /workspace/profanity/hits-*.jsonl 2>/dev/null || true; ps aux | grep profanity_cuda | grep -v grep | head -2; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader 2>/dev/null || echo "(no gpu)"' \
       2>/dev/null || echo "(ssh unreachable)"
   done
 }
