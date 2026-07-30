@@ -45,6 +45,9 @@ python3 run_ctheory.py --tier focus
 python3 export_ctheory_gpu_d1.py --tier focus
 python3 hunt_ctheory_puzzle135.py --tier focus
 
+# Contract-driven unified hunt (gates → export → PWSK → verify / miss ladder)
+python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 unified"
+
 # Analysis / confidence
 python3 backtest_ctheory.py
 python3 diagnose_ctheory135.py

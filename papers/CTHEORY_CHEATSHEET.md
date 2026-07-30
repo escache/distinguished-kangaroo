@@ -77,6 +77,22 @@ No Vultr price applies because Vultr does not sell an RTX 4090.
 - Orbit score 9 → address (0/1800)
 - Nonce reuse in 51 early-coinbase sigs
 
+## Contract-driven unified hunt (agentflow)
+
+C-Theory plans → kangaroo executes → agentflow enforces → everything else advises.
+Do **not** fuse GLV / OSINT / Shor / weak-entropy into the cubic hot path.
+
+```bash
+# Master runbook: gates → priors(advise) → two_phase export → seal BEC → PWSK budgets → GPU(dry) → miss ladder
+python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 unified hunt"
+# or: python3 -m agentflow runbook --name ctheory_unified_hunt
+
+python3 scripts/gate_unified_hunt.py --banner
+python3 scripts/gate_unified_hunt.py --manifest output/ctheory_gpu_d1/manifest.json
+python3 scripts/allocate_pwsk_slot_budgets.py output/ctheory_gpu_d1/manifest.json
+# Real GPU: RUN_GPU=1 python3 -m agentflow runbook --name ctheory_unified_hunt
+```
+
 ## Key commands
 
 ```bash

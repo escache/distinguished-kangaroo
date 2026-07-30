@@ -1,0 +1,211 @@
+{
+  "name": "ctheory_unified_hunt",
+  "description": "Contract-driven #135 pipeline: agentflow gates → optional priors → C-Theory planner (two_phase R₂ → D₁ band → BEC slots) → PSC/RC kangaroo (+ PWSK budgets) → verify / miss ladder. Side adapters (Block1, #71, weak-entropy, Shor, OSINT) stay parallel — never fused into the cubic identity. GLV is Block1/late only. Tier III methods are denied.",
+  "steps": [
+    {
+      "id": "declare_contract",
+      "type": "set",
+      "name": "Freeze slot contract + #135 hot-path params",
+      "params": {
+        "values": {
+          "puzzle": "135",
+          "target": "135",
+          "slot_contract": "sigma+hunt_slot+bec",
+          "r2_preset": "two_phase",
+          "export_tier": "narrow",
+          "d1_preset": "two_phase_high_n",
+          "d1_phase": "1",
+          "executor": "d1_kangaroo",
+          "gpu_outdir": "output/ctheory_gpu_d1",
+          "pwsk_outdir": "output/ctheory_gpu_d1/manifest_pwsk.json",
+          "forbid": "wrapped_ct,trailing_as_key,blind_ratio,glv_d1,osint_narrow,shor_hotpath"
+        }
+      }
+    },
+
+    {
+      "id": "gate_banner",
+      "type": "shell",
+      "name": "A. Print frozen slot-contract banner",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --banner"
+      }
+    },
+    {
+      "id": "gate_deny_list",
+      "type": "shell",
+      "name": "A. Emit Tier-III deny list (audit artifact)",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --deny-list > output/tier_iii_deny_list.md && echo wrote_output/tier_iii_deny_list.md"
+      }
+    },
+    {
+      "id": "gate_methods",
+      "type": "shell",
+      "name": "A. Block Tier-III / off-hot-path methods before any spend",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --methods d1_kangaroo two_phase high_n_minmax two_phase_high_n pwsk && if python3 scripts/gate_unified_hunt.py --methods wrapped_ct trailing_as_key blind_ratio glv_d1; then echo 'ERROR: Tier-III methods were allowed' >&2; exit 1; else echo 'tier_iii_denied_ok'; fi"
+      }
+    },
+    {
+      "id": "gate_methods_ok",
+      "type": "check",
+      "name": "Gate: allow-list passed and deny-list rejected",
+      "params": {
+        "assertions": [
+          { "ref": "gate_methods.exit", "op": "equals", "value": 0 },
+          { "ref": "gate_banner.exit", "op": "equals", "value": 0 }
+        ]
+      }
+    },
+
+    {
+      "id": "priors_advise",
+      "type": "shell",
+      "name": "B. Priors advise only (OSINT/BIP32/scans → optional π weights; not executors)",
+      "params": {
+        "cmd": "python3 -c \"from kangaroo_solver.pwsk_budget import d1_histogram_prior, fused_distance_prior; from kangaroo_solver.pwsk import prior_from_solved_puzzles, theoretical_speedup; p=d1_histogram_prior(); e=prior_from_solved_puzzles(16); print('d1_hist_H', round(p.entropy_bits(),4)); print('solved_pos_H', round(e.entropy_bits(),4)); print('speedup_d1', round(theoretical_speedup(p),4)); print('role=advise_only')\" && python3 export_relation_bundle.py -o output/relation_bundle.json"
+      }
+    },
+
+    {
+      "id": "backtest_planner",
+      "type": "shell",
+      "name": "C. Backtest C-Theory planner surfaces (anchors / narrowing LOO)",
+      "params": {
+        "cmd": "python3 analyze_search_narrowing.py >/tmp/af_r2_narrow.txt && python3 analyze_d1_narrowing.py >/tmp/af_d1_narrow.txt && echo backtest_ok && tail -n 5 /tmp/af_r2_narrow.txt && tail -n 5 /tmp/af_d1_narrow.txt",
+        "timeout": 180
+      }
+    },
+    {
+      "id": "export_r2_ranked",
+      "type": "shell",
+      "name": "C. Export FUSED-ranked R₂ lattice (ordering metadata)",
+      "params": {
+        "cmd": "python3 export_p135_r2_ranked.py -o output/p135_r2_fused_ranked.json"
+      }
+    },
+    {
+      "id": "export_gpu_d1",
+      "type": "shell",
+      "name": "C. Export #135 hot path: two_phase R₂ → D₁ band → BEC slots",
+      "params": {
+        "cmd": "python3 export_ctheory_gpu_d1.py --tier {{declare_contract.export_tier}} --d1-preset {{declare_contract.d1_preset}} --d1-phase {{declare_contract.d1_phase}} -o {{declare_contract.gpu_outdir}}",
+        "timeout": 300
+      }
+    },
+    {
+      "id": "seal_contract",
+      "type": "shell",
+      "name": "C. Seal slot contract (Σ + Hunt Slot + BEC digest) on manifest",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --seal-manifest {{declare_contract.gpu_outdir}}/manifest.json -o {{declare_contract.gpu_outdir}}/manifest.json"
+      }
+    },
+    {
+      "id": "gate_manifest",
+      "type": "shell",
+      "name": "A/C. Re-validate sealed manifest before GPU",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --manifest {{declare_contract.gpu_outdir}}/manifest.json"
+      }
+    },
+    {
+      "id": "export_gate",
+      "type": "check",
+      "name": "Gate: export + seal + manifest validation succeeded",
+      "params": {
+        "assertions": [
+          { "ref": "export_gpu_d1.exit", "op": "equals", "value": 0 },
+          { "ref": "seal_contract.exit", "op": "equals", "value": 0 },
+          { "ref": "gate_manifest.exit", "op": "equals", "value": 0 },
+          { "ref": "gate_manifest.stdout", "op": "contains", "value": "\"ok\": true" }
+        ]
+      }
+    },
+
+    {
+      "id": "allocate_pwsk",
+      "type": "shell",
+      "name": "D. PWSK: prior-weighted Phase-3 budgets on the same slots",
+      "params": {
+        "cmd": "python3 scripts/allocate_pwsk_slot_budgets.py {{declare_contract.gpu_outdir}}/manifest.json -o {{declare_contract.pwsk_outdir}}"
+      }
+    },
+
+    {
+      "id": "gpu_batch",
+      "type": "shell",
+      "name": "D. #135 executor: PSC/RC D1 kangaroo batch (dry-run unless RUN_GPU=1)",
+      "params": {
+        "cmd": "if [ \"${RUN_GPU:-0}\" = \"1\" ]; then bash vultr/run_gpu_d1_batch.sh 0 95 0; else echo \"DRY_RUN gpu_batch skipped (set RUN_GPU=1 to execute PSC/RC on {{declare_contract.gpu_outdir}})\"; echo \"executor={{declare_contract.executor}} pwsk={{declare_contract.pwsk_outdir}}\"; fi"
+      }
+    },
+
+    {
+      "id": "verify_or_ladder",
+      "type": "shell",
+      "name": "E. Verify HIT if present; else emit miss-ladder next step",
+      "params": {
+        "cmd": "if [ -f output/SOLVED.txt ] && grep -q private_key output/SOLVED.txt; then python3 vultr/verify_solution.py output/SOLVED.txt; else python3 scripts/gate_unified_hunt.py --miss-ladder --completed verify_pubkey -o output/miss_ladder_next.json --propose-retry wrapped_ct; echo MISS_LADDER; cat output/miss_ladder_next.json; fi"
+      }
+    },
+    {
+      "id": "verify_gate",
+      "type": "check",
+      "name": "Gate: verify/ladder step completed (HIT or ladder plan written)",
+      "params": {
+        "assertions": [
+          { "ref": "verify_or_ladder.exit", "op": "equals", "value": 0 },
+          { "ref": "allocate_pwsk.exit", "op": "equals", "value": 0 }
+        ]
+      }
+    },
+
+    {
+      "id": "side_block1",
+      "type": "shell",
+      "name": "Side adapter: Block1 reduction windows (parallel; ± GLV later — not #135)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_SIDE_BLOCK1:-0}\" = \"1\" ]; then python3 hunt_block1.py --help >/dev/null; python3 -c \"from kangaroo_solver.reduction_export import *; print('block1_adapter_ready')\" 2>/dev/null || python3 -c \"from kangaroo_solver import glv, reduction; print('block1_side_adapter ok; GLV deferred');\"; else echo 'SIDE_SKIP block1 (RUN_SIDE_BLOCK1=1 to enable)'; fi"
+      }
+    },
+    {
+      "id": "side_puzzle71",
+      "type": "shell",
+      "name": "Side adapter: #71 HASH160/BitCrack-class (no kangaroo)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_SIDE_71:-0}\" = \"1\" ]; then python3 hunt_puzzle71.py --help >/dev/null || true; echo 'puzzle71_side_adapter'; else echo 'SIDE_SKIP puzzle71 (RUN_SIDE_71=1 to enable)'; fi"
+      }
+    },
+    {
+      "id": "side_weak_entropy",
+      "type": "shell",
+      "name": "Side adapter: weak-entropy / OSINT priors (advise only)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_SIDE_WEAK:-0}\" = \"1\" ]; then python3 -c \"import weak_entropy_prng; print('weak_entropy_side_adapter')\"; else echo 'SIDE_SKIP weak_entropy (RUN_SIDE_WEAK=1 to enable)'; fi"
+      }
+    },
+    {
+      "id": "side_shor",
+      "type": "shell",
+      "name": "Side adapter: Shor threat model (audit only — off #135 hot path)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_SIDE_SHOR:-0}\" = \"1\" ]; then python3 -c \"from shor_sim.manifest import manifest256_by_number; m=manifest256_by_number(135); print('shor_threat_qubits', m['quantum_resources']['logical_qubits'])\"; else echo 'SIDE_SKIP shor (RUN_SIDE_SHOR=1 to enable)'; fi"
+      }
+    },
+
+    {
+      "id": "ledger_summary",
+      "type": "shell",
+      "name": "Ledger: summarize contract-driven run artifacts",
+      "params": {
+        "cmd": "python3 -c \"import json,pathlib; p=pathlib.Path('{{declare_contract.gpu_outdir}}/manifest.json'); m=json.loads(p.read_text()); print('puzzle', m.get('puzzle')); print('tier', m.get('tier')); print('d1_preset', m.get('d1_preset')); print('slots', m.get('count')); print('slot_contract', (m.get('slot_contract') or {}).get('version')); print('bec', (m.get('bec') or {}).get('manifest_sha256','')[:16]); print('pwsk', pathlib.Path('{{declare_contract.pwsk_outdir}}').exists()); print('miss_ladder', pathlib.Path('output/miss_ladder_next.json').exists()); print('doctrine: C-Theory plans, kangaroo executes, agentflow enforces, everything else advises')\""
+      }
+    }
+  ]
+}
