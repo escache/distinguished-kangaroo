@@ -389,6 +389,16 @@ def main() -> int:
     print(f"Wrote {DIAGRAMS}")
     print(f"Wrote {SUMMARY_JSON}")
 
+    factsheet = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "generate_puzzle140_factsheet.py"), "--gpus", str(args.gpus)],
+        capture_output=True,
+        text=True,
+    )
+    if factsheet.returncode == 0:
+        print(factsheet.stdout.strip())
+    else:
+        print("Fact sheet generation failed:", factsheet.stderr, file=sys.stderr)
+
     if args.export:
         tier = args.export
         preset = args.d1_preset if tier != "minimal" else "high_n_minmax"

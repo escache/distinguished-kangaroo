@@ -38,6 +38,19 @@ def test_anchor_targets_include_fused():
     assert "fused" in labels
 
 
+def test_factsheet_pdf_generated():
+    repo = Path(__file__).resolve().parents[1]
+    r = subprocess.run(
+        [sys.executable, str(repo / "scripts" / "generate_puzzle140_factsheet.py")],
+        capture_output=True,
+        text=True,
+        cwd=repo,
+    )
+    assert r.returncode == 0, r.stderr
+    pdf = repo / "output" / "puzzle140_factsheet.pdf"
+    assert pdf.is_file() and pdf.stat().st_size > 1000
+
+
 def test_setup_puzzle140_generates_playbook(tmp_path, monkeypatch):
     repo = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(repo)
