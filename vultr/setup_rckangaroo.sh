@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Build RCKangaroo on Ubuntu GPU instance (external RTX 4090 provider / CUDA).
-# Vultr does not currently list an RTX 4090 plan.
+# Build RCKangaroo on Ubuntu GPU instance (external RTX 4090/5090 provider / CUDA).
 set -euo pipefail
 
 RC_DIR="${RC_DIR:-/root/RCKangaroo}"
@@ -11,23 +10,24 @@ echo "=== RCKangaroo setup $(date -Iseconds) ==="
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq git build-essential wget
+apt-get install -y -qq git build-essential cmake wget
 
-# CUDA — skip if nvidia-smi already works
 if ! command -v nvidia-smi &>/dev/null; then
-  echo "WARNING: nvidia-smi not found. Use a Vultr CUDA GPU image or install drivers manually."
+  echo "WARNING: nvidia-smi not found. Use a CUDA GPU image or install drivers manually."
 else
   nvidia-smi || true
 fi
 
+if [[ -d "$RC_DIR" && ! -f "$RC_DIR/CMakeLists.txt" ]]; then
+  echo "Removing stale RCKangaroo checkout (pre-CMake) at $RC_DIR"
+  rm -rf "$RC_DIR"
+fi
 if [[ ! -d "$RC_DIR" ]]; then
   git clone --depth 1 https://github.com/RetiredC/RCKangaroo.git "$RC_DIR"
 fi
 
 cd "$RC_DIR"
 
-# Find CUDA and the actual compiler binary. RCKangaroo's Makefile hardcodes
-# NVCC with :=, so CUDA_PATH alone does not select the compiler.
 NVCC="$(command -v nvcc || true)"
 if [[ -z "$NVCC" ]]; then
   mapfile -t CUDA_NVCCS < <(compgen -G "/usr/local/cuda*/bin/nvcc" | sort -V)
@@ -40,29 +40,20 @@ if [[ -z "$NVCC" ]]; then
   exit 1
 fi
 NVCC="$(readlink -f "$NVCC")"
-CUDA_PATH="$(dirname "$(dirname "$NVCC")")"
-export CUDA_PATH
+CUDA_ROOT="$(dirname "$(dirname "$NVCC")")"
 export PATH="$(dirname "$NVCC"):$PATH"
 echo "Using CUDA compiler: $NVCC"
-echo "Using CUDA path: $CUDA_PATH"
+echo "Using CUDA root: $CUDA_ROOT"
 
-CUDA_VERSION="$("$NVCC" --version | sed -n 's/.*release \([0-9][0-9.]*\).*/\1/p' | tail -1)"
-if [[ -z "$CUDA_VERSION" ]]; then
-  echo "ERROR: could not determine CUDA version from $NVCC --version."
-  exit 1
-fi
-NVCCFLAGS="-O3 -gencode=arch=compute_89,code=compute_89 -gencode=arch=compute_86,code=compute_86 -gencode=arch=compute_75,code=compute_75 -gencode=arch=compute_61,code=compute_61"
-if [[ "$(printf '%s\n' "$CUDA_VERSION" "11.8" | sort -V | head -1)" != "11.8" ]]; then
-  echo "WARNING: CUDA $CUDA_VERSION is older than 11.8; dropping compute_89."
-  echo "WARNING: Ada/RTX 4090 targets will not be generated."
-  NVCCFLAGS="-O3 -gencode=arch=compute_86,code=compute_86 -gencode=arch=compute_75,code=compute_75 -gencode=arch=compute_61,code=compute_61"
-fi
-
-make clean 2>/dev/null || true
-make -j"$(nproc)" NVCC="$NVCC" CUDA_PATH="$CUDA_PATH" NVCCFLAGS="$NVCCFLAGS"
+rm -rf build
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCUDAToolkit_ROOT="$CUDA_ROOT" \
+  -DCMAKE_CUDA_COMPILER="$NVCC"
+cmake --build build -j"$(nproc)"
 
 BIN=""
-for candidate in ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do
+for candidate in build/bin/rckangaroo ./build/bin/rckangaroo ./rckangaroo ./RCKangaroo; do
   if [[ -x "$candidate" ]]; then
     BIN="$candidate"
     break
