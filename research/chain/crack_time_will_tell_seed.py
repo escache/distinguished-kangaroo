@@ -59,15 +59,19 @@ TARGETS: dict[str, str] = {
 PATHS = [
     "m/44'/0'/0'/0/0",
     "m/44'/0'/0'/0/1",
-    "m/44'/0'/0'/1/0",
     "m/49'/0'/0'/0/0",
     "m/84'/0'/0'/0/0",
     "m/84'/0'/0'/0/1",
     "m/0'/0/0",
-    "m/0'/0/1",
     "m/0/0",
-    "m/0/1",
-    "m/44'/0'/0'/0/0",  # duplicate ok; set() later
+]
+
+# Lean set for deep combinatorial sweeps (EC derive is the bottleneck).
+LEAN_PATHS = [
+    "m/44'/0'/0'/0/0",
+    "m/84'/0'/0'/0/0",
+    "m/0'/0/0",
+    "m/0/0",
 ]
 
 PASSPHRASES = [
@@ -221,14 +225,106 @@ def subsets_of_length(words: list[str], n: int):
     return itertools.combinations(words, n)
 
 
+def _worker_combo(payload: tuple) -> dict:
+    """Sweep one already-checksum-valid mnemonic against targets."""
+    words, tag, passphrases, paths = payload
+    from research.chain import crack_time_will_tell_seed as m
+
+    phrase = " ".join(words)
+    hits: list[dict] = []
+    swept = 0
+    for pp in passphrases:
+        seed = m.mnemonic_to_seed(phrase, pp)
+        swept += 1
+        m.sweep_seed(
+            seed,
+            hits,
+            {"kind": "bip39", "tag": tag, "mnemonic": phrase, "passphrase": pp},
+            paths,
+        )
+    return {"tried": 1, "valid": 1, "swept": swept, "hits": hits, "phrase": phrase}
+
+
+_WORDLIST: list[str] = []
+
+
+def parallel_combos(
+    words: list[str],
+    n: int,
+    tag: str,
+    passphrases: list[str],
+    paths: list[str],
+    workers: int,
+) -> tuple[list[dict], dict]:
+    """Two-phase: checksum-filter all C(len,n), then parallel-sweep valids only."""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    import os
+
+    global _WORDLIST
+    if not _WORDLIST:
+        _WORDLIST = load_wordlist()
+
+    import research.chain.crack_time_will_tell_seed as self_mod
+
+    self_mod._WORDLIST = _WORDLIST
+
+    workers = workers or max(1, (os.cpu_count() or 2) - 1)
+    print(f"  phaseA checksum C({len(words)},{n}) ...", flush=True)
+    t0 = time.time()
+    valids: list[tuple[str, ...]] = []
+    tried = 0
+    for combo in itertools.combinations(words, n):
+        tried += 1
+        if bip39_check(list(combo), _WORDLIST):
+            valids.append(combo)
+        if tried % 1_000_000 == 0:
+            print(f"    checksum {tried} valid={len(valids)}", flush=True)
+    print(
+        f"  phaseA done tried={tried} valid={len(valids)} in {time.time()-t0:.1f}s; "
+        f"phaseB sweep workers={workers}",
+        flush=True,
+    )
+
+    hits: list[dict] = []
+    stats = {"bip39_tried": tried, "bip39_valid": len(valids), "seeds_swept": 0}
+    if not valids:
+        return hits, stats
+
+    payloads = [(v, tag, passphrases, paths) for v in valids]
+    t1 = time.time()
+    done = 0
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        # map in chunks
+        chunk = 512
+        for i in range(0, len(payloads), chunk):
+            batch = payloads[i : i + chunk]
+            for r in ex.map(_worker_combo, batch, chunksize=16):
+                stats["seeds_swept"] += r["swept"]
+                done += 1
+                if r["hits"]:
+                    hits.extend(r["hits"])
+                    print(f"  HIT: {r['hits'][0]}", flush=True)
+            rate = done / max(time.time() - t1, 1e-6)
+            if (i // chunk) % 10 == 0 or i + chunk >= len(payloads):
+                print(
+                    f"  ... {tag} swept={done}/{len(valids)} hits={len(hits)} {rate:.1f} valid/s",
+                    flush=True,
+                )
+    return hits, stats
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--deep", action="store_true", help="Also try C(25,15) and C(25,18) BIP39 subsets")
     ap.add_argument("--out", type=Path, default=Path("output/time_will_tell_seed_crack.json"))
     ap.add_argument("--max-paths", type=int, default=0, help="Extra receive indices 0..N-1 per account")
+    ap.add_argument("--workers", type=int, default=0, help="Process workers for combo sweeps (0=auto)")
+    ap.add_argument("--skip-combos", action="store_true", help="Only run phase1 quick probes")
     args = ap.parse_args()
 
+    global _WORDLIST
     wordlist = load_wordlist()
+    _WORDLIST = wordlist
     wl_set = set(wordlist)
     unknown = [w for w in WORDS_25 if w not in wl_set]
     print(f"words25={len(WORDS_25)} unknown_bip39={unknown}", flush=True)
@@ -279,11 +375,9 @@ def main() -> int:
         print(f"  ELECTRUM VALID [{tag}] type={t} ({len(phrase.split())} words)", flush=True)
         seed = electrum_seed_bytes(phrase)
         stats["seeds_swept"] += 1
-        # Electrum legacy paths
         epaths = paths + [f"m/0/{i}" for i in range(5)] + [f"m/0'/0/{i}" for i in range(5)]
         sweep_seed(seed, hits, {"kind": "electrum", "tag": tag, "type": t, "seed": phrase}, epaths)
 
-    # --- Phase 1: drop-one / keep-24 / keep-21 / keep-18 / keep-12 ---
     print("=== phase1: drop-one (24-word) ===", flush=True)
     for i, w in enumerate(WORDS_25):
         trial = WORDS_25[:i] + WORDS_25[i + 1 :]
@@ -307,44 +401,45 @@ def main() -> int:
             consider_bip39(trial, label)
         consider_electrum(" ".join(trial), label)
 
-    # First 12 / last 12 / middle
     consider_bip39(WORDS_25[:12], "first12")
     consider_bip39(WORDS_25[-12:], "last12")
     consider_bip39(WORDS_25[6:18], "mid12")
     consider_bip39(WORDS_25[:24], "first24")
     consider_bip39(WORDS_25[1:], "last24")
 
-    # PIN as word indices (1-based digit → word) already tiny; try reshuffle by PIN
-    # Account ID digits as selectors
     digits = [int(d) for d in ACCOUNT_ID if d.isdigit()]
     picked = [WORDS_25[d % 25] for d in digits]
     if len(picked) >= 12:
         consider_bip39(picked[:12], "acct_idx12")
-        consider_bip39(picked[:24] if len(picked) >= 24 else picked, "acct_idx")
+        if len(picked) >= 24:
+            consider_bip39(picked[:24], "acct_idx24")
 
-    print("=== phase2: C(25,21) with empty+PIN passphrases ===", flush=True)
-    lean_pp = ["", PIN]
-    for combo in subsets_of_length(WORDS_25, 21):
-        consider_bip39(list(combo), "c25_21", passphrases=lean_pp)
+    if not args.skip_combos:
+        lean_pp = ["", PIN]
+        print("=== phase2: parallel C(25,21) ===", flush=True)
+        h, s = parallel_combos(WORDS_25, 21, "c25_21", lean_pp, LEAN_PATHS, args.workers)
+        hits.extend(h)
+        for k in ("bip39_tried", "bip39_valid", "seeds_swept"):
+            stats[k] += s[k]
 
-    print("=== phase2b: C(25,12) with empty+PIN ===", flush=True)
-    n12 = 0
-    for combo in subsets_of_length(WORDS_25, 12):
-        consider_bip39(list(combo), "c25_12", passphrases=lean_pp)
-        n12 += 1
-        if n12 % 500_000 == 0:
-            print(f"  ... C(25,12) progress {n12} valid={stats['bip39_valid']}", flush=True)
-    print(f"  C(25,12) done tried_subsets={n12}", flush=True)
+        print("=== phase2b: parallel C(25,12) ===", flush=True)
+        h, s = parallel_combos(WORDS_25, 12, "c25_12", lean_pp, LEAN_PATHS, args.workers)
+        hits.extend(h)
+        for k in ("bip39_tried", "bip39_valid", "seeds_swept"):
+            stats[k] += s[k]
 
-    if args.deep:
-        print("=== deep: C(25,15) ===", flush=True)
-        for combo in subsets_of_length(WORDS_25, 15):
-            consider_bip39(list(combo), "c25_15", passphrases=lean_pp)
-        print("=== deep: C(25,18) ===", flush=True)
-        for combo in subsets_of_length(WORDS_25, 18):
-            consider_bip39(list(combo), "c25_18", passphrases=lean_pp)
+        if args.deep:
+            print("=== deep: parallel C(25,15) ===", flush=True)
+            h, s = parallel_combos(WORDS_25, 15, "c25_15", lean_pp, LEAN_PATHS, args.workers)
+            hits.extend(h)
+            for k in ("bip39_tried", "bip39_valid", "seeds_swept"):
+                stats[k] += s[k]
+            print("=== deep: parallel C(25,18) ===", flush=True)
+            h, s = parallel_combos(WORDS_25, 18, "c25_18", lean_pp, LEAN_PATHS, args.workers)
+            hits.extend(h)
+            for k in ("bip39_tried", "bip39_valid", "seeds_swept"):
+                stats[k] += s[k]
 
-    # Silent-hash probes: treat sha256(phrase) as priv? (unlikely but cheap)
     print("=== phase3: silent-hash scalar probes ===", flush=True)
     for label, raw in [
         ("phrase", " ".join(WORDS_25)),
@@ -352,11 +447,18 @@ def main() -> int:
         ("you_took", "YOU TOOK THE OPPORTUNITY"),
         ("account", ACCOUNT_ID),
         ("pin", PIN),
+        ("jancsinak", "Jancsinak!"),
+        ("silent_hash", "Silent Hash"),
     ]:
-        h = hashlib.sha256(raw.encode()).digest()
-        priv = int.from_bytes(h, "big") % 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+        digest = hashlib.sha256(raw.encode()).digest()
+        priv = int.from_bytes(digest, "big") % 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
         if priv:
             check_priv(priv, hits, {"kind": "sha256_as_priv", "tag": label})
+        # double sha / sha512 truncated
+        digest2 = hashlib.sha256(digest).digest()
+        priv2 = int.from_bytes(digest2, "big") % 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+        if priv2:
+            check_priv(priv2, hits, {"kind": "sha256d_as_priv", "tag": label})
 
     stats["elapsed_s"] = round(time.time() - stats["started"], 2)
     out = {
@@ -370,8 +472,12 @@ def main() -> int:
     args.out.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({"stats": stats, "n_hits": len(hits), "hits": hits[:10]}, indent=2), flush=True)
     print(f"wrote {args.out}", flush=True)
-    return 0 if not hits else 0
+    return 0
 
 
 if __name__ == "__main__":
+    # Required for macOS/spawn; harmless on Linux fork.
+    import multiprocessing as _mp
+
+    _mp.set_start_method("fork", force=True)
     sys.exit(main())
