@@ -49,7 +49,8 @@ def test_cli_writes_reports(tmp_path: Path):
     data = json.loads(out_json.read_text())
     assert data["meta"]["same_structure_yes"] == 0
     assert data["meta"]["count"] == len(web.CATALOGUE)
-    assert "No identical" in out_md.read_text()
+    assert "No published structure found" in out_md.read_text()
+    assert "No identical" in proc.stdout
 
 
 def test_runbook_validates():
