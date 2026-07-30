@@ -22,10 +22,15 @@ Search window: **±5%** → R2 ∈ [44,433, 49,109] (4,677 values)
 - S3 = 35, S4 = 3, S5 = 1
 - γ3 candidates: [2, 3]
 
-### γ3 bands containing center
+### Decomposed level-3 at key R2 values
 
-- γ3=2: [45,325, 46,549] (miss)
-- γ3=3: [46,550, 47,774] (**contains center**)
+- FUSED R2=46,771 → **S3=36, γ3=0, δ3=115** (anchor S3=35 — mismatch)
+- blend center R2=47,220 → **S3=36, γ3=0, δ3=564** (anchor S3=35 — mismatch)
+
+### Anchor γ3 bands (S3 anchor only — can disagree with decomp above)
+
+- anchor γ3=2: [45,325, 46,549] (miss)
+- anchor γ3=3: [46,550, 47,774] (contains blend center)
 
 Feasible lattice: 3571 R2 values [44,590, 48,160]
 
