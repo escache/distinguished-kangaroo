@@ -33,7 +33,9 @@ from .research import (
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
-ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
+ExportTier = Literal[
+    "minimal", "anchor", "narrow", "focus", "lattice", "quick", "normal", "wide",
+]
 
 PRIMARY_R2_LABELS = frozenset({
     "gap5_predict", "fused", "linreg", "trailing", "trailing_prime",
@@ -44,17 +46,10 @@ def _is_primary_r2(label: str, prio: int) -> bool:
     return label in PRIMARY_R2_LABELS
 
 
-def tier_r2_pct(tier: ExportTier) -> float:
-    return {
-        "minimal": 0.0,
-        "narrow": 0.0,
-        # focus: ±3% FUSED window + strategic Δ2 (diverse cap keeps model R2s)
-        "focus": 0.03,
-        "lattice": 0.0,
-        "quick": 0.01,
-        "normal": 0.03,
-        "wide": 0.05,
-    }[tier]
+def tier_r2_pct(tier: ExportTier, n: int = 135) -> float:
+    from .hunt_plan import default_r2_pct
+
+    return default_r2_pct(n, tier)
 
 
 def cap_slots_diverse(slots: list[dict[str, Any]], max_slots: int) -> list[dict[str, Any]]:
@@ -309,6 +304,56 @@ def build_minimal_slots(
     return _build_trailing_minimal_slot(n, window=window, include_trailing=True)
 
 
+def build_anchor_slots(
+    n: int,
+    *,
+    window: int = 7,
+    max_anchors: int = 3,
+) -> list[dict[str, Any]]:
+    """
+    Post-#135 hunt: up to three distinct R₂ model anchors (gap5, FUSED, gap15/linreg).
+
+    Each anchor gets one strategic Δ₂ hint and C₁=2 when N≥130.
+    """
+    from .hunt_plan import anchor_r2_targets
+
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+    c1_order = (2,) if n >= 130 else c1_search_order(n)
+    c2 = 0
+
+    slots: list[dict[str, Any]] = []
+    for prio, anchor in enumerate(anchor_r2_targets(n)[:max_anchors]):
+        r2 = anchor.r2
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        delta2 = hints[0] if hints else 0
+        c1 = c1_order[0]
+        slots.append(
+            _slot_from_r2_job(
+                n,
+                prio=prio,
+                r2=r2,
+                c2=c2,
+                delta2=delta2,
+                c1=c1,
+                label=anchor.label,
+                window=window,
+                lo=lo,
+                hi=hi,
+                pub=pub,
+                target=target,
+                delta2_mode="strategic",
+            )
+        )
+    for i, s in enumerate(slots):
+        s["id"] = i
+        s["delta2_mode"] = "anchor"
+    return slots
+
+
 def _build_trailing_minimal_slot(
     n: int,
     *,
@@ -461,7 +506,7 @@ def build_focus_slots(
     anchor_r2s: list[tuple[int, int, str]] = []
     seen_r2: set[int] = set()
     for prio, r2, _c2, label in build_research_jobs(
-        n, tier_r2_pct("focus"), include_trailing=include_trailing,
+        n, tier_r2_pct("focus", n), include_trailing=include_trailing,
     ):
         if label in PRIMARY_R2_LABELS and r2 not in seen_r2:
             seen_r2.add(r2)
@@ -500,7 +545,7 @@ def build_focus_slots(
     window_jobs = [
         (prio, r2, c2, label)
         for prio, r2, c2, label in build_research_jobs(
-            n, tier_r2_pct("focus"), include_trailing=include_trailing,
+            n, tier_r2_pct("focus", n), include_trailing=include_trailing,
         )
         if (
             label not in PRIMARY_R2_LABELS
