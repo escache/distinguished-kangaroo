@@ -200,19 +200,18 @@ def check_priv(priv: int, hits: list[dict], meta: dict) -> None:
 
 
 def sweep_seed(seed: bytes, hits: list[dict], meta: dict, paths: list[str]) -> None:
-    # Also check master key itself
     try:
         master = master_from_seed(seed)
-        check_priv(master.key, hits, {**meta, "path": "m"})
     except ValueError:
         return
-    seen = set()
+    check_priv(master.key, hits, {**meta, "path": "m"})
+    seen: set[str] = set()
     for path in paths:
         if path in seen:
             continue
         seen.add(path)
         try:
-            child = derive_path(seed, path)
+            child = derive_path(master, path)
         except ValueError:
             continue
         check_priv(child.key, hits, {**meta, "path": path})
