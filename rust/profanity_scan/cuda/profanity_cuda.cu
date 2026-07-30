@@ -97,28 +97,27 @@ __global__ void profanity_kernel(uint32_t start, uint32_t count, int word_order_
   }
 }
 
-static int b58_index(char c) {
-  static const char *ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  const char *p = strchr(ALPHABET, c);
-  return p ? (int)(p - ALPHABET) : -1;
-}
-
 static bool b58decode_p2pkh(const char *addr, uint8_t out[20]) {
-  uint64_t n = 0;
+  static const char *ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  std::vector<uint8_t> digits(1, 0);
   for (const char *p = addr; *p; p++) {
-    int v = b58_index(*p);
-    if (v < 0) return false;
-    n = n * 58 + (uint64_t)v;
-  }
-  std::vector<uint8_t> raw;
-  while (n > 0) {
-    raw.push_back((uint8_t)(n & 0xff));
-    n >>= 8;
+    const char *q = strchr(ALPHABET, *p);
+    if (!q) return false;
+    int carry = (int)(q - ALPHABET);
+    for (size_t i = 0; i < digits.size(); i++) {
+      carry += (int)digits[i] * 58;
+      digits[i] = (uint8_t)(carry & 0xff);
+      carry >>= 8;
+    }
+    while (carry > 0) {
+      digits.push_back((uint8_t)(carry & 0xff));
+      carry >>= 8;
+    }
   }
   int zeros = 0;
   for (const char *p = addr; *p == '1'; p++) zeros++;
   std::vector<uint8_t> body(zeros, 0);
-  body.insert(body.end(), raw.rbegin(), raw.rend());
+  body.insert(body.end(), digits.rbegin(), digits.rend());
   if (body.size() < 5) return false;
   uint8_t chk[32];
   sha256(body.data(), body.size() - 4, chk);
