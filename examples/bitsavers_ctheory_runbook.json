@@ -1,0 +1,67 @@
+{
+  "name": "bitsavers_ctheory_search",
+  "description": "Research agent: search bitsavers.org IndexByDate files for C-Theory and related crypto/CS filenames. Index-only (no recursive crawl, no PDF fetch).",
+  "steps": [
+    {
+      "id": "declare",
+      "type": "set",
+      "name": "Declare search goal and policy",
+      "params": {
+        "values": {
+          "query": "C-Theory",
+          "archive": "https://bitsavers.org",
+          "policy": "IndexByDate.txt only; no recursive wget; no PDF download"
+        }
+      }
+    },
+    {
+      "id": "probe_archive",
+      "type": "http",
+      "name": "Probe bitsavers.org is reachable",
+      "params": {
+        "url": "https://bitsavers.org/",
+        "method": "GET",
+        "timeout": 30,
+        "expect_status_lt": 400,
+        "headers": {
+          "User-Agent": "distinguished-kangaroo-research/1.0 (IndexByDate.txt only; no recursive crawl)"
+        }
+      },
+      "continue_on_error": true
+    },
+    {
+      "id": "search_indexes",
+      "type": "shell",
+      "name": "Scan IndexByDate.txt hierarchies for C-Theory + related terms",
+      "params": {
+        "cmd": "python3 research/scans/search_bitsavers_ctheory.py --hierarchies pdf bits magazines communications",
+        "timeout": 600
+      }
+    },
+    {
+      "id": "search_ok",
+      "type": "check",
+      "name": "Gate: search script exited cleanly",
+      "params": {
+        "assertions": [
+          { "ref": "search_indexes.exit", "op": "equals", "value": 0 },
+          { "ref": "search_indexes.stdout", "op": "contains", "value": "Wrote" }
+        ]
+      }
+    },
+    {
+      "id": "report_exists",
+      "type": "shell",
+      "name": "Confirm JSON + Markdown reports were written",
+      "params": {
+        "cmd": "test -s output/bitsavers_ctheory_hits.json && test -s output/bitsavers_ctheory_hits.md && python3 -c \"import json; d=json.load(open('output/bitsavers_ctheory_hits.json')); print(f\\\"hits={d['meta']['hit_count']} exact={d['meta']['exact_ctheory_count']}\\\")\""
+      }
+    },
+    {
+      "id": "report_gate",
+      "type": "check",
+      "name": "Gate: report files present",
+      "params": { "ref": "report_exists.exit", "op": "equals", "value": 0 }
+    }
+  ]
+}
