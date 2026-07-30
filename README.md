@@ -1,6 +1,6 @@
 # distinguished-kangaroo
 
-**Status (July 2026):** Puzzles **#135**, **#71**, and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 82 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+**Status (July 2026):** Puzzle **#135** is **solved** (key verified 2026-07-30). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 83 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
 
 | Resource | Link |
 |----------|------|
