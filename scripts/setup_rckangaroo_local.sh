@@ -12,31 +12,54 @@ echo "=== Local RCKangaroo setup $(date -Iseconds) ==="
 echo "REPO=$REPO"
 echo "RC_DIR=$RC_DIR"
 
+export DEBIAN_FRONTEND=noninteractive
+if command -v apt-get &>/dev/null; then
+  apt-get update -qq
+  apt-get install -y -qq git build-essential cmake
+fi
+
 if ! command -v nvidia-smi &>/dev/null; then
   echo "WARNING: nvidia-smi not found — install NVIDIA drivers + CUDA toolkit first."
-  echo "  Ubuntu: https://developer.nvidia.com/cuda-downloads"
 else
   nvidia-smi || true
 fi
 
+if [[ -d "$RC_DIR" && ! -f "$RC_DIR/CMakeLists.txt" ]]; then
+  echo "Removing stale RCKangaroo checkout (pre-CMake) at $RC_DIR"
+  rm -rf "$RC_DIR"
+fi
 if [[ ! -d "$RC_DIR" ]]; then
   git clone --depth 1 https://github.com/RetiredC/RCKangaroo.git "$RC_DIR"
 fi
 
 cd "$RC_DIR"
 
-if [[ -d /usr/local/cuda ]]; then
-  export CUDA_PATH=/usr/local/cuda
-elif compgen -G "/usr/local/cuda-*" >/dev/null; then
-  export CUDA_PATH=$(ls -d /usr/local/cuda-* 2>/dev/null | tail -1)
+NVCC="$(command -v nvcc || true)"
+if [[ -z "$NVCC" ]]; then
+  mapfile -t CUDA_NVCCS < <(compgen -G "/usr/local/cuda*/bin/nvcc" | sort -V)
+  if ((${#CUDA_NVCCS[@]})); then
+    NVCC="${CUDA_NVCCS[-1]}"
+  fi
 fi
-export PATH="${CUDA_PATH:-/usr/local/cuda}/bin:$PATH"
+if [[ -z "$NVCC" ]]; then
+  echo "ERROR: nvcc not found. Install CUDA or add nvcc to PATH."
+  exit 1
+fi
+NVCC="$(readlink -f "$NVCC")"
+CUDA_ROOT="$(dirname "$(dirname "$NVCC")")"
+export PATH="$(dirname "$NVCC"):$PATH"
+echo "Using CUDA compiler: $NVCC"
+echo "Using CUDA root: $CUDA_ROOT"
 
-make clean 2>/dev/null || true
-make -j"$(nproc)" CUDA_PATH="${CUDA_PATH:-/usr/local/cuda}"
+rm -rf build
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCUDAToolkit_ROOT="$CUDA_ROOT" \
+  -DCMAKE_CUDA_COMPILER="$NVCC"
+cmake --build build -j"$(nproc)"
 
 BIN=""
-for candidate in ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do
+for candidate in build/bin/rckangaroo ./build/bin/rckangaroo ./rckangaroo ./RCKangaroo; do
   if [[ -x "$candidate" ]]; then
     BIN="$candidate"
     break
