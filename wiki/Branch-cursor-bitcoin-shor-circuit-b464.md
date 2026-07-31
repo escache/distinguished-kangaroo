@@ -41,7 +41,7 @@ The circuit seeds a 256-bit *semiprime* challenge from each key. It is a
 resource-scale analogy consistent with
 `papers/series/paper21_quantum_resources.tex`, not an attack on secp256k1. The
 discrete-log side is what
-[`devin/1785054528-shor-self-improvement`](Branch-devin-1785054528-shor-self-improvement.md)
+[`Shor-Simulation`](Shor-Simulation.md)
 adds with `shor_sim/ecdsa.py`.
 
 ## Overlap with `main`
@@ -63,4 +63,4 @@ against current `main`, not against the merge base.
 ## Related
 
 * [Shor simulation](Shor-Simulation.md)
-* [`devin/1785054528-shor-self-improvement`](Branch-devin-1785054528-shor-self-improvement.md)
+* [`Shor-Simulation`](Shor-Simulation.md)

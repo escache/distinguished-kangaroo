@@ -95,5 +95,5 @@ python3 predict_ctheory_puzzle140.py
 ## Related
 
 * [Evidence and claims](Evidence-and-Claims.md#claim-3--there-is-no-key-generation-shortcut)
-* [`cursor/sparse-key-program-test-78d4`](Branch-cursor-sparse-key-program-test-78d4.md) — the same conclusion from a different angle
-* [`devin/1785034721-research-console`](Branch-devin-1785034721-research-console.md) — the retraction note
+* [`Kangaroo-and-C-Theory`](Kangaroo-and-C-Theory.md) — the same conclusion from a different angle
+* [`Evidence-and-Claims`](Evidence-and-Claims.md) — the retraction note

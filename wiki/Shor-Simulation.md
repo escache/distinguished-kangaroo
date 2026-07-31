@@ -118,7 +118,7 @@ key — they are a resource-scale analogy, not an attack. This is stated in
 `shor_sim/circuit.py` and in PR
 [#60](https://github.com/escache/distinguished-kangaroo/pull/60).
 
-The [shor self-improvement branch](Branch-devin-1785054528-shor-self-improvement.md)
+The [shor self-improvement workstream](Shor-Simulation.md)
 adds `shor_sim/ecdsa.py`, which does model secp256k1 discrete log directly.
 
 ## Rust acceleration
@@ -147,6 +147,6 @@ python3 -m shor_sim.cli bench --bits 24
 * [`cursor/bitcoin-shor-circuit-b464`](Branch-cursor-bitcoin-shor-circuit-b464.md)
   (PR #60) — the circuit builder and `shor_sim/bitcoin.py`. Parts of this appear
   to have landed on `main` by another route; the branch still shows a diff.
-* [`devin/1785054528-shor-self-improvement`](Branch-devin-1785054528-shor-self-improvement.md)
+* [`Shor-Simulation`](Shor-Simulation.md)
   (PR #63) — multi-parameter tuning, a UCB method policy, EWMA smoothing, early
   stop, adaptive bit ramp, and the secp256k1 ECDLP mode.

@@ -107,7 +107,7 @@ Sweep orchestration: `cuda/run_bounded.sh`, `cuda/run_sweeps.sh`.
 ## Results so far
 
 `output/PUZZLE_STATUS_NOTE.md` (on the
-[research-console branch](Branch-devin-1785034721-research-console.md)) records
+The [research-console retraction](Evidence-and-Claims.md) records
 the honest summary: the scanners do recover keys, but only for already-drained
 weak-entropy wallets. No live funds have been found.
 
@@ -118,7 +118,7 @@ abandoning it:
 * [`cursor/profanity-offset-grind-8a23`](Branch-cursor-profanity-offset-grind-8a23.md)
   adds offset grinding (`base + i`) so keys at small offsets from the MT19937-64
   base seed are covered.
-* [`devin/1785134025-profanity-vuln`](Branch-devin-1785134025-profanity-vuln.md)
+* [`Weak-Entropy-Research`](Weak-Entropy-Research.md)
   models each puzzle key as a fresh 256-bit `mt19937_64` draw and searches for a
   seed whose output chain matches the known puzzle keys nibble by nibble.
 
