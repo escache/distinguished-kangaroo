@@ -44,10 +44,10 @@ $(MAIN).pdf: $(MAIN).tex references.bib
 
 # --- C-Theory paper 01 ---
 $(CTHEORY).pdf: $(CTHEORY).tex references.bib includes/thorbeck_preamble.tex $(GENERATED)
-	$(LATEX) $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
 	$(BIBTEX) $(CTHEORY)
-	$(LATEX) $(CTHEORY)
-	$(LATEX) $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
 
 # --- C-Theory arithmetic companion (no generated evidence input) ---
 $(CTARITH).pdf: $(CTARITH).tex references.bib includes/thorbeck_preamble.tex
@@ -58,10 +58,10 @@ $(CTARITH).pdf: $(CTARITH).tex references.bib includes/thorbeck_preamble.tex
 
 # --- Series papers 02-27 ---
 series/%.pdf: series/%.tex references.bib includes/thorbeck_preamble.tex
-	$(LATEX) $*
-	$(BIBTEX) $*
-	$(LATEX) $*
-	$(LATEX) $*
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
+	-$(BIBTEX) series/$(notdir $*)
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
 
 clean:
 	rm -f $(MAIN).pdf $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out

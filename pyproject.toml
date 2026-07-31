@@ -34,9 +34,10 @@ graph = ["pyyaml>=6"]
 [project.scripts]
 agentflow = "agentflow.cli:main"
 shor-sim = "shor_sim.cli:main"
+ctheory-sim = "ctheory_sim.cli:main"
 
 [tool.setuptools]
-packages = ["agentflow", "shor_sim"]
+packages = ["agentflow", "shor_sim", "ctheory_sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

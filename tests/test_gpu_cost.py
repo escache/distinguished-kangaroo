@@ -9,7 +9,8 @@ from kangaroo_solver.gpu_cost import (
 
 
 def test_published_gpu_profiles():
-    assert GPU_THROUGHPUT_PROFILES == {"RTX 4090": 8.0e9, "RTX 3090": 4.0e9}
+    assert GPU_THROUGHPUT_PROFILES["RTX 4090"] == 14.5e9
+    assert GPU_THROUGHPUT_PROFILES["RTX 3090"] == 4.0e9
 
 
 def test_completion_factor_scales_raw_estimate():
@@ -23,10 +24,10 @@ def test_completion_factor_scales_raw_estimate():
     assert conservative["cost_usd"] is None
 
 
-def test_unpriced_published_profile_has_no_cost():
-    estimate = estimate_batch([2**45], gpu_name="RTX 3090")
+def test_catalog_rate_cost_when_requested():
+    estimate = estimate_batch([2**45], gpu_name="RTX 3090", include_cost=True)
     assert estimate["throughput_source"]
-    assert estimate["cost_usd"] is None
+    assert estimate["cost_usd"] is not None
 
 
 def test_vultr_catalog_keeps_availability_separate():

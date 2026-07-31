@@ -23,7 +23,7 @@ the unsolved target."*
 **On `main`:** `papers/bitcoin_research_manuscript.md` still advertises the
 minimal tier as **"~380,000× faster"** with a per-slot speedup of ~2.5×10⁶.
 
-**Retracted on** [`devin/1785034721-research-console`](Branch-devin-1785034721-research-console.md)
+**Retracted on** [`Evidence-and-Claims`](Evidence-and-Claims.md)
 (PR [#62](https://github.com/escache/distinguished-kangaroo/pull/62), open since
 2026-07-26), in `output/PUZZLE_STATUS_NOTE.md`. The argument:
 
@@ -104,7 +104,7 @@ From [`cursor/ctheory-puzzle140-math-7f0b`](Branch-cursor-ctheory-puzzle140-math
   uniform, and identifies the pipeline's old "100% oracle Δ2" result as
   **in-sample leakage**.
 
-From [`cursor/sparse-key-program-test-78d4`](Branch-cursor-sparse-key-program-test-78d4.md)
+From [`Kangaroo-and-C-Theory`](Kangaroo-and-C-Theory.md)
 (PR #61), after 22 commits of generator hunting: consecutive puzzle keys behave as
 n-bit random residuals, a sparse MSB+mid step cannot generate them, and the #70
 low-6-bit fingerprint that started the search is chance.

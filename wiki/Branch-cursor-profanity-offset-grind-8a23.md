@@ -76,4 +76,4 @@ hits are claimed.
 
 * [Weak-entropy research](Weak-Entropy-Research.md)
 * [GPU deployment](GPU-Deployment.md)
-* [`devin/1785134025-profanity-vuln`](Branch-devin-1785134025-profanity-vuln.md) — the other open Profanity hypothesis
+* [`Weak-Entropy-Research`](Weak-Entropy-Research.md) — the other open Profanity hypothesis

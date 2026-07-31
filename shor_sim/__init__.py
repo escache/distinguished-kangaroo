@@ -32,6 +32,19 @@ from .quantum import QuantumResourceEstimate, estimate_quantum_resources
 from .loop import GenerationRecord, Parameters, self_improving_shor
 from .ecdsa import ECDSA_CANDIDATES, self_improving_ecdsa
 from .reporting import append_jsonl, generation_to_dict, plot_trajectories, print_trajectory_table
+from .bitcoin import BitcoinKeyTarget, get_key_target, load_known_keys, semiprime_from_private_key
+from .circuit import (
+    Gate,
+    ShorCircuit,
+    all_puzzle_circuit_reports,
+    build_bitcoin_shor_circuit,
+    build_shor_circuit,
+    circuit_manifest,
+    export_openqasm,
+    manifest_json,
+    puzzle_circuit_report,
+    puzzle_circuit_report_by_number,
+)
 
 __all__ = [
     "ECDSA_CANDIDATES",
@@ -58,6 +71,20 @@ __all__ = [
     "generation_to_dict",
     "plot_trajectories",
     "print_trajectory_table",
+    "BitcoinKeyTarget",
+    "get_key_target",
+    "load_known_keys",
+    "semiprime_from_private_key",
+    "Gate",
+    "ShorCircuit",
+    "all_puzzle_circuit_reports",
+    "build_bitcoin_shor_circuit",
+    "build_shor_circuit",
+    "circuit_manifest",
+    "export_openqasm",
+    "manifest_json",
+    "puzzle_circuit_report",
+    "puzzle_circuit_report_by_number",
 ]
 
 __version__ = "0.2.0"

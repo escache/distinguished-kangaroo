@@ -1,0 +1,52 @@
+{
+  "name": "bitsavers_ctheory_search_offline",
+  "description": "Offline dry-run of the bitsavers C-Theory agent using tests/fixtures IndexByDate samples (no network).",
+  "steps": [
+    {
+      "id": "declare",
+      "type": "set",
+      "name": "Declare offline fixture mode",
+      "params": {
+        "values": {
+          "query": "C-Theory",
+          "mode": "offline-fixture",
+          "index_dir": "tests/fixtures/bitsavers"
+        }
+      }
+    },
+    {
+      "id": "search_indexes",
+      "type": "shell",
+      "name": "Scan fixture IndexByDate files",
+      "params": {
+        "cmd": "python3 research/scans/search_bitsavers_ctheory.py --index-dir tests/fixtures/bitsavers",
+        "timeout": 60
+      }
+    },
+    {
+      "id": "search_ok",
+      "type": "check",
+      "name": "Gate: offline search exited cleanly",
+      "params": {
+        "assertions": [
+          { "ref": "search_indexes.exit", "op": "equals", "value": 0 },
+          { "ref": "search_indexes.stdout", "op": "contains", "value": "exact C-Theory" }
+        ]
+      }
+    },
+    {
+      "id": "report_exists",
+      "type": "shell",
+      "name": "Confirm reports mention exact C-Theory fixture hits",
+      "params": {
+        "cmd": "python3 -c \"import json; d=json.load(open('output/bitsavers_ctheory_hits.json')); assert d['meta']['exact_ctheory_count']>=1; print('offline ok', d['meta']['hit_count'], 'hits')\""
+      }
+    },
+    {
+      "id": "report_gate",
+      "type": "check",
+      "name": "Gate: fixture report assertions passed",
+      "params": { "ref": "report_exists.exit", "op": "equals", "value": 0 }
+    }
+  ]
+}

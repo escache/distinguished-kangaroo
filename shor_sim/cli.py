@@ -315,15 +315,58 @@ def _build_parser() -> argparse.ArgumentParser:
 
     circuit = sub.add_parser(
         "circuit",
-        help="quantum Shor circuit resource estimate for a Bitcoin puzzle",
+        help="build a Shor quantum circuit or emit per-puzzle resource estimates",
     )
-    circuit.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (1-160)")
+    circuit.add_argument(
+        "--puzzle",
+        type=int,
+        default=None,
+        help="puzzle number (1-160)",
+    )
     circuit.add_argument(
         "--all",
         action="store_true",
         help="emit reports for every puzzle in puzzle_targets.csv",
     )
-    circuit.add_argument("--json", action="store_true", help="emit JSON")
+    circuit.add_argument(
+        "--resources",
+        action="store_true",
+        help="emit lightweight resource estimates instead of building a circuit",
+    )
+    circuit.add_argument(
+        "--key",
+        type=str,
+        default=None,
+        help="32-byte private key as 64-char hex (overrides --puzzle)",
+    )
+    circuit.add_argument(
+        "--bits",
+        type=int,
+        default=256,
+        help="target circuit width in bits (default: 256 / 32 bytes)",
+    )
+    circuit.add_argument(
+        "--expand",
+        action="store_true",
+        help="expand explicit gates (only feasible for small keys / N)",
+    )
+    circuit.add_argument(
+        "--openqasm",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="write OpenQASM 2.0 to PATH (requires --expand on small N)",
+    )
+    circuit.add_argument(
+        "--json",
+        action="store_true",
+        help="emit circuit manifest or resource report as JSON",
+    )
+    circuit.add_argument(
+        "--list-known",
+        action="store_true",
+        help="list all known puzzle private keys and exit",
+    )
 
     manifest = sub.add_parser(
         "manifest",
@@ -631,29 +674,81 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _circuit(args) -> int:
-    if args.all:
-        reports = all_puzzle_circuit_reports()
-        if args.json:
-            print(json.dumps(reports, indent=2))
-        else:
-            for report in reports:
-                _print_circuit_summary(report)
+    from .bitcoin import get_key_target, load_known_keys
+    from .circuit import build_bitcoin_shor_circuit, export_openqasm_file, manifest_json
+
+    if args.list_known:
+        keys = load_known_keys()
+        print(f"Known puzzle private keys: {len(keys)}")
+        for t in keys[:10]:
+            print(
+                f"  puzzle #{t.puzzle_number:3d}  key=0x{t.private_key_hex}  "
+                f"N={t.n.bit_length()}b"
+            )
+        if len(keys) > 10:
+            print(f"  ... and {len(keys) - 10} more")
         return 0
 
-    if args.puzzle is None:
-        print("Specify --puzzle N or --all", file=sys.stderr)
+    if args.resources or args.all:
+        if args.all:
+            reports = all_puzzle_circuit_reports()
+            if args.json:
+                print(json.dumps(reports, indent=2))
+            else:
+                for report in reports:
+                    _print_circuit_summary(report)
+            return 0
+
+        if args.puzzle is None:
+            print("Specify --puzzle N or --all with --resources", file=sys.stderr)
+            return 2
+
+        try:
+            report = puzzle_circuit_report_by_number(args.puzzle)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            _print_circuit_summary(report)
+        return 0
+
+    if args.key:
+        private_key = int(args.key, 16)
+    elif args.puzzle is not None:
+        target = get_key_target(args.puzzle)
+        if target is None:
+            print(f"puzzle #{args.puzzle} has no known private key in puzzle_targets.csv")
+            return 1
+        private_key = target.private_key
+    else:
+        print("specify --puzzle N, --key <hex>, --all --resources, or --list-known")
         return 2
 
-    try:
-        report = puzzle_circuit_report_by_number(args.puzzle)
-    except ValueError as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+    circuit = build_bitcoin_shor_circuit(
+        private_key,
+        bit_length=args.bits,
+        expand_gates=args.expand if args.bits <= 12 else False,
+    )
+
+    if args.expand and args.bits > 12:
+        print(
+            "note: --expand ignored for bit_length > 12; "
+            "use --bits 12 for explicit OpenQASM gate export",
+            file=sys.stderr,
+        )
 
     if args.json:
-        print(json.dumps(report, indent=2))
+        print(manifest_json(circuit))
     else:
-        _print_circuit_summary(report)
+        _print_circuit(circuit)
+
+    if args.openqasm:
+        export_openqasm_file(circuit, args.openqasm)
+        print(f"\nOpenQASM written to {args.openqasm}")
+
     return 0
 
 
@@ -666,6 +761,29 @@ def _print_circuit_summary(report: dict) -> None:
         f"physical_qubits={circuit['physical_qubits']:>10,}  "
         f"depth={circuit['circuit_depth_toffoli']:>8,}"
     )
+
+
+def _print_circuit(circuit) -> None:
+    from .circuit import circuit_manifest
+
+    m = circuit_manifest(circuit)
+    b = m["bit_length"]
+    print(f"\nShor quantum circuit — {b}-bit ({b // 8}-byte) semiprime")
+    print("=" * 55)
+    print(f"  Private key (hex)     : {m['metadata'].get('private_key_hex', 'n/a')}")
+    print(f"  N (hex)               : {m['n_hex']}")
+    print(f"  Base a                : {m['base']}")
+    print(f"  Counting register     : {m['registers']['counting_qubits']:>6} qubits")
+    print(f"  Work register         : {m['registers']['work_qubits']:>6} qubits")
+    print(f"  Total qubits          : {m['registers']['total_qubits']:>6}")
+    qr = m["quantum_resources"]
+    print(f"  Est. logical qubits   : {qr['logical_qubits']:>12,}")
+    print(f"  Est. physical qubits  : {qr['physical_qubits']:>12,}")
+    print(f"  Est. Toffoli gates    : {qr['total_gates']:>12,}")
+    if m["is_expanded"]:
+        print(f"  Expanded gate count   : {m['gate_count_expanded']:>12,}")
+    else:
+        print("  Gate expansion        : structural only (use --expand for small N)")
 
 
 def _manifest(args) -> int:
