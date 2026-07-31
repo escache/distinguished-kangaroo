@@ -21,6 +21,7 @@ require = false
 deploy = "examples/deploy_runbook.json"
 incident = "examples/incident_runbook.json"
 production = "examples/production_incident_runbook.json"
+ctheory_unified_hunt = "examples/ctheory_unified_hunt_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"
