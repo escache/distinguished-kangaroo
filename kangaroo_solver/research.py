@@ -45,23 +45,27 @@ C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
 # N≥105 tier (closest solved neighbors to #135)
 C1_ORDER_HIGH = (0, 1, 2)
 C2_ORDER_HIGH = (0, 2, 1)  # C2=0 in 3/6; C2=2 in 2/6
-C2_ORDER_130 = (0, 1, 2)  # #125, #130, TRAILING all use C2=0
-C1_ORDER_130 = (2, 0, 1)  # #130 C1=2, TRAILING C1=2
+C2_ORDER_130 = (0, 1, 2)  # #125, #130, #135 all use C2=0
+C1_ORDER_130 = (0, 1, 2)  # #135 had C1=0 (like #125); #130 had C1=2 — don't bias to 2
 
 # Empirical Δ2/R2² ratios from solved keys N=105–130 (high precision for blind hunt).
 _DELTA2_RATIO_OFFSETS = (0, -1, 1, -2, 2, -10, 10, -100, 100, -1000, 1000)
 
 
 def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
-    """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–130."""
+    """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
     getcontext().prec = 50
     ratios: list[Decimal] = []
+    k135 = 0x6D9392A16883F90903D5F78DA57AF07EB2
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 130:
+        if p.number == 135 and not p.private_key:
+            k = k135
+        elif not p.private_key or p.number < 105 or p.number > 135:
             continue
-        k = int(p.private_key, 16)
+        else:
+            k = int(p.private_key, 16)
         r1, _, _ = decompose_level1(k)
         r2, _, d2 = decompose_level2(r1)
         lim = r2 * r2
@@ -74,14 +78,18 @@ HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
 def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
-    """(N, D1/R1²) from solved pubkey puzzles N=105–130."""
+    """(N, D1/R1²) from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
+    k135 = 0x6D9392A16883F90903D5F78DA57AF07EB2
     out: list[tuple[int, float]] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 130:
+        if p.number == 135 and not p.private_key:
+            k = k135
+        elif not p.private_key or p.number < 105 or p.number > 135:
             continue
-        k = int(p.private_key, 16)
+        else:
+            k = int(p.private_key, 16)
         r1, _, d1 = decompose_level1(k)
         lim = r1 * r1
         if lim > 0:
