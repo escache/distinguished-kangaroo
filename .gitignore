@@ -48,9 +48,12 @@ data/
 # Rust (shor_fast)
 rust/target/
 
-# LaTeX build artifacts
+# LaTeX build artifacts (PDFs are committed)
 papers/*.aux
 papers/*.bbl
 papers/*.blg
 papers/*.out
-papers/*.pdf
+papers/series/*.aux
+papers/series/*.bbl
+papers/series/*.blg
+papers/series/*.out
