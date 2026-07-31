@@ -1,14 +1,16 @@
 # distinguished-kangaroo
 
-**Status (July 2026):** Puzzles **#135**, **#71**, and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 82 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+**Status (July 2026):** Puzzle **#135** is **solved** (key verified 2026-07-30). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 83 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
 
 | Resource | Link |
 |----------|------|
+| **Knowledge base (start here)** | [`wiki/Home.md`](wiki/Home.md) — every workstream, plus the 14 unmerged branches |
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
+| **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) · [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
 | **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
 | **BIP32 / chain-code / GLV diagram** | [`papers/bip32_mask_chaincode_glv.md`](papers/bip32_mask_chaincode_glv.md) · [`fig SVG`](papers/figures/fig_bip32_mask_chaincode_glv.svg) |
 
@@ -45,6 +47,10 @@ python3 run_ctheory.py --tier focus
 python3 export_ctheory_gpu_d1.py --tier focus
 python3 hunt_ctheory_puzzle135.py --tier focus
 
+# Contract-driven unified hunt (GPU PSC/RC; modular Σ→HuntSlot→BEC stack)
+python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
+python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 gpu unified"
+
 # Analysis / confidence
 python3 backtest_ctheory.py
 python3 diagnose_ctheory135.py
@@ -62,6 +68,7 @@ See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deploymen
 | Path | Purpose |
 |------|---------|
 | `kangaroo_solver/ctheory.py` | 5-level cubic hierarchy (R1→R2→S3→S4→S5) |
+| `kangaroo_solver/ctheory_arithmetic.py` | Exact integer roots, digit bounds, anchor criterion, slot budget |
 | `kangaroo_solver/phase2.py` | Strategic Δ2 feasibility |
 | `kangaroo_solver/research.py` | Hunt priorities, TRAILING hints |
 | `kangaroo_solver/wrapped_export.py` | Slot builder (Phase 2 → Phase 3) |
@@ -189,6 +196,18 @@ Static workflow-driven OSINT dashboard (`osint/index.html` + `assets/`). Type a 
 python3 -m http.server 8080
 # visit http://localhost:8080/osint/
 ```
+
+---
+
+## Research Console
+
+Launch the local web console with `.venv/bin/python console/server.py --port 8100`
+(or `python3 console/server.py`), then open http://localhost:8100. Pick one of
+26 whitelisted tools from the sidebar (Kangaroo pipeline, C-Theory, Decompose,
+Milk Sad, PWSK, or Shor sim), fill in its form, and click **Run** to see live
+stdout and the exact argv. The **Artifacts** tab browses and renders files under
+`output/`. This is a local trusted-machine tool that runs whitelisted commands
+as argv only (never through a shell).
 
 ---
 

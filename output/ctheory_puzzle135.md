@@ -1,5 +1,7 @@
 # C-Theory Analysis — Puzzle #135
 
+> **Superseded:** the C-Theory speedup figures below are retracted; see `output/PUZZLE_STATUS_NOTE.md`.
+
 ## Pubkey-known target (full pipeline applies)
 
 - **Address:** `16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v`

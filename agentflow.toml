@@ -21,7 +21,6 @@ require = false
 deploy = "examples/deploy_runbook.json"
 incident = "examples/incident_runbook.json"
 production = "examples/production_incident_runbook.json"
-ctheory_improve = "examples/ctheory_improve_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"

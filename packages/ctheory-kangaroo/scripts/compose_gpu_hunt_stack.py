@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Compose modular C-Theory stack → sealed GPU D1 configs (PSC/RC).
+
+Production path is GPU kangaroo. Example::
+
+  python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
+  python3 scripts/compose_gpu_hunt_stack.py --tier minimal -o output/ctheory_gpu_d1
+  RUN_GPU=1 bash vultr/run_gpu_d1_batch.sh
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from kangaroo_solver.ctheory_stack import compose_hunt_stack
+from kangaroo_solver.executors import prefer_gpu_solver
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--puzzle", type=int, default=135)
+    ap.add_argument(
+        "--tier",
+        default="narrow",
+        choices=("minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"),
+    )
+    ap.add_argument(
+        "--d1-preset",
+        default="two_phase_high_n",
+        choices=("full", "high_n_minmax", "two_phase_high_n"),
+    )
+    ap.add_argument("--d1-phase", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--max-slots", type=int, default=None)
+    ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
+    ap.add_argument("--json", action="store_true", help="Print hunt_stack.json to stdout")
+    args = ap.parse_args()
+
+    stack = compose_hunt_stack(
+        args.puzzle,
+        tier=args.tier,
+        d1_preset=args.d1_preset,
+        d1_phase=args.d1_phase,
+        max_slots=args.max_slots,
+    )
+    manifest = stack.seal_manifest(args.o)
+    jobs = stack.write_gpu_configs(args.o)
+
+    print(f"GPU hunt stack → {args.o}")
+    print(f"  puzzle=#{args.puzzle}  tier={args.tier}  d1={args.d1_preset}")
+    print(f"  slots={manifest.get('count')}  bridge_solver={prefer_gpu_solver()}")
+    print(f"  slot_contract={manifest.get('slot_contract', {}).get('version')}")
+    print(f"  bec={((manifest.get('bec') or {}).get('manifest_sha256') or '')[:16]}…")
+    print(f"  executor={manifest.get('executor')}  bridge_jobs={len(jobs)}")
+    for s in stack.shortcuts:
+        print(f"  shortcut[{s.action}] {s.code}: {s.message}")
+    if jobs:
+        print(f"  sample_bridge_cmd: {jobs[0].command}")
+    if args.json:
+        print(json.dumps(stack.as_dict(), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

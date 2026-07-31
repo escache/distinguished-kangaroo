@@ -16,11 +16,34 @@ GENERATED = PAPERS / "generated"
 def read_text(path: Path) -> str:
     if not path.exists():
         return f"% MISSING: {path}\n"
-    return path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def escape_latex_verbatim(text: str) -> str:
-    """Escape text for lstlisting environment."""
+    """Escape text for lstlisting environment (pdfLaTeX-safe ASCII)."""
+    text = text.encode("utf-8", errors="replace").decode("utf-8")
+    for src, dst in (
+        ("—", "---"),
+        ("–", "--"),
+        ("∈", " in "),
+        ("²", "^2"),
+        ("³", "^3"),
+        ("Δ", "Delta"),
+        ("±", "+/-"),
+        ("≈", "~"),
+        ("×", "x"),
+        ("·", "*"),
+        ("→", "->"),
+        ("←", "<-"),
+        ("≤", "<="),
+        ("≥", ">="),
+        ("≠", "!="),
+        ("√", "sqrt"),
+        ("α", "alpha"),
+        ("β", "beta"),
+        ("γ", "gamma"),
+    ):
+        text = text.replace(src, dst)
     return text.replace("\\", "\\textbackslash{}")
 
 

@@ -133,7 +133,7 @@ int main(int argc, char **argv) {
                                         index.d_hit_count, ScanIndex::hit_capacity, d_overflow);
     cuda_check(cudaGetLastError(), "kernel launch");
     cuda_check(cudaDeviceSynchronize(), "kernel sync");
-    reported = index.drain(reported, out, "seed");
+    reported = index.drain(reported, out, "seed", false);
 
     float ms = 0;
     cudaEventRecord(t1);
