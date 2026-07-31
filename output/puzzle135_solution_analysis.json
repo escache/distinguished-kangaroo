@@ -1,0 +1,34 @@
+{
+  "puzzle": 135,
+  "private_key": "0000000000000000000000000000006d9392a16883f90903d5f78da57af07eb2",
+  "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+  "verified": true,
+  "decomposition": {
+    "r1": 33408134995656,
+    "c1": 0,
+    "d1": 1095669992983440262514076850,
+    "r2": 32207,
+    "c2": 0,
+    "delta2": 108621913,
+    "s3": 31,
+    "g3": 2,
+    "delta3": 494,
+    "s4": 3,
+    "g4": 0,
+    "delta4": 4,
+    "s5": 1,
+    "g5": 2,
+    "delta5": 0
+  },
+  "fused_r2_prediction": 31341.48,
+  "r2_delta_from_fused": 865.52,
+  "trailing_138": {
+    "value": "0x677c41c59a37363851bba21a2db1a8eb95",
+    "is_k135": false,
+    "r2": 32003,
+    "delta2": 55703163
+  },
+  "actual_r2": 32207,
+  "cli_fingerprint": [2, 0, 0, 4, 39, 60594],
+  "range_position_pct": 71.21
+}
