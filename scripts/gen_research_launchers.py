@@ -51,6 +51,7 @@ MOVES: list[tuple[str, str]] = [
     ("puzzle_unlock_relationships.py", "research/chain/puzzle_unlock_relationships.py"),
     ("trace_sender.py", "research/chain/trace_sender.py"),
     ("uncover_relations.py", "research/chain/uncover_relations.py"),
+    ("fanout_puzzle135.py", "research/chain/fanout_puzzle135.py"),
     ("harvest_early_coinbase_descendants.py", "research/harvest/harvest_early_coinbase_descendants.py"),
     ("harvest_early_coinbase_graph.py", "research/harvest/harvest_early_coinbase_graph.py"),
     ("harvest_early_coinbase_sigs.py", "research/harvest/harvest_early_coinbase_sigs.py"),
