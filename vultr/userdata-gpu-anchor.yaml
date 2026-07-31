@@ -2,8 +2,10 @@
 # =============================================================================
 # Vultr / cloud GPU — Puzzle #135 D1-anchor hunt (auto on first boot)
 # =============================================================================
-# Deploy on: Vultr Bare Metal 1× or 4× RTX 4090 with Ubuntu + NVIDIA drivers
-#            OR any CUDA GPU VM (RunPod, Lambda, Paperspace) after manual SSH
+# Deploy on: any CUDA GPU box with Ubuntu + NVIDIA drivers.
+#            Vultr sells no 4090/5090 — its GPU bare metal is 8× A100 SXM
+#            (vbm-112c-2048gb-8-a100-gpu, preemptible only). RunPod/Lambda
+#            4090/5090 pods are faster per dollar (RCKangaroo turbo kernels).
 #
 # BEFORE PASTING: set root password and/or SSH key below.
 # =============================================================================
@@ -27,6 +29,7 @@ packages:
   - python3
   - python3-pip
   - build-essential
+  - cmake
   - tmux
   - openssh-server
 
