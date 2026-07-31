@@ -1,0 +1,1310 @@
+{
+  "idea": "model xor-delta(n,prev), key=prev^delta; dial against known pairs",
+  "train_pairs": 49,
+  "test_pairs": 20,
+  "models": 88,
+  "top_models": [
+    {
+      "name": "addish_g32",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.489795918367347
+    },
+    {
+      "name": "frame_g32",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.489795918367347
+    },
+    {
+      "name": "addish_g16",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.53061224489796
+    },
+    {
+      "name": "frame_g16",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.53061224489796
+    },
+    {
+      "name": "addish_g124",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "addish_g128",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "addish_g64",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "addish_g96",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "frame_g124",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "frame_g128",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "frame_g64",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "frame_g96",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "msb_plus_via_xor",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "pow2_msb",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    },
+    {
+      "name": "set_msb_only",
+      "train_exact": 2,
+      "train_hits": [
+        2,
+        3
+      ],
+      "test_exact": 0,
+      "test_hits": [],
+      "train_mean_xor_pop": 12.571428571428571
+    }
+  ],
+  "train_pairs_hit_by_some_candidate": {
+    "count": 3,
+    "of": 49,
+    "detail": [
+      {
+        "n": 2,
+        "hit_by": [
+          "pow2_msb",
+          "msb_or_toggle",
+          "frame_g2",
+          "addish_g2",
+          "frame_g3",
+          "addish_g3",
+          "frame_g4",
+          "addish_g4",
+          "frame_g5",
+          "addish_g5",
+          "frame_g8",
+          "addish_g8",
+          "frame_g16",
+          "addish_g16",
+          "frame_g32",
+          "addish_g32",
+          "frame_g64",
+          "addish_g64",
+          "frame_g96",
+          "addish_g96",
+          "frame_g124",
+          "addish_g124",
+          "frame_g128",
+          "addish_g128",
+          "set_msb_only",
+          "msb_plus_via_xor"
+        ]
+      },
+      {
+        "n": 3,
+        "hit_by": [
+          "pow2_msb",
+          "msb_or_toggle",
+          "frame_g3",
+          "addish_g3",
+          "frame_g4",
+          "addish_g4",
+          "frame_g5",
+          "addish_g5",
+          "frame_g8",
+          "addish_g8",
+          "frame_g16",
+          "addish_g16",
+          "frame_g32",
+          "addish_g32",
+          "frame_g64",
+          "addish_g64",
+          "frame_g96",
+          "addish_g96",
+          "frame_g124",
+          "addish_g124",
+          "frame_g128",
+          "addish_g128",
+          "set_msb_only",
+          "msb_plus_via_xor"
+        ]
+      },
+      {
+        "n": 4,
+        "hit_by": [
+          "msb_xor_prev_low",
+          "frame_g4_xor_prev",
+          "frame_g5_xor_prev",
+          "frame_g8_xor_prev",
+          "frame_g16_xor_prev",
+          "frame_g32_xor_prev",
+          "frame_g64_xor_prev",
+          "frame_g96_xor_prev",
+          "frame_g124_xor_prev",
+          "frame_g128_xor_prev",
+          "msb_xor_low_ones_3"
+        ]
+      }
+    ]
+  },
+  "delta_pop_histogram": {
+    "1": 2,
+    "2": 1,
+    "4": 4,
+    "5": 1,
+    "6": 3,
+    "7": 2,
+    "8": 3,
+    "9": 3,
+    "10": 1,
+    "11": 1,
+    "12": 2,
+    "13": 3,
+    "14": 3,
+    "15": 1,
+    "16": 3,
+    "18": 1,
+    "19": 2,
+    "20": 1,
+    "21": 3,
+    "23": 2,
+    "24": 3,
+    "25": 3,
+    "26": 1,
+    "27": 2,
+    "28": 1,
+    "29": 2,
+    "30": 3,
+    "31": 4,
+    "33": 1,
+    "34": 3,
+    "35": 2,
+    "37": 1,
+    "42": 1
+  },
+  "delta_table_head": [
+    {
+      "n": 2,
+      "prev": "1",
+      "act": "3",
+      "delta_xor": "2",
+      "delta_pop": 1,
+      "delta_clusters": 1,
+      "delta_bits": [
+        1
+      ]
+    },
+    {
+      "n": 3,
+      "prev": "3",
+      "act": "7",
+      "delta_xor": "4",
+      "delta_pop": 1,
+      "delta_clusters": 1,
+      "delta_bits": [
+        2
+      ]
+    },
+    {
+      "n": 4,
+      "prev": "7",
+      "act": "8",
+      "delta_xor": "f",
+      "delta_pop": 4,
+      "delta_clusters": 1,
+      "delta_bits": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "n": 5,
+      "prev": "8",
+      "act": "15",
+      "delta_xor": "1d",
+      "delta_pop": 4,
+      "delta_clusters": 2,
+      "delta_bits": [
+        0,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "n": 6,
+      "prev": "15",
+      "act": "31",
+      "delta_xor": "24",
+      "delta_pop": 2,
+      "delta_clusters": 2,
+      "delta_bits": [
+        2,
+        5
+      ]
+    },
+    {
+      "n": 7,
+      "prev": "31",
+      "act": "4c",
+      "delta_xor": "7d",
+      "delta_pop": 6,
+      "delta_clusters": 2,
+      "delta_bits": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "n": 8,
+      "prev": "4c",
+      "act": "e0",
+      "delta_xor": "ac",
+      "delta_pop": 4,
+      "delta_clusters": 3,
+      "delta_bits": [
+        2,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "n": 9,
+      "prev": "e0",
+      "act": "1d3",
+      "delta_xor": "133",
+      "delta_pop": 5,
+      "delta_clusters": 3,
+      "delta_bits": [
+        0,
+        1,
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "n": 10,
+      "prev": "1d3",
+      "act": "202",
+      "delta_xor": "3d1",
+      "delta_pop": 6,
+      "delta_clusters": 3,
+      "delta_bits": [
+        0,
+        4,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "n": 11,
+      "prev": "202",
+      "act": "483",
+      "delta_xor": "681",
+      "delta_pop": 4,
+      "delta_clusters": 3,
+      "delta_bits": [
+        0,
+        7,
+        9,
+        10
+      ]
+    },
+    {
+      "n": 12,
+      "prev": "483",
+      "act": "a7b",
+      "delta_xor": "ef8",
+      "delta_pop": 8,
+      "delta_clusters": 2,
+      "delta_bits": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "n": 13,
+      "prev": "a7b",
+      "act": "1460",
+      "delta_xor": "1e1b",
+      "delta_pop": 8,
+      "delta_clusters": 3,
+      "delta_bits": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ]
+    }
+  ],
+  "delta_table_tail": [
+    {
+      "n": 65,
+      "prev": "f7051f27b09112d4",
+      "act": "1a838b13505b26867",
+      "delta_xor": "15f3dae12b5237ab3",
+      "delta_pop": 37,
+      "delta_clusters": 20,
+      "delta_bits": [
+        0,
+        1,
+        4,
+        5,
+        7,
+        9,
+        11,
+        12,
+        13,
+        14,
+        16,
+        17,
+        21,
+        24,
+        26,
+        28,
+        29,
+        31,
+        33,
+        36,
+        41,
+        42,
+        43,
+        45,
+        47,
+        48,
+        50,
+        51,
+        52,
+        53,
+        56,
+        57
+      ]
+    },
+    {
+      "n": 66,
+      "prev": "1a838b13505b26867",
+      "act": "2832ed74f2b5e35ee",
+      "delta_xor": "32b16667a2eec5d89",
+      "delta_pop": 35,
+      "delta_clusters": 19,
+      "delta_bits": [
+        0,
+        3,
+        7,
+        8,
+        10,
+        11,
+        12,
+        14,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        29,
+        33,
+        35,
+        36,
+        37,
+        38,
+        41,
+        42,
+        45,
+        46,
+        49,
+        50,
+        52,
+        56,
+        57,
+        59
+      ]
+    },
+    {
+      "n": 67,
+      "prev": "2832ed74f2b5e35ee",
+      "act": "730fc235c1942c1ae",
+      "delta_xor": "5b3d2f413321cf440",
+      "delta_pop": 31,
+      "delta_clusters": 16,
+      "delta_bits": [
+        6,
+        10,
+        12,
+        13,
+        14,
+        15,
+        18,
+        19,
+        20,
+        25,
+        28,
+        29,
+        32,
+        33,
+        36,
+        42,
+        44,
+        45,
+        46,
+        47,
+        49,
+        52,
+        54,
+        55,
+        56,
+        57,
+        60,
+        61,
+        63,
+        64,
+        66
+      ]
+    },
+    {
+      "n": 68,
+      "prev": "730fc235c1942c1ae",
+      "act": "bebb3940cd0fc1491",
+      "delta_xor": "cdb4fb750c9bed53f",
+      "delta_pop": 42,
+      "delta_clusters": 19,
+      "delta_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        10,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24,
+        27,
+        30,
+        31,
+        36,
+        38,
+        40,
+        41,
+        42,
+        44,
+        45,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    {
+      "n": 69,
+      "prev": "bebb3940cd0fc1491",
+      "act": "101d83275fb2bc7e0c",
+      "delta_xor": "1bf630b35362406a9d",
+      "delta_pop": 34,
+      "delta_clusters": 19,
+      "delta_bits": [
+        0,
+        2,
+        3,
+        4,
+        7,
+        9,
+        11,
+        13,
+        14,
+        22,
+        25,
+        29,
+        30,
+        32,
+        33,
+        36,
+        38,
+        40,
+        41,
+        44,
+        45,
+        47,
+        52,
+        53,
+        57,
+        58,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    {
+      "n": 70,
+      "prev": "101d83275fb2bc7e0c",
+      "act": "349b84b6431a6c4ef1",
+      "delta_xor": "248607911ca8d030fd",
+      "delta_pop": 29,
+      "delta_clusters": 16,
+      "delta_bits": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        20,
+        22,
+        23,
+        27,
+        29,
+        31,
+        34,
+        35,
+        36,
+        40,
+        44,
+        47,
+        48,
+        49,
+        50,
+        57,
+        58,
+        63,
+        66,
+        69
+      ]
+    }
+  ],
+  "generated_top_models": [
+    {
+      "model": "addish_g32",
+      "puzzle": 71,
+      "key_hex": "0000000000000000000000000000000000000000000000749b84b8431a6c4ef1",
+      "in_range": true,
+      "derived_address": "1JqqQofm2mBArySuiTJAwvWHp32hconk3y",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 76,
+      "key_hex": "000000000000000000000000000000000000000000000cc5ce108686a1336e07",
+      "in_range": true,
+      "derived_address": "1PKDYGcFJAMW7VSzaD8VTzZjRWKzZLcDsB",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 81,
+      "key_hex": "00000000000000000000000000000000000000000001ea1a5c5edcc11b5ad180",
+      "in_range": true,
+      "derived_address": "1NRu3Uymncmxbkd3uJUgPu5W2zEEsj9bia",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 86,
+      "key_hex": "00000000000000000000000000000000000000000031720c48018d51b8cebba8",
+      "in_range": true,
+      "derived_address": "19JKGqex6otpyL37KE85kWAuuJc9bywifr",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 91,
+      "key_hex": "000000000000000000000000000000000000000006ce00bbc136a445c71e85bf",
+      "in_range": true,
+      "derived_address": "13A9MPAKBdN5s6iErvhW2w6bDMu1hNE4ui",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 96,
+      "key_hex": "0000000000000000000000000000000000000000d27a7937183c7f64a0e8b1f4",
+      "in_range": true,
+      "derived_address": "1B75RM5omMrDdMs4v5ynDPS2j2NBmdRrtW",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 101,
+      "key_hex": "000000000000000000000000000000000000001af55fc61c335c8ec67ed24826",
+      "in_range": true,
+      "derived_address": "1KSudSsKEZ8cfoTSBSudjmHxB482DHpjEj",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 106,
+      "key_hex": "000000000000000000000000000000000000036f14fc5054cd87ee6396b33df3",
+      "in_range": true,
+      "derived_address": "1D2G9Xx1Vugz6gCgXdo7AAvAYTTRnm5ngs",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 111,
+      "key_hex": "00000000000000000000000000000000000075c0d72d4df7deb0f20cf7062444",
+      "in_range": true,
+      "derived_address": "16fPPvz9xLhkm4uLFrafP4n8SH46W8vTGv",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 116,
+      "key_hex": "00000000000000000000000000000000000e0f4d10974f5deee49961d9609ac6",
+      "in_range": true,
+      "derived_address": "146VHdW4RqBDmDpnj8grPMNRD5PU7CwZCL",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 121,
+      "key_hex": "0000000000000000000000000000000001b10f226f2c497a836ea187f2e1fc23",
+      "in_range": true,
+      "derived_address": "13rKvtYHbPhEup3biKATwxEDUvuWNGjTsi",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 126,
+      "key_hex": "000000000000000000000000000000003c533b6cb7f0804e09960225e44877ac",
+      "in_range": true,
+      "derived_address": "1HnSauEG72sJutP6fcJWBuKqT5dRHa5f8B",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false
+    },
+    {
+      "model": "addish_g32",
+      "puzzle": 131,
+      "key_hex": "000000000000000000000000000000073e7665905359f04f28b88cf897c603c9",
+      "in_range": true,
+      "derived_address": "1JDcrPHRNrYeWZKKj7eMN9s2LENz4tZGKx",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 71,
+      "key_hex": "0000000000000000000000000000000000000000000000749b84b8431a6c4ef1",
+      "in_range": true,
+      "derived_address": "1JqqQofm2mBArySuiTJAwvWHp32hconk3y",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 76,
+      "key_hex": "000000000000000000000000000000000000000000000cc5ce108686a1336e07",
+      "in_range": true,
+      "derived_address": "1PKDYGcFJAMW7VSzaD8VTzZjRWKzZLcDsB",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 81,
+      "key_hex": "00000000000000000000000000000000000000000001ea1a5c5edcc11b5ad180",
+      "in_range": true,
+      "derived_address": "1NRu3Uymncmxbkd3uJUgPu5W2zEEsj9bia",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 86,
+      "key_hex": "00000000000000000000000000000000000000000031720c48018d51b8cebba8",
+      "in_range": true,
+      "derived_address": "19JKGqex6otpyL37KE85kWAuuJc9bywifr",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 91,
+      "key_hex": "000000000000000000000000000000000000000006ce00bbc136a445c71e85bf",
+      "in_range": true,
+      "derived_address": "13A9MPAKBdN5s6iErvhW2w6bDMu1hNE4ui",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 96,
+      "key_hex": "0000000000000000000000000000000000000000d27a7937183c7f64a0e8b1f4",
+      "in_range": true,
+      "derived_address": "1B75RM5omMrDdMs4v5ynDPS2j2NBmdRrtW",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 101,
+      "key_hex": "000000000000000000000000000000000000001af55fc61c335c8ec67ed24826",
+      "in_range": true,
+      "derived_address": "1KSudSsKEZ8cfoTSBSudjmHxB482DHpjEj",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 106,
+      "key_hex": "000000000000000000000000000000000000036f14fc5054cd87ee6396b33df3",
+      "in_range": true,
+      "derived_address": "1D2G9Xx1Vugz6gCgXdo7AAvAYTTRnm5ngs",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 111,
+      "key_hex": "00000000000000000000000000000000000075c0d72d4df7deb0f20cf7062444",
+      "in_range": true,
+      "derived_address": "16fPPvz9xLhkm4uLFrafP4n8SH46W8vTGv",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 116,
+      "key_hex": "00000000000000000000000000000000000e0f4d10974f5deee49961d9609ac6",
+      "in_range": true,
+      "derived_address": "146VHdW4RqBDmDpnj8grPMNRD5PU7CwZCL",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 121,
+      "key_hex": "0000000000000000000000000000000001b10f226f2c497a836ea187f2e1fc23",
+      "in_range": true,
+      "derived_address": "13rKvtYHbPhEup3biKATwxEDUvuWNGjTsi",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 126,
+      "key_hex": "000000000000000000000000000000003c533b6cb7f0804e09960225e44877ac",
+      "in_range": true,
+      "derived_address": "1HnSauEG72sJutP6fcJWBuKqT5dRHa5f8B",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false
+    },
+    {
+      "model": "frame_g32",
+      "puzzle": 131,
+      "key_hex": "000000000000000000000000000000073e7665905359f04f28b88cf897c603c9",
+      "in_range": true,
+      "derived_address": "1JDcrPHRNrYeWZKKj7eMN9s2LENz4tZGKx",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 71,
+      "key_hex": "0000000000000000000000000000000000000000000000749584b6431a6c4ef1",
+      "in_range": true,
+      "derived_address": "1LBoL98U7P9YdefERNAiX3aQQiHKbBKYsQ",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 76,
+      "key_hex": "000000000000000000000000000000000000000000000cc40e114686a1336e07",
+      "in_range": true,
+      "derived_address": "188CiMEZVRXy3h8Fh6KjvCE4yyAhG9EL19",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 81,
+      "key_hex": "00000000000000000000000000000000000000000001ea225c66dcc11b5ad180",
+      "in_range": true,
+      "derived_address": "1KRPtZsmVzzvpMQdJWgfkmo3yuKp9jjfjz",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 86,
+      "key_hex": "00000000000000000000000000000000000000000031750c4f018d51b8cebba8",
+      "in_range": true,
+      "derived_address": "12z9qKT536VfY8gGAcpYRBuJSEU3Crd3hd",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 91,
+      "key_hex": "000000000000000000000000000000000000000006cee0bb2136a445c71e85bf",
+      "in_range": true,
+      "derived_address": "1KKPzQwn5iVbbtEbqSiQvFqEajk7atQQ6T",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 96,
+      "key_hex": "0000000000000000000000000000000000000000d266792b183c7f64a0e8b1f4",
+      "in_range": true,
+      "derived_address": "17iAzM9xwfKMsVQYCP9BJFsZsWPkJmKChE",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 101,
+      "key_hex": "000000000000000000000000000000000000001af6dfc59c335c8ec67ed24826",
+      "in_range": true,
+      "derived_address": "16aV5ov6Rg3bwpTTgmKqZP8XRbYt2QnrFC",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 106,
+      "key_hex": "000000000000000000000000000000000000036f64fc2054cd87ee6396b33df3",
+      "in_range": true,
+      "derived_address": "1PQuaj5nQ6PuKNJJ7K53JMwcrCWj1qEvjy",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 111,
+      "key_hex": "00000000000000000000000000000000000075ced7234df7deb0f20cf7062444",
+      "in_range": true,
+      "derived_address": "12nPEMdB5Jz4YLamTcqGSJ5j2TrGX9fSkF",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 116,
+      "key_hex": "00000000000000000000000000000000000e0e8d11574f5deee49961d9609ac6",
+      "in_range": true,
+      "derived_address": "1PJRh8PkPVDsJovniah8EY3WmsUFpiM2kr",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 121,
+      "key_hex": "0000000000000000000000000000000001b13722572c497a836ea187f2e1fc23",
+      "in_range": true,
+      "derived_address": "1LkScnX2sZGe8efFn4rvvRSUKn5Gr6zmQN",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 126,
+      "key_hex": "000000000000000000000000000000003c543b6bb7f0804e09960225e44877ac",
+      "in_range": true,
+      "derived_address": "1Q7eFksZX1Hk4K1BRnpuUfShCtvy5JzwT1",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false
+    },
+    {
+      "model": "addish_g16",
+      "puzzle": 131,
+      "key_hex": "000000000000000000000000000000073e9665705359f04f28b88cf897c603c9",
+      "in_range": true,
+      "derived_address": "1QDd6qCXQdgyT1YQMuN3KmawgpssQn3X6N",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 71,
+      "key_hex": "0000000000000000000000000000000000000000000000749584b6431a6c4ef1",
+      "in_range": true,
+      "derived_address": "1LBoL98U7P9YdefERNAiX3aQQiHKbBKYsQ",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 76,
+      "key_hex": "000000000000000000000000000000000000000000000cc40e114686a1336e07",
+      "in_range": true,
+      "derived_address": "188CiMEZVRXy3h8Fh6KjvCE4yyAhG9EL19",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 81,
+      "key_hex": "00000000000000000000000000000000000000000001ea225c66dcc11b5ad180",
+      "in_range": true,
+      "derived_address": "1KRPtZsmVzzvpMQdJWgfkmo3yuKp9jjfjz",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 86,
+      "key_hex": "00000000000000000000000000000000000000000031750c4f018d51b8cebba8",
+      "in_range": true,
+      "derived_address": "12z9qKT536VfY8gGAcpYRBuJSEU3Crd3hd",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 91,
+      "key_hex": "000000000000000000000000000000000000000006cee0bb2136a445c71e85bf",
+      "in_range": true,
+      "derived_address": "1KKPzQwn5iVbbtEbqSiQvFqEajk7atQQ6T",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 96,
+      "key_hex": "0000000000000000000000000000000000000000d266792b183c7f64a0e8b1f4",
+      "in_range": true,
+      "derived_address": "17iAzM9xwfKMsVQYCP9BJFsZsWPkJmKChE",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 101,
+      "key_hex": "000000000000000000000000000000000000001af6dfc59c335c8ec67ed24826",
+      "in_range": true,
+      "derived_address": "16aV5ov6Rg3bwpTTgmKqZP8XRbYt2QnrFC",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 106,
+      "key_hex": "000000000000000000000000000000000000036f64fc2054cd87ee6396b33df3",
+      "in_range": true,
+      "derived_address": "1PQuaj5nQ6PuKNJJ7K53JMwcrCWj1qEvjy",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 111,
+      "key_hex": "00000000000000000000000000000000000075ced7234df7deb0f20cf7062444",
+      "in_range": true,
+      "derived_address": "12nPEMdB5Jz4YLamTcqGSJ5j2TrGX9fSkF",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 116,
+      "key_hex": "00000000000000000000000000000000000e0e8d11574f5deee49961d9609ac6",
+      "in_range": true,
+      "derived_address": "1PJRh8PkPVDsJovniah8EY3WmsUFpiM2kr",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 121,
+      "key_hex": "0000000000000000000000000000000001b13722572c497a836ea187f2e1fc23",
+      "in_range": true,
+      "derived_address": "1LkScnX2sZGe8efFn4rvvRSUKn5Gr6zmQN",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 126,
+      "key_hex": "000000000000000000000000000000003c543b6bb7f0804e09960225e44877ac",
+      "in_range": true,
+      "derived_address": "1Q7eFksZX1Hk4K1BRnpuUfShCtvy5JzwT1",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false
+    },
+    {
+      "model": "frame_g16",
+      "puzzle": 131,
+      "key_hex": "000000000000000000000000000000073e9665705359f04f28b88cf897c603c9",
+      "in_range": true,
+      "derived_address": "1QDd6qCXQdgyT1YQMuN3KmawgpssQn3X6N",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 71,
+      "key_hex": "0000000000000000000000000000000000000000000000749b84b6431a6c4ef1",
+      "in_range": true,
+      "derived_address": "1Dnj8Ks3iWwggpp1YKmZBV1ArmsM5TPL1M",
+      "target_address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 76,
+      "key_hex": "000000000000000000000000000000000000000000000cc5ce114686a1336e07",
+      "in_range": true,
+      "derived_address": "19mduQbv324zWtKWJFHggrMwicdy8QcvCr",
+      "target_address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 81,
+      "key_hex": "00000000000000000000000000000000000000000001ea1a5c66dcc11b5ad180",
+      "in_range": true,
+      "derived_address": "1Lnrt4c9RVsLKiYjbm2yM814iVSrAbXqKP",
+      "target_address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 86,
+      "key_hex": "00000000000000000000000000000000000000000031720c4f018d51b8cebba8",
+      "in_range": true,
+      "derived_address": "1EoR2MtB91WPY56M4RvBk2f7gkzsyxx6BV",
+      "target_address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 91,
+      "key_hex": "000000000000000000000000000000000000000006ce00bb2136a445c71e85bf",
+      "in_range": true,
+      "derived_address": "1DJEmzbFigagNoUkDmEvLEZnU4rdZpnuTp",
+      "target_address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 96,
+      "key_hex": "0000000000000000000000000000000000000000d27a792b183c7f64a0e8b1f4",
+      "in_range": true,
+      "derived_address": "12rWdd4gGHqsp5KMsywPRDiyk2xMvDRB7d",
+      "target_address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 101,
+      "key_hex": "000000000000000000000000000000000000001af55fc59c335c8ec67ed24826",
+      "in_range": true,
+      "derived_address": "1MaiwT4varJErs3BY8ynndwKtPdPqAXKDt",
+      "target_address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 106,
+      "key_hex": "000000000000000000000000000000000000036f14fc2054cd87ee6396b33df3",
+      "in_range": true,
+      "derived_address": "1GFufzUFUGwnbYZdCZAigUAaU83LUjuFu2",
+      "target_address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 111,
+      "key_hex": "00000000000000000000000000000000000075c0d7234df7deb0f20cf7062444",
+      "in_range": true,
+      "derived_address": "12e1Jj4F4x3VF8ySAWMVsYGLn9qPCx4KMS",
+      "target_address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 116,
+      "key_hex": "00000000000000000000000000000000000e0f4d11574f5deee49961d9609ac6",
+      "in_range": true,
+      "derived_address": "1NTegQ1bWJnDwuKAfyQvein3md9Zvov53H",
+      "target_address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 121,
+      "key_hex": "0000000000000000000000000000000001b10f22572c497a836ea187f2e1fc23",
+      "in_range": true,
+      "derived_address": "1NmFW2AZLMVbVgJqNVZdDXsCtW9bghgYP2",
+      "target_address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 126,
+      "key_hex": "000000000000000000000000000000003c533b6bb7f0804e09960225e44877dc",
+      "in_range": true,
+      "derived_address": "14RUyu5iF6DjZjgW6kc6b3xiWgGzpRRqhw",
+      "target_address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "address_match": false
+    },
+    {
+      "model": "addish_g124",
+      "puzzle": 131,
+      "key_hex": "000000000000000000000000000000073e7665705359f04f28b88cf897c60dc9",
+      "in_range": true,
+      "derived_address": "16J1iKrvD3uuVeVZaa9baW9YEtoAy9w69m",
+      "target_address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "address_match": false
+    }
+  ],
+  "address_hits": 0,
+  "fingerprint": {
+    "low6_eq_0x31": [
+      6,
+      70
+    ],
+    "note": "#6 and #70 share low6=0x31 with ORIG tail"
+  }
+}
