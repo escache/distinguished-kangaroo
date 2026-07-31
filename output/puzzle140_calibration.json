@@ -1,0 +1,39 @@
+{
+  "puzzle": 140,
+  "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+  "pubkey": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "range_min_hex": "0x80000000000000000000000000000000000",
+  "range_max_hex": "0xfffffffffffffffffffffffffffffffffff",
+  "s3": 35,
+  "s4": 3,
+  "fused_r2": 46488.1,
+  "linreg_r2": 47082.4,
+  "pn_weighted_r2": 44590.4,
+  "gap5_r2": null,
+  "gap15_r2": 47791.55463081519,
+  "gap5_seq": null,
+  "lattice_count": 3571,
+  "lattice_min": 44590,
+  "lattice_max": 48160,
+  "anchors": [
+    {
+      "r2": 46488,
+      "label": "fused",
+      "source": "mean(gap5, gap15, linreg, pn_weighted)"
+    },
+    {
+      "r2": 47792,
+      "label": "gap15",
+      "source": "R2(125)^2 / R2(110)"
+    },
+    {
+      "r2": 47082,
+      "label": "linreg",
+      "source": "log\u2082 R\u2082 \u2248 0.1115\u00b7N \u2212 0.0871"
+    }
+  ],
+  "puzzle135_key_loaded": false,
+  "classical_ops_bits": 70.56,
+  "default_r2_pct_focus": 0.05,
+  "default_r2_pct_normal": 0.05
+}
