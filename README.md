@@ -47,6 +47,10 @@ python3 run_ctheory.py --tier focus
 python3 export_ctheory_gpu_d1.py --tier focus
 python3 hunt_ctheory_puzzle135.py --tier focus
 
+# Contract-driven unified hunt (GPU PSC/RC; modular Σ→HuntSlot→BEC stack)
+python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
+python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 gpu unified"
+
 # Analysis / confidence
 python3 backtest_ctheory.py
 python3 diagnose_ctheory135.py

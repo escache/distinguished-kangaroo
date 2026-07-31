@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "maturin>=1.4,<2.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctheory-kangaroo"
+version = "0.1.0"
+description = "C-Theory hunt stack: Rust kangaroo_fast base + modular CUDA ports"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+rust = []
+dev = ["pytest>=7", "maturin>=1.4"]
+
+[tool.setuptools.packages.find]
+include = ["kangaroo_solver*"]

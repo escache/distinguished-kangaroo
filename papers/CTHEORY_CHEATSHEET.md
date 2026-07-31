@@ -96,6 +96,19 @@ about R₁ to break even; that is also the maximum possible speedup. The 96-slot
 - Orbit score 9 → address (0/1800)
 - Nonce reuse in 51 early-coinbase sigs
 
+## Contract-driven hunt (Rust base → CUDA modules → package)
+
+1. **BASE** `rust/kangaroo_fast` (~40–50×) — required herd engine  
+2. **MODULE** ports in `kangaroo_solver/runtime/`  
+3. **CUDA** stubs in `cuda/ctheory_modules/<id>/`  
+4. **PKG** `packages/ctheory-kangaroo` via `bash packages/build_ctheory_kangaroo_package.sh`
+
+```bash
+python3 scripts/ctheory_runtime_status.py --require-rust
+python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
+python3 -m agentflow runbook --name ctheory_unified_hunt --goal "p135 rust-base hunt"
+```
+
 ## Key commands
 
 ```bash
@@ -103,7 +116,7 @@ python3 backtest_deeper_decomposition.py
 python3 analyze_search_narrowing.py
 python3 analyze_d1_narrowing.py
 python3 export_p135_r2_ranked.py
-python3 export_ctheory_gpu_d1.py --tier minimal --d1-preset high_n_minmax
+python3 scripts/compose_gpu_hunt_stack.py --tier minimal --d1-preset high_n_minmax
 python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1-phase 1
 python3 analyze_ctheory_puzzle135.py --self-test
 python3 scripts/validate_ctheory_math.py
