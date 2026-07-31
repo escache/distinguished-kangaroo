@@ -194,6 +194,18 @@ python3 -m http.server 8080
 
 ---
 
+## Research Console
+
+Launch the local web console with `.venv/bin/python console/server.py --port 8100`
+(or `python3 console/server.py`), then open http://localhost:8100. Pick one of
+26 whitelisted tools from the sidebar (Kangaroo pipeline, C-Theory, Decompose,
+Milk Sad, PWSK, or Shor sim), fill in its form, and click **Run** to see live
+stdout and the exact argv. The **Artifacts** tab browses and renders files under
+`output/`. This is a local trusted-machine tool that runs whitelisted commands
+as argv only (never through a shell).
+
+---
+
 ## Corgi Cafe chat
 
 Real-time chat for [The Corgi Cafe](https://thecorgi.cafe) — Node.js + Socket.io server (`server/`) and React/Vite client (`client/`).
