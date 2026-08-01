@@ -26,7 +26,7 @@ most interesting negative results in the repository.
 
 | Workstream | What it is | Page |
 | --- | --- | --- |
-| Kangaroo / C-Theory | Pollard kangaroo solver plus the cubic "C-Theory" decomposition used to narrow the puzzle #135 search | [Kangaroo and C-Theory](Kangaroo-and-C-Theory.md) |
+| Kangaroo / C-Theory | Pollard kangaroo solver plus the cubic "C-Theory" decomposition (exact encoding; hunt speedup retracted) | [Kangaroo and C-Theory](Kangaroo-and-C-Theory.md) · [Architecture diagram](../docs/ctheory-diagram.md) |
 | Weak entropy | Recovering keys from broken wallet PRNGs (Milk Sad, Profanity, Randstorm, …) | [Weak-entropy research](Weak-Entropy-Research.md) |
 | GPU deployment | RCKangaroo/PSCKangaroo builds, RunPod and Vultr orchestration, cost modelling | [GPU deployment](GPU-Deployment.md) |
 | AgentFlow | Governance-first agentic harness: `.af` language, policy gates, tamper-evident run ledger, dashboard | [AgentFlow](AgentFlow.md) |
@@ -47,8 +47,9 @@ Facts as recorded on `main` (`data/puzzle_targets.csv`, `README.md`):
 | Block 1 coinbase key `w` | unsolved | Constants in `kangaroo_solver/block1.py` |
 
 Read [Evidence and claims](Evidence-and-Claims.md) before quoting any speedup
-number from this repo: the headline C-Theory speedup was retracted on a branch
-that is still open, and `main` still carries the superseded text.
+number from this repo: the headline C-Theory speedup is **retracted** on `main`
+(see [`output/PUZZLE_STATUS_NOTE.md`](../output/PUZZLE_STATUS_NOTE.md) and
+[`docs/ctheory-diagram.md`](../docs/ctheory-diagram.md)).
 
 ## Two things that will surprise you
 

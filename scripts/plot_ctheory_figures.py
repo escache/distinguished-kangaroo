@@ -125,19 +125,22 @@ def fig_loo_histogram() -> None:
 
 
 def fig_expected_work() -> None:
+    """Honest expected-work comparison for puzzle #135 (post-retraction)."""
     bars = {
-        "Classical\nkangaroo": 2**68.56,
-        "Minimal\n(1 slot, p=0.21)": 2**49.5,
-        "Focus tier\n(99 slots, p=0.67)": 2**54.5,
-        "Normal ±3%\n(~891 slots)": 2**57.6,
+        "Classical\nkangaroo\n(~2^68)": 2**68.56,
+        "Honest C-Theory\nslot fanout\n(~2^91)": 2**91.0,
+        "Single slot\nD1 only\n(~2^47)": 2**47.28,
     }
     labels = list(bars.keys())
     vals = [math.log10(v) for v in bars.values()]
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(labels, vals, color=["C3", "C2", "C1", "C0"])
-    ax.set_ylabel("log₁₀ expected group operations")
-    ax.set_title("Puzzle #135: expected work comparison")
+    ax.bar(labels, vals, color=["C3", "C1", "C0"])
+    ax.set_ylabel("log₁₀ group operations")
+    ax.set_title(
+        "Puzzle #135: honest work comparison\n"
+        "(per-slot D1 ops ≠ total expected work; see PUZZLE_STATUS_NOTE.md)"
+    )
     ax.grid(True, axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(OUT / "fig4_expected_work.png", dpi=150)
