@@ -598,6 +598,27 @@ def build_research_jobs(
     return jobs
 
 
+def build_research_jobs_csp(
+    n: int,
+    *,
+    narrowing: str = "two_phase",
+    max_slots: int = 96,
+    max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+) -> tuple[list[tuple[int, int, int, str]], dict]:
+    """CSP-backed job list with prune statistics (drop-in for ``build_research_jobs``)."""
+    from .csp import CSPConfig, build_hunt_jobs_csp
+
+    jobs, stats = build_hunt_jobs_csp(
+        CSPConfig(
+            puzzle=n,
+            narrowing=narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+    )
+    return jobs, stats.as_dict()
+
+
 def phase2_stride(n: int, r2: int, pct: float) -> int:
     return phase2_stride_for_tier(r2, pct)
 
