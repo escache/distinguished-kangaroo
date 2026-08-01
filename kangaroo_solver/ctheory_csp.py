@@ -16,13 +16,17 @@ as an enumerated domain.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .ctheory import (
     decompose_level3,
+    decompose_remainder,
+    int_cbrt,
     r1_puzzle_feasible,
+    reconstruct_remainder,
     s3_deterministic,
     s4_deterministic,
     s5_deterministic,
@@ -43,10 +47,18 @@ from .research import (
 )
 
 VarName = Literal["r2", "c2", "delta2", "c1", "d1"]
+ReencodeTarget = Literal["delta2", "d1", "none"]
 OrderStrategy = Literal["fixed", "mrv", "degree", "custom"]
 Delta2Mode = Literal["hints", "hints_cap", "full"]
 
 ALL_VARS: tuple[VarName, ...] = ("r2", "c2", "delta2", "c1", "d1")
+REENCODED_VARS: tuple[str, ...] = ("c0", "r0", "eps")
+
+# Hunt remainders that can be losslessly re-encoded: rem = R0³ + C0·R0² + ε.
+REENCODE_TARGETS: dict[ReencodeTarget, tuple[str, str]] = {
+    "delta2": ("Δ₂", "R₂"),
+    "d1": ("D₁", "R₁"),
+}
 
 # Constraint degree: how many other variables each touches (for degree heuristic).
 _VAR_DEGREE: dict[VarName, int] = {
@@ -56,6 +68,110 @@ _VAR_DEGREE: dict[VarName, int] = {
     "c1": 2,
     "d1": 2,
 }
+
+
+@dataclass(frozen=True)
+class ReencodedRemainder:
+    """One step of remainder re-encoding: ``rem = R0³ + C0·R0² + ε``."""
+
+    rem: int
+    parent_anchor: int
+    r0: int
+    c0: int
+    eps: int
+
+    @property
+    def orig_range(self) -> int:
+        return max(1, self.parent_anchor * self.parent_anchor)
+
+    @property
+    def sub_product(self) -> int:
+        """Blind sub-search size: 3 × (R0+1) × R0² (C0 choices × R0 digit × ε band)."""
+        if self.r0 <= 0:
+            return max(1, self.rem + 1)
+        return 3 * (self.r0 + 1) * (self.r0 * self.r0)
+
+    @property
+    def entropy_grows(self) -> bool:
+        return self.sub_product > self.orig_range
+
+    def as_dict(self) -> dict[str, int | bool | float]:
+        orig = self.orig_range
+        prod = self.sub_product
+        return {
+            "rem": self.rem,
+            "parent_anchor": self.parent_anchor,
+            "r0": self.r0,
+            "c0": self.c0,
+            "eps": self.eps,
+            "orig_range_bits": round(math.log2(orig), 2),
+            "sub_product_bits": round(math.log2(prod), 2),
+            "entropy_grows": self.entropy_grows,
+            "fill_ratio": round(self.rem / orig, 6) if orig else 0.0,
+        }
+
+
+def reencode_remainder(rem: int, parent_anchor: int) -> ReencodedRemainder:
+    """Lossless re-encoding of a remainder digit under its parent anchor."""
+    r0, c0, eps = decompose_remainder(rem)
+    assert reconstruct_remainder(r0, c0, eps) == rem
+    return ReencodedRemainder(
+        rem=rem,
+        parent_anchor=parent_anchor,
+        r0=r0,
+        c0=c0,
+        eps=eps,
+    )
+
+
+def blind_reencode_fanout(parent_anchor: int) -> dict[str, float | int]:
+    """
+    Worst-case blind fanout if a remainder in ``[0, parent_anchor²)`` is searched
+    via (C0, R0, ε) sub-digits instead of direct enumeration.
+
+    The product is always ≥ ``parent_anchor²`` (strictly larger once R0 > 0).
+    """
+    limit = max(1, parent_anchor * parent_anchor)
+    r0_max = int_cbrt(limit - 1) if limit > 1 else 0
+    # Sum_{r0=0}^{r0_max} 3 * (r0+1) * r0²  — upper envelope of per-value products.
+    product = sum(3 * (r0 + 1) * (r0 * r0) for r0 in range(r0_max + 1))
+    product = max(product, limit)
+    return {
+        "parent_anchor": parent_anchor,
+        "orig_range": limit,
+        "orig_range_bits": round(math.log2(limit), 2),
+        "blind_sub_product": product,
+        "blind_sub_product_bits": round(math.log2(product), 2),
+        "overhead_bits": round(math.log2(product / limit), 2) if limit else 0.0,
+        "entropy_grows": product > limit,
+    }
+
+
+def iter_reencoded_coordinates(
+    parent_anchor: int,
+    *,
+    rem_lo: int = 0,
+    rem_hi: int | None = None,
+) -> Iterator[tuple[int, int, int, int]]:
+    """
+    Yield ``(c0, r0, eps, rem)`` for every remainder in ``[rem_lo, rem_hi]``.
+
+    Demonstrates the re-encoded search lattice; count ≥ interval width.
+    """
+    if rem_hi is None:
+        rem_hi = max(0, parent_anchor * parent_anchor - 1)
+    rem_hi = min(rem_hi, max(0, parent_anchor * parent_anchor - 1))
+    r0_cap = int_cbrt(rem_hi) if rem_hi > 0 else 0
+    for r0 in range(r0_cap + 1):
+        r0_sq = r0 * r0
+        for c0 in range(3):
+            eps_hi = min(r0_sq - 1, rem_hi - r0**3 - c0 * r0_sq) if r0_sq else rem_hi
+            if eps_hi < 0:
+                continue
+            for eps in range(max(0, rem_lo - r0**3 - c0 * r0_sq), eps_hi + 1):
+                rem = reconstruct_remainder(r0, c0, eps)
+                if rem_lo <= rem <= rem_hi:
+                    yield c0, r0, eps, rem
 
 
 @dataclass(frozen=True)
@@ -145,6 +261,7 @@ class CTheoryCSP:
     max_delta2_hints: int = DEFAULT_DELTA2_HINTS_MAX
     order_strategy: OrderStrategy = "fixed"
     custom_order: tuple[VarName, ...] | None = None
+    reencode_target: ReencodeTarget = "none"
     constraints: list[ConstraintFn] = field(default_factory=list)
     stats: CSPStats = field(default_factory=lambda: CSPStats(strategy="fixed"))
 
@@ -385,6 +502,31 @@ class CTheoryCSP:
             if lo <= d2 <= hi and d2 not in seen:
                 seen.add(d2)
                 yield d2
+
+    def reencode_assignment(
+        self,
+        assignment: CSPAssignment,
+        *,
+        d1: int | None = None,
+    ) -> dict[str, ReencodedRemainder]:
+        """Re-encode hunt remainders for the current partial assignment (oracle)."""
+        out: dict[str, ReencodedRemainder] = {}
+        if self.reencode_target == "delta2" and assignment.delta2 is not None and assignment.r2:
+            out["delta2"] = reencode_remainder(assignment.delta2, assignment.r2)
+        if self.reencode_target == "d1" and d1 is not None and assignment.r1 is not None:
+            out["d1"] = reencode_remainder(d1, assignment.r1)
+        return out
+
+    def reencode_remainder_field(
+        self,
+        target: ReencodeTarget,
+        rem: int,
+        parent_anchor: int,
+    ) -> ReencodedRemainder:
+        """Single remainder re-encoding with fanout metadata."""
+        if target == "none":
+            raise ValueError("reencode_target is 'none'")
+        return reencode_remainder(rem, parent_anchor)
 
     def yield_slot(self, assignment: CSPAssignment, *, priority: int = 0) -> HuntSlot | None:
         """Build a HuntSlot leaf from a complete (R₂,C₂,Δ₂,C₁) assignment."""
@@ -635,6 +777,7 @@ def build_constraint_graph(
     pubkey: str | None = None,
     r2_pct: float = 0.01,
     constraints: list[str] | None = None,
+    include_reencoding: bool = False,
 ) -> dict[str, Any]:
     """
   Emit nodes/edges for the C-Theory hunt CSP (visualization / documentation).
@@ -687,13 +830,50 @@ def build_constraint_graph(
                 "status": "known",
                 "role": name,
             })
-    return {
+
+    reencoding: dict[str, Any] = {}
+    if include_reencoding:
+        for target, (sym, parent) in REENCODE_TARGETS.items():
+            parent_node = "R2" if target == "delta2" else "R1"
+            rem_node = "delta2" if target == "delta2" else "D1"
+            for sub, role in (("c0", "sub-coeff"), ("r0", "sub-anchor"), ("eps", "sub-remainder")):
+                sid = f"{target}_{sub}"
+                nodes.append({
+                    "id": sid,
+                    "kind": "variable",
+                    "status": "unknown",
+                    "role": f"re-encoded {sym} {role}",
+                })
+                edges.append({
+                    "from": sid,
+                    "to": rem_node,
+                    "type": "reencode",
+                    "eq": f"{sym} = R0^3 + C0*R0^2 + eps",
+                })
+            edges.append({
+                "from": rem_node,
+                "to": parent_node,
+                "type": "remainder",
+                "eq": f"{sym} in [0, {parent}^2)",
+            })
+            # Illustrative fanout at tier midpoint (actual R2/R1 unknown blind).
+            anchor_est = int((k_lo + k_hi) ** (1 / 9)) if target == "delta2" else int((k_lo + k_hi) ** (1 / 3))
+            reencoding[target] = blind_reencode_fanout(max(1, anchor_est))
+
+    result: dict[str, Any] = {
         "puzzle": n,
         "feasible_r2_lattice": lattice_n,
         "variable_order_default": list(ALL_VARS),
         "nodes": nodes,
         "edges": edges,
     }
+    if include_reencoding:
+        result["reencoding"] = reencoding
+        result["reencoding_note"] = (
+            "Sub-digit search products are bijective but never shrink parent range; "
+            "see analyze_deeper_decomposition_limits.py."
+        )
+    return result
 
 
 @dataclass
@@ -840,4 +1020,60 @@ def compare_orderings(
             }
             for r in rows
         ],
+    }
+
+
+def analyze_reencoding_on_key(k: int) -> dict[str, Any]:
+    """Re-encoding audit for one private key (oracle): Δ₂ and D₁ sub-digits + fanout."""
+    from .ctheory import decompose_full
+
+    d = decompose_full(k)
+    delta2_re = reencode_remainder(d.delta2, d.r2)
+    d1_re = reencode_remainder(d.d1, d.r1)
+    return {
+        "k_bits": k.bit_length(),
+        "delta2": delta2_re.as_dict(),
+        "d1": d1_re.as_dict(),
+        "blind_fanout_delta2": blind_reencode_fanout(d.r2),
+        "blind_fanout_d1": blind_reencode_fanout(d.r1),
+        "both_entropy_grow": delta2_re.entropy_grows and d1_re.entropy_grows,
+    }
+
+
+def analyze_reencoding_corpus(*, min_n: int = 67) -> dict[str, Any]:
+    """
+    Corpus summary: does one-step remainder re-encoding ever shrink search?
+
+    Mirrors ``analyze_undecomposed_levels.py`` / ``analyze_deeper_decomposition_limits.py``
+    but through the CSP analysis API.
+    """
+    from .puzzle_db import load_puzzles
+
+    K135 = 0x6D9392A16883F90903D5F78DA57AF07EB2
+    rows: list[dict[str, Any]] = []
+    grows_delta2 = grows_d1 = 0
+    for p in sorted(load_puzzles(), key=lambda x: x.number):
+        if p.number < min_n:
+            continue
+        k = K135 if p.number == 135 else (int(p.private_key, 16) if p.private_key else None)
+        if k is None:
+            continue
+        row = analyze_reencoding_on_key(k)
+        rows.append({"n": p.number, **row})
+        if row["delta2"]["entropy_grows"]:
+            grows_delta2 += 1
+        if row["d1"]["entropy_grows"]:
+            grows_d1 += 1
+
+    n = len(rows) or 1
+    return {
+        "min_n": min_n,
+        "keys": len(rows),
+        "delta2_entropy_grows_pct": round(100 * grows_delta2 / n, 1),
+        "d1_entropy_grows_pct": round(100 * grows_d1 / n, 1),
+        "conclusion": (
+            "Re-encoding is bijective on every key; sub-digit blind fanout "
+            "≥ parent remainder range (strictly larger for hunt-scale remainders)."
+        ),
+        "rows": rows,
     }

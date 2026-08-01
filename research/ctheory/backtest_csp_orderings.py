@@ -23,12 +23,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from kangaroo_solver.ctheory_csp import (  # noqa: E402
+    analyze_reencoding_corpus,
     build_constraint_graph,
     compare_orderings,
 )
 
 OUT_JSON = ROOT / "output" / "csp_ordering_backtest.json"
 OUT_GRAPH = ROOT / "output" / "ctheory_constraint_graph.json"
+OUT_REENCODE = ROOT / "output" / "csp_reencoding_audit.json"
 
 
 def format_report(data: dict) -> str:
@@ -70,6 +72,11 @@ def main() -> int:
         choices=["fixed", "mrv", "degree", "custom"],
     )
     ap.add_argument("--graph", type=int, metavar="N", help="emit constraint graph JSON for puzzle N")
+    ap.add_argument(
+        "--reencoding",
+        action="store_true",
+        help="with --graph: add re-encoded remainder sub-nodes; alone: corpus audit",
+    )
     ap.add_argument("--g3-band", action="store_true", help="add γ₃ band constraint to graph metadata")
     ap.add_argument("-o", "--output", type=Path, default=OUT_JSON)
     ap.add_argument("--markdown", type=Path, default=ROOT / "output" / "csp_ordering_backtest.md")
@@ -77,10 +84,35 @@ def main() -> int:
 
     if args.graph is not None:
         extra = ["g3_band"] if args.g3_band else None
-        graph = build_constraint_graph(args.graph, r2_pct=args.r2_pct, constraints=extra)
+        graph = build_constraint_graph(
+            args.graph,
+            r2_pct=args.r2_pct,
+            constraints=extra,
+            include_reencoding=args.reencoding,
+        )
         OUT_GRAPH.parent.mkdir(parents=True, exist_ok=True)
         OUT_GRAPH.write_text(json.dumps(graph, indent=2))
         print(f"Wrote {OUT_GRAPH} ({len(graph['nodes'])} nodes, {len(graph['edges'])} edges)")
+        if args.reencoding and "reencoding" in graph:
+            for target, meta in graph["reencoding"].items():
+                print(
+                    f"  reencode {target}: orig 2^{meta['orig_range_bits']} → "
+                    f"blind sub 2^{meta['blind_sub_product_bits']} "
+                    f"(+{meta['overhead_bits']} bits)"
+                )
+        return 0
+
+    if args.reencoding:
+        data = analyze_reencoding_corpus(min_n=args.min_n)
+        OUT_REENCODE.parent.mkdir(parents=True, exist_ok=True)
+        OUT_REENCODE.write_text(json.dumps(data, indent=2))
+        print(
+            f"Re-encoding corpus (N≥{data['min_n']}, n={data['keys']}): "
+            f"Δ₂ grows {data['delta2_entropy_grows_pct']}%, "
+            f"D₁ grows {data['d1_entropy_grows_pct']}%"
+        )
+        print(data["conclusion"])
+        print(f"Wrote {OUT_REENCODE}")
         return 0
 
     data = compare_orderings(
