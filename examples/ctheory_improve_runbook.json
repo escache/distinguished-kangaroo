@@ -39,13 +39,22 @@
       "depends_on": ["math_ok"]
     },
     {
+      "id": "joc_methods_backtest",
+      "type": "shell",
+      "name": "JoC methods corpus backtest on solved keys",
+      "params": {
+        "cmd": "python3 backtest_joc_methods.py --min-n 105 --tier focus"
+      },
+      "depends_on": ["hunt_sim"]
+    },
+    {
       "id": "self_improve",
       "type": "shell",
       "name": "Self-improvement loop (ctheory_sim)",
       "params": {
         "cmd": "python3 -m ctheory_sim.cli run --max-gens 8 -v --jsonl output/ctheory_improve_log.jsonl"
       },
-      "depends_on": ["hunt_sim"]
+      "depends_on": ["joc_methods_backtest"]
     },
     {
       "id": "improve_ok",
@@ -72,7 +81,7 @@
       "type": "shell",
       "name": "Run C-Theory test suite",
       "params": {
-        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py -q"
+        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py tests/test_joc_methods.py -q"
       },
       "depends_on": ["export_manifest"]
     },
