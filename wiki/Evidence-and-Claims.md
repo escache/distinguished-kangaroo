@@ -76,8 +76,9 @@ Two caveats that matter more than the arithmetic:
   the minimal tier bets on) and against the TRAILING chain's **32,003**. The
   branch confirms `TRAILING_138` is not `k135`.
 
-`main` still lists #135 as unsolved, and the wider repo status (`README.md`) has
-not been updated. Anything derived downstream — such as the
+`main` still lists #135 as unsolved in `data/puzzle_targets.csv`. `README.md`
+now matches that status and points at the draft branch rather than claiming a
+landed solve. Anything derived downstream — such as the
 [#140 calibration branch](Branch-cursor-ctheory-puzzle140-math-7f0b.md), which
 treats k135 as known — inherits this dependency.
 

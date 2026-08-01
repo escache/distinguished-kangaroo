@@ -1,6 +1,6 @@
 # distinguished-kangaroo
 
-**Status (July 2026):** Puzzle **#135** is **solved** (key verified 2026-07-30). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 83 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+**Status (August 2026):** Puzzle **#135** is **unsolved on `main`** (pubkey known; honest straight kangaroo ≈ **2^67–68** ops). A [draft branch](wiki/Branch-cursor-puzzle135-solution-c7e2.md) records an externally supplied key — not recovered by this repo's hunt pipeline. Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). The headline C-Theory speedup was **retracted**; see [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md). Tier I cubic identity holds on the 82-key corpus; Tier II heuristics (TRAILING / FUSED ±3–5%) do not beat plain kangaroo at #135.
 
 | Resource | Link |
 |----------|------|
@@ -8,6 +8,7 @@
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
+| **Honest per-target status** | [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md) — supersedes older cost claims |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
 | **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) · [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
@@ -108,7 +109,7 @@ See `output/block1_puzzle.md` for constants.
 
 | Puzzle | BTC | Notes |
 |--------|-----|-------|
-| #135 | 13.5 | C-Theory focus target |
+| #135 | 13.5 | Pubkey known; plain kangaroo ≈2^67–68 ops (C-Theory slot pipeline retracted) |
 | #140–#160 | 14–16 | Classical kangaroo |
 
 ---
