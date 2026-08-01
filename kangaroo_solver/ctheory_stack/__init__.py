@@ -14,7 +14,7 @@ from .cli_index import CubicLayerIndex
 from .hunt_slot import HuntPlan, HuntSlot
 from .hunt_stack import HuntStack, compose_hunt_stack
 from .ports import PORTS
-from .shortcuts import Shortcut, apply_shortcuts, recommend_executor_for_slot
+from .shortcuts import Shortcut, apply_shortcuts, apply_pwsk_to_plan, recommend_executor_for_slot, stack_ops_accounting
 from .tier_surface import TierSurface
 
 __all__ = [
@@ -27,6 +27,8 @@ __all__ = [
     "Shortcut",
     "TierSurface",
     "apply_shortcuts",
+    "apply_pwsk_to_plan",
     "compose_hunt_stack",
     "recommend_executor_for_slot",
+    "stack_ops_accounting",
 ]

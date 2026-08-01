@@ -32,7 +32,8 @@ TOTAL=${#files[@]}
 
 if [[ "$TOTAL" -eq 0 ]]; then
   echo "No configs in $CONFIG_DIR — run:"
-  echo "  python3 scripts/setup_puzzle140.py --export anchor"
+  echo "  python3 scripts/run_puzzle140.py"
+  echo "  # or: python3 scripts/run_puzzle140.py narrow --gpus $NUM_GPUS"
   exit 1
 fi
 

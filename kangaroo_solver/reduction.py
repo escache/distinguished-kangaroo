@@ -236,6 +236,27 @@ def reduction_techniques() -> list[dict]:
             "module": "—",
         },
         {
+            "technique": "4-kangaroo / Gaudry-Schost (~1.71√W)",
+            "space_factor": "1×",
+            "speed_factor": "~1.21× fewer group ops vs 2.08√W",
+            "status": "not_implemented",
+            "module": "— (see ePrint 2010/617)",
+        },
+        {
+            "technique": "High-variance step sets (Lethargic Kangaroo)",
+            "space_factor": "1×",
+            "speed_factor": "avoid 12–15% wall-time penalty",
+            "status": "partial (Python power-of-two jumps; GPU bridges unaudited)",
+            "module": "kangaroo_solver/kangaroo.py _precompute_jumps",
+        },
+        {
+            "technique": "Tag-tracing multi-dim Gaudry-Schost",
+            "space_factor": "2D walk geometry",
+            "speed_factor": "~12× per-iteration (2076-bit expts)",
+            "status": "not_implemented",
+            "module": "— (see ePrint 2023/160; GLV path)",
+        },
+        {
             "technique": "GPU RCKangaroo / JeanLucPons",
             "space_factor": "1×",
             "speed_factor": "100–1000× vs CPU",
