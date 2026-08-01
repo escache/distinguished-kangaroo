@@ -4,21 +4,18 @@
 
 Branches on `escache/distinguished-kangaroo` whose commits are **not** contained in `main`, newest first. Each row links to a page describing what the branch does, what it proves or disproves, and what is needed to land it.
 
-**14 unmerged branches** · 10 with an open pull request.
+**11 unmerged branches** · 6 with an open pull request.
 
 | Branch | PR | State | Commits | Files | Last commit | Topic |
 | --- | --- | --- | ---: | ---: | --- | --- |
+| [`cursor/feasibility-calculator-1036`](Branch-cursor-feasibility-calculator-1036.md) | — | no PR | 1 | 3 | 2026-08-01 | (root), scripts, tests |
+| [`cursor/reality-doc-align-1036`](Branch-cursor-reality-doc-align-1036.md) | — | no PR | 1 | 2 | 2026-08-01 | (root), wiki |
+| [`cursor/resolve-conflicts-a1da`](Branch-cursor-resolve-conflicts-a1da.md) | — | no PR | 47 | 183 | 2026-07-31 | (root), .cursor, ctheory_sim, cuda |
 | [`cursor/bitsavers-ctheory-agent-bbc6`](Branch-cursor-bitsavers-ctheory-agent-bbc6.md) | [#78](https://github.com/escache/distinguished-kangaroo/pull/78) | open (draft) | 4 | 10 | 2026-07-30 | (root), examples, research, tests |
-| [`cursor/ctheory-puzzle140-math-7f0b`](Branch-cursor-ctheory-puzzle140-math-7f0b.md) | [#77](https://github.com/escache/distinguished-kangaroo/pull/77) | open (draft) | 7 | 18 | 2026-07-30 | (root), kangaroo_solver, output, research |
-| [`cursor/ctheory-self-improve-agents-ac93`](Branch-cursor-ctheory-self-improve-agents-ac93.md) | [#80](https://github.com/escache/distinguished-kangaroo/pull/80) | open (draft) | 3 | 19 | 2026-07-30 | (root), .cursor, ctheory_sim, examples |
-| [`cursor/ctheory-unified-hunt-runbook-99c6`](Branch-cursor-ctheory-unified-hunt-runbook-99c6.md) | [#79](https://github.com/escache/distinguished-kangaroo/pull/79) | open (draft) | 6 | 105 | 2026-07-30 | (root), cuda, examples, kangaroo_solver |
 | [`cursor/cuda-vanity-multi-gpu-5058`](Branch-cursor-cuda-vanity-multi-gpu-5058.md) | [#82](https://github.com/escache/distinguished-kangaroo/pull/82) | open (draft) | 4 | 14 | 2026-07-30 | cuda, runpod, tests, vultr |
 | [`cursor/profanity-offset-grind-8a23`](Branch-cursor-profanity-offset-grind-8a23.md) | [#81](https://github.com/escache/distinguished-kangaroo/pull/81) | open (draft) | 5 | 11 | 2026-07-30 | output, runpod, rust, scripts |
-| [`cursor/puzzle135-fanout-b049`](Branch-cursor-puzzle135-fanout-b049.md) | — | no PR | 6 | 42 | 2026-07-30 | (root), output, research, scripts |
 | [`cursor/puzzle135-solution-c7e2`](Branch-cursor-puzzle135-solution-c7e2.md) | [#76](https://github.com/escache/distinguished-kangaroo/pull/76) | open (draft) | 1 | 7 | 2026-07-30 | (root), data, output, tests |
-| [`cursor/puzzle140-diagram-setup-5ebc`](Branch-cursor-puzzle140-diagram-setup-5ebc.md) | [#83](https://github.com/escache/distinguished-kangaroo/pull/83) | open (draft) | 3 | 13 | 2026-07-30 | (root), docs, kangaroo_solver, output |
-| [`cursor/time-will-tell-seed-b049`](Branch-cursor-time-will-tell-seed-b049.md) | — | no PR | 9 | 44 | 2026-07-30 | (root), output, research, runpod |
-| [`cursor/wiki-knowledge-base-b049`](Branch-cursor-wiki-knowledge-base-b049.md) | — | no PR | 4 | 37 | 2026-07-30 | (root), scripts, tests, wiki |
+| [`cursor/time-will-tell-seed-b049`](Branch-cursor-time-will-tell-seed-b049.md) | — | no PR | 3 | 2 | 2026-07-30 | research, runpod |
 | [`devin/1785329195-gpu-benchmark`](Branch-devin-1785329195-gpu-benchmark.md) | [#71](https://github.com/escache/distinguished-kangaroo/pull/71) | open | 8 | 15 | 2026-07-29 | kangaroo_solver, research, runpod, scripts |
 | [`cursor/bitcoin-shor-circuit-b464`](Branch-cursor-bitcoin-shor-circuit-b464.md) | [#60](https://github.com/escache/distinguished-kangaroo/pull/60) | open | 1 | 5 | 2026-07-22 | shor_sim, tests |
 | [`cursor/agentflow-spec-orchestrator-4ee0`](Branch-cursor-agentflow-spec-orchestrator-4ee0.md) | [#5](https://github.com/escache/distinguished-kangaroo/pull/5) | merged, branch reused | 1 | 0 | 2026-07-12 | — |
@@ -29,20 +26,17 @@ Branches on `escache/distinguished-kangaroo` whose commits are **not** contained
 
 | Branch | Ahead | Behind | Author of last commit |
 | --- | ---: | ---: | --- |
-| `cursor/agentflow-spec-orchestrator-4ee0` | 1 | 338 | Cursor Agent |
-| `cursor/bitcoin-shor-circuit-b464` | 1 | 114 | Cursor Agent |
-| `devin/1785329195-gpu-benchmark` | 8 | 68 | arialmohan |
-| `cursor/ctheory-puzzle140-math-7f0b` | 7 | 51 | Cursor Agent |
-| `cursor/bitsavers-ctheory-agent-bbc6` | 4 | 48 | Cursor Agent |
-| `cursor/ctheory-self-improve-agents-ac93` | 3 | 48 | Cursor Agent |
-| `cursor/ctheory-unified-hunt-runbook-99c6` | 6 | 48 | Cursor Agent |
-| `cursor/cuda-vanity-multi-gpu-5058` | 4 | 48 | Cursor Agent |
-| `cursor/profanity-offset-grind-8a23` | 5 | 48 | Cursor Agent |
-| `cursor/puzzle135-fanout-b049` | 6 | 48 | Cursor Agent |
-| `cursor/puzzle135-solution-c7e2` | 1 | 48 | Cursor Agent |
-| `cursor/puzzle140-diagram-setup-5ebc` | 3 | 48 | Cursor Agent |
-| `cursor/time-will-tell-seed-b049` | 9 | 48 | Cursor Agent |
-| `cursor/wiki-knowledge-base-b049` | 4 | 48 | Cursor Agent |
+| `cursor/agentflow-spec-orchestrator-4ee0` | 1 | 370 | Cursor Agent |
+| `cursor/bitcoin-shor-circuit-b464` | 1 | 146 | Cursor Agent |
+| `devin/1785329195-gpu-benchmark` | 8 | 100 | arialmohan |
+| `cursor/bitsavers-ctheory-agent-bbc6` | 4 | 80 | Cursor Agent |
+| `cursor/cuda-vanity-multi-gpu-5058` | 4 | 80 | Cursor Agent |
+| `cursor/profanity-offset-grind-8a23` | 5 | 80 | Cursor Agent |
+| `cursor/puzzle135-solution-c7e2` | 1 | 80 | Cursor Agent |
+| `cursor/time-will-tell-seed-b049` | 3 | 74 | Cursor Agent |
+| `cursor/resolve-conflicts-a1da` | 47 | 6 | Cursor Agent |
+| `cursor/feasibility-calculator-1036` | 1 | 0 | Cursor Agent |
+| `cursor/reality-doc-align-1036` | 1 | 0 | Cursor Agent |
 
 ## Regenerating
 

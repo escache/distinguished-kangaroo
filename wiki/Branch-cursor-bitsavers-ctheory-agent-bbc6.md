@@ -38,7 +38,7 @@ The bitsavers side found that "cubic" in TX-0 and PDP-8 material refers to the
 Whirlwind ternary memos and polynomial-factorisation notes.
 
 Read together with the
-[#140 analysis](Branch-cursor-ctheory-puzzle140-math-7f0b.md), the result is
+[#140 analysis](https://github.com/escache/distinguished-kangaroo/pull/77), the result is
 consistent: the structure is novel because it is a tautological rewrite, not
 because it is a discovery nobody made.
 

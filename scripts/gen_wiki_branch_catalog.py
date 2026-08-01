@@ -58,6 +58,18 @@ def have_base_ref() -> bool:
     )
 
 
+def shares_history_with_main(name: str) -> bool:
+    """False for orphan branches with no common ancestor to origin/main."""
+    return (
+        subprocess.run(
+            ["git", "merge-base", BASE, f"origin/{name}"],
+            cwd=ROOT,
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+
+
 def branch_slug(name: str) -> str:
     """`cursor/foo-1234` -> `cursor-foo-1234` (wiki pages are a flat namespace)."""
     return name.replace("/", "-")
@@ -86,7 +98,7 @@ def remote_branches() -> list[str]:
         if not short.startswith("origin/"):
             continue
         name = short[len("origin/") :]
-        if name != skip:
+        if name != skip and shares_history_with_main(name):
             names.append(name)
     return sorted(names)
 

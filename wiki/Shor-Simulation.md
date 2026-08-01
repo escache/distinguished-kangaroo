@@ -8,7 +8,7 @@ question: it measures how expensive the quantum route actually is.
 ## The self-improvement loop
 
 Three subprocesses run every generation, the same measure → analyse → improve
-pattern that the [C-Theory self-improvement branch](Branch-cursor-ctheory-self-improve-agents-ac93.md)
+pattern that [C-Theory self-improvement PR #80](https://github.com/escache/distinguished-kangaroo/pull/80)
 later copied:
 
 1. **Empirical** (`empirical.py`) — run `trials` randomised Shor attempts against a
