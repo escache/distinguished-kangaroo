@@ -39,7 +39,11 @@ Use `python3`, not `python`.
 ## Step 1 — Run JoC corpus backtest
 
 ```bash
-python3 research/ctheory/backtest_joc_methods.py --min-n 105 --tier focus
+# Full 83-key corpus (default)
+python3 research/ctheory/backtest_joc_methods.py
+
+# High-N calibration band only
+python3 research/ctheory/backtest_joc_methods.py --min-n 105
 ```
 
 Outputs:

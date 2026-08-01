@@ -43,9 +43,18 @@
       "type": "shell",
       "name": "JoC methods corpus backtest on solved keys",
       "params": {
-        "cmd": "python3 backtest_joc_methods.py --min-n 105 --tier focus"
+        "cmd": "python3 backtest_joc_methods.py --all-keys --tier focus"
       },
       "depends_on": ["hunt_sim"]
+    },
+    {
+      "id": "oreilly_methods_backtest",
+      "type": "shell",
+      "name": "O'Reilly methods corpus backtest on solved keys",
+      "params": {
+        "cmd": "python3 backtest_oreilly_methods.py --all-keys"
+      },
+      "depends_on": ["joc_methods_backtest"]
     },
     {
       "id": "self_improve",
@@ -54,7 +63,7 @@
       "params": {
         "cmd": "python3 -m ctheory_sim.cli run --max-gens 8 -v --jsonl output/ctheory_improve_log.jsonl"
       },
-      "depends_on": ["joc_methods_backtest"]
+      "depends_on": ["oreilly_methods_backtest"]
     },
     {
       "id": "improve_ok",
@@ -81,7 +90,7 @@
       "type": "shell",
       "name": "Run C-Theory test suite",
       "params": {
-        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py tests/test_joc_methods.py -q"
+        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py tests/test_joc_methods.py tests/test_oreilly_methods.py -q -m \"not slow\""
       },
       "depends_on": ["export_manifest"]
     },

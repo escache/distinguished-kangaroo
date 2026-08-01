@@ -41,7 +41,7 @@ def format_report(data: dict) -> str:
         f"Keys tested: N≥{data['min_n']} ({data['keys_tested']} puzzles). "
         f"Hunt tier={data['tier']}, D₁ preset={data['d1_preset']}.",
         "",
-        "## Method summary",
+        "## Method summary (full corpus)",
         "",
         "| Method | Tier | Applicable | Success % | JoC reference |",
         "|--------|------|------------|-----------|---------------|",
@@ -52,6 +52,26 @@ def format_report(data: dict) -> str:
         app = "yes" if s["applicability"]["applicable"] else "no"
         ref = s["joc_ref"][:60] + ("…" if len(s["joc_ref"]) > 60 else "")
         lines.append(f"| `{mid}` | {s['tier']} | {app} | {pct_s} | {ref} |")
+
+    by_band = data.get("by_band", {})
+    if by_band:
+        lines.extend([
+            "",
+            "## By puzzle band",
+            "",
+            "| Band | Keys | interval_dlog | csp_slot | hunt_pipeline | Tier I roundtrip |",
+            "|------|------|---------------|----------|---------------|------------------|",
+        ])
+        for label, band in by_band.items():
+            m = band.get("methods", {})
+            def _pct(mid: str) -> str:
+                v = m.get(mid, {}).get("hit_pct")
+                return f"{v}%" if v is not None else "n/a"
+            lines.append(
+                f"| {label} | {band.get('keys', 0)} | {_pct('interval_dlog')} | "
+                f"{_pct('csp_slot')} | {_pct('hunt_pipeline')} | "
+                f"{band.get('tier_i_roundtrip_pct', 'n/a')}% |"
+            )
 
     reenc = data.get("reencoding_audit", {})
     lines.extend([
@@ -76,7 +96,8 @@ def format_report(data: dict) -> str:
         "## Reproducible commands",
         "",
         "```bash",
-        "python3 research/ctheory/backtest_joc_methods.py --min-n 105",
+        "python3 research/ctheory/backtest_joc_methods.py",
+        "python3 research/ctheory/backtest_joc_methods.py --min-n 105  # high-N only",
         "python3 -m pytest tests/test_joc_methods.py -q",
         "python3 research/ctheory/backtest_csp_orderings.py --min-n 105",
         "python3 backtest_hunt_pipeline.py",
@@ -89,7 +110,12 @@ def format_report(data: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="JoC methods corpus backtest")
-    ap.add_argument("--min-n", type=int, default=105)
+    ap.add_argument("--min-n", type=int, default=1, help="minimum puzzle N (default: 1 = all keys)")
+    ap.add_argument(
+        "--all-keys",
+        action="store_true",
+        help="alias for --min-n 1 (full 83-key corpus)",
+    )
     ap.add_argument("--tier", default="focus", choices=["minimal", "focus", "quick", "normal", "wide"])
     ap.add_argument(
         "--d1-preset",
@@ -108,6 +134,8 @@ def main() -> int:
     ap.add_argument("--d1-lo", type=int)
     ap.add_argument("--d1-hi", type=int)
     args = ap.parse_args()
+    if args.all_keys:
+        args.min_n = 1
 
     if args.list_methods:
         for row in list_methods():

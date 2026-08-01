@@ -346,6 +346,13 @@ def ec_hnp_bits_to_tractable(
     }
 
 
+def d1_preset_for_n(n: int, override: D1NarrowPreset | None = None) -> D1NarrowPreset:
+    """``high_n_minmax`` is calibrated for N≥105; lower tiers use ``full``."""
+    if override is not None:
+        return override
+    return "high_n_minmax" if n >= 105 else "full"
+
+
 # ---------------------------------------------------------------------------
 # Per-key backtest results
 # ---------------------------------------------------------------------------
@@ -370,16 +377,17 @@ def backtest_interval_dlog(
     n: int,
     k: int,
     *,
-    d1_preset: D1NarrowPreset = "high_n_minmax",
+    d1_preset: D1NarrowPreset | None = None,
 ) -> MethodKeyResult:
     """Compare full-puzzle vs C-Theory D₁-leaf kangaroo ops on known key."""
     p = get_puzzle(n)
     if not p:
         return MethodKeyResult(n, "interval_dlog", False, None, note="no puzzle")
+    preset = d1_preset_for_n(n, d1_preset)
     r1, c1, d1 = decompose_level1(k)
     full_ops = kangaroo_ops_estimate(math.log2(p.range_max - p.range_min + 1))
     full_d1_ops = d1_kangaroo_required_ops(r1)
-    iv = narrowed_d1_interval(r1, c1, p.range_min, p.range_max, d1_preset)
+    iv = narrowed_d1_interval(r1, c1, p.range_min, p.range_max, preset)
     narrow_ops = d1_kangaroo_required_ops_interval(iv.d1_lo, iv.d1_hi)
     d1_in_iv = iv.d1_lo <= d1 <= iv.d1_hi
     speedup = full_ops / narrow_ops if narrow_ops > 0 else 0.0
@@ -392,7 +400,7 @@ def backtest_interval_dlog(
             "full_puzzle_ops": round(full_ops, 0),
             "full_d1_ops": full_d1_ops,
             "narrow_d1_ops": narrow_ops,
-            "d1_preset": d1_preset,
+            "d1_preset": preset,
             "d1_width": iv.width,
             "d1_in_interval": d1_in_iv,
             "ops_speedup_vs_full_puzzle": round(speedup, 2),
@@ -409,15 +417,16 @@ def backtest_csp_slot(
     k: int,
     *,
     r2_pct: float = 0.01,
-    d1_preset: D1NarrowPreset = "high_n_minmax",
+    d1_preset: D1NarrowPreset | None = None,
 ) -> MethodKeyResult:
     """Oracle: does CSP admit true slot and yield non-empty D₁ leaf?"""
+    preset = d1_preset_for_n(n, d1_preset)
     r1, c1, _ = decompose_level1(k)
     r2, c2, delta2 = decompose_level2(r1)
     csp = CTheoryCSP.from_puzzle(
         n,
         r2_pct=r2_pct,
-        d1_preset=d1_preset,
+        d1_preset=preset,
         order_strategy="fixed",
     )
     reachable = slot_reachable(csp, r2=r2, c2=c2, delta2=delta2, c1=c1)
@@ -528,7 +537,7 @@ def backtest_method_on_key(
     k: int,
     *,
     tier: str = "focus",
-    d1_preset: D1NarrowPreset = "high_n_minmax",
+    d1_preset: D1NarrowPreset | None = None,
     r2_pct: float = 0.01,
 ) -> MethodKeyResult:
     """Dispatch single-method backtest for one known key."""
@@ -625,17 +634,55 @@ def verify_known_key_roundtrip(n: int, k: int) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def _summarize_by_band(per_key: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Hit rates grouped by puzzle tier (all keys vs high-N calibration band)."""
+    bands: dict[str, tuple[int, int | None]] = {
+        "all": (1, None),
+        "N_ge_67": (67, None),
+        "N_ge_75": (75, None),
+        "N_ge_105": (105, None),
+        "N_105_130": (105, 130),
+    }
+    applicable_methods = ("interval_dlog", "csp_slot", "hunt_pipeline")
+    out: dict[str, dict[str, Any]] = {}
+    for label, (lo, hi) in bands.items():
+        rows = [
+            r for r in per_key
+            if r["n"] >= lo and (hi is None or r["n"] <= hi)
+        ]
+        band: dict[str, Any] = {"keys": len(rows), "methods": {}}
+        for mid in applicable_methods:
+            tested = [
+                r["methods"][mid]
+                for r in rows
+                if mid in r["methods"] and r["methods"][mid]["applicable"]
+            ]
+            hits = sum(1 for t in tested if t.get("success"))
+            band["methods"][mid] = {
+                "tested": len(tested),
+                "hits": hits,
+                "hit_pct": round(100 * hits / len(tested), 1) if tested else None,
+            }
+        tier_i_ok = sum(1 for r in rows if r.get("tier_i_roundtrip"))
+        band["tier_i_roundtrip_pct"] = round(100 * tier_i_ok / len(rows), 1) if rows else None
+        out[label] = band
+    return out
+
+
 def run_corpus_backtest(
     *,
-    min_n: int = 105,
+    min_n: int = 1,
     tier: str = "focus",
-    d1_preset: D1NarrowPreset = "high_n_minmax",
+    d1_preset: D1NarrowPreset | None = None,
     r2_pct: float = 0.01,
     methods: tuple[MethodId, ...] | None = None,
     include_reencoding_audit: bool = True,
 ) -> dict[str, Any]:
     """
     Run JoC method backtests on all solved pubkey puzzles with N ≥ min_n.
+
+    Default ``min_n=1`` runs the full 83-key corpus.  D₁ preset adapts per key
+    (``full`` for N<105, ``high_n_minmax`` for N≥105) unless ``d1_preset`` is set.
 
     Returns JSON-serialisable summary for ``output/joc_methods_backtest.json``.
     """
@@ -701,9 +748,10 @@ def run_corpus_backtest(
     return {
         "min_n": min_n,
         "tier": tier,
-        "d1_preset": d1_preset,
+        "d1_preset": d1_preset or "adaptive (full<N105, high_n_minmax≥105)",
         "r2_pct": r2_pct,
         "keys_tested": len(per_key),
+        "by_band": _summarize_by_band(per_key),
         "methods": list(method_ids),
         "registry": [asdict(METHOD_REGISTRY[m]) for m in ALL_METHOD_IDS],
         "summary": summary,
