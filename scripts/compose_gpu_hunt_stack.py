@@ -26,11 +26,11 @@ from kangaroo_solver.executors import prefer_gpu_solver
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--puzzle", type=int, default=135)
+    ap.add_argument("--puzzle", type=int, default=140)
     ap.add_argument(
         "--tier",
-        default="narrow",
-        choices=("minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"),
+        default="anchor",
+        choices=("minimal", "anchor", "narrow", "focus", "lattice", "quick", "normal", "wide"),
     )
     ap.add_argument(
         "--r2-preset",
@@ -55,9 +55,11 @@ def main() -> int:
         action="store_true",
         help="PWSK: FUSED-distance prior only",
     )
-    ap.add_argument("-o", type=Path, default=Path("output/ctheory_gpu_d1"))
+    ap.add_argument("-o", type=Path, default=None, help="Output dir (default: output/ctheory_gpu_d1_p{N})")
     ap.add_argument("--json", action="store_true", help="Print hunt_stack.json to stdout")
     args = ap.parse_args()
+
+    outdir = args.o or Path(f"output/ctheory_gpu_d1_p{args.puzzle}")
 
     stack = compose_hunt_stack(
         args.puzzle,
@@ -69,11 +71,11 @@ def main() -> int:
         pwsk_total_budget=args.pwsk_budget,
         use_d1_histogram=not args.no_d1_histogram,
     )
-    manifest = stack.seal_manifest(args.o)
-    jobs = stack.write_gpu_configs(args.o)
+    manifest = stack.seal_manifest(outdir)
+    jobs = stack.write_gpu_configs(outdir)
 
     acct = stack.as_dict().get("stack_accounting", {})
-    print(f"GPU hunt stack → {args.o}")
+    print(f"GPU hunt stack → {outdir}")
     print(f"  puzzle=#{args.puzzle}  tier={args.tier}  d1={args.d1_preset}")
     print(f"  slots={manifest.get('count')}  bridge_solver={prefer_gpu_solver()}")
     if acct:

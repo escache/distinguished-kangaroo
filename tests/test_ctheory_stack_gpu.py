@@ -142,6 +142,12 @@ def test_apply_pwsk_to_plan_reorders_by_weight():
     assert acct["ops_bits_sum_est"] >= acct["ops_bits_mean"]
 
 
+def test_compose_anchor_tier_140():
+    stack = compose_hunt_stack(140, tier="anchor", d1_preset="two_phase_high_n")
+    assert 1 <= stack.plan.count <= 3
+    assert any(s.code == "stack_accounting" for s in stack.shortcuts)
+
+
 def test_compose_cli():
     r = subprocess.run(
         [

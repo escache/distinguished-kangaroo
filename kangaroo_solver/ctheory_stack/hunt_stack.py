@@ -13,6 +13,7 @@ from ..puzzle_db import get_puzzle
 from ..slot_contract import SLOT_CONTRACT_VERSION, attach_contract_metadata
 from ..tier_discipline import validate_manifest
 from ..wrapped_export import (
+    build_anchor_slots,
     build_focus_slots,
     build_fused_ranked_slots,
     build_minimal_slots,
@@ -26,7 +27,7 @@ from .hunt_slot import HuntPlan, HuntSlot
 from .shortcuts import Shortcut, apply_shortcuts, stack_ops_accounting
 from .tier_surface import TierSurface
 
-ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
+ExportTier = Literal["minimal", "anchor", "narrow", "focus", "lattice", "quick", "normal", "wide"]
 
 
 @dataclass
@@ -161,6 +162,8 @@ def _raw_slots(
 ) -> list[dict[str, Any]]:
     if tier == "minimal":
         return build_minimal_slots(n, fused_first=True)
+    if tier == "anchor":
+        return build_anchor_slots(n, max_anchors=max_slots)
     if tier == "narrow":
         return build_narrow_slots(n, preset=r2_preset, max_slots=max_slots)
     if tier == "lattice":
@@ -172,9 +175,9 @@ def _raw_slots(
 
 
 def compose_hunt_stack(
-    puzzle: int = 135,
+    puzzle: int = 140,
     *,
-    tier: ExportTier = "narrow",
+    tier: ExportTier = "anchor",
     r2_preset: str = "two_phase",
     d1_preset: D1NarrowPreset = "two_phase_high_n",
     d1_phase: int = 1,
@@ -190,7 +193,12 @@ def compose_hunt_stack(
         raise ValueError(f"puzzle #{puzzle} missing or has no pubkey")
 
     if max_slots is None:
-        max_slots = 1 if tier == "minimal" else 96
+        if tier == "minimal":
+            max_slots = 1
+        elif tier == "anchor":
+            max_slots = 3
+        else:
+            max_slots = 96
 
     sigma = TierSurface.for_puzzle(puzzle, r2_preset=r2_preset, d1_preset=d1_preset)
     raw = _raw_slots(
