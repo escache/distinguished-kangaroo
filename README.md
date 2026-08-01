@@ -8,6 +8,7 @@
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
+| **Feasibility calculator** | `python3 scripts/feasibility_report.py` — honest ETAs/costs per target |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
 | **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) · [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
