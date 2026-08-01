@@ -1,0 +1,26 @@
+{
+  "ecdsa": {
+    "wG_equals_s_inv_zG_rP": true,
+    "r_is_x_block1": true,
+    "z": "0x2f05bc8b91e2074697f2a3432ea4a2687cc1943df9428caf5a12a22a85a71179",
+    "r": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+    "A_z_over_s": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+    "B_r_over_s": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94",
+    "linear": "w \u2261 A + B\u00b7d (mod n)"
+  },
+  "forced_schnorr": {
+    "vanilla_e": "0x442dc7d29a10ee8c87b09c4f146daf6238fbb0ae972bd240a00b9318a0a30170",
+    "bip340_e": "0xeaa838cbba26bff2dd9a15b7c306af6b1bff6f240c00031d005297a9dcc99794",
+    "vanilla_sG_eq_R_eP": false,
+    "bip340_sG_eq_R_eP": false,
+    "published_s_is_ecdsa_only": true
+  },
+  "trailing_center": "0x677c41c59a37363851bba21a2db1a8eb95",
+  "dp_collisions": {
+    "points": 11,
+    "labeled_collisions": 0,
+    "try_all_pairs": 0,
+    "verified_hits": []
+  }
+}

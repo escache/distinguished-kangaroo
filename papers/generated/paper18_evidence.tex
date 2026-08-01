@@ -1,0 +1,1548 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+### 3.1 Architecture
+
+```mermaid
+flowchart TD
+    A[data/original_binary_input.txt] --> B[solve.py parse]
+    B --> C{11 DPs + TRAILING}
+    C --> D[crossref 160 puzzles]
+    C --> E[classify tame/wild]
+    C --> F[collision detect]
+    F -->|hit| G[key recover]
+    F -->|miss| H[export-kangaroo GPU config]
+```
+
+Entry point: `solve.py` with subcommands `parse`, `crossref`, `classify`, `try-all`, `solve`, `block1`, `export-kangaroo`.
+
+### 3.2 Binary Artifact Decode
+
+The binary answers "any relation?" with a **tier ladder** and **TRAILING decomposition**:
+
+```
+TRAILING_138 = (DP11_distance << 106) | rest106
+  dist32   = 0x19df1071        -> puzzle #29 tier (29-bit walk distance)
+  rest106  = 0x19a37363851bba21a2db1a8eb95  -> in puzzle #105 range
+  full     = 0x677c41c59a37363851bba21a2db1a8eb95  -> in puzzle #135 range
+```
+
+| DP | Distance bits | Puzzle tier | Is key? |
+|----|---------------|-------------|---------|
+| 06 | 31 | #31 | **No** |
+| 08 | 31 | #31 | **No** |
+| 10 | 30 | #30 | **No** |
+| 11 | 29 | #29 | **No** |
+
+**Metadata gap encoding** (2^n tier in gap size): DP06->512=#9, DP08->1024=#10, DP10->256=#8.
+
+**Tier III (falsified):** DP distances are not puzzle private keys; XOR of four distances = `0x55536fb` does not yield a key.
+
+### 3.3 Classification and Collision
+
+`kangaroo_solver/collision.py` classifies each DP as tame or wild. With 11 DPs and no confirmed collision:
+
+```
+labeled_collisions: 0
+try_all_pairs: 0
+verified_hits: []
+```
+
+(`output/aranyn_recover_real.json`)
+
+### 3.4 GPU Export
+
+**Puzzle #135 config** (`output/puzzle135_kangaroo.txt`):
+```
+4000000000000000000000000000000000
+7fffffffffffffffffffffffffffffffff
+02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16
+```
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+### 9.1 Vultr Pipeline
+
+| Script | Purpose |
+|--------|---------|
+| `export_ctheory_gpu_d1.py` | **Use for #135** |
+| `export_ctheory_wrapped.py` | Lower-tier only (\textbackslash{}(N < 130\textbackslash{})) |
+| `vultr/verify_solution.py` | Post-hunt pubkey check |
+
+### 9.2 Phase 3 Mode Selection
+
+| Mode | When | Ops/slot |
+|------|------|----------|
+| `d1_kangaroo` | **#135 (\textbackslash{}(N \textbackslash{}geq 130\textbackslash{}))** | ~\textbackslash{}(2^{47}\textbackslash{}) |
+| `wrapped_ct` | \textbackslash{}(N < 130\textbackslash{}) | ~\textbackslash{}(2^{25}\textbackslash{}) |
+
+**Do not use** `export_ctheory_wrapped.py` for #135 --- wrapped span cannot cover D1 at this tier.
+
+### 9.3 Known Implementation Constraints
+
+1. Pure Python EC ~1k--10k ops/s --- needs `coincurve` for CPU Phase 3
+2. Hunt v1 freeze bug --- fixed in v2 orchestration
+3. Ratio heuristics removed
+
+---
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+#!/usr/bin/env python3
+"""
+Pollard's kangaroo solve pipeline.
+
+Usage:
+  python solve.py parse data/original_binary_input.txt
+  python solve.py crossref data/original_binary_input.txt
+  python solve.py classify data/original_binary_input.txt --block1
+  python solve.py try-all data/original_binary_input.txt
+  python solve.py solve data/original_binary_input.txt --block1
+  python solve.py block1 data/original_binary_input.txt
+  python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from kangaroo_solver.block1 import (
+    MESSAGE,
+    PUBLIC_KEY_COMPRESSED,
+    R,
+    S,
+    SIGNER_PUBLIC_KEY,
+    Z,
+    get_block1_target,
+    recover_signer_private_key,
+    trailing_bit_range,
+)
+from kangaroo_solver.collision import (
+    classify_point_for_puzzle,
+    detect_collisions,
+    find_verified_key_for_puzzle,
+    try_all_collisions,
+)
+from kangaroo_solver.dp_parser import parse_file
+from kangaroo_solver.export import export_dp_set, export_kangaroo_config, export_work_report
+from kangaroo_solver.puzzle_db import PuzzleTarget, get_puzzle, kangaroo_targets, load_puzzles
+from kangaroo_solver.secp256k1 import N, compress_pubkey, lift_x, scalar_mul, verify_private_key
+
+
+def parse_hex_int(value: str) -> int:
+    return int(value, 16) if value.lower().startswith("0x") else int(value, 16 if any(c in "abcdef" for c in value.lower()) else 10)
+
+
+def resolve_target(args: argparse.Namespace) -> PuzzleTarget | None:
+    if getattr(args, "block1", False):
+        range_min = getattr(args, "range_min", None)
+        range_max = getattr(args, "range_max", None)
+        if getattr(args, "trailing_range", False):
+            bits = getattr(args, "trailing_bits", 66)
+            lo, hi = trailing_bit_range(bits)
+            range_min, range_max = f"{lo:x}", f"{hi:x}"
+        return get_block1_target(
+            range_min=parse_hex_int(range_min) if range_min else None,
+            range_max=parse_hex_int(range_max) if range_max else None,
+        )
+    puzzle = getattr(args, "puzzle", None)
+    if puzzle is not None:
+        return get_puzzle(puzzle)
+    return None
+
+
+def add_target_flags(parser: argparse.ArgumentParser, *, require_one: bool = False) -> None:
+    g = parser.add_mutually_exclusive_group(required=require_one)
+    g.add_argument("--puzzle", type=int, help="Bitcoin puzzle number (e.g. 135)")
+    g.add_argument("--block1", action="store_true", help="Block 1 coinbase ECDLP (Aranyn wallet key w)")
+    parser.add_argument(
+        "--range-min",
+        help="Hex range start for --block1 (default: 1)",
+    )
+    parser.add_argument(
+        "--range-max",
+        help="Hex range end for --block1 (default: n-1)",
+    )
+    parser.add_argument(
+        "--trailing-range",
+        action="store_true",
+        help="Use 138-bit trailing metadata from binary as range center (--block1 only)",
+    )
+    parser.add_argument(
+        "--trailing-bits",
+        type=int,
+        default=66,
+        help="Bit width for --trailing-range window (default: 66)",
+    )
+
+def ripemd160(data: bytes) -> bytes:
+    h = hashlib.new("ripemd160")
+    h.update(data)
+    return h.digest()
+
+
+def p2pkh_address(pub_hex: str) -> str:
+    h160 = ripemd160(hashlib.sha256(bytes.fromhex(pub_hex)).digest())
+    versioned = b"\textbackslash{}x00" + h160
+    checksum = hashlib.sha256(hashlib.sha256(versioned).digest()).digest()[:4]
+    payload = versioned + checksum
+    alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n = int.from_bytes(payload, "big")
+    chars = []
+    while n:
+        n, r = divmod(n, 58)
+        chars.append(alphabet[r])
+    pad = len(payload) - len(payload.lstrip(b"\textbackslash{}x00"))
+    return alphabet[0] * pad + "".join(reversed(chars))
+
+
+def cmd_parse(args: argparse.Namespace) -> int:
+    result = parse_file(args.input)
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    export_work_report(result, out_dir / "parse_report.txt")
+    export_dp_set(result.points, out_dir / "dp_set.txt")
+    export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
+
+    payload = {
+        "count": len(result.points),
+        "notes": result.notes,
+        "points": [
+            {
+                "index": p.index,
+                "x_hex": p.x_hex,
+                "distance": p.distance,
+                "herd": p.herd,
+                "bit_offset": p.bit_offset,
+                "metadata_len": p.metadata_len,
+            }
+            for p in result.points
+        ],
+    }
+    (out_dir / "parsed_points.json").write_text(json.dumps(payload, indent=2))
+
+    print(f"Parsed {len(result.points)} distinguished points -> {out_dir}/")
+    for note in result.notes:
+        print(f"  {note}")
+    return 0
+
+
+def cmd_crossref(args: argparse.Namespace) -> int:
+    result = parse_file(args.input)
+    puzzles = load_puzzles()
+
+    our_x = {p.x_hex for p in result.points}
+    our_h160 = set()
+    our_addr = set()
+    for p in result.points:
+        pt = lift_x(p.x)
+        pub = compress_pubkey(pt)
+        h160 = ripemd160(hashlib.sha256(bytes.fromhex(pub)).digest()).hex()
+        our_h160.add(h160)
+        our_addr.add(p2pkh_address(pub))
+
+    matches = []
+    for t in puzzles:
+        if t.public_key and t.public_key[2:66].lower() in our_x:
+            matches.append(("x/pubkey", t.number, t.address))
+        if t.hash160 in our_h160:
+            matches.append(("hash160", t.number, t.address))
+        if t.address in our_addr:
+            matches.append(("address", t.number, t.address))
+
+    print(f"Cross-referenced {len(result.points)} DPs against {len(puzzles)} puzzles")
+    if matches:
+        for kind, num, addr in matches:
+            print(f"  MATCH [{kind}] puzzle #{num}: {addr}")
+        return 0
+    print("  No matches (expected --- DPs are walk intermediates, not puzzle targets)")
+    return 0
+
+
+def cmd_classify(args: argparse.Namespace) -> int:
+    result = parse_file(args.input)
+    target = resolve_target(args)
+    if not target:
+        print("Specify --puzzle N or --block1", file=sys.stderr)
+        return 1
+
+    label = "Block 1 coinbase w" if args.block1 else f"puzzle #{target.number}"
+    print(f"Classifying {len(result.points)} DPs against {label}")
+    print(f"  Range: {target.range_min:#x} .. {target.range_max:#x}")
+    print(f"  Target: {target.public_key or '(no pubkey)'}")
+    print(f"  Address: {target.address}")
+    print()
+
+    for p in result.points:
+        c = classify_point_for_puzzle(p, target)
+        dist = p.distance if p.distance is not None else "?"
+        print(
+            f"DP{p.index:02d} x={p.x_hex[:16]}... "
+            f"dist={dist} -> {c.herd} ({c.confidence}): {c.reason}"
+        )
+    return 0
+
+
+def verify_for_puzzle(d: int, target, hash160_fn) -> bool:
+    if not (target.range_min <= d <= target.range_max):
+        return False
+    if target.public_key:
+        return verify_private_key(d, target.public_key)
+    if target.hash160:
+        return hash160_fn(d) == target.hash160
+    return False
+
+
+def cmd_try_all(args: argparse.Namespace) -> int:
+    """Exhaustively test all 160 puzzles with every DP combination."""
+    from kangaroo_solver.secp256k1 import recover_private_key
+
+    result = parse_file(args.input)
+    points = result.points
+    puzzles = load_puzzles()
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def hash160_from_d(d: int) -> str:
+        pt = scalar_mul(d)
+        if not pt:
+            return ""
+        pub = compress_pubkey(pt)
+        return ripemd160(hashlib.sha256(bytes.fromhex(pub)).digest()).hex()
+
+    distance_ops = [
+        ("k1+dist", lambda k1, k2, dist: (k1 + dist) % N),
+        ("k1-dist", lambda k1, k2, dist: (k1 - dist) % N),
+        ("k2-dist", lambda k1, k2, dist: (k2 - dist) % N),
+        ("k2+dist", lambda k1, k2, dist: (k2 + dist) % N),
+        ("dist", lambda k1, k2, dist: dist % N),
+    ]
+
+    print(f"Trying all {len(puzzles)} puzzles against {len(points)} distinguished points")
+    print(f"  DPs with distance: {sum(1 for p in points if p.distance is not None)}")
+    print()
+
+    hits: list[dict] = []
+    our_x = {p.x_hex for p in points}
+    our_h160: set[str] = set()
+    for p in points:
+        pub = compress_pubkey(lift_x(p.x))
+        our_h160.add(ripemd160(hashlib.sha256(bytes.fromhex(pub)).digest()).hex())
+
+    for t in puzzles:
+        if t.public_key and t.public_key[2:66].lower() in our_x:
+            hits.append({"puzzle": t.number, "method": "direct_x_match", "key": None})
+        if t.hash160 in our_h160:
+            hits.append({"puzzle": t.number, "method": "direct_hash160_match", "key": None})
+
+    # Collision pairs (same x required for real kangaroo; also try all dist pairs)
+    pts_dist = [p for p in points if p.distance is not None]
+    for t in puzzles:
+        for i, a in enumerate(pts_dist):
+            for b in pts_dist[i + 1 :]:
+                for tame, wild, label in ((a, b, "pair"), (b, a, "pair_rev")):
+                    d = recover_private_key(t.range_min, tame.distance, wild.distance)
+                    if verify_for_puzzle(d, t, hash160_from_d):
+                        hits.append({
+                            "puzzle": t.number,
+                            "method": f"collision_{label}",
+                            "key": f"{d:064x}",
+                            "tame_dp": tame.index,
+                            "wild_dp": wild.index,
+                        })
+
+        for p in pts_dist:
+            for op_name, fn in distance_ops:
+                d = fn(t.range_min, t.range_max, p.distance)
+                if verify_for_puzzle(d, t, hash160_from_d):
+                    hits.append({
+                        "puzzle": t.number,
+                        "method": f"heuristic_{op_name}",
+                        "key": f"{d:064x}",
+                        "dp": p.index,
+                    })
+
+            if p.metadata_bits:
+                for width in (32, 64, 128):
+                    if len(p.metadata_bits) < width:
+                        continue
+                    dist = int(p.metadata_bits[:width], 2)
+                    for op_name, fn in distance_ops:
+                        d = fn(t.range_min, t.range_max, dist)
+                        if verify_for_puzzle(d, t, hash160_from_d):
+                            hits.append({
+                                "puzzle": t.number,
+                                "method": f"meta_{op_name}_{width}b",
+                                "key": f"{d:064x}",
+                                "dp": p.index,
+                            })
+
+    report = {
+        "puzzles_tested": len(puzzles),
+        "dps": len(points),
+        "hits": hits,
+        "hit_count": len(hits),
+    }
+    (out_dir / "try_all_puzzles_report.json").write_text(json.dumps(report, indent=2))
+
+    if hits:
+        print(f"*** {len(hits)} VERIFIED HIT(S) ***")
+        for h in hits:
+            print(f"  Puzzle #{h['puzzle']} via {h['method']}: {h.get('key', 'n/a')}")
+    else:
+        print("No verified private key for any of 160 puzzles.")
+        print()
+        print("Checks performed per puzzle:")
+        print("  - Direct x-coordinate / pubkey / hash160 match")
+        print("  - Kangaroo collision pairs (all DP distance combinations)")
+        print("  - Heuristic key = k1+/-dist, k2+/-dist, dist")
+        print("  - Metadata field brute-force (32/64/128-bit distance candidates)")
+        print()
+        print(f"Report saved: {out_dir / 'try_all_puzzles_report.json'}")
+
+    return 0 if hits else 1
+
+
+def cmd_solve(args: argparse.Namespace) -> int:
+    result = parse_file(args.input)
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.all_kangaroo:
+        targets = kangaroo_targets()
+    elif args.block1 or args.puzzle:
+        target = resolve_target(args)
+        if not target:
+            print("Unknown target", file=sys.stderr)
+            return 1
+        targets = [target]
+    else:
+        print("Specify --puzzle N, --block1, or --all-kangaroo", file=sys.stderr)
+        return 1
+
+    label = "Block 1 (w = dlog_G(R))" if args.block1 else "kangaroo"
+    print(f"Attempting {label} solve with {len(result.points)} distinguished points")
+    print(f"  Points with distance metadata: {sum(1 for p in result.points if p.distance is not None)}")
+    print(f"  Internal same-x collisions: {len(detect_collisions(result.points))}")
+    print()
+
+    # Points with distance but no same-x pairs cannot yield a key alone.
+    if sum(1 for p in result.points if p.distance is not None) < 2:
+        print("WARNING: Fewer than 2 DPs have distance metadata --- cannot recover key from this file alone.")
+        print("         Next step: merge with tame/wild workfiles from a GPU kangaroo run.")
+
+    solved_any = False
+    for target in targets:
+        if not target.public_key:
+            continue
+        solution = find_verified_key_for_puzzle(result.points, target)
+        if solution and solution.verified:
+            solved_any = True
+            tag = "block1_wallet" if args.block1 else f"puzzle_{solution.puzzle}"
+            print(f"*** SOLVED {tag} ***")
+            print(f"  Wallet key w: {solution.private_key_hex}")
+            print(f"  Verified:       w*G == {PUBLIC_KEY_COMPRESSED if args.block1 else 'target pubkey'}")
+            if args.block1:
+                d = recover_signer_private_key(solution.private_key)
+                d_hex = format(d, "064x")
+                ok = verify_private_key(d, SIGNER_PUBLIC_KEY)
+                print(f"  Signer key d:   {d_hex}")
+                print(f"  Verified:       d*G == {SIGNER_PUBLIC_KEY} ({ok})")
+            (out_dir / f"solution_{tag}.txt").write_text(
+                f"target={tag}\textbackslash{}n"
+                f"wallet_private_key={solution.private_key_hex}\textbackslash{}n"
+                f"pubkey={solution.pubkey}\textbackslash{}n"
+                + (
+                    f"signer_private_key={format(recover_signer_private_key(solution.private_key), '064x')}\textbackslash{}n"
+                    if args.block1
+                    else ""
+                )
+            )
+        else:
+            # Report best near-miss: try brute collision pairs anyway
+            candidates = try_all_collisions(
+                [p for p in result.points if p.distance is not None], target.range_min
+            )
+            valid = [
+                (c, d)
+                for c, d in candidates
+                if verify_private_key(d, target.public_key)
+                and target.range_min <= d <= target.range_max
+            ]
+            if valid:
+                solved_any = True
+                c, d = valid[0]
+                print(f"*** SOLVED puzzle #{target.number} (brute pair) ***")
+                print(f"  Private key: {d:064x}")
+            elif args.all_kangaroo:
+                pass  # quiet for bulk scan
+            else:
+                name = "Block 1" if args.block1 else f"Puzzle #{target.number}"
+                print(f"{name}: no verified collision")
+
+    if not solved_any:
+        print()
+        print("No key recovered. Proper solve path:")
+        if args.block1:
+            print("  1. Export:  python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt")
+            print("  2. GPU kangaroo on R = 0296b538… (JeanLucPons/Kangaroo or RCKangaroo)")
+            print("  3. Merge GPU workfiles with output/dp_set_for_merge.txt")
+            print("  4. Re-run:  python solve.py solve data/original_binary_input.txt --block1")
+        else:
+            print("  1. Export kangaroo config:  python solve.py export-kangaroo --puzzle 135")
+            print("  2. Run GPU kangaroo (JeanLucPons/Kangaroo or RCKangaroo) on that config")
+            print("  3. Merge workfiles / DP batches into collision detector")
+            print("  4. Re-run: python solve.py solve <workfile> --puzzle 135")
+        tag = "block1" if args.block1 else f"puzzle_{targets[0].number}"
+        export_kangaroo_config(targets[0], out_dir / f"{tag}_kangaroo.txt")
+        export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
+        print(f"\textbackslash{}nExported starter files to {out_dir}/")
+
+    return 0 if solved_any else 1
+
+
+def cmd_export_kangaroo(args: argparse.Namespace) -> int:
+    if not args.block1 and args.puzzle is None:
+        args.puzzle = 135
+    target = resolve_target(args)
+    if not target or not target.public_key:
+        print("Specify --block1 or a kangaroo-eligible --puzzle", file=sys.stderr)
+        return 1
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    export_kangaroo_config(target, out)
+    label = "Block 1 coinbase w" if args.block1 else f"puzzle #{target.number}"
+    print(f"Kangaroo config for {label} -> {out}")
+    print(f"  Range: {target.range_min:#x}")
+    print(f"         {target.range_max:#x}")
+    print(f"  Pubkey: {target.public_key}")
+    print(f"  Address: {target.address}")
+    if args.block1:
+        span = target.range_max - target.range_min
+        bits = span.bit_length()
+        print(f"  Search width: ~2^{bits} ({bits}-bit interval)")
+        print(f"  After w found: d = (s*w - z)/r mod n  (signer {SIGNER_PUBLIC_KEY[:16]}…)")
+    print()
+    print("Run with JeanLucPons/Kangaroo:")
+    print(f"  ./_kangaroo -gpu -d 20 -w block1.work {out}")
+    print("Or RCKangaroo (faster, SOTA):")
+    print(f"  ./rckangaroo -range {target.range_min:#x} {target.range_max:#x} -pub {target.public_key}")
+    return 0
+
+
+def cmd_block1(args: argparse.Namespace) -> int:
+    """Full Block 1 pipeline: parse, classify, solve attempt, export GPU config."""
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print("=== Block 1 ECDLP (Aranyn manual-nonce puzzle) ===")
+    print(f"  Target R: {PUBLIC_KEY_COMPRESSED}")
+    print(f"  Find w:   w*G = R  (Block 1 coinbase private key)")
+    print(f"  Then d:   (s*w - z)/r mod n  -> signer pubkey")
+    print(f"  r = x(R): {R:#x}")
+    print()
+
+    result = parse_file(args.input)
+    export_work_report(result, out_dir / "parse_report.txt")
+    export_dp_set(result.points, out_dir / "dp_set.txt")
+
+    target = resolve_target(args)
+    if not target:
+        return 1
+
+    print(f"Range: {target.range_min:#x} .. {target.range_max:#x}")
+    print(f"Classifying {len(result.points)} distinguished points...")
+    classified = []
+    for p in result.points:
+        c = classify_point_for_puzzle(p, target)
+        classified.append(c)
+        dist = p.distance if p.distance is not None else "?"
+        print(f"  DP{p.index:02d} dist={dist} -> {c.herd} ({c.confidence})")
+
+    report = {
+        "target": PUBLIC_KEY_COMPRESSED,
+        "range_min": f"{target.range_min:x}",
+        "range_max": f"{target.range_max:x}",
+        "signature": {"r": f"{R:x}", "s": f"{S:x}", "z": f"{Z:x}", "message": MESSAGE.decode()},
+        "points": [
+            {
+                "index": c.point.index,
+                "x": c.point.x_hex,
+                "distance": c.point.distance,
+                "herd": c.herd,
+                "confidence": c.confidence,
+                "reason": c.reason,
+            }
+            for c in classified
+        ],
+        "internal_collisions": len(detect_collisions(result.points)),
+    }
+    (out_dir / "block1_classify_report.json").write_text(json.dumps(report, indent=2))
+
+    solution = find_verified_key_for_puzzle(result.points, target)
+    if solution and solution.verified:
+        d = recover_signer_private_key(solution.private_key)
+        print()
+        print("*** SOLVED Block 1 wallet key ***")
+        print(f"  w = {solution.private_key_hex}")
+        print(f"  d = {format(d, '064x')}")
+        (out_dir / "solution_block1.txt").write_text(
+            f"wallet_private_key={solution.private_key_hex}\textbackslash{}n"
+            f"signer_private_key={format(d, '064x')}\textbackslash{}n"
+            f"pubkey_R={PUBLIC_KEY_COMPRESSED}\textbackslash{}n"
+        )
+        return 0
+
+    print()
+    print("No collision in parsed DPs alone (expected). Exporting GPU kangaroo config...")
+    export_kangaroo_config(target, out_dir / "block1_kangaroo.txt")
+    export_dp_set(result.points, out_dir / "dp_set_for_merge.txt")
+    print(f"  {out_dir}/block1_kangaroo.txt")
+    print(f"  {out_dir}/dp_set_for_merge.txt")
+    print(f"  {out_dir}/block1_classify_report.json")
+    print()
+    print("Next: run GPU kangaroo, merge opposite-herd DPs, re-run:")
+    print(f"  python solve.py solve {args.input} --block1")
+    return 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Bitcoin puzzle kangaroo solve pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_parse = sub.add_parser("parse", help="Parse distinguished point binary")
+    p_parse.add_argument("input", type=Path)
+    p_parse.add_argument("-o", "--output", default="output")
+    p_parse.set_defaults(func=cmd_parse)
+
+    p_cross = sub.add_parser("crossref", help="Cross-reference DPs vs all 160 puzzles")
+    p_cross.add_argument("input", type=Path)
+    p_cross.set_defaults(func=cmd_crossref)
+
+    p_class = sub.add_parser("classify", help="Classify DPs as tame/wild for a target")
+    p_class.add_argument("input", type=Path)
+    add_target_flags(p_class, require_one=True)
+    p_class.set_defaults(func=cmd_classify)
+
+    p_try = sub.add_parser("try-all", help="Exhaustively test all 160 puzzles")
+    p_try.add_argument("input", type=Path)
+    p_try.add_argument("-o", "--output", default="output")
+    p_try.set_defaults(func=cmd_try_all)
+
+    p_solve = sub.add_parser("solve", help="Attempt collision solve")
+    p_solve.add_argument("input", type=Path)
+    p_solve.add_argument("--all-kangaroo", action="store_true")
+    add_target_flags(p_solve)
+    p_solve.add_argument("-o", "--output", default="output")
+    p_solve.set_defaults(func=cmd_solve)
+
+    p_b1 = sub.add_parser("block1", help="Block 1 ECDLP pipeline (parse, classify, solve, export)")
+    p_b1.add_argument("input", type=Path, nargs="?", default=Path("data/original_binary_input.txt"))
+    p_b1.add_argument("-o", "--output", default="output")
+    p_b1.add_argument("--range-min")
+    p_b1.add_argument("--range-max")
+    p_b1.add_argument("--trailing-range", action="store_true")
+    p_b1.add_argument("--trailing-bits", type=int, default=66)
+    p_b1.set_defaults(block1=True, func=cmd_block1)
+
+    p_exp = sub.add_parser("export-kangaroo", help="Export Kangaroo solver config")
+    add_target_flags(p_exp)
+    p_exp.add_argument("-o", "--output", default="output/puzzle_kangaroo.txt")
+    p_exp.set_defaults(puzzle=135, func=cmd_export_kangaroo)
+
+    args = parser.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+\end{lstlisting}
+
+\subsection{Source excerpt 4}
+\begin{lstlisting}
+"""CPU Pollard kangaroo for bounded ECDLP on secp256k1."""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+from functools import lru_cache
+
+from .fast_ec import (
+    decompress_pubkey,
+    native_available,
+    native_herd,
+    native_hit_distance,
+    native_hit_key,
+    point_add,
+    scalar_mul,
+    verify_private_key,
+)
+from .reduction import dp_storage_key, optimal_dp_bits
+from .secp256k1 import N, P
+
+
+@dataclass
+class KangarooResult:
+    private_key: int
+    range_min: int
+    range_max: int
+    tame_hits: int
+    wild_hops: int
+    dp_bits: int
+
+
+_JUMP_SIZE = 32
+_JUMP_MASK = _JUMP_SIZE - 1
+
+
+@lru_cache(maxsize=64)
+def _precompute_jumps(size: int = _JUMP_SIZE) -> tuple[tuple[int, ...], tuple[tuple[int, int] | None, ...]]:
+    # Distinct power-of-two jumps for good mixing on secp256k1.
+    jumps = tuple(1 << i for i in range(size))
+    points = tuple(scalar_mul(j) for j in jumps)
+    return jumps, points
+
+
+def warmup_kangaroo() -> None:
+    """Precompute jump table (call in worker processes)."""
+    _precompute_jumps()
+
+
+@lru_cache(maxsize=32)
+def _cached_pubkey_point(pubkey_hex: str) -> tuple[int, int]:
+    return decompress_pubkey(pubkey_hex)
+
+
+def _dp_bits_for_width(width: int) -> int:
+    return optimal_dp_bits(width)
+
+
+def _step(
+    pos: tuple[int, int],
+    dist: int,
+    jumps: tuple[int, ...],
+    jump_pts: tuple[tuple[int, int] | None, ...],
+) -> tuple[tuple[int, int] | None, int]:
+    idx = pos[0] & _JUMP_MASK
+    j = jumps[idx]
+    jp = jump_pts[idx]
+    if jp is None:
+        return None, dist
+    return point_add(pos, jp), (dist + j) % N
+
+
+def _is_dp(x: int, dp_bits: int) -> bool:
+    return (x >> (256 - dp_bits)) == 0
+
+
+def _x_key(x: int, use_negation: bool) -> int:
+    if use_negation:
+        return dp_storage_key(min(x, P - x))
+    return dp_storage_key(x)
+
+
+def recommended_steps(range_min: int, range_max: int) -> int:
+    width = max(1, range_max - range_min + 1)
+    ops = 2.08 * math.sqrt(width)
+    return int(max(500_000, min(ops * 2.5, 300_000_000)))
+
+
+def pollard_kangaroo(
+    pubkey_hex: str,
+    range_min: int,
+    range_max: int,
+    *,
+    dp_bits: int | None = None,
+    max_wild_steps: int | None = None,
+    tame_kangaroos: int = 8,
+    seed: int = 0,
+) -> KangarooResult | None:
+    if max_wild_steps is None:
+        max_wild_steps = recommended_steps(range_min, range_max)
+    return pollard_kangaroo_fast(
+        pubkey_hex,
+        range_min,
+        range_max,
+        dp_bits=dp_bits,
+        max_wild_steps=max_wild_steps,
+        tame_kangaroos=tame_kangaroos,
+        seed=seed,
+        use_negation=True,
+    )
+
+
+def _kangaroo_count(width: int) -> int:
+    """Scale herd size with interval width for better DP coverage."""
+    root = max(1, int(math.isqrt(width)))
+    return min(128, max(16, root // 4096))
+
+
+def pollard_kangaroo_fast(
+    pubkey_hex: str,
+    range_min: int,
+    range_max: int,
+    *,
+    dp_bits: int | None = None,
+    max_wild_steps: int = 50_000_000,
+    tame_kangaroos: int = 8,
+    seed: int = 0,
+    use_negation: bool = True,
+) -> KangarooResult | None:
+    if range_min > range_max:
+        return None
+    if range_min == range_max:
+        k = range_min
+        if scalar_mul(k) == _cached_pubkey_point(pubkey_hex):
+            return KangarooResult(k, range_min, range_max, 1, 0, 0)
+        return None
+
+    width = range_max - range_min + 1
+    dp_bits = dp_bits if dp_bits is not None else _dp_bits_for_width(width)
+    q = _cached_pubkey_point(pubkey_hex)
+    jumps, jump_pts = _precompute_jumps()
+    rng = random.Random(seed)
+
+    if tame_kangaroos <= 8:
+        tame_kangaroos = _kangaroo_count(width)
+    sqrt_w = max(1, int(math.isqrt(width)))
+    tame_steps = min(max_wild_steps // 2, max(100_000, sqrt_w * 24))
+
+    if native_available():
+        return _pollard_kangaroo_native(
+            q,
+            pubkey_hex,
+            range_min,
+            range_max,
+            dp_bits,
+            max_wild_steps,
+            tame_kangaroos,
+            tame_steps,
+            seed,
+            use_negation,
+            jumps,
+            jump_pts,
+        )
+
+    tame: dict[int, int] = {}
+    for _ in range(tame_kangaroos):
+        offset = rng.randrange(0, width)
+        dist = offset
+        pos = scalar_mul(range_min + offset)
+        if pos is None:
+            continue
+        for _ in range(tame_steps):
+            x = pos[0]
+            if _is_dp(x, dp_bits):
+                tame.setdefault(_x_key(x, use_negation), dist)
+            pos, dist = _step(pos, dist, jumps, jump_pts)
+            if pos is None:
+                break
+
+    tame_hits = len(tame)
+    if not tame:
+        return None
+
+    for _ in range(tame_kangaroos):
+        dist_w = rng.randrange(0, width)
+        pos_w = point_add(q, scalar_mul(dist_w))
+        if pos_w is None:
+            continue
+        for hop in range(1, max_wild_steps + 1):
+            x = pos_w[0]
+            if _is_dp(x, dp_bits):
+                tame_dist = tame.get(_x_key(x, use_negation))
+                if tame_dist is not None:
+                    k = (range_min + tame_dist - dist_w) % N
+                    if range_min <= k <= range_max and verify_private_key(k, pubkey_hex):
+                        return KangarooResult(
+                            private_key=k,
+                            range_min=range_min,
+                            range_max=range_max,
+                            tame_hits=tame_hits,
+                            wild_hops=hop,
+                            dp_bits=dp_bits,
+                        )
+            pos_w, dist_w = _step(pos_w, dist_w, jumps, jump_pts)
+            if pos_w is None:
+                break
+
+    return None
+
+
+def _pollard_kangaroo_native(
+    q: tuple[int, int],
+    pubkey_hex: str,
+    range_min: int,
+    range_max: int,
+    dp_bits: int,
+    max_wild_steps: int,
+    tame_kangaroos: int,
+    tame_steps: int,
+    seed: int,
+    use_negation: bool,
+    jumps: tuple[int, ...],
+    jump_pts: tuple[tuple[int, int] | None, ...],
+) -> KangarooResult | None:
+    rng = random.Random(seed)
+    tame_points: list[tuple[int, int] | None] = []
+    tame_distances: list[int] = []
+    for _ in range(tame_kangaroos):
+        offset = rng.randrange(0, range_max - range_min + 1)
+        tame_distances.append(offset)
+        tame_points.append(scalar_mul(range_min + offset))
+
+    tame_herd = native_herd(
+        tame_points,
+        tame_distances,
+        jumps,
+        jump_pts,
+        dp_bits,
+        0,
+        use_negation,
+    )
+    if tame_herd is None:
+        return None
+
+    tame: dict[int, int] = {}
+    for point, distance in zip(tame_points, tame_distances):
+        if point is not None and _is_dp(point[0], dp_bits):
+            tame.setdefault(_x_key(point[0], use_negation), distance)
+    for _ in range(tame_steps):
+        for words, distance_words, _ in tame_herd.step():
+            tame.setdefault(
+                # Rust emits the already negation-normalized storage key.
+                native_hit_key(words),
+                native_hit_distance(distance_words),
+            )
+        if tame_herd.active() == 0:
+            break
+
+    tame_hits = len(tame)
+    if not tame:
+        return None
+
+    wild_points: list[tuple[int, int] | None] = []
+    wild_distances: list[int] = []
+    for _ in range(tame_kangaroos):
+        dist_w = rng.randrange(0, range_max - range_min + 1)
+        wild_distances.append(dist_w)
+        wild_points.append(point_add(q, scalar_mul(dist_w)))
+    wild_herd = native_herd(
+        wild_points,
+        wild_distances,
+        jumps,
+        jump_pts,
+        dp_bits,
+        1,
+        use_negation,
+    )
+    if wild_herd is None:
+        return None
+
+    for hop in range(1, max_wild_steps + 1):
+        for words, distance_words, _ in wild_herd.step():
+            distance = native_hit_distance(distance_words)
+            # Rust emits the already negation-normalized storage key.
+            tame_dist = tame.get(native_hit_key(words))
+            if tame_dist is not None:
+                k = (range_min + tame_dist - distance) % N
+                if range_min <= k <= range_max and verify_private_key(k, pubkey_hex):
+                    return KangarooResult(
+                        private_key=k,
+                        range_min=range_min,
+                        range_max=range_max,
+                        tame_hits=tame_hits,
+                        wild_hops=hop,
+                        dp_bits=dp_bits,
+                    )
+        if wild_herd.active() == 0:
+            break
+    return None
+
+
+def phase2_delta2_kangaroo(
+    r2: int,
+    c2: int,
+    k_lo: int,
+    k_hi: int,
+    *,
+    max_steps: int = 2_000_000,
+    seed: int = 0,
+    stride: int = 1,
+) -> int:
+    """
+    Deprecated name --- returns first strategic/feasible Delta2 (integer scan, not EC kangaroo).
+
+    EC search happens in Phase 3 on Q = P − (R1^3 + C1*R1^2)*G. See phase2_search.
+    """
+    del max_steps, seed  # unused; kept for API compat
+    from .phase2_search import first_feasible_delta2
+
+    return first_feasible_delta2(r2, c2, k_lo, k_hi, stride=stride)
+
+
+warmup_kangaroo()
+\end{lstlisting}
+
+\subsection{Source excerpt 5}
+\begin{lstlisting}
+"""Parse distinguished point binary dumps into structured records."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .secp256k1 import is_valid_x
+
+# Bit positions discovered by sliding-window search on the user binary.
+KNOWN_X_BIT_POSITIONS = [0, 256, 512, 768, 1024, 1280, 2048, 2304, 3584, 3840, 4352]
+
+
+@dataclass
+class DistinguishedPoint:
+    index: int
+    x: int
+    bit_offset: int
+    distance: int | None = None
+    herd: str | None = None  # "tame" | "wild" | None
+    metadata_bits: str = ""
+    metadata_len: int = 0
+
+    @property
+    def x_hex(self) -> str:
+        return format(self.x, "064x")
+
+
+@dataclass
+class ParseResult:
+    bit_string: str
+    points: list[DistinguishedPoint]
+    trailing_bits: str = ""
+    notes: list[str] = field(default_factory=list)
+
+
+def load_bit_string(path: Path | str) -> str:
+    text = Path(path).read_text()
+    text = text.replace("8", "0")  # transcription fix
+    match = re.search(r"([01]+)", text)
+    if not match:
+        raise ValueError(f"No binary data found in {path}")
+    return match.group(1)
+
+
+def _parse_distance_from_metadata(meta: str) -> int | None:
+    if not meta:
+        return None
+    candidates = []
+    if len(meta) >= 32:
+        candidates.append(int(meta[:32], 2))
+    if len(meta) >= 64:
+        candidates.append(int(meta[:64], 2))
+    if len(meta) >= 128:
+        candidates.append(int(meta[:128], 2))
+    # Prefer shortest plausible walk distance (32-bit) when available.
+    return candidates[0] if candidates else None
+
+
+def parse_binary_layout(bits: str) -> ParseResult:
+    """Parse using discovered x positions and inter-gap metadata."""
+    notes: list[str] = []
+    points: list[DistinguishedPoint] = []
+
+    for i, pos in enumerate(KNOWN_X_BIT_POSITIONS):
+        x = int(bits[pos : pos + 256], 2)
+        if not is_valid_x(x):
+            notes.append(f"Point {i + 1} at bit {pos} failed curve validation")
+            continue
+
+        meta_start = pos + 256
+        meta_end = KNOWN_X_BIT_POSITIONS[i + 1] if i + 1 < len(KNOWN_X_BIT_POSITIONS) else len(bits)
+        meta = bits[meta_start:meta_end]
+        distance = _parse_distance_from_metadata(meta)
+
+        points.append(
+            DistinguishedPoint(
+                index=i + 1,
+                x=x,
+                bit_offset=pos,
+                distance=distance,
+                metadata_bits=meta,
+                metadata_len=len(meta),
+            )
+        )
+
+    last_end = KNOWN_X_BIT_POSITIONS[-1] + 256
+    trailing = bits[last_end:]
+    if trailing:
+        notes.append(f"{len(trailing)} trailing bits after final x-coordinate")
+
+    notes.append(
+        f"Extracted {len(points)} valid x-coordinates; "
+        f"{sum(1 for p in points if p.distance is not None)} include distance metadata"
+    )
+    return ParseResult(bit_string=bits, points=points, trailing_bits=trailing, notes=notes)
+
+
+def parse_non_overlapping_chunks(bits: str) -> list[int]:
+    """Fallback: non-overlapping 256-bit chunks."""
+    xs: list[int] = []
+    for i in range(0, len(bits), 256):
+        chunk = bits[i : i + 256]
+        if len(chunk) < 256:
+            break
+        x = int(chunk, 2)
+        if is_valid_x(x):
+            xs.append(x)
+    return xs
+
+
+def parse_file(path: Path | str) -> ParseResult:
+    bits = load_bit_string(path)
+    return parse_binary_layout(bits)
+\end{lstlisting}
+
+\subsection{Source excerpt 6}
+\begin{lstlisting}
+"""Export configs for JeanLucPons/Kangaroo and RCKangaroo."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from .dp_parser import DistinguishedPoint, ParseResult
+from .puzzle_db import PuzzleTarget
+
+
+def export_kangaroo_config(target: PuzzleTarget, path: Path | str) -> Path:
+    """
+    JeanLucPons/Kangaroo input file format:
+      range_min (hex)
+      range_max (hex)
+      public_key (compressed)
+    """
+    if not target.public_key:
+        raise ValueError(f"Puzzle #{target.number} has no public key for kangaroo")
+
+    path = Path(path)
+    content = (
+        f"{target.range_min:x}\textbackslash{}n"
+        f"{target.range_max:x}\textbackslash{}n"
+        f"{target.public_key}\textbackslash{}n"
+    )
+    path.write_text(content)
+    return path
+
+
+def export_dp_set(points: list[DistinguishedPoint], path: Path | str) -> Path:
+    """Export parsed DPs as JSON-friendly text for collision services."""
+    path = Path(path)
+    lines = ["# x_hex distance herd bit_offset metadata_len"]
+    for p in points:
+        dist = "" if p.distance is None else str(p.distance)
+        herd = p.herd or "?"
+        lines.append(f"{p.x_hex} {dist} {herd} {p.bit_offset} {p.metadata_len}")
+    path.write_text("\textbackslash{}n".join(lines) + "\textbackslash{}n")
+    return path
+
+
+def export_work_report(result: ParseResult, path: Path | str) -> Path:
+    path = Path(path)
+    lines = ["# Kangaroo distinguished point parse report", ""]
+    for note in result.notes:
+        lines.append(f"# {note}")
+    lines.append("")
+    for p in result.points:
+        lines.append(
+            f"DP{p.index:02d} x={p.x_hex} dist={p.distance} meta={p.metadata_len}b @{p.bit_offset}"
+        )
+    path.write_text("\textbackslash{}n".join(lines) + "\textbackslash{}n")
+    return path
+\end{lstlisting}
+
+\subsection{Source excerpt 7}
+\begin{lstlisting}
+import math
+import random
+
+import pytest
+
+from shor_sim.core import (
+    factor_with_shor,
+    generate_semiprime,
+    multiplicative_order,
+)
+from shor_sim.primes import is_prime
+
+
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
+def test_multiplicative_order_basic(method):
+    # ord_15(2) = 4 since 2^4 = 16 = 1 mod 15.
+    assert multiplicative_order(2, 15, method=method) == 4
+    # ord_7(3) = 6.
+    assert multiplicative_order(3, 7, method=method) == 6
+    # ord_11(10) = 2 since 10^2 = 100 = 1 mod 11.
+    assert multiplicative_order(10, 11, method=method) == 2
+
+
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
+def test_multiplicative_order_non_coprime(method):
+    assert multiplicative_order(6, 9, method=method) is None
+
+
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
+def test_multiplicative_order_step_cap(method):
+    # A tiny cap forces an early give-up on a large order.
+    assert multiplicative_order(3, 7, max_steps=1, method=method) is None
+
+
+def test_unknown_order_method():
+    with pytest.raises(ValueError):
+        multiplicative_order(2, 15, method="nope")
+
+
+@pytest.mark.parametrize("method", ["bsgs", "kangaroo", "brent"])
+def test_order_matches_definition_small(method):
+    for n in range(3, 60, 2):
+        for a in range(2, n):
+            if math.gcd(a, n) != 1:
+                continue
+            r = multiplicative_order(a, n, method=method)
+            assert r is not None
+            assert pow(a, r, n) == 1
+            # r is the *minimal* such exponent.
+            assert all(pow(a, k, n) != 1 for k in range(1, r))
+
+
+def test_order_methods_agree_on_larger_n():
+    rng = random.Random(99)
+    n = generate_semiprime(22, rng=rng)
+    for _ in range(25):
+        a = rng.randrange(2, n - 1)
+        if math.gcd(a, n) != 1:
+            continue
+        r_bsgs = multiplicative_order(a, n, method="bsgs")
+        r_kang = multiplicative_order(a, n, method="kangaroo")
+        r_brent = multiplicative_order(a, n, method="brent")
+        assert r_bsgs == r_kang == r_brent
+        assert r_bsgs is not None and pow(a, r_bsgs, n) == 1
+
+
+def test_bsgs_handles_large_order_without_full_traversal():
+    # A prime modulus where ord_p(a) is large; a tight step budget that is far
+    # below the order would defeat Brent's Theta(r) walk but suffices for BSGS.
+    p = 2_000_003  # prime
+    a = 5
+    order = multiplicative_order(a, p, method="bsgs")
+    assert order is not None and pow(a, order, p) == 1
+    # BSGS finds it within O(sqrt(order)) work; a budget << order still succeeds.
+    budget = 20_000  # >> sqrt(p) ~ 1415 but << p
+    assert multiplicative_order(a, p, max_steps=budget, method="bsgs") == order
+    # Brent, walking the whole cycle, is capped out by the same small budget
+    # whenever the order exceeds it.
+    if order > budget:
+        assert multiplicative_order(a, p, max_steps=budget, method="brent") is None
+
+
+@pytest.mark.parametrize("n", [15, 21, 35, 33, 77, 91, 143])
+def test_factor_with_shor_finds_factor(n):
+    rng = random.Random(123)
+    found = False
+    for _ in range(50):
+        result = factor_with_shor(n, rng=rng)
+        if result.success:
+            assert n % result.factor == 0
+            assert 1 < result.factor < n
+            found = True
+            break
+    assert found, f"failed to factor {n}"
+
+
+def test_factor_even_and_perfect_power():
+    even = factor_with_shor(18)
+    assert even.success and even.factor == 2 and even.classical_shortcut
+
+    pp = factor_with_shor(9)  # 3^2
+    assert pp.success and pp.factor == 3 and pp.classical_shortcut
+
+
+def test_generate_semiprime_bit_length_and_compositeness():
+    rng = random.Random(7)
+    for bits in (8, 10, 12, 16):
+        n = generate_semiprime(bits, rng=rng)
+        assert n.bit_length() == bits
+        assert not is_prime(n)
+
+
+def test_generate_semiprime_rejects_tiny():
+    with pytest.raises(ValueError):
+        generate_semiprime(3)
+\end{lstlisting}
+
+\subsection{Source excerpt 8}
+\begin{lstlisting}
+# distinguished-kangaroo
+
+**Status (July 2026):** Puzzle **#135** is **solved** (key verified 2026-07-30). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 83 keys) + Tier II heuristics (TRAILING / FUSED +/-3--5%).
+
+| Resource | Link |
+|----------|------|
+| **Knowledge base (start here)** | [`wiki/Home.md`](wiki/Home.md) --- every workstream, plus the 14 unmerged branches |
+| **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
+| **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
+| **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
+| **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) * [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
+| **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) * [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
+| **Figures** | [`papers/figures/`](papers/figures/) via `python3 scripts/plot_ctheory_figures.py` |
+| **BIP32 / chain-code / GLV diagram** | [`papers/bip32_mask_chaincode_glv.md`](papers/bip32_mask_chaincode_glv.md) * [`fig SVG`](papers/figures/fig_bip32_mask_chaincode_glv.svg) |
+
+This repository contains two major workstreams:
+
+1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** --- Pollard kangaroo, C-Theory hierarchy, puzzle #135 GPU hunt
+2. **agentflow** --- governance-first agentic framework (canonical copy: [github.com/escache/agentflow](https://github.com/escache/agentflow))
+
+---
+
+## Distinguished Kangaroo Solve Pipeline
+
+Proper Pollard's kangaroo workflow for the Bitcoin puzzle distinguished points.
+
+### What this does
+
+1. **Parse** the binary distinguished-point dump (x-coordinates + distance metadata)
+2. **Cross-reference** against all 160 puzzle addresses (sanity check)
+3. **Classify** each DP as tame or wild relative to a puzzle target
+4. **Detect collisions** (same x, opposite herds) and recover `d = k1 + tame_dist - wild_dist`
+5. **Export** JeanLucPons/Kangaroo configs for GPU search when no collision exists yet
+
+### Quick start --- puzzle #135
+
+```bash
+# Parse binary input
+python solve.py parse data/original_binary_input.txt
+
+# Export classical kangaroo config
+python solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt
+
+# C-Theory pipeline (hierarchy + strategic Delta2 + GPU D1 export)
+python3 run_ctheory.py --tier focus
+python3 export_ctheory_gpu_d1.py --tier focus
+python3 hunt_ctheory_puzzle135.py --tier focus
+
+# Contract-driven unified hunt (GPU PSC/RC; modular Σ->HuntSlot->BEC stack)
+python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
+python3 -m agentflow runbook examples/ctheory_unified_hunt_runbook.json --goal "p135 gpu unified"
+
+# Analysis / confidence
+python3 backtest_ctheory.py
+python3 diagnose_ctheory135.py
+python3 validate_ctheory_confidence.py
+```
+
+See `output/puzzle135_playbook.md` and `vultr/GPU_PLAYBOOK.md` for GPU deployment.
+
+**Docs:** [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) (full report) * [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) * [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+**Figures:** `python3 scripts/plot_ctheory_figures.py` -> `papers/figures/`
+
+### C-Theory layout
+
+| Path | Purpose |
+|------|---------|
+| `kangaroo_solver/ctheory.py` | 5-level cubic hierarchy (R1->R2->S3->S4->S5) |
+| `kangaroo_solver/ctheory_arithmetic.py` | Exact integer roots, digit bounds, anchor criterion, slot budget |
+| `kangaroo_solver/phase2.py` | Strategic Delta2 feasibility |
+| `kangaroo_solver/research.py` | Hunt priorities, TRAILING hints |
+| `kangaroo_solver/wrapped_export.py` | Slot builder (Phase 2 -> Phase 3) |
+| `research/ctheory/hunt_ctheory_puzzle135.py` | Local hunt (CPU enumerates hints) |
+| `research/ctheory/solve_puzzle135.py` | Checkpointed solver |
+| `research/ctheory/export_ctheory_gpu_d1.py` | GPU D1 kangaroo export (~2^46 ops/slot) |
+| `vultr/` | RCKangaroo deployment scripts |
+
+### Research script layout
+
+Loose research CLIs live under `research/` by topic. Root-level names like
+`hunt_ctheory_puzzle135.py` are thin launchers that forward to the real files
+(so existing playbooks and `vultr/` scripts keep working).
+
+| Path | Purpose |
+|------|---------|
+| `research/ctheory/` | C-Theory analysis, export, hunt, validation |
+| `research/puzzles/` | Per-puzzle hunt utilities (#71, #135, block 1) |
+| `research/chain/` | On-chain tracing and relationship mapping |
+| `research/harvest/` | Early coinbase signature harvesting |
+| `research/scans/` | Address / UTXO / recoverability scanners |
+| `research/analysis/` | ECDLP reduction, range checks, decompositions |
+| `research/frameworks/` | Unified keyspace reference implementation |
+| `benchmarks/benchmark_cpu_ec.py` | EC backend micro-benchmark |
+| `osint/` | Static OSINT workflow dashboard + NeverCast loader notes |
+
+### Block 1 coinbase puzzle (Aranyn)
+
+```bash
+python solve.py block1 data/original_binary_input.txt
+python solve.py export-kangaroo --block1 -o output/block1_kangaroo.txt
+```
+
+See `output/block1_puzzle.md` for constants.
+
+### Kangaroo-eligible puzzles (pubkey known, unsolved)
+
+| Puzzle | BTC | Notes |
+|--------|-----|-------|
+| #135 | 13.5 | C-Theory focus target |
+| #140--#160 | 14--16 | Classical kangaroo |
+
+---
+
+## agentflow
+
+> **Canonical repository:** [github.com/escache/agentflow](https://github.com/escache/agentflow)  
+> The `agentflow/` package in this repo is kept for reference; clone **agentflow** for active development.
+
+**New here?** -> [`docs/NEW_USER.md`](docs/NEW_USER.md) * run `python3 -m agentflow welcome`
+
+**Technical reference?** -> `mkdocs serve` or [`docs/TECHNICAL_GUIDE.md`](docs/TECHNICAL_GUIDE.md)
+
+### Quick start
+
+```bash
+make setup
+make dashboard      # live dashboard on port 8000
+```
+
+```bash
+pip install -e ".[dev]"
+python3 -m agentflow welcome
+python -m agentflow setup
+python -m agentflow dashboard --serve
+```
+
+### CLI
+
+```bash
+python -m agentflow parse specs/life_framework.txt -o spec.toml
+python -m agentflow harness specs/life_framework.txt --flow flow_158 --trace
+python -m agentflow runbook --name production --goal "SEV1 payment-api"
+```
+
+See [`docs/CLI.md`](docs/CLI.md) for the full command book.
+
+### Layout
+
+| Path | Purpose |
+|------|---------|
+| `agentflow/` | Harness, runbooks, dashboard, admin control plane |
+| `specs/` | Example architecture specs |
+| `examples/` | Runbook JSON examples |
+| `tests/` | Test suite |
+
+---
+
+## Install
+
+```bash
+pip install -r requirements.txt
+pip install -e ".[dev]"   # agentflow dev deps
+```
+
+Python 3.10+.
+
+### NSVs (modular primitives + compounds)
+
+```bash
+python3 -m agentflow nsv list examples/nsv_definitions.toml
+python3 -m agentflow nsv derive specs/life_framework.txt -o specs/life_framework_nsv.toml
+python3 -m agentflow nsv run specs/life_framework_nsv.toml BEGIN_GATEWAY_ZERO_TRANSFER --trace
+```
+
+See `examples/nsv_definitions.toml`, `specs/life_framework_nsv.toml`, and `examples/run_nsv.py`.
+
+---
+
+## Unified keyspace framework
+
+Reference implementation in `research/frameworks/unified_keyspace_framework_algorithm.py` --- deterministic exploration of cryptographic keyspaces with state tuple `S_i = (H_i, B_i, X_i, M_i)`, transformation registry, schedulers, measurement layers, and quantum-chaos diagnostics.
+
+```bash
+python3 unified_keyspace_framework_algorithm.py   # root launcher
+```
+
+---
+
+## OSINT-US workflow dashboard
+
+Static workflow-driven OSINT dashboard (`osint/index.html` + `assets/`). Type a target once and get pre-filled deep links across investigation stages.
+
+```bash
+python3 -m http.server 8080
+# visit http://localhost:8080/osint/
+```
+
+---
+
+## Research Console
+
+Launch the local web console with `.venv/bin/python console/server.py --port 8100`
+(or `python3 console/server.py`), then open http://localhost:8100. Pick one of
+26 whitelisted tools from the sidebar (Kangaroo pipeline, C-Theory, Decompose,
+Milk Sad, PWSK, or Shor sim), fill in its form, and click **Run** to see live
+stdout and the exact argv. The **Artifacts** tab browses and renders files under
+`output/`. This is a local trusted-machine tool that runs whitelisted commands
+as argv only (never through a shell).
+
+---
+
+## Corgi Cafe chat
+
+Real-time chat for [The Corgi Cafe](https://thecorgi.cafe) --- Node.js + Socket.io server (`server/`) and React/Vite client (`client/`).
+
+| URL hash | Room |
+|----------|------|
+| `#host` | Host Lounge |
+| `#cafe` | Cafe Floor |
+| `#builders` | Builder Desk |
+
+```bash
+cp .env.example .env
+npm install
+npm run dev        # API :3001, UI :5173
+```
+
+Open [http://localhost:5173/#host](http://localhost:5173/#host). OAuth (Google/X) is optional --- guest mode works without credentials. See `.env.example` for callback URLs.
+
+---
+
+## shor-sim
+
+Autonomous self-improving classical simulation of Shor's algorithm with BSGS/Brent/kangaroo period finding, quantum resource estimates, optional Rust acceleration (`rust/shor_fast/`), JSONL logging, and trajectory plots.
+
+```bash
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 28 --max-gens 20 --seed 0
+python3 -m shor_sim.cli run --initial-bits 10 --max-bits 14 --max-gens 5 --seed 0 \textbackslash{}
+  --order-method brent --parallel \textbackslash{}
+  --jsonl output/shor_simulation_log.jsonl \textbackslash{}
+  --plot output/shor_simulation_trajectories.png
+python3 -m shor_sim.cli quantum 2048
+python3 -m shor_sim.cli bench --bits 24 --samples 5
+python3 benchmarks/benchmark.py
+```
+
+See `papers/` for the accompanying LaTeX technical report.
+\end{lstlisting}

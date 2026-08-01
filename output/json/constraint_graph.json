@@ -1,0 +1,127 @@
+{
+  "problem_split": {
+    "A_ecdsa_one_sig": "one scalar DOF; ECDLP on d or k",
+    "B_key_schedule": "reverse-engineer f generating puzzle keys"
+  },
+  "degrees_of_freedom": 1,
+  "over_constrain_requires": [
+    "d = f(k_1,...,k_m) with evidence",
+    "second signature same P",
+    "proven nonce bit leakage",
+    "low-entropy PRNG seed for puzzle keys"
+  ],
+  "nodes": [
+    {
+      "id": "d",
+      "kind": "scalar",
+      "status": "unknown",
+      "role": "signer private key"
+    },
+    {
+      "id": "k",
+      "kind": "scalar",
+      "status": "unknown",
+      "role": "nonce / Puzzle #160 key"
+    },
+    {
+      "id": "P",
+      "kind": "point",
+      "status": "known",
+      "pub": "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493"
+    },
+    {
+      "id": "R",
+      "kind": "point",
+      "status": "known",
+      "pub": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+    },
+    {
+      "id": "z",
+      "kind": "scalar",
+      "status": "known",
+      "hex": "0x934ee4a075d057390d9941a4a3f17c48f80dda92a9bc6f59f73a1a7afe16adf2"
+    },
+    {
+      "id": "r",
+      "kind": "scalar",
+      "status": "known",
+      "hex": "0xe0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+    },
+    {
+      "id": "s",
+      "kind": "scalar",
+      "status": "known",
+      "hex": "0x14b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb91913"
+    },
+    {
+      "id": "A",
+      "kind": "scalar",
+      "status": "derived",
+      "hex": "0x1bdae5dec326c4b3b303d0709e0fc448d81b44f3ef7fda57da94a3db395dfde"
+    },
+    {
+      "id": "B",
+      "kind": "scalar",
+      "status": "derived",
+      "hex": "0x4d98f0eab00b248171ce02ec33cef8dfdb803f170a1bcd6e42e7f35dba05f19c"
+    },
+    {
+      "id": "Q",
+      "kind": "point",
+      "status": "derived",
+      "note": "R - A*G = d*(B*G)"
+    },
+    {
+      "id": "puzzle160_range",
+      "kind": "interval",
+      "status": "known",
+      "lo": "0x8000000000000000000000000000000000000000",
+      "hi": "0xffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "id": "puzzle_keys",
+      "kind": "set",
+      "status": "known",
+      "count": 82,
+      "solved": 82
+    }
+  ],
+  "edges": [
+    {
+      "from": "d",
+      "to": "P",
+      "type": "ec_mul",
+      "eq": "P = d*G"
+    },
+    {
+      "from": "k",
+      "to": "R",
+      "type": "ec_mul",
+      "eq": "R = k*G"
+    },
+    {
+      "from": "d",
+      "to": "k",
+      "type": "linear",
+      "eq": "k = A + B*d"
+    },
+    {
+      "from": "z",
+      "to": "R",
+      "type": "ecdsa_verify",
+      "eq": "R = (z/s)G + (r/s)P"
+    },
+    {
+      "from": "R",
+      "to": "puzzle160_range",
+      "type": "nonce_binding",
+      "eq": "R = pubkey(#160)"
+    },
+    {
+      "from": "k",
+      "to": "puzzle160_range",
+      "type": "range",
+      "eq": "k in [2^159, 2^160-1]"
+    }
+  ]
+}

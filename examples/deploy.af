@@ -1,0 +1,54 @@
+# deploy.af — parameterized deploy pipeline with context schemas
+#
+# Run: python3 -m agentflow harness examples/deploy.af --param version=1.4.2
+
+flow deploy(version: string = "1.4.2") {
+  set_version -> run_tests -> tests_passed -> build -> deploy -> health
+}
+
+component set_version {
+  responsibility: "Pin the version being deployed"
+  do: set(version = $version)
+  produces: version
+  gate: exists version
+  gate: version == "1.4.2"
+}
+
+component run_tests {
+  responsibility: "Run the test suite"
+  depends_on: set_version
+  policy: production
+  do: shell("echo 'running tests' && true")
+  produces: exit, stdout, stderr
+  gate: run_tests.exit == 0
+}
+
+component tests_passed {
+  responsibility: "Gate — tests must have exited zero"
+  depends_on: run_tests
+  gate: exists run_tests.exit
+  gate: run_tests.exit == 0
+}
+
+component build {
+  responsibility: "Build the artifact"
+  depends_on: tests_passed
+  do: shell("echo 'building artifact'")
+  produces: exit, stdout, stderr
+  gate: build.exit == 0
+}
+
+component deploy {
+  responsibility: "Deploy the artifact"
+  depends_on: build
+  do: shell("echo 'deploying version'")
+  produces: exit, stdout, stderr
+  gate: deploy.exit == 0
+}
+
+component health {
+  responsibility: "Post-deploy health gate"
+  depends_on: deploy
+  gate: deploy.exit == 0
+  gate: build.stdout contains "building"
+}

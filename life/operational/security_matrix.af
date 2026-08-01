@@ -1,0 +1,149 @@
+# §2 Security Matrix — operational adapters with promoted sub-step checkpoints
+# Prerequisite: run §1 init first (shares AGENTFLOW_LIFE_WORKDIR crypto state)
+# Run: agentflow life run life/operational/security_matrix.af --flow security_matrix_operational
+
+component KEY_GENERATION {
+  responsibility: "Generate cryptographic keys with secure randomness"
+  section: "2. Security Matrix"
+  relay: check
+  do: life("KEY_GENERATION")
+  produces: exit, stdout, stderr, master_key, key_bytes
+  gate: KEY_GENERATION.exit == 0
+  gate: KEY_GENERATION.stdout contains "[KEY_GENERATION]"
+}
+
+component KEY_DISTRIBUTION {
+  responsibility: "Securely distribute keys to authorized modules"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: KEY_GENERATION
+  do: life("KEY_DISTRIBUTION")
+  produces: exit, stdout, stderr, modules
+  gate: KEY_DISTRIBUTION.exit == 0
+  gate: KEY_DISTRIBUTION.stdout contains "[KEY_DISTRIBUTION]"
+}
+
+component KEY_ROTATION_REVOCATION {
+  responsibility: "Schedule periodic key rotation and revocation"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: KEY_DISTRIBUTION
+  do: life("KEY_ROTATION_REVOCATION")
+  produces: exit, stdout, stderr, rotation_schedule
+  gate: KEY_ROTATION_REVOCATION.exit == 0
+  gate: KEY_ROTATION_REVOCATION.stdout contains "[KEY_ROTATION_REVOCATION]"
+}
+
+component KEY_MANAGEMENT {
+  responsibility: "Keys Generated & Verified?"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: KEY_GENERATION, KEY_DISTRIBUTION, KEY_ROTATION_REVOCATION
+  do: life("KEY_MANAGEMENT")
+  produces: exit, stdout, stderr
+  gate: KEY_MANAGEMENT.exit == 0
+  gate: KEY_MANAGEMENT.stdout contains "[KEY_MANAGEMENT]"
+}
+
+component ENCRYPTION_PROCESS {
+  responsibility: "Initiate encryption on outgoing data streams"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: KEY_MANAGEMENT
+  do: life("ENCRYPTION_PROCESS")
+  produces: exit, stdout, stderr, ciphertext_bytes, checksum
+  gate: ENCRYPTION_PROCESS.exit == 0
+  gate: ENCRYPTION_PROCESS.stdout contains "[ENCRYPTION_PROCESS]"
+}
+
+component DECRYPTION_PROCESS {
+  responsibility: "Decrypt incoming data streams securely"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: ENCRYPTION_PROCESS
+  do: life("DECRYPTION_PROCESS")
+  produces: exit, stdout, stderr, plaintext_hash
+  gate: DECRYPTION_PROCESS.exit == 0
+  gate: DECRYPTION_PROCESS.stdout contains "[DECRYPTION_PROCESS]"
+}
+
+component CIPHER_ALGORITHM_UPDATES {
+  responsibility: "Validate updated encryption algorithms before deployment"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: DECRYPTION_PROCESS
+  do: life("CIPHER_ALGORITHM_UPDATES")
+  produces: exit, stdout, stderr, algorithm_version
+  gate: CIPHER_ALGORITHM_UPDATES.exit == 0
+  gate: CIPHER_ALGORITHM_UPDATES.stdout contains "[CIPHER_ALGORITHM_UPDATES]"
+}
+
+component CIPHER_OPERATIONS {
+  responsibility: "Cipher Functions Operational?"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: ENCRYPTION_PROCESS, DECRYPTION_PROCESS, CIPHER_ALGORITHM_UPDATES
+  do: life("CIPHER_OPERATIONS")
+  produces: exit, stdout, stderr
+  gate: CIPHER_OPERATIONS.exit == 0
+  gate: CIPHER_OPERATIONS.stdout contains "[CIPHER_OPERATIONS]"
+}
+
+component HASH_COMPUTATION {
+  responsibility: "Compute hashes for data packets"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: CIPHER_OPERATIONS
+  do: life("HASH_COMPUTATION")
+  produces: exit, stdout, stderr, packet_count
+  gate: HASH_COMPUTATION.exit == 0
+  gate: HASH_COMPUTATION.stdout contains "[HASH_COMPUTATION]"
+}
+
+component HASH_VERIFICATION {
+  responsibility: "Compare computed hashes with expected values"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: HASH_COMPUTATION
+  do: life("HASH_VERIFICATION")
+  produces: exit, stdout, stderr, verified
+  gate: HASH_VERIFICATION.exit == 0
+  gate: HASH_VERIFICATION.stdout contains "[HASH_VERIFICATION]"
+}
+
+component HASH_ALGORITHM_UPDATES {
+  responsibility: "Validate new hash algorithms with regression tests"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: HASH_VERIFICATION
+  do: life("HASH_ALGORITHM_UPDATES")
+  produces: exit, stdout, stderr, regression
+  gate: HASH_ALGORITHM_UPDATES.exit == 0
+  gate: HASH_ALGORITHM_UPDATES.stdout contains "[HASH_ALGORITHM_UPDATES]"
+}
+
+component HASH_FUNCTIONS {
+  responsibility: "Hashes Computed Correctly?"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: HASH_COMPUTATION, HASH_VERIFICATION, HASH_ALGORITHM_UPDATES
+  do: life("HASH_FUNCTIONS")
+  produces: exit, stdout, stderr
+  gate: HASH_FUNCTIONS.exit == 0
+  gate: HASH_FUNCTIONS.stdout contains "[HASH_FUNCTIONS]"
+}
+
+component SECTION_2_SECURITY_MATRIX {
+  responsibility: "Security Systems Active?"
+  section: "2. Security Matrix"
+  relay: check
+  depends_on: KEY_MANAGEMENT, CIPHER_OPERATIONS, HASH_FUNCTIONS
+  do: life("SECTION_2_SECURITY_MATRIX")
+  produces: exit, stdout, stderr
+  gate: SECTION_2_SECURITY_MATRIX.exit == 0
+  gate: SECTION_2_SECURITY_MATRIX.stdout contains "[SECTION_2_SECURITY_MATRIX]"
+}
+
+flow security_matrix_operational {
+  KEY_GENERATION -> KEY_DISTRIBUTION -> KEY_ROTATION_REVOCATION -> KEY_MANAGEMENT -> ENCRYPTION_PROCESS -> DECRYPTION_PROCESS -> CIPHER_ALGORITHM_UPDATES -> CIPHER_OPERATIONS -> HASH_COMPUTATION -> HASH_VERIFICATION -> HASH_ALGORITHM_UPDATES -> HASH_FUNCTIONS -> SECTION_2_SECURITY_MATRIX
+}

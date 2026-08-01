@@ -1,0 +1,535 @@
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# Cubic Primitive Layers --- Research Memo
+
+**Status:** Research proposal derived from C-Theory empirical results (July 2026)  
+**Tier context:** Builds on Tier I structural laws; new artifacts are Tier I (exact) or Tier II (heuristic) unless noted.
+
+---
+
+## 1. What the results actually give us
+
+The backtest corpus (82 solved keys, \textbackslash{}(N=1..130\textbackslash{})) establishes three distinct *kinds* of output:
+
+| Kind | Example | Cryptographic role |
+|------|---------|-------------------|
+| **Structural law** | \textbackslash{}(k = R_1^3 + C_1 R_1^2 + D_1\textbackslash{}) exact on 82/82 | Lossless re-encoding of \textbackslash{}(k\textbackslash{}) (not hiding) |
+| **Deterministic anchor** | \textbackslash{}(S_\textbackslash{}ell = \textbackslash{}lfloor 2^{(N-1)/3^\textbackslash{}ell} \textbackslash{}rfloor\textbackslash{}) | Puzzle-tier index, not key derivation |
+| **Calibrated surface** | FUSED \textbackslash{}(R_2\textbackslash{}), high-\textbackslash{}(N\textbackslash{}) \textbackslash{}(D_1/R_1^2\textbackslash{}) band | Search guidance with finite LOO risk |
+
+These are **not** a new one-way function or commitment scheme by themselves. They are a **layered index + search planner** on top of secp256k1. New primitives must respect that boundary.
+
+Empirical probes on the corpus:
+
+- Coarse decomposition fingerprints are **unique across 82/82** keys (no collisions in tested hash).
+- Tier codes \textbackslash{}((N_5, \textbackslash{}gamma_3, C_1, C_2, \textbackslash{}lfloor 4 D_1/R_1^2 \textbackslash{}rfloor)\textbackslash{}) yield **79 distinct classes** for 82 keys (~1.04 keys/class).
+- High-\textbackslash{}(N\textbackslash{}) \textbackslash{}(D_1/R_1^2 \textbackslash{}in [0.3167, 0.7744]\textbackslash{}) --- the only validated >=50% D₁ narrowing surface.
+
+---
+
+## 2. Proposed new layers
+
+### Layer L0 --- Cubic Layer Index (CLI)
+
+**Type:** Structural codec / artifact  
+**Tier:** I (exact on known keys)
+
+**Definition.** `CLI(k) -> (N, S_3, \textbackslash{}gamma_3, \textbackslash{}gamma_4, \textbackslash{}gamma_5, R_2, C_2, \textbackslash{}Delta_2, R_1, C_1, D_1)` via `decompose_full(k)`.
+
+**Primitive operations:**
+
+- `encode(k) -> CLI` --- deterministic decomposition  
+- `reconstruct(CLI) -> k` --- `reconstruct_full()`  
+- `verify(CLI, P)` --- check `reconstruct(CLI)*G = P`  
+- `fingerprint(CLI) -> bytes32` --- hash of quantized tuple for dedup / audit
+
+**Artifact:** `cli.json` per known or candidate key; ~35--45 bytes of semantic fields vs ~17 bytes for minimal \textbackslash{}(k\textbackslash{}) at #135 tier (CLI is **wider** but **more searchable**).
+
+**Crypto use:** Not secrecy. Use for **key catalogs**, puzzle databases, and cross-wallet clustering (same CLI fingerprint family).
+
+---
+
+### Layer L1 --- Tier Surface Σ(N)
+
+**Type:** Prediction surface / narrowing primitive  
+**Tier:** II (LOO-validated bands)
+
+**Definition.** For puzzle tier \textbackslash{}(N\textbackslash{}), publish a surface:
+
+\textbackslash{}[
+\textbackslash{}Sigma(N) = \textbackslash{}bigl(\textbackslash{}text{FUSED}(N),\textbackslash{}; R_2^{\textbackslash{}pm p\textbackslash{}%},\textbackslash{}; \textbackslash{}rho_{D}^{lo}(N),\textbackslash{}; \textbackslash{}rho_{D}^{hi}(N),\textbackslash{}; \textbackslash{}gamma_3^{\textbackslash{}text{bands}}(N)\textbackslash{}bigr)
+\textbackslash{}]
+
+where \textbackslash{}(\textbackslash{}rho_D = D_1/R_1^2\textbackslash{}). Current calibration (#105--130): \textbackslash{}(\textbackslash{}rho_D^{lo}=0.3167\textbackslash{}), \textbackslash{}(\textbackslash{}rho_D^{hi}=0.7744\textbackslash{}).
+
+**Primitive operations:**
+
+- `sigma(N) -> Σ` --- load calibrated surface from solved corpus  
+- `narrow_r2(N, preset) -> list[R2]` --- `two_phase`, `fused_1pct`, etc.  
+- `narrow_d1(r1, Σ) -> (d1_lo, d1_hi)` --- ratio band or two-phase complement  
+- `loo_report(preset) -> (hits, total)` --- honesty metadata
+
+**Artifact:** `sigma_135.json` versioned with corpus hash; ships with GPU manifests.
+
+**Crypto use:** **Search planner**, not proof system. Analogous to S-box tables in block ciphers --- fixed public parameters that shrink implementation work.
+
+---
+
+### Layer L2 --- Hunt Slot (HS)
+
+**Type:** Composable search primitive  
+**Tier:** I (structure) + II (prior ordering)
+
+**Definition.** A Hunt Slot is the minimal atomic unit of bounded ECDLP work:
+
+```
+HS = (puzzle_N, pubkey, R2, C2, Delta2, R1, C1, d1_lo, d1_hi, phase3_mode, priority, tier)
+```
+
+Already emitted by `wrapped_export.build_narrow_slots()` and `export_ctheory_gpu_d1.py`.
+
+**Primitive operations:**
+
+- `expand(Σ, max_slots) -> list[HS]` --- lattice x Delta₂ hints x C₁ order  
+- `to_kangaroo_config(HS) -> (lo, hi, Q, max_steps)` --- RCKangaroo file  
+- `expected_ops(HS) -> float` --- sqrt-law estimate  
+- `compose(HS₁, HS₂, …) -> HuntPlan` --- ordered slot list with cost sum
+
+**Artifact:** `manifest.json` (exists today); should add `corpus_version`, `sigma_version`, `loo_tier`.
+
+**Crypto use:** Standardizes **verifiable bounded search** --- third parties can replay the same slot without trusting opaque GPU logs.
+
+---
+
+### Layer L3 --- Relation Bundle (RB)
+
+**Type:** Binary--chain artifact schema  
+**Tier:** II (TRAILING structure confirmed; key link falsified)
+
+**Definition.** Parse the distinguished-point binary into typed sub-artifacts:
+
+```
+RB = (
+  prompt: "any relation?",
+  dp_points: list[(x, distance_opt)],
+  trailing: TRAILING_138,
+  dist32: TRAILING_138 >> 106,
+  rest106: TRAILING_138 & (2^106 - 1),
+  low71: TRAILING_138 & (2^71 - 1),
+  xor_dist: 0x55536FB,
+)
+```
+
+**Primitive operations:**
+
+- `parse(binary) -> RB` --- `dp_parser`  
+- `centers(RB) -> list[SearchWindow]` --- `reduction.candidate_windows`  
+- `ctheory_hypothesis(RB) -> CLI_partial` --- decompose TRAILING as *candidate* CLI  
+- `verify_key(RB, P) -> bool` --- **False** for TRAILING vs #135 pubkey (Tier III result)
+
+**Artifact:** `relation_bundle.json` --- single schema linking DP file, TRAILING split, and derived C-Theory hypothesis.
+
+**Crypto use:** **Evidence packaging** for OSINT / chain forensics, not key recovery. Enables composable pipelines: `RB -> centers -> HS`.
+
+---
+
+### Layer L4 --- Bounded ECDLP Certificate (BEC)
+
+**Type:** Audit / accountability artifact  
+**Tier:** I (interval math) + II (slot choice)
+
+**Definition.** After a hunt (hit or miss), publish a certificate:
+
+```
+BEC = {
+  pubkey, puzzle_N,
+  slots_searched: list[(r2,c2,delta2,r1,c1,d1_lo,d1_hi)],
+  ops_attested, wall_time,
+  result: HIT|MISS,
+  k_hex (if HIT),
+  manifest_sha256,
+}
+```
+
+**Primitive operations:**
+
+- `attest(manifest, logs) -> BEC`  
+- `verify_interval(BEC, slot_i)` --- check \textbackslash{}(D_1 \textbackslash{}in [d1\textbackslash{}_lo, d1\textbackslash{}_hi]\textbackslash{}) and \textbackslash{}(k \textbackslash{}in\textbackslash{}) puzzle range  
+- `verify_hit(BEC)` --- `k*G = P` via secp256k1
+
+**Crypto use:** Not zero-knowledge. This is **transparent audit** --- proves the hunter searched declared bounds. Useful for bounty programs, pooled hunts, and reproducibility.
+
+---
+
+### Layer L5 --- Lattice Commitment (LC) --- *research only*
+
+**Type:** Merkle commitment over discrete search space  
+**Tier:** III until implemented
+
+**Idea.** Let \textbackslash{}(L_N\textbackslash{}) = full feasible \textbackslash{}(R_2\textbackslash{}) lattice (#135: 2,429 values). Compute `root = Merkle(L_N)`. A narrow preset `S ⊂ L_N` yields `proof(r2) -> path` showing \textbackslash{}(r_2 \textbackslash{}in L_N\textbackslash{}).
+
+**Primitive operations:**
+
+- `merkle_root(N) -> root`  
+- `membership(r2, root) -> proof`  
+- `verify_subplan(S, root) -> bool` --- prove searched set is subset of committed lattice
+
+**Crypto use:** **Transparency for distributed search** --- pool operators prove they only searched committed candidates. Does not hide \textbackslash{}(k\textbackslash{}) or speed up ECDLP without breaking assumptions.
+
+---
+
+### Layer L6 --- GLV--Cubic Split (GCS) --- *implementation gap*
+
+**Type:** Acceleration primitive for Phase 3  
+**Tier:** III for \textbackslash{}(D_1\textbackslash{}) at high-\textbackslash{}(N\textbackslash{}) (GLV degenerate when \textbackslash{}(D_1 \textbackslash{}ll n\textbackslash{}))
+
+**Idea.** Compose cubic decomposition (outer) with GLV 2D kangaroo (inner):
+
+```
+k = R1^3 + C1*R1^2 + D1
+D1*G = Q  ->  2D kangaroo on (k1, k2) where D1 ≡ k1 + λ*k2 (mod n)
+```
+
+**Result on corpus:** For \textbackslash{}(N \textbackslash{}geq 105\textbackslash{}), GLV splits \textbackslash{}(D_1\textbackslash{}) into \textbackslash{}((|D_1|, 0)\textbackslash{}) --- **no dimension reduction**. GCS is viable only when inner scalar approaches 128-bit balance (late puzzles #150+ or full-width scalars).
+
+**Artifact:** `gcs_eligibility(N, d1_bits) -> bool` gate in `phase3_mode`.
+
+---
+
+### Layer L7 --- Cubic Share Encoding (CSE) --- *speculative*
+
+**Type:** Secret-sharing *shape* (not threshold EC)  
+**Tier:** III --- not validated
+
+**Idea.** Treat \textbackslash{}((R_1, C_1, D_1)\textbackslash{}) as multiplicative/additive shares of \textbackslash{}(k\textbackslash{}) in ℤ. Without a dealer model tied to pubkey structure, this is **not** standard Shamir and provides no proven security.
+
+**Recommendation:** Do not deploy. Document as **anti-pattern** unless a puzzle creator protocol is discovered.
+
+---
+
+## 3. Composition architecture (C-Theory Hunt Stack)
+
+Mirror the AgentFlow NSV pattern (`agentflow/nsv.py`): **typed primitives with composable ports**.
+
+```
+┌─────────────┐    ┌──────────────┐    ┌─────────────┐    ┌──────────────┐
+│ RelationBundle│──►│ TierSurface  │──►│ HuntSlot[]  │──►│ KangarooConfig│
+│   (RB)      │    │    Σ(N)      │    │    (HS)     │    │   + BEC      │
+└─────────────┘    └──────────────┘    └─────────────┘    └──────────────┘
+       │                  ▲
+       │            ┌─────┴─────┐
+       └──────────►│ CLI/TRAILING│  (hypothesis branch, Tier II)
+                   └───────────┘
+```
+
+**Port types (proposed):**
+
+| Port | Type | Producer | Consumer |
+|------|------|----------|----------|
+| `puzzle` | `PuzzleTarget` | `puzzle_db` | `Σ`, `expand` |
+| `rb` | `RelationBundle` | `parse` | `centers`, `ctheory_hypothesis` |
+| `sigma` | `TierSurface` | `calibrate` | `narrow_r2`, `narrow_d1` |
+| `slots` | `list[HuntSlot]` | `expand` | `export_gpu`, `hunt` |
+| `bec` | `BoundedECDLPCert` | `attest` | audit / publication |
+
+This unifies today’s silos: `ecdlp_reduction_research.py`, `export_ctheory_gpu_d1.py`, and `analyze_*_narrowing.py`.
+
+---
+
+## 4. Artifacts to produce (concrete deliverables)
+
+| Artifact | Format | Source layer | Exists? |
+|----------|--------|--------------|---------|
+| `cli_<n>.json` | JSON | L0 CLI | partial (`decompose_full`) |
+| `sigma_135.json` | JSON | L1 Σ | partial (`d1_narrowing` constants) |
+| `manifest.json` | JSON | L2 HS | **yes** |
+| `relation_bundle.json` | JSON | L3 RB | **no** (proposed) |
+| `bec_<run_id>.json` | JSON | L4 BEC | **no** (proposed) |
+| `lattice_root_135.txt` | hex | L5 LC | **no** |
+| `hunt_stack.toml` | TOML | composition | **no** (NSV-style) |
+
+---
+
+## 5. What *not* to build (falsified -> Tier III)
+
+| Proposed primitive | Why it fails |
+|------------------|--------------|
+| Ratio-KDF (blind \textbackslash{}(D_1/R_1^2\textbackslash{})) | Distribution 0.02--1.0; not stable |
+| Wrapped-CT accelerator | 0/6 at N>=105 for W=7; large W impractical |
+| TRAILING-as-key extractor | `verify_private_key(TRAILING, P_135) = False` |
+| CLI-from-\textbackslash{}(N\textbackslash{}) alone | Anchors collapse; \textbackslash{}(\textbackslash{}gamma,\textbackslash{}delta\textbackslash{}) bands too wide |
+| Cubic ZK proof of key | Reduces to ECDLP; no free proof |
+
+---
+
+## 6. Recommended implementation order
+
+1. **L2 + L4** --- Extend `manifest.json` -> full BEC (low effort, immediate audit value)  
+2. **L1** --- Versioned `sigma_N.json` generator from backtest scripts  
+3. **L3** --- `relation_bundle.json` exporter from `data/original_binary_input.txt`  
+4. **L0** --- `cli encode/decode` CLI subcommand  
+5. **Composition** --- `hunt_stack.toml` + registry (port AgentFlow NSV pattern)  
+6. **L5** --- Merkle lattice (if distributed pool needs transparency)  
+7. **L6** --- Revisit GLV--Cubic only at \textbackslash{}(N \textbackslash{}geq 150\textbackslash{}) or Block 1 full-width \textbackslash{}(w\textbackslash{})
+
+---
+
+## 7. Research questions opened
+
+1. **Does a puzzle creator protocol exist?** If keys were generated as `k = g(N, seed)` with anchors fixed, \textbackslash{}(\textbackslash{}Sigma(N)\textbackslash{}) becomes a **generation surface**, not just search heuristics --- test when #131+ solve.
+
+2. **Can CLI fingerprint cluster on-chain keys?** Scan spent puzzle solves for CLI families linked to coinbase consolidation (OSINT layer).
+
+3. **Is RB->HS composition better than FUSED alone?** LOO A/B: TRAILING-derived centers vs FUSED-only slot ordering.
+
+4. **BEC as bounty standard?** External solvers submit BEC + hit; verifiers check bounds without trusting private GPU logs.
+
+---
+
+## 8. Relation to standard cryptography
+
+| Standard primitive | C-Theory layer analogue |
+|--------------------|-------------------------|
+| Hash function | `fingerprint(CLI)` --- indexing only |
+| Commitment | LC (Merkle over lattice) --- transparency, not hiding |
+| KDF | **None validated** --- \textbackslash{}(\textbackslash{}Sigma(N)\textbackslash{}) is not a KDF |
+| ZK proof | **Not available** without ECDLP break |
+| MAC / signature | BEC attestation (audit trail, not unforgeability) |
+
+**Bottom line:** The honest new layer is a **Cubic Hunt Stack** --- structured artifacts (CLI, Σ, HS, RB, BEC) that make ECDLP search **plannable, auditable, and composable**. Security properties remain those of secp256k1; the innovation is **operational cryptography**: turning decomposition laws into machine-verifiable hunt plans.
+
+---
+
+*Reproduce calibration: `python3 analyze_d1_narrowing.py`, `python3 analyze_search_narrowing.py`, `python3 backtest_deeper_decomposition.py`, `python3 analyze_set_bits.py`*
+
+---
+
+## 9. Set-bit layer (L8) --- audit results
+
+**Module:** `kangaroo_solver/set_bits.py` * **Report:** `output/set_bits_audit.md`
+
+### CLI fingerprint (Tier II --- clustering, not narrowing)
+
+```
+CLI_fp = (gamma₃, C₁, C₂, quantile(D₁/R₁^2), popcount(D₁), D₁ & 0xFFFF)
+```
+
+- **82/82** solved keys -> **82** unique fingerprints (no collisions)
+- Attach to BEC manifests for audit / cross-run deduplication
+
+### Popcount / creator protocol (Tier III --- falsified)
+
+| Test | Result |
+|------|--------|
+| `popcount(k)` vs N/2 | Mean error **2.1** bits; **1** outlier (N=48) |
+| `pop(D₁)` +/-15% LOO band | **5/16** --- **falsified** for narrowing |
+| `corr(D₁/R₁^2, pop(D₁))` | **0.32** --- too weak |
+| TRAILING popcount | **68/135** (50.4%) --- random-like |
+
+**Conclusion:** Hamming-weight bias does **not** support a creator-generation law on the solved corpus. Σ(N) remains a search planner until #131+ validates tighter bands.
+
+### TRAILING Hamming (Tier II --- baseline)
+
+- `Hamming(TRAILING, k)` for solved N>=67: **60--75** (mean **66**)
+- Use as **rejection filter** for candidate keys claiming metadata origin (expect ~66 bit difference, not 0)
+
+### Set-bit ideas --- status
+
+| Idea | Tier | Status |
+|------|------|--------|
+| `popcount(k) ~ N/2` narrowing | III | Falsified (by puzzle construction) |
+| `pop(D₁)` band for #135 | III | LOO 5/16 --- falsified |
+| CLI_fp + mask_lo16 clustering | II | **Implemented** --- unique per solved key |
+| Block height -> bit index | III | Falsified (`early_spent_encoding_trace.md`) |
+| TRAILING Hamming vs k | II | Baseline documented |
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+# Deeper C-Theory decomposition backtest
+
+> **Tier I** = 82 solved private keys + puzzle-range constraints.
+> **Tier II** = TRAILING metadata (optional, unverified as k135).
+
+## Tier I --- Anchor tower (S3..S8)
+
+- Keys tested: **82**
+- S3 = floor(2^((N-1)/3^3)): **81/82** exact
+- S4 = floor(2^((N-1)/3^4)): **82/82** exact
+- S5 = floor(2^((N-1)/3^5)): **82/82** exact
+- S6 = floor(2^((N-1)/3^6)): **82/82** exact
+- S7 = floor(2^((N-1)/3^7)): **82/82** exact
+- S8 = floor(2^((N-1)/3^8)): **82/82** exact
+- Misses: ['N=63 L3: got=5 formula=4']
+
+## Tier I --- #135 deterministic anchors (no TRAILING)
+
+- Anchors: `{'S3': 31, 'S4': 3, 'S5': 1, 'S6': 1, 'S7': 1, 'S8': 1}`
+- gamma5 deterministic: **2**, δ5=0
+- gamma4 bands: [0], gamma3 bands: [2, 1, 3]
+- FUSED R₂: **31,341.48**
+
+## Tier I --- Remainder recursion (solved keys N>=67)
+
+- Keys: 16
+- D1 sub-C0: `{1: 6, 2: 8, 0: 2}` | Delta2 sub-C0: `{2: 4, 1: 9, 0: 3}`
+- δ3--δ5 sub-C0: `{'delta3': {3: 2, 6: 1, 1: 3, 2: 5, 0: 4, 4: 1}, 'delta4': {0: 13, 2: 1, 1: 2}, 'delta5': {0: 16}}`
+- ε/R0^2: {'mean': 0.5199, 'min': 0.1267, 'max': 0.7898, 'std': 0.1784} | D1/R1^2: {'mean': 0.4298, 'min': 0.0589, 'max': 0.7744, 'std': 0.1874}
+- Inner ε bits: {'mean': 40.125, 'min': 28.0, 'max': 57.0, 'std': 9.3733}
+
+**Result:** ε/R0^2 variance ~ D1/R1^2 --- sub-kangaroo on R0 does not beat full D1 at high-N.
+
+## Tier I --- Puzzle-bounded D1 (#135, FUSED R₂ chain)
+
+| C2 | Delta2 | C1 | R1 bits | full D1 | bounded D1 | narrows? |
+|----|-----|-----|---------|---------|------------|----------|
+| 0 | 0 | 0 | 45 | 90b | 90b | False |
+| 0 | 0 | 1 | 45 | 90b | 90b | False |
+| 0 | 0 | 2 | 45 | 90b | 90b | False |
+| 1 | 0 | 0 | 45 | 90b | 90b | False |
+| 1 | 0 | 1 | 45 | 90b | 90b | False |
+| 1 | 0 | 2 | 45 | 90b | 90b | False |
+| 2 | 0 | 0 | 45 | 90b | 90b | False |
+| 2 | 0 | 1 | 45 | 90b | 90b | False |
+| 2 | 0 | 2 | 45 | 90b | 90b | False |
+
+## Tier I --- Feasible R₂ lattice (#135, S3=31 fixed)
+
+- Distinct feasible R₂: **2,429**
+- R₂ range: [30339, 32767]
+- Within FUSED +/-1% / +/-3% / +/-5%: 626 / 1880 / 2429
+- Top 12 FUSED-ranked: [{'rank': 1, 'r2': 31341, 'fused_distance': 0.4827624062927498, 'fused_distance_pct': 0.0015}, {'rank': 2, 'r2': 31342, 'fused_distance': 0.5172375937072502, 'fused_distance_pct': 0.0017}, {'rank': 3, 'r2': 31340, 'fused_distance': 1.4827624062927498, 'fused_distance_pct': 0.0047}, {'rank': 4, 'r2': 31343, 'fused_distance': 1.5172375937072502, 'fused_distance_pct': 0.0048}, {'rank': 5, 'r2': 31339, 'fused_distance': 2.48276240629275, 'fused_distance_pct': 0.0079}, {'rank': 6, 'r2': 31344, 'fused_distance': 2.51723759370725, 'fused_distance_pct': 0.008}, {'rank': 7, 'r2': 31338, 'fused_distance': 3.48276240629275, 'fused_distance_pct': 0.0111}, {'rank': 8, 'r2': 31345, 'fused_distance': 3.51723759370725, 'fused_distance_pct': 0.0112}, {'rank': 9, 'r2': 31337, 'fused_distance': 4.48276240629275, 'fused_distance_pct': 0.0143}, {'rank': 10, 'r2': 31346, 'fused_distance': 4.51723759370725, 'fused_distance_pct': 0.0144}, {'rank': 11, 'r2': 31336, 'fused_distance': 5.48276240629275, 'fused_distance_pct': 0.0175}, {'rank': 12, 'r2': 31347, 'fused_distance': 5.51723759370725, 'fused_distance_pct': 0.0176}]
+- TRAILING R₂=32,003 at rank **1324** (+2.11% from FUSED) --- not search priority #1
+- Search order: FUSED distance ascending (see export_p135_r2_ranked.py)
+
+## Tier I --- GLV split on D1 (N>=105 solved keys)
+
+- Both halves < 64 bits: **0/6**
+
+## Tier II --- TRAILING_138 metadata (optional, NOT k135)
+
+- Hex: `0x677c41c59a37363851bba21a2db1a8eb95`
+- In #135 range: **True** | Is k135: **False**
+- If decomposed as key: R₂=32,003, C₂=0, Delta₂=55,703,163, C₁=2
+- vs FUSED R₂: **+2.11%**
+- Levels 6--8: `{'S6': 1, 'S7': 1, 'S8': 1}`
+- ⚠ Decomposition is exact for THIS integer; does not prove k135 structure
+
+## Recommended next steps (Tier I only)
+
+1. **Level 9+ anchors** when new puzzles solve (divisor 3^9 = 19683)
+2. **Rank feasible R₂ lattice** by FUSED distance --- search ordered list, not TRAILING-first
+3. **GPU slots** from lattice ∩ +/-3% FUSED window (~1,880 R₂ candidates)
+4. **Do not** treat TRAILING decomposition as ground truth for #135 structure
+\end{lstlisting}
+
+\subsection{Source excerpt 3}
+\begin{lstlisting}
+This section documents systematic attempts to reduce ECDLP search space below full 256-bit or full puzzle-interval complexity. Reference implementation: `ecdlp_reduction_research.py` -> `output/ecdlp_reduction_research.md`.
+
+### 6.1 Implemented Techniques
+
+| Technique | Speed impact | Status |
+|-----------|-------------|--------|
+| Linear \textbackslash{}(w \textbackslash{}leftrightarrow d\textbackslash{}) binding | 2 unknowns -> 1 ECDLP | implemented |
+| Trailing metadata window | \textbackslash{}(2^{256} \textbackslash{}to 2^{66}\textbackslash{}) heuristic | implemented; **CPU miss** |
+| Cached jump table | ~2--4x CPU | implemented |
+| Scaled tame herd | ~1.5--2x collision rate | implemented |
+| Adaptive DP mask | optimal sqrtW collision | implemented |
+| BSGS <=40-bit sub-windows | \textbackslash{}(O(\textbackslash{}sqrt{W})\textbackslash{}) deterministic | implemented |
+| GLV endomorphism | ~2x scalar mul | analysis only |
+| GLV 2D kangaroo | \textbackslash{}(2^{128} \textbackslash{}to 2^{64}\textbackslash{})/dim | **not implemented** |
+| GPU RCKangaroo export | 100--1000x vs CPU | export only |
+
+### 6.2 Complexity Estimates
+
+| Range | Bits | Est. kangaroo ops | vs full \textbackslash{}(2^{256}\textbackslash{}) |
+|-------|------|-------------------|---------------------|
+| Full secp256k1 | 256 | \textbackslash{}(7.08 \textbackslash{}times 10^{38}\textbackslash{}) | 1x |
+| Trailing-66 window | 66 | \textbackslash{}(1.79 \textbackslash{}times 10^{10}\textbackslash{}) | \textbackslash{}(3.96 \textbackslash{}times 10^{28}\textbackslash{})x faster |
+| Puzzle #135 full | 134 | \textbackslash{}(3.07 \textbackslash{}times 10^{20}\textbackslash{}) | \textbackslash{}(2.31 \textbackslash{}times 10^{18}\textbackslash{})x faster |
+
+### 6.3 Top Search Windows
+
+From `output/ecdlp_reduction_research.md` (lowest cost first):
+
+| Rank | Window | Bits | Est. ops |
+|------|--------|------|----------|
+| 1 | XOR_distances+/-40b | 39 | \textbackslash{}(1.54 \textbackslash{}times 10^6\textbackslash{}) |
+| 2 | TRAILING_138+/-40b | 40 | \textbackslash{}(2.18 \textbackslash{}times 10^6\textbackslash{}) |
+| 5 | LOW71+/-40b | 40 | \textbackslash{}(2.18 \textbackslash{}times 10^6\textbackslash{}) |
+
+All tested at +/-40b on CPU: **miss**. See Appendix E for full cost table.
+
+### 6.5 GLV Endomorphism Analysis
+
+secp256k1 admits an efficiently computable endomorphism \textbackslash{}(\textbackslash{}phi\textbackslash{}) such that \textbackslash{}(\textbackslash{}phi(P) = \textbackslash{}lambda P\textbackslash{}) for a known scalar \textbackslash{}(\textbackslash{}lambda\textbackslash{}). GLV decomposition splits a scalar \textbackslash{}(k\textbackslash{}) into two ~128-bit components:
+
+\textbackslash{}[
+k \textbackslash{}equiv k_1 + k_2 \textbackslash{}lambda \textbackslash{}pmod{n}
+\textbackslash{}]
+
+**Potential speedup:** ~2x for scalar multiplication; 2D kangaroo could reduce effective search dimension from 128 to 64 bits per dimension.
+
+**Status in this repository:** Analysis documented in `output/ecdlp_reduction_research.md` and `kangaroo_solver/glv.py`; **2D GLV kangaroo not implemented** in export targets.
+
+**Implementation roadmap (proposed extension):**
+
+| Step | Component | Expected gain | Status |
+|------|-----------|---------------|--------|
+| 1 | GLV scalar decompose in `fast_ec.py` | ~2x scalar mul | analysis only |
+| 2 | 2D kangaroo state \textbackslash{}((d_1, d_2)\textbackslash{}) with \textbackslash{}(\textbackslash{}phi\textbackslash{})-linked jumps | \textbackslash{}(2^{128} \textbackslash{}to 2^{64}\textbackslash{}) per dim | not started |
+| 3 | Export to RCKangaroo with GLV flag | GPU throughput | not in `export.py` |
+| 4 | Trailing-66 window + GLV | compound narrowing | contingent on Tier II window |
+
+The trailing-66 window heuristic does not automatically benefit from GLV without a known decomposition of the target scalar. GLV is most relevant for **Block 1** (~256-bit \textbackslash{}(w\textbackslash{})) and late puzzles (#140--#160) where classical kangaroo dominates cost---less for #135 where C-Theory already reduces to ~2^47/slot.
+
+### 6.6 Trailing Metadata Decomposition
+
+The 138-bit TRAILING value `0x677c41c59a37363851bba21a2db1a8eb95` decomposes into interpretable segments:
+
+| Segment | Bits | Interpretation |
+|---------|------|----------------|
+| LOW71 | 71 | Lower 71 bits --- maps to puzzle #71 range |
+| rest106 | 106 | Upper portion --- maps to #105 solved tier |
+| TRAILING_138 | 138 | Full value --- maps to #135 range |
+
+**Range applicability scan** (`output/range_applicability_scan.md`): TRAILING/LOW71 metadata applies to puzzle tiers #71, #105, #135 --- **not** to arbitrary early coinbase pubkeys (0/35 direct scalar hits on genesis-era addresses).
+
+### 6.7 Attack-Class Decision Tree (Aranyn)
+
+For Block 1 / Aranyn with a single known signature \textbackslash{}((r, s)\textbackslash{}) and manual nonce \textbackslash{}(k = w\textbackslash{}):
+
+```
+Input: pubkey R, signature (r,s), message hash z
+│
+├─ w known? ──────────────────────────────► trivial recovery
+├─ d known? ──────────────────────────────► w = (z - r*d) / k mod n
+├─ second signature, same r? ─────────────► nonce reuse (ruled out: 1 sig)
+├─ biased nonce (HNP)? ───────────────────► lattice (ruled out: no bias detected)
+├─ affine nonce relation? ────────────────► polynonce (ruled out: 0 recoveries)
+├─ TRAILING as MSBs of w? ────────────────► narrowed kangaroo (heuristic, CPU miss)
+└─ default ───────────────────────────────► full ECDLP on R or narrowed window
+```
+
+**Algebraic binding** (Tier I): \textbackslash{}(w \textbackslash{}equiv A + B \textbackslash{}cdot d \textbackslash{}pmod{n}\textbackslash{}) where \textbackslash{}(A, B\textbackslash{}) derive from the signature. This reduces two unknowns to one effective ECDLP instance but provides **no closed-form solution** when the denominator structure yields zero (documented in §5.3).
+
+### 6.8 Negative Results Summary
+
+| Hypothesis | Window tested | Keys/ops scanned | Result |
+|------------|---------------|------------------|--------|
+| TRAILING_138 = k₁₃₅ | exact | 1 | **Miss** (in range, not key) |
+| LOW71 = k₇₁ | exact | 1 | **Miss** |
+| LOW71+/-24b | 2^24 | 16.8M | **Miss** |
+| TRAILING+/-40b | 2^40 | 2.18x10⁶ ops | **Miss** |
+| XOR_distances+/-40b | 2^39 | 1.54x10⁶ ops | **Miss** |
+| Orbit candidates | 1,800 | 1,800 | **0/1,800 hits** |
+
+These negative results are **informative**: they eliminate entire classes of "metadata equals key" hypotheses (Tier III) while preserving narrowed-window kangaroo as the remaining viable path (Tier II).
+
+---
+\end{lstlisting}

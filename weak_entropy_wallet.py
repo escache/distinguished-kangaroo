@@ -1,0 +1,1 @@
+tools/weak_entropy/weak_entropy_wallet.py

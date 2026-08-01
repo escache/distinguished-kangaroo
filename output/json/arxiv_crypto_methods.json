@@ -1,0 +1,119 @@
+{
+  "puzzle": "Aranyn Block 1 — single ECDSA sig, k=w, w ≡ A+B·d",
+  "searched": "2026-07-03",
+  "sources": ["libgen.bz editions index", "IACR ePrint", "arXiv (known IDs)"],
+  "methods": [
+    {
+      "id": "known-nonce",
+      "name": "Known ECDSA nonce",
+      "refs": [
+        {"type": "book", "title": "Handbook of Applied Cryptography", "libgen": "https://libgen.bz/edition.php?id=137910067"},
+        {"type": "book", "title": "Serious Cryptography 2nd ed.", "libgen": "https://libgen.bz/edition.php?id=154198692"}
+      ],
+      "min_signatures": 1,
+      "needs": "k known",
+      "aranyn": "fail",
+      "reason": "k=w; knowing w solves d algebraically but w is the target"
+    },
+    {
+      "id": "nonce-reuse",
+      "name": "ECDSA nonce reuse",
+      "refs": [{"type": "web", "url": "https://github.com/pcaversaccio/ecdsa-nonce-reuse-attack"}],
+      "min_signatures": 2,
+      "needs": "same k, different z",
+      "aranyn": "fail",
+      "reason": "only one published signature"
+    },
+    {
+      "id": "affine-nonce",
+      "name": "Affine related nonces",
+      "refs": [
+        {"type": "eprint", "id": "2025/705", "url": "https://eprint.iacr.org/2025/705"},
+        {"type": "arxiv", "id": "2504.13737", "url": "https://arxiv.org/abs/2504.13737"}
+      ],
+      "min_signatures": 2,
+      "needs": "k2 = a*k1 + b known",
+      "aranyn": "fail",
+      "reason": "single signature"
+    },
+    {
+      "id": "polynonce",
+      "name": "Polynonce recurrence",
+      "refs": [{"type": "eprint", "id": "2023/305", "url": "https://eprint.iacr.org/2023/305"}],
+      "min_signatures": 4,
+      "needs": "nonce polynomial relation",
+      "aranyn": "fail",
+      "reason": "single signature"
+    },
+    {
+      "id": "hnp-biased",
+      "name": "HNP / biased partial nonce lattice",
+      "refs": [
+        {"type": "eprint", "id": "2019/023", "url": "https://eprint.iacr.org/2019/023"},
+        {"type": "eprint", "id": "2024/296", "url": "https://eprint.iacr.org/2024/296"},
+        {"type": "paper", "title": "Boneh-Venkatesan HNP (CRYPTO 96)"}
+      ],
+      "min_signatures": "many",
+      "needs": "known bits of k per signature",
+      "aranyn": "fail",
+      "reason": "one sig, full-width k=w, no leak"
+    },
+    {
+      "id": "half-half",
+      "name": "Half-half nonce k = h_msb || d_msb",
+      "refs": [{"type": "eprint", "id": "2023/841", "url": "https://eprint.iacr.org/2023/841"}],
+      "min_signatures": 1,
+      "needs": "specific k generation",
+      "aranyn": "fail",
+      "reason": "k=w not hash||d_msb"
+    },
+    {
+      "id": "ladderleak",
+      "name": "LadderLeak MSB leak",
+      "refs": [{"type": "eprint", "id": "2020/615", "url": "https://eprint.iacr.org/2020/615"}],
+      "min_signatures": "many",
+      "needs": "side-channel 1-bit leak",
+      "aranyn": "fail",
+      "reason": "no side-channel data"
+    },
+    {
+      "id": "linear-w-Ad",
+      "name": "Linear w = A + B*d from signature",
+      "refs": [{"type": "internal", "path": "output/block1_puzzle.md"}],
+      "min_signatures": 1,
+      "needs": "valid ECDSA sig",
+      "aranyn": "partial",
+      "reason": "reduces to one ECDLP; (s*B-r) not invertible for closed-form d"
+    },
+    {
+      "id": "glv-kangaroo",
+      "name": "GLV + Pollard kangaroo",
+      "refs": [
+        {"type": "book", "title": "Guide to Elliptic Curve Cryptography", "libgen": "https://libgen.bz/edition.php?id=45410251"}
+      ],
+      "min_signatures": 0,
+      "needs": "search interval on w or d",
+      "aranyn": "contingent",
+      "reason": "exponential search unless range proven narrow"
+    },
+    {
+      "id": "trailing-hnp",
+      "name": "TRAILING_138 as MSBs of w",
+      "refs": [{"type": "internal", "path": "output/puzzle_unlock_relationships.md"}],
+      "min_signatures": 1,
+      "needs": "proof TRAILING binds top bits of w",
+      "aranyn": "contingent",
+      "reason": "heuristic center only; 2B+ kangaroo steps missed"
+    },
+    {
+      "id": "dp-collision",
+      "name": "Distinguished-point collision merge",
+      "refs": [{"type": "internal", "path": "aranyn_recover_real.py"}],
+      "min_signatures": 0,
+      "needs": "GPU DP match with puzzle binary",
+      "aranyn": "contingent",
+      "reason": "0 verified hits so far"
+    }
+  ],
+  "verdict": "No non-search recovery with current evidence; algebra works only if w or d already known"
+}

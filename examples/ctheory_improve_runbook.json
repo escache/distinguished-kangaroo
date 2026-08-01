@@ -1,0 +1,91 @@
+{
+  "name": "ctheory_self_improve",
+  "description": "Autonomous C-Theory pipeline improvement cycle: structural backtest → hunt simulation → self-improvement loop → export validation → pytest gate",
+  "steps": [
+    {
+      "id": "structural_backtest",
+      "type": "shell",
+      "name": "Run 82-key structural backtest",
+      "params": {
+        "cmd": "python3 backtest_ctheory.py"
+      }
+    },
+    {
+      "id": "validate_math",
+      "type": "shell",
+      "name": "Validate cubic decomposition identities",
+      "params": {
+        "cmd": "python3 scripts/validate_ctheory_math.py"
+      }
+    },
+    {
+      "id": "math_ok",
+      "type": "check",
+      "name": "Gate: math validation passed",
+      "params": {
+        "ref": "validate_math.exit",
+        "op": "equals",
+        "value": 0
+      },
+      "depends_on": ["validate_math"]
+    },
+    {
+      "id": "hunt_sim",
+      "type": "shell",
+      "name": "Blind hunt pipeline simulation",
+      "params": {
+        "cmd": "python3 backtest_hunt_pipeline.py"
+      },
+      "depends_on": ["math_ok"]
+    },
+    {
+      "id": "self_improve",
+      "type": "shell",
+      "name": "Self-improvement loop (ctheory_sim)",
+      "params": {
+        "cmd": "python3 -m ctheory_sim.cli run --max-gens 8 -v --jsonl output/ctheory_improve_log.jsonl"
+      },
+      "depends_on": ["hunt_sim"]
+    },
+    {
+      "id": "improve_ok",
+      "type": "check",
+      "name": "Gate: self-improvement loop completed",
+      "params": {
+        "ref": "self_improve.exit",
+        "op": "equals",
+        "value": 0
+      },
+      "depends_on": ["self_improve"]
+    },
+    {
+      "id": "export_manifest",
+      "type": "shell",
+      "name": "Export GPU D1 manifest (focus tier)",
+      "params": {
+        "cmd": "python3 export_ctheory_gpu_d1.py --tier focus -o output/ctheory_gpu_d1"
+      },
+      "depends_on": ["improve_ok"]
+    },
+    {
+      "id": "pytest_gate",
+      "type": "shell",
+      "name": "Run C-Theory test suite",
+      "params": {
+        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py -q"
+      },
+      "depends_on": ["export_manifest"]
+    },
+    {
+      "id": "tests_passed",
+      "type": "check",
+      "name": "Gate: all C-Theory tests passed",
+      "params": {
+        "ref": "pytest_gate.exit",
+        "op": "equals",
+        "value": 0
+      },
+      "depends_on": ["pytest_gate"]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "presets": [
+    "full",
+    "drop_g3_3",
+    "gamma3_seq",
+    "fused_3pct",
+    "fused_1pct",
+    "gamma3_1"
+  ],
+  "strategies": [
+    "two_phase"
+  ],
+  "ladder": [
+    {
+      "preset": "full",
+      "label": "full lattice",
+      "r2_count": 2429,
+      "reduction_pct": 0.0,
+      "loo_hits": 12,
+      "loo_total": 12,
+      "loo_pct": 100.0,
+      "includes_trailing_32003": true,
+      "filters": "none"
+    },
+    {
+      "preset": "drop_g3_3",
+      "label": "exclude \u03b33=3 band",
+      "r2_count": 2335,
+      "reduction_pct": 3.9,
+      "loo_hits": 10,
+      "loo_total": 12,
+      "loo_pct": 83.3,
+      "includes_trailing_32003": true,
+      "filters": "exclude \u03b33\u2208(3,)"
+    },
+    {
+      "preset": "gamma3_seq",
+      "label": "\u03b33\u2208{1,2} sequence bands",
+      "r2_count": 1922,
+      "reduction_pct": 20.9,
+      "loo_hits": 9,
+      "loo_total": 12,
+      "loo_pct": 75.0,
+      "includes_trailing_32003": true,
+      "filters": "\u03b33\u2208(1, 2)"
+    },
+    {
+      "preset": "fused_3pct",
+      "label": "FUSED\u00b13%",
+      "r2_count": 1880,
+      "reduction_pct": 22.6,
+      "loo_hits": 8,
+      "loo_total": 12,
+      "loo_pct": 66.7,
+      "includes_trailing_32003": true,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b13%"
+    },
+    {
+      "preset": "fused_1pct",
+      "label": "FUSED\u00b11% LOO quick window",
+      "r2_count": 626,
+      "reduction_pct": 74.2,
+      "loo_hits": 4,
+      "loo_total": 12,
+      "loo_pct": 33.3,
+      "includes_trailing_32003": false,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b11%"
+    },
+    {
+      "preset": "gamma3_1",
+      "label": "\u03b33=1 band only",
+      "r2_count": 961,
+      "reduction_pct": 60.4,
+      "loo_hits": 3,
+      "loo_total": 12,
+      "loo_pct": 25.0,
+      "includes_trailing_32003": false,
+      "filters": "\u03b33\u2208(1,)"
+    },
+    {
+      "preset": "two_phase",
+      "label": "\u03b33=1 FUSED\u00b11% then \u03b33=2 FUSED\u00b13%",
+      "r2_count": 1195,
+      "reduction_pct": 50.8,
+      "loo_hits": 6,
+      "loo_total": 12,
+      "loo_pct": 50.0,
+      "includes_trailing_32003": true,
+      "filters": "two-phase"
+    }
+  ],
+  "narrow_96_slots": {
+    "preset": "two_phase",
+    "r2_count": 1195,
+    "exported_slots": 96,
+    "cost_usd": 957.0,
+    "wall_hours": 346.8
+  }
+}

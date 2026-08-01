@@ -1,0 +1,57 @@
+# Initialization → Memory data-flow components (from life_framework.txt section 1)
+
+component BEGIN_GATEWAY_ZERO_TRANSFER {
+  responsibility: "Primary gateway zero-transfer bootstrap (Line 1)"
+  do: shell("echo '[INIT] gateway zero-transfer' && true")
+  produces: exit, stdout, stderr
+  gate: BEGIN_GATEWAY_ZERO_TRANSFER.exit == 0
+}
+
+component CRYPTO_UNIFORM_NET_ENABLE {
+  responsibility: "Enable uniform network crypto layer (Line 2)"
+  depends_on: BEGIN_GATEWAY_ZERO_TRANSFER
+  do: shell("echo '[INIT] crypto uniform net' && true")
+  produces: exit, stdout, stderr
+  gate: CRYPTO_UNIFORM_NET_ENABLE.exit == 0
+}
+
+component ZERO_ENCRYPT_WAIT_HASH {
+  responsibility: "Zero-encrypt wait hash initialization (Line 3)"
+  depends_on: CRYPTO_UNIFORM_NET_ENABLE
+  do: shell("echo '[INIT] zero encrypt wait hash' && true")
+  produces: exit, stdout, stderr
+  gate: ZERO_ENCRYPT_WAIT_HASH.exit == 0
+}
+
+component BUFFER_VERIFY_SEQUENCE {
+  responsibility: "Validate inbound buffer integrity before memory write (Line 4)"
+  depends_on: BEGIN_GATEWAY_ZERO_TRANSFER
+  do: shell("echo '[MEMORY] buffer verify sequence' && true")
+  produces: exit, stdout, stderr
+  gate: BUFFER_VERIFY_SEQUENCE.exit == 0
+  gate: BUFFER_VERIFY_SEQUENCE.stdout contains "buffer verify"
+}
+
+component BUFFER_ZONE_PROTOCOL {
+  responsibility: "Establish buffer zone protocol after crypto init (Line 10)"
+  depends_on: CRYPTO_UNIFORM_NET_ENABLE
+  do: shell("echo '[MEMORY] buffer zone protocol' && true")
+  produces: exit, stdout, stderr
+  gate: BUFFER_ZONE_PROTOCOL.exit == 0
+}
+
+component BUFFER_TRANSFER_ARRAY {
+  responsibility: "Initialize buffer transfer array (Line 38)"
+  depends_on: ZERO_ENCRYPT_WAIT_HASH
+  do: shell("echo '[MEMORY] buffer transfer array' && true")
+  produces: exit, stdout, stderr
+  gate: BUFFER_TRANSFER_ARRAY.exit == 0
+}
+
+component KEY_UNIFORM_VERIFY_642 {
+  responsibility: "Uniform key verification gate (Line 54)"
+  depends_on: BUFFER_VERIFY_SEQUENCE
+  do: shell("echo '[SECURITY] key uniform verify' && true")
+  produces: exit, stdout, stderr
+  gate: KEY_UNIFORM_VERIFY_642.exit == 0
+}

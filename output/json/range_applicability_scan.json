@@ -1,0 +1,750 @@
+{
+  "summary": {
+    "targets_checked": 35,
+    "windows_checked": 33,
+    "direct_scalar_pubkey_hits": 0,
+    "early_coinbase_equals_puzzle_pubkey": 0,
+    "puzzle_tier_numeric_hits": 3,
+    "unproven_kangaroo_pairings": 754,
+    "actionable_puzzle_overlaps": 3
+  },
+  "direct_hits": [],
+  "cross_early_puzzle_pubkey": [],
+  "tier_numeric_hits": [
+    {
+      "value": "TRAILING_138",
+      "hex": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "puzzle_tier": 135,
+      "in_range": true
+    },
+    {
+      "value": "LOW71",
+      "hex": "0x51bba21a2db1a8eb95",
+      "puzzle_tier": 71,
+      "in_range": true
+    },
+    {
+      "value": "REST106",
+      "hex": "0x19a37363851bba21a2db1a8eb95",
+      "puzzle_tier": 105,
+      "in_range": true
+    }
+  ],
+  "puzzle_actionable": [
+    {
+      "puzzle": 71,
+      "address": "(puzzle #71 range)",
+      "pubkey": "(no pubkey in CSV)",
+      "btc": null,
+      "overlapping_windows": [
+        "LOW71\u00b140b",
+        "LOW71\u00b148b",
+        "LOW71\u00b152b"
+      ],
+      "applicable": true,
+      "note": "LOW71/rest106/TRAILING windows overlap tier; need pubkey for kangaroo"
+    },
+    {
+      "puzzle": 105,
+      "address": "(puzzle #105 range)",
+      "pubkey": "(no pubkey in CSV)",
+      "btc": null,
+      "overlapping_windows": [
+        "rest106\u00b140b",
+        "rest106\u00b148b",
+        "rest106\u00b152b",
+        "rest106\u00b158b"
+      ],
+      "applicable": true,
+      "note": "LOW71/rest106/TRAILING windows overlap tier; need pubkey for kangaroo"
+    },
+    {
+      "puzzle": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "pubkey": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "btc": 13.5,
+      "overlapping_windows": [
+        "TRAILING_138\u00b140b",
+        "dist32<<106\u00b140b",
+        "TRAILING_138\u00b148b",
+        "dist32<<106\u00b148b",
+        "TRAILING_138\u00b152b",
+        "dist32<<106\u00b152b",
+        "TRAILING_138\u00b158b",
+        "dist32<<106\u00b158b",
+        "trailing_66"
+      ],
+      "applicable": true
+    }
+  ],
+  "x_coord_weak_hits": [],
+  "kangaroo_candidates_sample": [
+    {
+      "target": "spent_coinbase_block_9",
+      "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_78",
+      "pubkey": "02fd024595ebaa7a83bd672cd7d59e6eb42f0f04e7dc77a4f0634e45c2420d8a94",
+      "address": "1E4sfMxcuXVSPkb28L6X74WfAyS7XPvbiS",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_235",
+      "pubkey": "0237949b7f3c4358c5d9c2211f7ab10d10d3a034d250d26388ad89a67709c43130",
+      "address": "1JrBDG91LyEs5psHXhuLHYH7iWtMZU9K7c",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_268",
+      "pubkey": "03f623076844c4828d1af72e37f0142f8c00aabf070d95225493b081daec8a482f",
+      "address": "11Cr8h1s1tMamWUp6kumGenmJkBhWzAE9Zh",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_286",
+      "pubkey": "038b48e109f432a490522f8d0e9e833443809f65b8aa2558b94c1c15eb0fd3e24f",
+      "address": "1H37QdDr7pvTi13ihqKqKVC3gwrrWQW73s",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_309",
+      "pubkey": "03e35e21961245dff98fca4f831cb67253cc8413ca04f71366b87e7e389be0e3f6",
+      "address": "1LFqypSAbLCwtuKX8JgngK4omDtDYGt8Hq",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_317",
+      "pubkey": "0245aa26ca9ec2c37b81699317a0ee8c160aacdf7f717b67f1ab98432de1e5a954",
+      "address": "1HgNfd5N1eejVA66PzVDsZhAPoEtFGRp93",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_320",
+      "pubkey": "02bb22a7645f95e06934024492c2428419b2160bb8379f2fec41bb2966be07b463",
+      "address": "1JLiYaet9oytRup3j1VvvfDSgo6BYkC4P5",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_329",
+      "pubkey": "0206fbce9111c572added1d16b36132b04bb5c577a1e4194815a20608d2be99b98",
+      "address": "1BeHJ3JzoPRsnqYHcSA2GorwniZp5xTZLF",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_357",
+      "pubkey": "033987a76015929873f06823f4e8d93abaaf7bcf55c6a564bed5b7f6e728e6c4cb",
+      "address": "11GJKMJzhcfy7iJjnE4Rk2a4Hzx45N5Y5yP",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_360",
+      "pubkey": "024ca7baf6d8b658abd04223909d82f1764740bdc9317255f54e4910f888bd8295",
+      "address": "16j4aS1TfNh5jTfpTpZjtZXnSKWVMdCYGB",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_361",
+      "pubkey": "03082b3089fb89b6044d61fbfd03e041e5c102d467654f872804eb6fdea20719ef",
+      "address": "1Kw4j9UfHhdUQ8Yvc2w6KfmWinjaqjdi39",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_372",
+      "pubkey": "023be31de92efe9ddcc783b1ab7c5b5512c47cf55ec6b81a04dd52831eaad15803",
+      "address": "19cCXqg45Zmq9NKpQFAfKn7q3Uc82JgpN2",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_394",
+      "pubkey": "023f9a59cee0ddd3fabce2a206e10e10d7aa4b078e7d2ccef11c587bb1133e057a",
+      "address": "1BjigRnpLWqHiUmznbY6HQaRpgMYBBHtX",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_407",
+      "pubkey": "03d29fcb55e10798ce0ef6f027e1bacc60f6a5681126a1226fa1a17ee2c4798776",
+      "address": "168MXWtmndM5orL5spicZ7n6rZHLSgcE2B",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_413",
+      "pubkey": "0240f8e5b74447fc5f930fc6be6414a3572b352c8f6c391cd2dde9e0586e7b5215",
+      "address": "1JpmQo8ohQqoDG2BufTvZvxYf6M3NJND9A",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_417",
+      "pubkey": "02bdd1fc7fd5a9d3850a1c149f3fb1cd69b98c1496375abe2ac000e5ee76e8f209",
+      "address": "1FKkt37CSs6gcAc4YJs3k2wqaKFYCWcVMw",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_419",
+      "pubkey": "02a46ab1cb0e47d986699596a917bd162603dcdc7cfd19d2192e7c30b4a452705f",
+      "address": "17J9rHLefEPa8ktZHqGsb7SmoftmFQD1as",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_431",
+      "pubkey": "03c6bde3eeded1fec8fad5d40da09ddaa16dca5d02089a97f90b8f02deb92f482d",
+      "address": "1EeU1uJMhVB6mP9EsxgRjuWPvF3vTnJyda",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_433",
+      "pubkey": "035c40fab087d4d4d18adad3245e48ad33a323d95fa9691e0fc0de57e653b0b586",
+      "address": "15EMG2ChL1pSnTh2H6dT2J6RuNqBDuvKdi",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_439",
+      "pubkey": "03da40df988e0b0f0dff125cce7b7a120b870641fa95147d96513334111c852b5c",
+      "address": "1D7GzLgv7w2Nb2MCLYocCZxaDsNEQqodYk",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_442",
+      "pubkey": "03c8a9c87a12bada5a94b903bc780e13e49600000c2b4a3f4d11f5a52c6fc3cee2",
+      "address": "11XbjCbc8gWJxZSe6BLsJ1qFy55wtkVcn",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_450",
+      "pubkey": "03081f4dee652ef11e8b315b00f8705a4e02db04702ba13a1fc51808a478a3b224",
+      "address": "1QKUE9ze8KBhAH3MaYikBihCiS67TgTTXq",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_461",
+      "pubkey": "02553ddda3a799da48cd6146bc36cb1c0cac7b8988b968fe2f8ba63feec7ff24cf",
+      "address": "1D82hKq4GLwreKrsCvXttNZSz4NQHcBABs",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_463",
+      "pubkey": "02bb9953cce84c32618d80a88ef93fecbe357347f5491ba5c4f4a2be00695e4da7",
+      "address": "1JQAE2HKaYgvXtqgmamE7w6uwNhgKanLTt",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_465",
+      "pubkey": "02222cdcba67350ae6ccf038dfb335648bb439d64b212dd1cd3a5ee112ff76de25",
+      "address": "1JSnzUsn5c82QAFMPo2Tj3229Fj6riFJMR",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_473",
+      "pubkey": "03da43d782c6506b926e9f5f7627ff62e8fc1e3c55ac5d22729a600743cfb98e0c",
+      "address": "1KwpzRmEa6UDrtnQMa35nq3sR3wkxMtTnd",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_490",
+      "pubkey": "03474286499a8e856b36ad2f397d4dd2ebddc94ceb49c9d80515c747aa46e59237",
+      "address": "17bmMqttpYHUedkadD1wR9sPjhLZeKrkT2",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_493",
+      "pubkey": "03b5cc3e2c3ab73de6445c9adbe67e189a3acaa95aa0a328705c42d4cff747b0b2",
+      "address": "1HREYwjNjkum5fVd51p7wHs1NMSFSmneZG",
+      "btc": 50.0,
+      "window": "XOR_distances\u00b140b",
+      "window_bits": 39.0,
+      "lo": "0x1",
+      "hi": "0x80055536fa",
+      "kangaroo_work_bits": 19.5,
+      "puzzle135_overlap": false,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    },
+    {
+      "target": "spent_coinbase_block_9",
+      "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+      "btc": 50.0,
+      "window": "TRAILING_138\u00b140b",
+      "window_bits": 40.0,
+      "lo": "0x677c41c59a37363851bba219adb1a8eb95",
+      "hi": "0x677c41c59a37363851bba21aadb1a8eb94",
+      "kangaroo_work_bits": 20.0,
+      "puzzle135_overlap": true,
+      "puzzle71_overlap": false,
+      "binding": "UNPROVEN \u2014 metadata not tied to this pubkey"
+    }
+  ],
+  "all_targets": [
+    {
+      "label": "spent_coinbase_block_9",
+      "pubkey": "0311db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5c",
+      "address": "13KiMqUJ7xD6MhUD2k7mKEoZMHDP9HdWwW",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_78",
+      "pubkey": "02fd024595ebaa7a83bd672cd7d59e6eb42f0f04e7dc77a4f0634e45c2420d8a94",
+      "address": "1E4sfMxcuXVSPkb28L6X74WfAyS7XPvbiS",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_235",
+      "pubkey": "0237949b7f3c4358c5d9c2211f7ab10d10d3a034d250d26388ad89a67709c43130",
+      "address": "1JrBDG91LyEs5psHXhuLHYH7iWtMZU9K7c",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_268",
+      "pubkey": "03f623076844c4828d1af72e37f0142f8c00aabf070d95225493b081daec8a482f",
+      "address": "11Cr8h1s1tMamWUp6kumGenmJkBhWzAE9Zh",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_286",
+      "pubkey": "038b48e109f432a490522f8d0e9e833443809f65b8aa2558b94c1c15eb0fd3e24f",
+      "address": "1H37QdDr7pvTi13ihqKqKVC3gwrrWQW73s",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_309",
+      "pubkey": "03e35e21961245dff98fca4f831cb67253cc8413ca04f71366b87e7e389be0e3f6",
+      "address": "1LFqypSAbLCwtuKX8JgngK4omDtDYGt8Hq",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_317",
+      "pubkey": "0245aa26ca9ec2c37b81699317a0ee8c160aacdf7f717b67f1ab98432de1e5a954",
+      "address": "1HgNfd5N1eejVA66PzVDsZhAPoEtFGRp93",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_320",
+      "pubkey": "02bb22a7645f95e06934024492c2428419b2160bb8379f2fec41bb2966be07b463",
+      "address": "1JLiYaet9oytRup3j1VvvfDSgo6BYkC4P5",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_329",
+      "pubkey": "0206fbce9111c572added1d16b36132b04bb5c577a1e4194815a20608d2be99b98",
+      "address": "1BeHJ3JzoPRsnqYHcSA2GorwniZp5xTZLF",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_357",
+      "pubkey": "033987a76015929873f06823f4e8d93abaaf7bcf55c6a564bed5b7f6e728e6c4cb",
+      "address": "11GJKMJzhcfy7iJjnE4Rk2a4Hzx45N5Y5yP",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_360",
+      "pubkey": "024ca7baf6d8b658abd04223909d82f1764740bdc9317255f54e4910f888bd8295",
+      "address": "16j4aS1TfNh5jTfpTpZjtZXnSKWVMdCYGB",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_361",
+      "pubkey": "03082b3089fb89b6044d61fbfd03e041e5c102d467654f872804eb6fdea20719ef",
+      "address": "1Kw4j9UfHhdUQ8Yvc2w6KfmWinjaqjdi39",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_372",
+      "pubkey": "023be31de92efe9ddcc783b1ab7c5b5512c47cf55ec6b81a04dd52831eaad15803",
+      "address": "19cCXqg45Zmq9NKpQFAfKn7q3Uc82JgpN2",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_394",
+      "pubkey": "023f9a59cee0ddd3fabce2a206e10e10d7aa4b078e7d2ccef11c587bb1133e057a",
+      "address": "1BjigRnpLWqHiUmznbY6HQaRpgMYBBHtX",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_407",
+      "pubkey": "03d29fcb55e10798ce0ef6f027e1bacc60f6a5681126a1226fa1a17ee2c4798776",
+      "address": "168MXWtmndM5orL5spicZ7n6rZHLSgcE2B",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_413",
+      "pubkey": "0240f8e5b74447fc5f930fc6be6414a3572b352c8f6c391cd2dde9e0586e7b5215",
+      "address": "1JpmQo8ohQqoDG2BufTvZvxYf6M3NJND9A",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_417",
+      "pubkey": "02bdd1fc7fd5a9d3850a1c149f3fb1cd69b98c1496375abe2ac000e5ee76e8f209",
+      "address": "1FKkt37CSs6gcAc4YJs3k2wqaKFYCWcVMw",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_419",
+      "pubkey": "02a46ab1cb0e47d986699596a917bd162603dcdc7cfd19d2192e7c30b4a452705f",
+      "address": "17J9rHLefEPa8ktZHqGsb7SmoftmFQD1as",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_431",
+      "pubkey": "03c6bde3eeded1fec8fad5d40da09ddaa16dca5d02089a97f90b8f02deb92f482d",
+      "address": "1EeU1uJMhVB6mP9EsxgRjuWPvF3vTnJyda",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_433",
+      "pubkey": "035c40fab087d4d4d18adad3245e48ad33a323d95fa9691e0fc0de57e653b0b586",
+      "address": "15EMG2ChL1pSnTh2H6dT2J6RuNqBDuvKdi",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_439",
+      "pubkey": "03da40df988e0b0f0dff125cce7b7a120b870641fa95147d96513334111c852b5c",
+      "address": "1D7GzLgv7w2Nb2MCLYocCZxaDsNEQqodYk",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_442",
+      "pubkey": "03c8a9c87a12bada5a94b903bc780e13e49600000c2b4a3f4d11f5a52c6fc3cee2",
+      "address": "11XbjCbc8gWJxZSe6BLsJ1qFy55wtkVcn",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_450",
+      "pubkey": "03081f4dee652ef11e8b315b00f8705a4e02db04702ba13a1fc51808a478a3b224",
+      "address": "1QKUE9ze8KBhAH3MaYikBihCiS67TgTTXq",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_461",
+      "pubkey": "02553ddda3a799da48cd6146bc36cb1c0cac7b8988b968fe2f8ba63feec7ff24cf",
+      "address": "1D82hKq4GLwreKrsCvXttNZSz4NQHcBABs",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_463",
+      "pubkey": "02bb9953cce84c32618d80a88ef93fecbe357347f5491ba5c4f4a2be00695e4da7",
+      "address": "1JQAE2HKaYgvXtqgmamE7w6uwNhgKanLTt",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_465",
+      "pubkey": "02222cdcba67350ae6ccf038dfb335648bb439d64b212dd1cd3a5ee112ff76de25",
+      "address": "1JSnzUsn5c82QAFMPo2Tj3229Fj6riFJMR",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_473",
+      "pubkey": "03da43d782c6506b926e9f5f7627ff62e8fc1e3c55ac5d22729a600743cfb98e0c",
+      "address": "1KwpzRmEa6UDrtnQMa35nq3sR3wkxMtTnd",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_490",
+      "pubkey": "03474286499a8e856b36ad2f397d4dd2ebddc94ceb49c9d80515c747aa46e59237",
+      "address": "17bmMqttpYHUedkadD1wR9sPjhLZeKrkT2",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "spent_coinbase_block_493",
+      "pubkey": "03b5cc3e2c3ab73de6445c9adbe67e189a3acaa95aa0a328705c42d4cff747b0b2",
+      "address": "1HREYwjNjkum5fVd51p7wHs1NMSFSmneZG",
+      "btc": 50.0,
+      "source": "early_50btc_spent"
+    },
+    {
+      "label": "puzzle_135",
+      "pubkey": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "btc": 13.5,
+      "source": "puzzle_challenge"
+    },
+    {
+      "label": "puzzle_140",
+      "pubkey": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "btc": 14.0,
+      "source": "puzzle_challenge"
+    },
+    {
+      "label": "puzzle_145",
+      "pubkey": "03afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "btc": 14.5,
+      "source": "puzzle_challenge"
+    },
+    {
+      "label": "puzzle_150",
+      "pubkey": "03137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "btc": 15.0,
+      "source": "puzzle_challenge"
+    },
+    {
+      "label": "puzzle_155",
+      "pubkey": "035cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "btc": 15.5,
+      "source": "puzzle_challenge"
+    },
+    {
+      "label": "puzzle_160",
+      "pubkey": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "btc": 16.0,
+      "source": "puzzle_challenge"
+    }
+  ]
+}

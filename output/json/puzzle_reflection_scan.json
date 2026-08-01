@@ -1,0 +1,1450 @@
+{
+  "user_signature": {
+    "message": "What is the nonce value of this message representing?",
+    "z": "0x934ee4a075d057390d9941a4a3f17c48f80dda92a9bc6f59f73a1a7afe16adf2",
+    "r": "0xe0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+    "s": "0x14b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb91913",
+    "signer_P": "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493",
+    "R_from_verify": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+  },
+  "stats": {
+    "puzzles_with_pubkey": 88,
+    "solved_private_ok": 82,
+    "solved_private_mismatch": 0,
+    "signature_hits": 2,
+    "target_hits": 0
+  },
+  "reflection_rule_solved": "d*G = published; (-d)*G = reflected (y -> -y mod p)",
+  "signature_hits": [
+    {
+      "puzzle": 160,
+      "branch": "published",
+      "match": "user_r_equals_x",
+      "pub": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+    },
+    {
+      "puzzle": 160,
+      "branch": "reflected",
+      "match": "user_r_equals_x",
+      "pub": "03e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
+    }
+  ],
+  "target_hits": [],
+  "csv_private_mismatches": [],
+  "puzzles": [
+    {
+      "puzzle": 1,
+      "published": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "reflected": "0379be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "x": "0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "published_y": "0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+      "reflected_y": "0xb7c52588d95c3b9aa25b0403f1eef75702e84bb7597aabe663b82f6f04ef2777",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 2,
+      "published": "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+      "reflected": "03f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+      "x": "0xf9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+      "published_y": "0x388f7b0f632de8140fe337e62a37f3566500a99934c2231b6cb9fd7584b8e672",
+      "reflected_y": "0xc77084f09cd217ebf01cc819d5c80ca99aff5666cb3ddce4934602897b4715bd",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 3,
+      "published": "025cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc",
+      "reflected": "035cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc",
+      "x": "0x5cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc",
+      "published_y": "0x6aebca40ba255960a3178d6d861a54dba813d0b813fde7b5a5082628087264da",
+      "reflected_y": "0x951435bf45daa69f5ce8729279e5ab2457ec2f47ec02184a5af7d9d6f78d9755",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 4,
+      "published": "022f01e5e15cca351daff3843fb70f3c2f0a1bdd05e5af888a67784ef3e10a2a01",
+      "reflected": "032f01e5e15cca351daff3843fb70f3c2f0a1bdd05e5af888a67784ef3e10a2a01",
+      "x": "0x2f01e5e15cca351daff3843fb70f3c2f0a1bdd05e5af888a67784ef3e10a2a01",
+      "published_y": "0x5c4da8a741539949293d082a132d13b4c2e213d6ba5b7617b5da2cb76cbde904",
+      "reflected_y": "0xa3b25758beac66b6d6c2f7d5ecd2ec4b3d1dec2945a489e84a25d3479342132b",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 5,
+      "published": "02352bbf4a4cdd12564f93fa332ce333301d9ad40271f8107181340aef25be59d5",
+      "reflected": "03352bbf4a4cdd12564f93fa332ce333301d9ad40271f8107181340aef25be59d5",
+      "x": "0x352bbf4a4cdd12564f93fa332ce333301d9ad40271f8107181340aef25be59d5",
+      "published_y": "0x321eb4075348f534d59c18259dda3e1f4a1b3b2e71b1039c67bd3d8bcf81998c",
+      "reflected_y": "0xcde14bf8acb70acb2a63e7da6225c1e0b5e4c4d18e4efc639842c273307e62a3",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 6,
+      "published": "03f2dac991cc4ce4b9ea44887e5c7c0bce58c80074ab9d4dbaeb28531b7739f530",
+      "reflected": "02f2dac991cc4ce4b9ea44887e5c7c0bce58c80074ab9d4dbaeb28531b7739f530",
+      "x": "0xf2dac991cc4ce4b9ea44887e5c7c0bce58c80074ab9d4dbaeb28531b7739f530",
+      "published_y": "0xe0dedc9b3b2f8dad4da1f32dec2531df9eb5fbeb0598e4fd1a117dba703a3c37",
+      "reflected_y": "0x1f212364c4d07252b25e0cd213dace20614a0414fa671b02e5ee82448fc5bff8",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 7,
+      "published": "0296516a8f65774275278d0d7420a88df0ac44bd64c7bae07c3fe397c5b3300b23",
+      "reflected": "0396516a8f65774275278d0d7420a88df0ac44bd64c7bae07c3fe397c5b3300b23",
+      "x": "0x96516a8f65774275278d0d7420a88df0ac44bd64c7bae07c3fe397c5b3300b23",
+      "published_y": "0xbdacd9a05fb9fb73108c0a99d567fba9b2f75ab36207e1557f6bf255f1337ff0",
+      "reflected_y": "0x4253265fa046048cef73f5662a9804564d08a54c9df81eaa80940da90ecc7c3f",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 8,
+      "published": "0308bc89c2f919ed158885c35600844d49890905c79b357322609c45706ce6b514",
+      "reflected": "0208bc89c2f919ed158885c35600844d49890905c79b357322609c45706ce6b514",
+      "x": "0x8bc89c2f919ed158885c35600844d49890905c79b357322609c45706ce6b514",
+      "published_y": "0xd313f3cdd7cdcc16de776fec3b5892c1172d3056112776f06f63f4cea8c95157",
+      "reflected_y": "0x2cec0c32283233e921889013c4a76d3ee8d2cfa9eed8890f909c0b305736aad8",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 9,
+      "published": "0243601d61c836387485e9514ab5c8924dd2cfd466af34ac95002727e1659d60f7",
+      "reflected": "0343601d61c836387485e9514ab5c8924dd2cfd466af34ac95002727e1659d60f7",
+      "x": "0x43601d61c836387485e9514ab5c8924dd2cfd466af34ac95002727e1659d60f7",
+      "published_y": "0x8791c0007c09c94db328034b88c5bbbc113335366679eb099a5e75b583bc2c2a",
+      "reflected_y": "0x786e3fff83f636b24cd7fcb4773a4443eecccac9998614f665a18a497c43d005",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 10,
+      "published": "03a7a4c30291ac1db24b4ab00c442aa832f7794b5a0959bec6e8d7fee802289dcd",
+      "reflected": "02a7a4c30291ac1db24b4ab00c442aa832f7794b5a0959bec6e8d7fee802289dcd",
+      "x": "0xa7a4c30291ac1db24b4ab00c442aa832f7794b5a0959bec6e8d7fee802289dcd",
+      "published_y": "0xd580b4242cf68189ac1309e79c5a2132d2cbf0e18be6d0b37d05a32256ca0c8b",
+      "reflected_y": "0x2a7f4bdbd3097e7653ecf61863a5decd2d340f1e74192f4c82fa5cdca935efa4",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 11,
+      "published": "038b05b0603abd75b0c57489e451f811e1afe54a8715045cdf4888333f3ebc6e8b",
+      "reflected": "028b05b0603abd75b0c57489e451f811e1afe54a8715045cdf4888333f3ebc6e8b",
+      "x": "0x8b05b0603abd75b0c57489e451f811e1afe54a8715045cdf4888333f3ebc6e8b",
+      "published_y": "0x1d10f88145db40fb889e2ddce81bda7c27f5b615acd6179dbb30f4fe7f40fb39",
+      "reflected_y": "0xe2ef077eba24bf047761d22317e42583d80a49ea5329e86244cf0b0080bf00f6",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 12,
+      "published": "038b00fcbfc1a203f44bf123fc7f4c91c10a85c8eae9187f9d22242b4600ce781c",
+      "reflected": "028b00fcbfc1a203f44bf123fc7f4c91c10a85c8eae9187f9d22242b4600ce781c",
+      "x": "0x8b00fcbfc1a203f44bf123fc7f4c91c10a85c8eae9187f9d22242b4600ce781c",
+      "published_y": "0x61e9e58a3e81e690ec0264280ee5442a0a8de699dadfbcac478985cc89d35bc9",
+      "reflected_y": "0x9e161a75c17e196f13fd9bd7f11abbd5f572196625204353b8767a32762ca066",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 13,
+      "published": "03aadaaab1db8d5d450b511789c37e7cfeb0eb8b3e61a57a34166c5edc9a4b869d",
+      "reflected": "02aadaaab1db8d5d450b511789c37e7cfeb0eb8b3e61a57a34166c5edc9a4b869d",
+      "x": "0xaadaaab1db8d5d450b511789c37e7cfeb0eb8b3e61a57a34166c5edc9a4b869d",
+      "published_y": "0x2ed7caaf2a261616f564190b4bc9f496f3df86353ff76d7f704e48e654bacdf1",
+      "reflected_y": "0xd1283550d5d9e9e90a9be6f4b4360b690c2079cac00892808fb1b718ab452e3e",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 14,
+      "published": "03b4f1de58b8b41afe9fd4e5ffbdafaeab86c5db4769c15d6e6011ae7351e54759",
+      "reflected": "02b4f1de58b8b41afe9fd4e5ffbdafaeab86c5db4769c15d6e6011ae7351e54759",
+      "x": "0xb4f1de58b8b41afe9fd4e5ffbdafaeab86c5db4769c15d6e6011ae7351e54759",
+      "published_y": "0x7875ee3c7e4d1b5c753d3747c7d5774b583da4d075fb8caf8cab311b0f350483",
+      "reflected_y": "0x878a11c381b2e4a38ac2c8b8382a88b4a7c25b2f8a0473507354cee3f0caf7ac",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 15,
+      "published": "02fea58ffcf49566f6e9e9350cf5bca2861312f422966e8db16094beb14dc3df2c",
+      "reflected": "03fea58ffcf49566f6e9e9350cf5bca2861312f422966e8db16094beb14dc3df2c",
+      "x": "0xfea58ffcf49566f6e9e9350cf5bca2861312f422966e8db16094beb14dc3df2c",
+      "published_y": "0xc71136e9f21ec86870c3a999f045d712f848c6fd6ed9582521c3f7444c8f182e",
+      "reflected_y": "0x38eec9160de137978f3c56660fba28ed07b739029126a7dade3c08bab370e401",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 16,
+      "published": "029d8c5d35231d75eb87fd2c5f05f65281ed9573dc41853288c62ee94eb2590b7a",
+      "reflected": "039d8c5d35231d75eb87fd2c5f05f65281ed9573dc41853288c62ee94eb2590b7a",
+      "x": "0x9d8c5d35231d75eb87fd2c5f05f65281ed9573dc41853288c62ee94eb2590b7a",
+      "published_y": "0x83c227263dece3d7e8afe4005eff667bb90dd33ce17c663b1e83b303b12c0348",
+      "reflected_y": "0x7c3dd8d9c2131c2817501bffa100998446f22cc31e8399c4e17c4cfb4ed3f8e7",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 17,
+      "published": "033f688bae8321b8e02b7e6c0a55c2515fb25ab97d85fda842449f7bfa04e128c3",
+      "reflected": "023f688bae8321b8e02b7e6c0a55c2515fb25ab97d85fda842449f7bfa04e128c3",
+      "x": "0x3f688bae8321b8e02b7e6c0a55c2515fb25ab97d85fda842449f7bfa04e128c3",
+      "published_y": "0x393e3b1c529624e56840acbb10243ec9e0cfe99c3cffe1c87537b735bbba2d2f",
+      "reflected_y": "0xc6c1c4e3ad69db1a97bf5344efdbc1361f301663c3001e378ac848c94445cf00",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 18,
+      "published": "020ce4a3291b19d2e1a7bf73ee87d30a6bdbc72b20771e7dfff40d0db755cd4af1",
+      "reflected": "030ce4a3291b19d2e1a7bf73ee87d30a6bdbc72b20771e7dfff40d0db755cd4af1",
+      "x": "0xce4a3291b19d2e1a7bf73ee87d30a6bdbc72b20771e7dfff40d0db755cd4af1",
+      "published_y": "0x889098969cd1f2642a070ace8aacd681b6c97281ed46d6354f8094614865fba8",
+      "reflected_y": "0x776f6769632e0d9bd5f8f5317553297e49368d7e12b929cab07f6b9db79a0087",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 19,
+      "published": "0385663c8b2f90659e1ccab201694f4f8ec24b3749cfe5030c7c3646a709408e19",
+      "reflected": "0285663c8b2f90659e1ccab201694f4f8ec24b3749cfe5030c7c3646a709408e19",
+      "x": "0x85663c8b2f90659e1ccab201694f4f8ec24b3749cfe5030c7c3646a709408e19",
+      "published_y": "0x457e3dd2f2a02ea1dd219233e317782fcc39a3594ca5ef4228f9af3b49bdc671",
+      "reflected_y": "0xba81c22d0d5fd15e22de6dcc1ce887d033c65ca6b35a10bdd70650c3b64235be",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 20,
+      "published": "033c4a45cbd643ff97d77f41ea37e843648d50fd894b864b0d52febc62f6454f7c",
+      "reflected": "023c4a45cbd643ff97d77f41ea37e843648d50fd894b864b0d52febc62f6454f7c",
+      "x": "0x3c4a45cbd643ff97d77f41ea37e843648d50fd894b864b0d52febc62f6454f7c",
+      "published_y": "0x88020b66e0e1970a0009fa411e77166bca00b1ada6163854362ca33d1ee35ab1",
+      "reflected_y": "0x77fdf4991f1e68f5fff605bee188e99435ff4e5259e9c7abc9d35cc1e11ca17e",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 21,
+      "published": "031a746c78f72754e0be046186df8a20cdce5c79b2eda76013c647af08d306e49e",
+      "reflected": "021a746c78f72754e0be046186df8a20cdce5c79b2eda76013c647af08d306e49e",
+      "x": "0x1a746c78f72754e0be046186df8a20cdce5c79b2eda76013c647af08d306e49e",
+      "published_y": "0x2d5736900aa6d87c26325ccc3d707065de2fb7dd6602f71ffadb33dcdf26c239",
+      "reflected_y": "0xd2a8c96ff5592783d9cda333c28f8f9a21d0482299fd08e00524cc2220d939f6",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 22,
+      "published": "023ed96b524db5ff4fe007ce730366052b7c511dc566227d929070b9ce917abb43",
+      "reflected": "033ed96b524db5ff4fe007ce730366052b7c511dc566227d929070b9ce917abb43",
+      "x": "0x3ed96b524db5ff4fe007ce730366052b7c511dc566227d929070b9ce917abb43",
+      "published_y": "0x700d7526050cc27c80c39aac7e5a930a79914bc74c8808177d58335f69ab72f4",
+      "reflected_y": "0x8ff28ad9faf33d837f3c655381a56cf5866eb438b377f7e882a7cc9f9654893b",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 23,
+      "published": "03f82710361b8b81bdedb16994f30c80db522450a93e8e87eeb07f7903cf28d04b",
+      "reflected": "02f82710361b8b81bdedb16994f30c80db522450a93e8e87eeb07f7903cf28d04b",
+      "x": "0xf82710361b8b81bdedb16994f30c80db522450a93e8e87eeb07f7903cf28d04b",
+      "published_y": "0x97336f10faad1355ee425ca4f3a989bbd929704bfb9ae2371178ae3adef7ab3f",
+      "reflected_y": "0x68cc90ef0552ecaa11bda35b0c56764426d68fb404651dc8ee8751c4210850f0",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 24,
+      "published": "036ea839d22847ee1dce3bfc5b11f6cf785b0682db58c35b63d1342eb221c3490c",
+      "reflected": "026ea839d22847ee1dce3bfc5b11f6cf785b0682db58c35b63d1342eb221c3490c",
+      "x": "0x6ea839d22847ee1dce3bfc5b11f6cf785b0682db58c35b63d1342eb221c3490c",
+      "published_y": "0xd4313e400ac025a18f72b7e4487a3a47676c1e97ba6f8119e9736d4b8c4ce2a9",
+      "reflected_y": "0x2bcec1bff53fda5e708d481bb785c5b89893e16845907ee6168c92b373b31986",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 25,
+      "published": "03057fbea3a2623382628dde556b2a0698e32428d3cd225f3bd034dca82dd7455a",
+      "reflected": "02057fbea3a2623382628dde556b2a0698e32428d3cd225f3bd034dca82dd7455a",
+      "x": "0x57fbea3a2623382628dde556b2a0698e32428d3cd225f3bd034dca82dd7455a",
+      "published_y": "0xb7deb4729bedde33c9edc651ecb0c034adc49678ad67414e3e90b01f2d085655",
+      "reflected_y": "0x48214b8d641221cc361239ae134f3fcb523b69875298beb1c16f4fdfd2f7a5da",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 26,
+      "published": "024e4f50a2a3eccdb368988ae37cd4b611697b26b29696e42e06d71368b4f3840f",
+      "reflected": "034e4f50a2a3eccdb368988ae37cd4b611697b26b29696e42e06d71368b4f3840f",
+      "x": "0x4e4f50a2a3eccdb368988ae37cd4b611697b26b29696e42e06d71368b4f3840f",
+      "published_y": "0x76d012b98c9e265dda1a9028ae37f1a4548505fac40524d507b5675c74714ca",
+      "reflected_y": "0xf892fed467361d9a225e56fd751c80e5bab7afa053bfadb2af84a98938b8e765",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 27,
+      "published": "031a864bae3922f351f1b57cfdd827c25b7e093cb9c88a72c1cd893d9f90f44ece",
+      "reflected": "021a864bae3922f351f1b57cfdd827c25b7e093cb9c88a72c1cd893d9f90f44ece",
+      "x": "0x1a864bae3922f351f1b57cfdd827c25b7e093cb9c88a72c1cd893d9f90f44ece",
+      "published_y": "0x340864e1e4a939cf2eb8511e833c1c2bdd51a55bd204368332ae70d68a65c61",
+      "reflected_y": "0xfcbf79b1e1b56c630d147aee17cc3e3d422ae5aa42dfbc97ccd518f197599fce",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 28,
+      "published": "03e9e661838a96a65331637e2a3e948dc0756e5009e7cb5c36664d9b72dd18c0a7",
+      "reflected": "02e9e661838a96a65331637e2a3e948dc0756e5009e7cb5c36664d9b72dd18c0a7",
+      "x": "0xe9e661838a96a65331637e2a3e948dc0756e5009e7cb5c36664d9b72dd18c0a7",
+      "published_y": "0x9f531540a4ca59f50f93b8bf7b0c060045754aaae7ce1bea5a136c0d5874b97",
+      "reflected_y": "0xf60aceabf5b35a60af06c474084f3f9ffba8ab5551831e415a5ec93e2a78b098",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 29,
+      "published": "026caad634382d34691e3bef43ed4a124d8909a8a3362f91f1d20abaaf7e917b36",
+      "reflected": "036caad634382d34691e3bef43ed4a124d8909a8a3362f91f1d20abaaf7e917b36",
+      "x": "0x6caad634382d34691e3bef43ed4a124d8909a8a3362f91f1d20abaaf7e917b36",
+      "published_y": "0xf5c907aad14e4457181ce6be0f0206a1a22d2730d14edf5d50630ad30d63baf4",
+      "reflected_y": "0xa36f8552eb1bba8e7e31941f0fdf95e5dd2d8cf2eb120a2af9cf52bf29c413b",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 30,
+      "published": "030d282cf2ff536d2c42f105d0b8588821a915dc3f9a05bd98bb23af67a2e92a5b",
+      "reflected": "020d282cf2ff536d2c42f105d0b8588821a915dc3f9a05bd98bb23af67a2e92a5b",
+      "x": "0xd282cf2ff536d2c42f105d0b8588821a915dc3f9a05bd98bb23af67a2e92a5b",
+      "published_y": "0xb0ca8ab2bfb595a48a19d4faecd863697762a74e1e889de825accfee9895790d",
+      "reflected_y": "0x4f35754d404a6a5b75e62b0513279c96889d58b1e1776217da533010676a8322",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 31,
+      "published": "0387dc70db1806cd9a9a76637412ec11dd998be666584849b3185f7f9313c8fd28",
+      "reflected": "0287dc70db1806cd9a9a76637412ec11dd998be666584849b3185f7f9313c8fd28",
+      "x": "0x87dc70db1806cd9a9a76637412ec11dd998be666584849b3185f7f9313c8fd28",
+      "published_y": "0x446b6eef4da5141b139a7d9a8f684d20536cd9383a747885791a11af1aef6c91",
+      "reflected_y": "0xbb949110b25aebe4ec6582657097b2dfac9326c7c58b877a86e5ee4fe5108f9e",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 32,
+      "published": "0209c58240e50e3ba3f833c82655e8725c037a2294e14cf5d73a5df8d56159de69",
+      "reflected": "0309c58240e50e3ba3f833c82655e8725c037a2294e14cf5d73a5df8d56159de69",
+      "x": "0x9c58240e50e3ba3f833c82655e8725c037a2294e14cf5d73a5df8d56159de69",
+      "published_y": "0x4fd08050375c910eecb46adeb9ffde4614adbf875f0493ad8d0a117d23b219e0",
+      "reflected_y": "0xb02f7fafc8a36ef1134b9521460021b9eb524078a0fb6c5272f5ee81dc4de24f",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 33,
+      "published": "03a355aa5e2e09dd44bb46a4722e9336e9e3ee4ee4e7b7a0cf5785b283bf2ab579",
+      "reflected": "02a355aa5e2e09dd44bb46a4722e9336e9e3ee4ee4e7b7a0cf5785b283bf2ab579",
+      "x": "0xa355aa5e2e09dd44bb46a4722e9336e9e3ee4ee4e7b7a0cf5785b283bf2ab579",
+      "published_y": "0x4162d6719ade112c0440936eaa0666052fd1fffb8562ad3629b0718c298495f",
+      "reflected_y": "0xfbe9d298e6521eed3fbbf6c9155f999fad02e00047a9d52c9d64f8e63d67b2d0",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 34,
+      "published": "033cdd9d6d97cbfe7c26f902faf6a435780fe652e159ec953650ec7b1004082790",
+      "reflected": "023cdd9d6d97cbfe7c26f902faf6a435780fe652e159ec953650ec7b1004082790",
+      "x": "0x3cdd9d6d97cbfe7c26f902faf6a435780fe652e159ec953650ec7b1004082790",
+      "published_y": "0xc7fd4dd8b1c621129b2277c44a3fd706e17783cafc47894cfe5fbc912e7b67bb",
+      "reflected_y": "0x3802b2274e39deed64dd883bb5c028f91e887c3503b876b301a0436dd1849474",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 35,
+      "published": "02f6a8148a62320e149cb15c544fe8a25ab483a0095d2280d03b8a00a7feada13d",
+      "reflected": "03f6a8148a62320e149cb15c544fe8a25ab483a0095d2280d03b8a00a7feada13d",
+      "x": "0xf6a8148a62320e149cb15c544fe8a25ab483a0095d2280d03b8a00a7feada13d",
+      "published_y": "0x8fde318a70a6dbed63953f4bb93087820e5ccb071faa514204ad19650e5a86ee",
+      "reflected_y": "0x7021ce758f5924129c6ac0b446cf787df1a334f8e055aebdfb52e699f1a57541",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 36,
+      "published": "02b3e772216695845fa9dda419fb5daca28154d8aa59ea302f05e916635e47b9f6",
+      "reflected": "03b3e772216695845fa9dda419fb5daca28154d8aa59ea302f05e916635e47b9f6",
+      "x": "0xb3e772216695845fa9dda419fb5daca28154d8aa59ea302f05e916635e47b9f6",
+      "published_y": "0x6e1ad5a30b9c99a0ce54247314bd60f6a8c4af66c2672b1a9d7bfebbd8f9340c",
+      "reflected_y": "0x91e52a5cf463665f31abdb8ceb429f09573b50993d98d4e5628401432706c823",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 37,
+      "published": "027d2c03c3ef0aec70f2c7e1e75454a5dfdd0e1adea670c1b3a4643c48ad0f1255",
+      "reflected": "037d2c03c3ef0aec70f2c7e1e75454a5dfdd0e1adea670c1b3a4643c48ad0f1255",
+      "x": "0x7d2c03c3ef0aec70f2c7e1e75454a5dfdd0e1adea670c1b3a4643c48ad0f1255",
+      "published_y": "0x6144da0f5d8070b5cbfc25541705394c22b83d0c90f3f6fb1fe5b20dac02a940",
+      "reflected_y": "0x9ebb25f0a27f8f4a3403daabe8fac6b3dd47c2f36f0c0904e01a4df153fd52ef",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 38,
+      "published": "03c060e1e3771cbeccb38e119c2414702f3f5181a89652538851d2e3886bdd70c6",
+      "reflected": "02c060e1e3771cbeccb38e119c2414702f3f5181a89652538851d2e3886bdd70c6",
+      "x": "0xc060e1e3771cbeccb38e119c2414702f3f5181a89652538851d2e3886bdd70c6",
+      "published_y": "0x37bbfdac1b7ca715972daa71db7e26d673a9793c6b499406676154c12d566d3f",
+      "reflected_y": "0xc8440253e48358ea68d2558e2481d9298c5686c394b66bf9989eab3dd2a98ef0",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 39,
+      "published": "022d77cd1467019a6bf28f7375d0949ce30e6b5815c2758b98a74c2700bc006543",
+      "reflected": "032d77cd1467019a6bf28f7375d0949ce30e6b5815c2758b98a74c2700bc006543",
+      "x": "0x2d77cd1467019a6bf28f7375d0949ce30e6b5815c2758b98a74c2700bc006543",
+      "published_y": "0x35c003eaea2e33c7ced258f506f57f8dbd90636cbf24e91c9729e5833050d06e",
+      "reflected_y": "0xca3ffc1515d1cc38312da70af90a8072426f9c9340db16e368d61a7bcfaf2bc1",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 40,
+      "published": "03a2efa402fd5268400c77c20e574ba86409ededee7c4020e4b9f0edbee53de0d4",
+      "reflected": "02a2efa402fd5268400c77c20e574ba86409ededee7c4020e4b9f0edbee53de0d4",
+      "x": "0xa2efa402fd5268400c77c20e574ba86409ededee7c4020e4b9f0edbee53de0d4",
+      "published_y": "0x7ba1a987013e78aef5295bf842749bdf97e25336a82458bbaba8c00d16a79ea7",
+      "reflected_y": "0x845e5678fec187510ad6a407bd8b6420681dacc957dba74454573ff1e9585d88",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 41,
+      "published": "03b357e68437da273dcf995a474a524439faad86fc9effc300183f714b0903468b",
+      "reflected": "02b357e68437da273dcf995a474a524439faad86fc9effc300183f714b0903468b",
+      "x": "0xb357e68437da273dcf995a474a524439faad86fc9effc300183f714b0903468b",
+      "published_y": "0x9a6435e99428f3ef51a405550940fc39ce67823cb8b35f7f4d829902974d0c65",
+      "reflected_y": "0x659bca166bd70c10ae5bfaaaf6bf03c631987dc3474ca080b27d66fc68b2efca",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 42,
+      "published": "03eec88385be9da803a0d6579798d977a5d0c7f80917dab49cb73c9e3927142cb6",
+      "reflected": "02eec88385be9da803a0d6579798d977a5d0c7f80917dab49cb73c9e3927142cb6",
+      "x": "0xeec88385be9da803a0d6579798d977a5d0c7f80917dab49cb73c9e3927142cb6",
+      "published_y": "0x28afea598588ea50a6b11e552f8574e0b93abd5595f5aa17ea3be5304103d255",
+      "reflected_y": "0xd75015a67a7715af594ee1aad07a8b1f46c542aa6a0a55e815c41acebefc29da",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 43,
+      "published": "02a631f9ba0f28511614904df80d7f97a4f43f02249c8909dac92276ccf0bcdaed",
+      "reflected": "03a631f9ba0f28511614904df80d7f97a4f43f02249c8909dac92276ccf0bcdaed",
+      "x": "0xa631f9ba0f28511614904df80d7f97a4f43f02249c8909dac92276ccf0bcdaed",
+      "published_y": "0xc69d75bbc4ec87b7d7616b7a197fa0ab25814fb551d292aa70b54979e21cbc64",
+      "reflected_y": "0x39628a443b137848289e9485e6805f54da7eb04aae2d6d558f4ab6851de33fcb",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 44,
+      "published": "025e466e97ed0e7910d3d90ceb0332df48ddf67d456b9e7303b50a3d89de357336",
+      "reflected": "035e466e97ed0e7910d3d90ceb0332df48ddf67d456b9e7303b50a3d89de357336",
+      "x": "0x5e466e97ed0e7910d3d90ceb0332df48ddf67d456b9e7303b50a3d89de357336",
+      "published_y": "0x7715eb01dc2b29c9400694be91f9dda229d7f7eac9da41441f112daeb4dbf54c",
+      "reflected_y": "0x88ea14fe23d4d636bff96b416e06225dd62808153625bebbe0eed2504b2406e3",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 45,
+      "published": "026ecabd2d22fdb737be21975ce9a694e108eb94f3649c586cc7461c8abf5da71a",
+      "reflected": "036ecabd2d22fdb737be21975ce9a694e108eb94f3649c586cc7461c8abf5da71a",
+      "x": "0x6ecabd2d22fdb737be21975ce9a694e108eb94f3649c586cc7461c8abf5da71a",
+      "published_y": "0xaa9a8c19d3626939f8f87d0c00c130d76a332fa99fda533bdf449a67407d11b6",
+      "reflected_y": "0x556573e62c9d96c6070782f3ff3ecf2895ccd0566025acc420bb6597bf82ea79",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 46,
+      "published": "03fd5487722d2576cb6d7081426b66a3e2986c1ce8358d479063fb5f2bb6dd5849",
+      "reflected": "02fd5487722d2576cb6d7081426b66a3e2986c1ce8358d479063fb5f2bb6dd5849",
+      "x": "0xfd5487722d2576cb6d7081426b66a3e2986c1ce8358d479063fb5f2bb6dd5849",
+      "published_y": "0xa004626dffa0fb7b934118ea84bacc3b030332eee083010efa60025e4fde7297",
+      "reflected_y": "0x5ffb9d92005f04846cbee7157b4533c4fcfccd111f7cfef1059ffda0b0218998",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 47,
+      "published": "023a12bd3caf0b0f77bf4eea8e7a40dbe27932bf80b19ac72f5f5a64925a594196",
+      "reflected": "033a12bd3caf0b0f77bf4eea8e7a40dbe27932bf80b19ac72f5f5a64925a594196",
+      "x": "0x3a12bd3caf0b0f77bf4eea8e7a40dbe27932bf80b19ac72f5f5a64925a594196",
+      "published_y": "0xc058e0f0f399f3c35b24b1de2374abe4355f932126eeb97919e73d5d2e56ce3a",
+      "reflected_y": "0x3fa71f0f0c660c3ca4db4e21dc8b541bcaa06cded9114686e618c2a1d1a92df5",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 48,
+      "published": "0291bee5cf4b14c291c650732faa166040e4c18a14731f9a930c1e87d3ec12debb",
+      "reflected": "0391bee5cf4b14c291c650732faa166040e4c18a14731f9a930c1e87d3ec12debb",
+      "x": "0x91bee5cf4b14c291c650732faa166040e4c18a14731f9a930c1e87d3ec12debb",
+      "published_y": "0x5c9103bbf879a6d6544a5df287116caf287ac27c934508ea1a2f422fbc7b5156",
+      "reflected_y": "0xa36efc4407865929abb5a20d78ee9350d7853d836cbaf715e5d0bdcf4384aad9",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 49,
+      "published": "02591d682c3da4a2a698633bf5751738b67c343285ebdc3492645cb44658911484",
+      "reflected": "03591d682c3da4a2a698633bf5751738b67c343285ebdc3492645cb44658911484",
+      "x": "0x591d682c3da4a2a698633bf5751738b67c343285ebdc3492645cb44658911484",
+      "published_y": "0xbaca0af074d601c29f5acd658d0cb8568a38f48f3d3c2de066805f3247cecbb4",
+      "reflected_y": "0x4535f50f8b29fe3d60a5329a72f347a975c70b70c2c3d21f997fa0ccb831307b",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 50,
+      "published": "03f46f41027bbf44fafd6b059091b900dad41e6845b2241dc3254c7cdd3c5a16c6",
+      "reflected": "02f46f41027bbf44fafd6b059091b900dad41e6845b2241dc3254c7cdd3c5a16c6",
+      "x": "0xf46f41027bbf44fafd6b059091b900dad41e6845b2241dc3254c7cdd3c5a16c6",
+      "published_y": "0xeb3dfcc04c320b55c529291478550be6072977c0c86603fb2e4f5283631064fb",
+      "reflected_y": "0x14c2033fb3cdf4aa3ad6d6eb87aaf419f8d6883f3799fc04d1b0ad7b9cef9734",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 51,
+      "published": "028c6c67bef9e9eebe6a513272e50c230f0f91ed560c37bc9b033241ff6c3be78f",
+      "reflected": "038c6c67bef9e9eebe6a513272e50c230f0f91ed560c37bc9b033241ff6c3be78f",
+      "x": "0x8c6c67bef9e9eebe6a513272e50c230f0f91ed560c37bc9b033241ff6c3be78f",
+      "published_y": "0x810ddadcaeae69d8aae00ec0760b089bc312134b87d14bbb69ffcdefa5b38bfc",
+      "reflected_y": "0x7ef2252351519627551ff13f89f4f7643cedecb4782eb4449600320f5a4c7033",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 52,
+      "published": "0374c33bd548ef02667d61341892134fcf216640bc2201ae61928cd0874f6314a7",
+      "reflected": "0274c33bd548ef02667d61341892134fcf216640bc2201ae61928cd0874f6314a7",
+      "x": "0x74c33bd548ef02667d61341892134fcf216640bc2201ae61928cd0874f6314a7",
+      "published_y": "0xd8b0b0699fb814528ef174a644b4fae2cc77dd91f167b19577b2c0d24b1e15ed",
+      "reflected_y": "0x274f4f966047ebad710e8b59bb4b051d3388226e0e984e6a884d3f2cb4e1e642",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 53,
+      "published": "020faaf5f3afe58300a335874c80681cf66933e2a7aeb28387c0d28bb048bc6349",
+      "reflected": "030faaf5f3afe58300a335874c80681cf66933e2a7aeb28387c0d28bb048bc6349",
+      "x": "0xfaaf5f3afe58300a335874c80681cf66933e2a7aeb28387c0d28bb048bc6349",
+      "published_y": "0x65455ef6afc625e4aeef1229f052dfd9ab299b02aaa7e659c0e010a795e49e38",
+      "reflected_y": "0x9abaa1095039da1b5110edd60fad202654d664fd555819a63f1fef576a1b5df7",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 54,
+      "published": "034af4b81f8c450c2c870ce1df184aff1297e5fcd54944d98d81e1a545ffb22596",
+      "reflected": "024af4b81f8c450c2c870ce1df184aff1297e5fcd54944d98d81e1a545ffb22596",
+      "x": "0x4af4b81f8c450c2c870ce1df184aff1297e5fcd54944d98d81e1a545ffb22596",
+      "published_y": "0x5f8151d32bd6771ea637e2c8328097d49d2498c3ddd4c76a81f2bad58944cd",
+      "reflected_y": "0xffa07eae2cd42988e159c81d37cd7f682b62db673c222b38957e0d442a76b762",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 55,
+      "published": "0385a30d8413af4f8f9e6312400f2d194fe14f02e719b24c3f83bf1fd233a8f963",
+      "reflected": "0285a30d8413af4f8f9e6312400f2d194fe14f02e719b24c3f83bf1fd233a8f963",
+      "x": "0x85a30d8413af4f8f9e6312400f2d194fe14f02e719b24c3f83bf1fd233a8f963",
+      "published_y": "0xeb400323654cec63999b56f4ba44e8b21ab92d9d697fabe4666df3678585669",
+      "reflected_y": "0xf14bffcdc9ab3139c6664a90b45bb174de546d2629680541b99920c887a7a5c6",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 56,
+      "published": "033f2db2074e3217b3e5ee305301eeebb1160c4fa1e993ee280112f6348637999a",
+      "reflected": "023f2db2074e3217b3e5ee305301eeebb1160c4fa1e993ee280112f6348637999a",
+      "x": "0x3f2db2074e3217b3e5ee305301eeebb1160c4fa1e993ee280112f6348637999a",
+      "published_y": "0xe00baccca7595a1af869923463f7f5928452d888fbeb495f827bc28f829ab38f",
+      "reflected_y": "0x1ff4533358a6a5e507966dcb9c080a6d7bad27770414b6a07d843d6f7d6548a0",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 57,
+      "published": "02a521a07e98f78b03fc1e039bc3a51408cd73119b5eb116e583fe57dc8db07aea",
+      "reflected": "03a521a07e98f78b03fc1e039bc3a51408cd73119b5eb116e583fe57dc8db07aea",
+      "x": "0xa521a07e98f78b03fc1e039bc3a51408cd73119b5eb116e583fe57dc8db07aea",
+      "published_y": "0x6fb15c871dd7cf7d287390acd4e09d41f705081a98d5fe3a930ca032525dbcdc",
+      "reflected_y": "0x904ea378e2283082d78c6f532b1f62be08faf7e5672a01c56cf35fccada23f53",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 58,
+      "published": "0311569442e870326ceec0de24eb5478c19e146ecd9d15e4666440f2f638875f42",
+      "reflected": "0211569442e870326ceec0de24eb5478c19e146ecd9d15e4666440f2f638875f42",
+      "x": "0x11569442e870326ceec0de24eb5478c19e146ecd9d15e4666440f2f638875f42",
+      "published_y": "0x524c08d882f868347f8b69d3330dc1913a159d8fb2b27864f197693a0eb39a23",
+      "reflected_y": "0xadb3f7277d0797cb8074962cccf23e6ec5ea62704d4d879b0e6896c4f14c620c",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 59,
+      "published": "0241267d2d7ee1a8e76f8d1546d0d30aefb2892d231cee0dde7776daf9f8021485",
+      "reflected": "0341267d2d7ee1a8e76f8d1546d0d30aefb2892d231cee0dde7776daf9f8021485",
+      "x": "0x41267d2d7ee1a8e76f8d1546d0d30aefb2892d231cee0dde7776daf9f8021485",
+      "published_y": "0xcf8b796676a624addecf7aaa9151eb7aafee708d2b1762adfc0bf2974836ebc",
+      "reflected_y": "0xf307486998959db52213085556eae148550118f72d4e89d5203f40d58b7c8d73",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 60,
+      "published": "0348e843dc5b1bd246e6309b4924b81543d02b16c8083df973a89ce2c7eb89a10d",
+      "reflected": "0248e843dc5b1bd246e6309b4924b81543d02b16c8083df973a89ce2c7eb89a10d",
+      "x": "0x48e843dc5b1bd246e6309b4924b81543d02b16c8083df973a89ce2c7eb89a10d",
+      "published_y": "0xd094fcabf8995e2a25c73298a9f7419720db622daff89c67fd5535f6ac29720f",
+      "reflected_y": "0x2f6b03540766a1d5da38cd675608be68df249dd25007639802aaca0853d68a20",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 61,
+      "published": "0249a43860d115143c35c09454863d6f82a95e47c1162fb9b2ebe0186eb26f453f",
+      "reflected": "0349a43860d115143c35c09454863d6f82a95e47c1162fb9b2ebe0186eb26f453f",
+      "x": "0x49a43860d115143c35c09454863d6f82a95e47c1162fb9b2ebe0186eb26f453f",
+      "published_y": "0xd3a2cb3be02da3fe0286ef4a5fe755045bcc2067424e33243e0506c1ce631e5c",
+      "reflected_y": "0x2c5d34c41fd25c01fd7910b5a018aafba433df98bdb1ccdbc1faf93d319cddd3",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 62,
+      "published": "03231a67e424caf7d01a00d5cd49b0464942255b8e48766f96602bdfa4ea14fea8",
+      "reflected": "02231a67e424caf7d01a00d5cd49b0464942255b8e48766f96602bdfa4ea14fea8",
+      "x": "0x231a67e424caf7d01a00d5cd49b0464942255b8e48766f96602bdfa4ea14fea8",
+      "published_y": "0x3d3011be9c3eac0a86a1d3a6a1fa7f5d97a48329985209ebf0eb0152f4d362c5",
+      "reflected_y": "0xc2cfee4163c153f5795e2c595e0580a2685b7cd667adf6140f14feac0b2c996a",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 63,
+      "published": "0365ec2994b8cc0a20d40dd69edfe55ca32a54bcbbaa6b0ddcff36049301a54579",
+      "reflected": "0265ec2994b8cc0a20d40dd69edfe55ca32a54bcbbaa6b0ddcff36049301a54579",
+      "x": "0x65ec2994b8cc0a20d40dd69edfe55ca32a54bcbbaa6b0ddcff36049301a54579",
+      "published_y": "0x5a1b76ab01e9edd0de24157ceff77bcb0f615560b250b365a5d435873eaa4625",
+      "reflected_y": "0xa5e48954fe16122f21dbea8310088434f09eaa9f4daf4c9a5a2bca77c155b60a",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 64,
+      "published": "03100611c54dfef604163b8358f7b7fac13ce478e02cb224ae16d45526b25d9d4d",
+      "reflected": "02100611c54dfef604163b8358f7b7fac13ce478e02cb224ae16d45526b25d9d4d",
+      "x": "0x100611c54dfef604163b8358f7b7fac13ce478e02cb224ae16d45526b25d9d4d",
+      "published_y": "0x5127c2d0b1c4a4d5b4996bbdf37633b86901d0303b61e2f6f0772282ae08ff95",
+      "reflected_y": "0xaed83d2f4e3b5b2a4b6694420c89cc4796fe2fcfc49e1d090f88dd7c51f6fc9a",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 65,
+      "published": "0230210c23b1a047bc9bdbb13448e67deddc108946de6de639bcc75d47c0216b1b",
+      "reflected": "0330210c23b1a047bc9bdbb13448e67deddc108946de6de639bcc75d47c0216b1b",
+      "x": "0x30210c23b1a047bc9bdbb13448e67deddc108946de6de639bcc75d47c0216b1b",
+      "published_y": "0xe383c4a8ed4fac77c0d2ad737d8499a362f483f8fe39d1e86aaed578a9455dfc",
+      "reflected_y": "0x1c7c3b5712b053883f2d528c827b665c9d0b7c0701c62e1795512a8656ba9e33",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 66,
+      "published": "024ee2be2d4e9f92d2f5a4a03058617dc45befe22938feed5b7a6b7282dd74cbdd",
+      "reflected": "034ee2be2d4e9f92d2f5a4a03058617dc45befe22938feed5b7a6b7282dd74cbdd",
+      "x": "0x4ee2be2d4e9f92d2f5a4a03058617dc45befe22938feed5b7a6b7282dd74cbdd",
+      "published_y": "0x7b4c61e962f21c90418e516459c297472a3d1902259b9babf4cf8e72e2eb2238",
+      "reflected_y": "0x84b39e169d0de36fbe71ae9ba63d68b8d5c2e6fdda6464540b30718c1d14d9f7",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 67,
+      "published": "0212209f5ec514a1580a2937bd833979d933199fc230e204c6cdc58872b7d46f75",
+      "reflected": "0312209f5ec514a1580a2937bd833979d933199fc230e204c6cdc58872b7d46f75",
+      "x": "0x12209f5ec514a1580a2937bd833979d933199fc230e204c6cdc58872b7d46f75",
+      "published_y": "0xf0473484a9d3f348a15f196fa805e0cd4c87d668f10f0b0a29835c50ba6826f2",
+      "reflected_y": "0xfb8cb7b562c0cb75ea0e69057fa1f32b37829970ef0f4f5d67ca3ae4597d53d",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 68,
+      "published": "031fe02f1d740637a7127cdfe8a77a8a0cfc6435f85e7ec3282cb6243c0a93ba1b",
+      "reflected": "021fe02f1d740637a7127cdfe8a77a8a0cfc6435f85e7ec3282cb6243c0a93ba1b",
+      "x": "0x1fe02f1d740637a7127cdfe8a77a8a0cfc6435f85e7ec3282cb6243c0a93ba1b",
+      "published_y": "0xf939fb5729f35b2f7464cfacd80481da04c1cc35e3f2769aec334f41766836b",
+      "reflected_y": "0xf06c604a8d60ca4d08b9b305327fb7e25fb3e33ca1c0d896513ccb0ae89978c4",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 69,
+      "published": "024babadccc6cfd5f0e5e7fd2a50aa7d677ce0aa16fdce26a0d0882eed03e7ba53",
+      "reflected": "034babadccc6cfd5f0e5e7fd2a50aa7d677ce0aa16fdce26a0d0882eed03e7ba53",
+      "x": "0x4babadccc6cfd5f0e5e7fd2a50aa7d677ce0aa16fdce26a0d0882eed03e7ba53",
+      "published_y": "0xd2cadbc2264032203cec6a0d89859e3d0880b39649fc81654aa4e077fb4d0f3e",
+      "reflected_y": "0x2d35243dd9bfcddfc31395f2767a61c2f77f4c69b6037e9ab55b1f8704b2ecf1",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 70,
+      "published": "0290e6900a58d33393bc1097b5aed31f2e4e7cbd3e5466af958665bc0121248483",
+      "reflected": "0390e6900a58d33393bc1097b5aed31f2e4e7cbd3e5466af958665bc0121248483",
+      "x": "0x90e6900a58d33393bc1097b5aed31f2e4e7cbd3e5466af958665bc0121248483",
+      "published_y": "0xd7319f127105f492fd15e009b103b4a83295722f28f07c95f9a5443ef8e77ce0",
+      "reflected_y": "0x28ce60ed8efa0b6d02ea1ff64efc4b57cd6a8dd0d70f836a065abbc007187f4f",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 71,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 72,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 73,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 74,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 75,
+      "published": "03726b574f193e374686d8e12bc6e4142adeb06770e0a2856f5e4ad89f66044755",
+      "reflected": "02726b574f193e374686d8e12bc6e4142adeb06770e0a2856f5e4ad89f66044755",
+      "x": "0x726b574f193e374686d8e12bc6e4142adeb06770e0a2856f5e4ad89f66044755",
+      "published_y": "0x9b15322e6707090a4db3f09c7e6632a26db57f03eb07b40979fc01c827e1b0a3",
+      "reflected_y": "0x64eacdd198f8f6f5b24c0f638199cd5d924a80fc14f84bf68603fe36d81e4b8c",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 76,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 77,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 78,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 79,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 80,
+      "published": "037e1238f7b1ce757df94faa9a2eb261bf0aeb9f84dbf81212104e78931c2a19dc",
+      "reflected": "027e1238f7b1ce757df94faa9a2eb261bf0aeb9f84dbf81212104e78931c2a19dc",
+      "x": "0x7e1238f7b1ce757df94faa9a2eb261bf0aeb9f84dbf81212104e78931c2a19dc",
+      "published_y": "0x625c7118f1c29cb92d28ce0dfd0dc58144fe5572effebc7fee54c4fce3333a6b",
+      "reflected_y": "0x9da38ee70e3d6346d2d731f202f23a7ebb01aa8d1001438011ab3b021cccc1c4",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 81,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 82,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 83,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 84,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 85,
+      "published": "0329c4574a4fd8c810b7e42a4b398882b381bcd85e40c6883712912d167c83e73a",
+      "reflected": "0229c4574a4fd8c810b7e42a4b398882b381bcd85e40c6883712912d167c83e73a",
+      "x": "0x29c4574a4fd8c810b7e42a4b398882b381bcd85e40c6883712912d167c83e73a",
+      "published_y": "0xe02c3afd79913ab0961c95f12498f36a72ffa35c93af27cee30010fa6b51c53",
+      "reflected_y": "0xf1fd3c502866ec54f69e36a0edb670c958d005ca36c50d8311cffeef594adfdc",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 86,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 87,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 88,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 89,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 90,
+      "published": "035c38bd9ae4b10e8a250857006f3cfd98ab15a6196d9f4dfd25bc7ecc77d788d5",
+      "reflected": "025c38bd9ae4b10e8a250857006f3cfd98ab15a6196d9f4dfd25bc7ecc77d788d5",
+      "x": "0x5c38bd9ae4b10e8a250857006f3cfd98ab15a6196d9f4dfd25bc7ecc77d788d5",
+      "published_y": "0xa84963ebff4abefe121a0d3c6bf9203faaef25898cda62686efbf64d1c6fb433",
+      "reflected_y": "0x57b69c1400b54101ede5f2c39406dfc05510da7673259d97910409b1e39047fc",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 91,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 92,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 93,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 94,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 95,
+      "published": "02967a5905d6f3b420959a02789f96ab4c3223a2c4d2762f817b7895c5bc88a045",
+      "reflected": "03967a5905d6f3b420959a02789f96ab4c3223a2c4d2762f817b7895c5bc88a045",
+      "x": "0x967a5905d6f3b420959a02789f96ab4c3223a2c4d2762f817b7895c5bc88a045",
+      "published_y": "0x9da9709f8e830ba5cea1d0426a261f0b9b5dda057478d8e6009ad7c4a8af6916",
+      "reflected_y": "0x62568f60717cf45a315e2fbd95d9e0f464a225fa8b872719ff65283a57509319",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 96,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 97,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 98,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 99,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 100,
+      "published": "03d2063d40402f030d4cc71331468827aa41a8a09bd6fd801ba77fb64f8e67e617",
+      "reflected": "02d2063d40402f030d4cc71331468827aa41a8a09bd6fd801ba77fb64f8e67e617",
+      "x": "0xd2063d40402f030d4cc71331468827aa41a8a09bd6fd801ba77fb64f8e67e617",
+      "published_y": "0x875561c0bd6298fbf187053d33ffde9672edf2830e2cb961582431369fd53765",
+      "reflected_y": "0x78aa9e3f429d67040e78fac2cc0021698d120d7cf1d3469ea7dbcec8602ac4ca",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 101,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 102,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 103,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 104,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 105,
+      "published": "03bcf7ce887ffca5e62c9cabbdb7ffa71dc183c52c04ff4ee5ee82e0c55c39d77b",
+      "reflected": "02bcf7ce887ffca5e62c9cabbdb7ffa71dc183c52c04ff4ee5ee82e0c55c39d77b",
+      "x": "0xbcf7ce887ffca5e62c9cabbdb7ffa71dc183c52c04ff4ee5ee82e0c55c39d77b",
+      "published_y": "0x506c02f3b5c15c12deb94ba16d02bd9710eeaf3b25adf89cc5012ed9c44c31f",
+      "reflected_y": "0xfaf93fd0c4a3ea3ed2146b45e92fd4268ef1150c4da5207633afed1163bb3910",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 106,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 107,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 108,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 109,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 110,
+      "published": "0309976ba5570966bf889196b7fdf5a0f9a1e9ab340556ec29f8bb60599616167d",
+      "reflected": "0209976ba5570966bf889196b7fdf5a0f9a1e9ab340556ec29f8bb60599616167d",
+      "x": "0x9976ba5570966bf889196b7fdf5a0f9a1e9ab340556ec29f8bb60599616167d",
+      "published_y": "0x2ef58f7eef3ebbc285602744ad51753bad939c214ff6a465c384377abdea7b9",
+      "reflected_y": "0xfd10a708110c1443d7a9fd8bb52ae8ac4526c63deb0095b9a3c7bc8754215476",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 111,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 112,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 113,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 114,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 115,
+      "published": "0248d313b0398d4923cdca73b8cfa6532b91b96703902fc8b32fd438a3b7cd7f55",
+      "reflected": "0348d313b0398d4923cdca73b8cfa6532b91b96703902fc8b32fd438a3b7cd7f55",
+      "x": "0x48d313b0398d4923cdca73b8cfa6532b91b96703902fc8b32fd438a3b7cd7f55",
+      "published_y": "0x66f0742c24f5ff80c799d691d756ad8e5aa7f6d8f986abd9eeef45514637c0d4",
+      "reflected_y": "0x990f8bd3db0a007f3866296e28a95271a5580927067954261110baadb9c83b5b",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 116,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 117,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 118,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 119,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 120,
+      "published": "02ceb6cbbcdbdf5ef7150682150f4ce2c6f4807b349827dcdbdd1f2efa885a2630",
+      "reflected": "03ceb6cbbcdbdf5ef7150682150f4ce2c6f4807b349827dcdbdd1f2efa885a2630",
+      "x": "0xceb6cbbcdbdf5ef7150682150f4ce2c6f4807b349827dcdbdd1f2efa885a2630",
+      "published_y": "0x2b195386bea3f5f002dc033b92cfc2c9e71b586302b09cfe535e1ff290b1b5ac",
+      "reflected_y": "0xd4e6ac79415c0a0ffd23fcc46d303d3618e4a79cfd4f6301aca1e00c6f4e4683",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 121,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 122,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 123,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 124,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 125,
+      "published": "0233709eb11e0d4439a729f21c2c443dedb727528229713f0065721ba8fa46f00e",
+      "reflected": "0333709eb11e0d4439a729f21c2c443dedb727528229713f0065721ba8fa46f00e",
+      "x": "0x33709eb11e0d4439a729f21c2c443dedb727528229713f0065721ba8fa46f00e",
+      "published_y": "0x2a1c304a39a77775d3579d077b6ee5e4d26fd3ec36f52ad674a9b47fdd999c48",
+      "reflected_y": "0xd5e3cfb5c658888a2ca862f884911a1b2d902c13c90ad5298b564b7f22665fe7",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 126,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 127,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 128,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 129,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 130,
+      "published": "03633cbe3ec02b9401c5effa144c5b4d22f87940259634858fc7e59b1c09937852",
+      "reflected": "02633cbe3ec02b9401c5effa144c5b4d22f87940259634858fc7e59b1c09937852",
+      "x": "0x633cbe3ec02b9401c5effa144c5b4d22f87940259634858fc7e59b1c09937852",
+      "published_y": "0xb078a17cc1558a9a4fa0b406f194c9a2b71d9a61424b533ceefe27408b3191e3",
+      "reflected_y": "0x4f875e833eaa7565b05f4bf90e6b365d48e2659ebdb4acc31101d8be74ce6a4c",
+      "lift_matches_csv": true,
+      "solved": true,
+      "private_verifies_published": true,
+      "neg_private_verifies_reflected": false,
+      "neg_private_verifies_published": false
+    },
+    {
+      "puzzle": 131,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 132,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 133,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 134,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 135,
+      "published": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "reflected": "03145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "x": "0x145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "published_y": "0x667a05e9a1bdd6f70142b66558bd12ce2c0f9cbc7001b20c8a6a109c80dc5330",
+      "reflected_y": "0x9985fa165e422908febd499aa742ed31d3f063438ffe4df37595ef627f23a8ff",
+      "lift_matches_csv": true,
+      "solved": false
+    },
+    {
+      "puzzle": 136,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 137,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 138,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 139,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 140,
+      "published": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "reflected": "021f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "x": "0x1f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "published_y": "0xf96923e4c4e959430c81a73a62a05609b2bbea22620cefc54a58182b9f2a2ae9",
+      "reflected_y": "0x696dc1b3b16a6bcf37e58c59d5fa9f64d4415dd9df3103ab5a7e7d360d5d146",
+      "lift_matches_csv": true,
+      "solved": false
+    },
+    {
+      "puzzle": 141,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 142,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 143,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 144,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 145,
+      "published": "03afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "reflected": "02afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "x": "0xafdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "published_y": "0x5ef677a7008d2a7f5b69a81526a35dfd3c4a175c3848577f19959ceded988ce3",
+      "reflected_y": "0xa1098858ff72d580a49657ead95ca202c3b5e8a3c7b7a880e66a631112676f4c",
+      "lift_matches_csv": true,
+      "solved": false
+    },
+    {
+      "puzzle": 146,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 147,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 148,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 149,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 150,
+      "published": "03137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "reflected": "02137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "x": "0x137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "published_y": "0xf924b8bf50f09ad28dfb63fc2582dcb11881519af3b13984317326462763b0b7",
+      "reflected_y": "0x6db4740af0f652d72049c03da7d234ee77eae650c4ec67bce8cd9b8d89c4b78",
+      "lift_matches_csv": true,
+      "solved": false
+    },
+    {
+      "puzzle": 151,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 152,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 153,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 154,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 155,
+      "published": "035cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "reflected": "025cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "x": "0x5cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "published_y": "0xf5faaa72c795ca7bd49cbc9724639002935de3acc61172e44730872e3ecb49db",
+      "reflected_y": "0xa05558d386a35842b634368db9c6ffd6ca21c5339ee8d1bb8cf78d0c134b254",
+      "lift_matches_csv": true,
+      "solved": false
+    },
+    {
+      "puzzle": 156,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 157,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 158,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 159,
+      "status": "no_pubkey"
+    },
+    {
+      "puzzle": 160,
+      "published": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "reflected": "03e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "x": "0xe0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "published_y": "0xc2d9690945dd98f6e0e45d4a1f760c9e85ed5ae5ffeeda74e121ee0d836a7c86",
+      "reflected_y": "0x3d2696f6ba2267091f1ba2b5e089f3617a12a51a0011258b1ede11f17c957fa9",
+      "lift_matches_csv": true,
+      "solved": false
+    }
+  ]
+}

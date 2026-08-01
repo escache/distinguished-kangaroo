@@ -1,0 +1,1 @@
+bin/analyze/analyze_spent_block_encoding.py

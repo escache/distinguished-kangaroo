@@ -1,0 +1,616 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5},
+  literate={\#}{{\char`\#}}1
+         {<}{{\textless}}1
+         {>}{{\textgreater}}1
+         {|}{{\textbar}}1
+         {\{}{{\char`\{}}1
+         {\}}{{\char`\}}}1
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{empirical}[theorem]{Empirical Law}
+
+\title{%
+  \textbf{C-Theory: A Lossless Five-Level Cubic Hierarchy}\\[0.4em]
+  \large for Bitcoin Puzzle Private Keys\\
+  \normalsize Structural Decomposition, Deterministic Anchors,\\
+  and Falsification-Driven Search Planning
+}
+
+\author{%
+  Cory L. Thorbeck\\[0.3em]
+  \small Technical Report --- July 2026
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce \emph{C-Theory}, a five-level hierarchical cubic decomposition of
+secp256k1 private keys used in the Bitcoin puzzle challenge series.  Given a
+solved puzzle scalar~$k$ at bit-length tier~$N$, C-Theory re-encodes $k$ as a
+nested tower of cubic forms
+$k = R_1^3 + C_1 R_1^2 + D_1$ with $R_1 = R_2^3 + C_2 R_2^2 + \Delta_2$ and
+three further anchor levels $S_3$--$S_5$, each terminating in deterministic
+puzzle-tier anchors $S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor$.
+On a corpus of \textbf{82} solved puzzle keys ($N=1..130$), round-trip
+reconstruction is \textbf{exact in 82/82 cases} (Evidence Tier~I).  For hunt
+tiers $N \geq 67$, coefficients satisfy $C_1, C_2 \in \{0,1,2\}$ with
+$D_1 < R_1^2$ and $\Delta_2 < R_2^2$ in all 16 keys.  Deterministic anchors
+$S_4$--$S_8$ match exactly on 82/82 keys; $S_3$ matches on 81/82 (single miss
+at $N=63$).  We show that C-Theory is a \emph{lossless re-indexing}, not an
+ECDLP break: given~$k$, reconstruction is trivial; predicting an unsolved key
+requires separate Tier~II heuristics (FUSED $R_2$ ensemble, two-phase lattice
+narrowing) whose leave-one-out hit rates we report honestly (53.5\% within
+$\pm 1\%$ for $R_2$ prediction).  For puzzle~\#135---the primary unsolved
+pubkey-known target holding ${\sim}$13.5\,BTC---anchors collapse to
+$\{S_3{:}31, S_4{:}3, S_5..S_8{:}1\}$, yielding a feasible $R_2$ lattice of
+2{,}429 values; FUSED $R_2 \approx 31{,}341$ ranks first.  Phase~3 recovery
+via direct D$_1$ Pollard kangaroo costs ${\sim}2^{47}$ group operations per
+slot, superseding an earlier wrapped-CT estimate of ${\sim}2^{28.9}$ that we
+falsified (0/27 live hits at $N \geq 105$).  All results are reproducible from
+the open-source \texttt{distinguished-kangaroo} repository with 376 automated
+tests.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+Bitcoin puzzle, ECDLP, secp256k1, Pollard kangaroo, cubic decomposition,
+C-Theory, distinguished points, search narrowing
+
+\section{Introduction}
+\label{sec:intro}
+
+The Bitcoin puzzle transaction series, initiated by address
+\texttt{1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2}, places 160 challenges on-chain.
+Each puzzle~\#$N$ locks funds in a P2PKH address whose private key lies in a
+known interval $[2^{N-1}, 2^N)$.  Roughly puzzles~\#135--\#160 remain unsolved
+with exposed public keys, making them targets for Pollard's kangaroo
+algorithm~\cite{pollard1978kangaroo,vanOorschot1999}.  Puzzle~\#135, holding
+approximately 13.5\,BTC, requires ${\sim}2^{67.5}$ classical group operations
+for a full-interval kangaroo search---economically painful but within reach of
+institutional GPU fleets~\cite{jeanlucpons2020,bitcoinpuzzle2026}.
+
+Community speculation often proposes hidden structure in puzzle key generation.
+We adopt a falsification-first methodology: every structural claim must survive
+round-trip verification on solved keys, leave-one-out (LOO) holdout tests on
+predictive heuristics, and explicit zero-hit scans on unsolved targets.  This
+paper introduces \textbf{C-Theory} (Cubic Theory), the central structural
+result of that program.
+
+\subsection{Research Questions}
+
+\begin{enumerate}
+  \item Does a fixed hierarchical cubic decomposition losslessly encode all
+        known puzzle private keys?
+  \item Do deterministic puzzle-tier anchors $S_\ell$ depend only on~$N$, not
+        on~$k$?
+  \item Can the decomposition compress ECDLP search space for unsolved puzzles,
+        or does it merely re-index scalars?
+\end{enumerate}
+
+\subsection{Contributions}
+
+\begin{itemize}
+  \item \textbf{Five-level cubic hierarchy.}  Definitions~\ref{def:level1}--\ref{def:level5}
+        and exact round-trip codec (\texttt{decompose\_full} /
+        \texttt{reconstruct\_full}) validated on 82/82 solved keys.
+  \item \textbf{Deterministic anchor tower.}  Formulas
+        $S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor$ for $\ell \in \{3,\ldots,8\}$
+        with documented exact-match rates.
+  \item \textbf{Phase~0--3 search pipeline.}  Algorithms coupling Tier~I
+        constraints with Tier~II FUSED $R_2$ prediction, feasible lattice
+        enumeration, and honest Phase~3 kangaroo costing.
+  \item \textbf{Negative results.}  Documented falsification of wrapped-CT
+        clustering, blind $D_1/R_1^2$ ratio sampling, and TRAILING-bit metadata
+        as ground-truth keys (Evidence Tier~III).
+  \item \textbf{Open reproducibility.}  Full implementation in
+        \texttt{kangaroo\_solver/ctheory.py} with frozen snapshots under
+        \texttt{papers/snapshots/}.
+\end{itemize}
+
+\subsection{Evidence Tiers}
+
+Throughout, claims are classified:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tier & Label & Example \\
+\midrule
+I & Proven / exact on corpus & Cubic identity 82/82 \\
+II & Heuristic / LOO-validated & FUSED $R_2$ mean error 2.56\% \\
+III & Falsified & Wrapped CT 0/27 at $N \geq 105$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scope and Honest Limitations}
+
+C-Theory does \textbf{not} break ECDLP or predict unsolved keys without
+additional heuristics.  Puzzles~\#135, \#71, and Block~1 scalar~$w$ remain
+\textbf{unsolved} as of July~2026.  Validation covers creator-generated puzzle
+keys only, not uniform random scalars.
+
+\section{Background}
+\label{sec:background}
+
+\subsection{secp256k1 and ECDLP}
+
+Bitcoin uses the secp256k1 curve~\cite{sec2} with scalar field order
+$n \approx 2^{256}$.  The elliptic-curve discrete logarithm problem (ECDLP)
+asks: given base point~$G$ and public point $P = kG$, find scalar~$k$.
+Pollard's kangaroo method solves interval ECDLP $k \in [a,b]$ in expected
+$O(\sqrt{b-a})$ group operations using distinguished points~\cite{pollard1978kangaroo}.
+
+\subsection{Bitcoin Puzzle Structure}
+
+Puzzle~\#$N$ constrains $k$ to $[2^{N-1}, 2^N)$, yielding search width
+$W = 2^{N-1}$ and kangaroo cost ${\sim}2^{N/2}$.  At $N=135$, this is
+${\sim}2^{67.5}$ operations---our baseline for comparing structured search.
+
+\subsection{Prior Art}
+
+JeanLucPons/Kangaroo and RCKangaroo provide GPU-accelerated full-interval
+kangaroo~\cite{jeanlucpons2020}.  Community puzzle research has focused on
+round-number keys and trailing-bit speculation.  Our distinctive contribution
+is a \emph{formal} five-level decomposition with quantified backtests and
+explicit falsification logs, not a novel kangaroo algorithm.
+
+\section{C-Theory Formalism}
+\label{sec:formalism}
+
+\subsection{Level Definitions}
+
+\begin{definition}[Level-1 cubic form]
+\label{def:level1}
+A private key $k$ admits a level-1 decomposition
+\begin{equation}
+  k = R_1^3 + C_1 R_1^2 + D_1, \qquad D_1 \in [0, R_1^2).
+\end{equation}
+\end{definition}
+
+\begin{definition}[Level-2 cubic form]
+\label{def:level2}
+The anchor $R_1$ decomposes as
+\begin{equation}
+  R_1 = R_2^3 + C_2 R_2^2 + \Delta_2, \qquad \Delta_2 \in [0, R_2^2).
+\end{equation}
+\end{definition}
+
+\begin{definition}[Levels 3--5]
+\label{def:level5}
+Each child anchor decomposes similarly:
+\begin{align}
+  R_2 &= S_3^3 + \gamma_3 S_3^2 + \delta_3, \\
+  S_3 &= S_4^3 + \gamma_4 S_4^2 + \delta_4, \\
+  S_4 &= S_5^3 + \gamma_5 S_5^2 + \delta_5.
+\end{align}
+\end{definition}
+
+\begin{definition}[Deterministic anchor]
+\label{def:anchor}
+For puzzle tier~$N$ and level $\ell \in \{3,4,5,6,7,8\}$,
+\begin{equation}
+  S_\ell = \left\lfloor 2^{(N-1)/3^\ell} \right\rfloor.
+\end{equation}
+These values depend only on~$N$, not on~$k$.
+\end{definition}
+
+\subsection{Reconstruction}
+
+Given tuple $(R_2, C_2, \Delta_2, \gamma_3, \delta_3, \ldots, C_1, D_1)$,
+reconstruction proceeds bottom-up:
+$S_3 \leftarrow S_4^3 + \gamma_4 S_4^2 + \delta_4$ (with $S_4,S_5$ from anchors),
+$R_2 \leftarrow S_3^3 + \gamma_3 S_3^2 + \delta_3$,
+$R_1 \leftarrow R_2^3 + C_2 R_2^2 + \Delta_2$,
+$k \leftarrow R_1^3 + C_1 R_1^2 + D_1$.
+Implementation: \texttt{kangaroo\_solver/ctheory.py}.
+
+\section{Empirical Laws}
+\label{sec:laws}
+
+We tested all 82 publicly known solved puzzle keys ($N=1..130$) using
+\texttt{backtest\_ctheory.py}.  Results are frozen in
+\texttt{papers/snapshots/ctheory\_backtest.md}.
+
+\begin{empirical}[Cubic identity --- Tier I]
+\label{law:cubic}
+On all 82 solved keys, Definitions~\ref{def:level1}--\ref{def:level5}
+reconstruct $k$ exactly.  Round-trip verification: \textbf{82/82}.
+\end{empirical}
+
+\begin{empirical}[Coefficient bounds --- Tier I]
+\label{law:coeff}
+For hunt tiers $N \geq 67$: $C_1, C_2 \in \{0,1,2\}$ on \textbf{16/16} keys.
+Remainder bounds $D_1 < R_1^2$ and $\Delta_2 < R_2^2$ hold on \textbf{82/82}.
+Failures occur only at tiny~$N$ where $R_1, R_2 < 20$.
+\end{empirical}
+
+\begin{empirical}[Anchor formulas --- Tier I]
+\label{law:anchors}
+Deterministic anchors match as follows:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Level & Formula & Exact match \\
+\midrule
+$S_5$ & $\lfloor 2^{(N-1)/243} \rfloor$ & 82/82 \\
+$S_4$ & $\lfloor 2^{(N-1)/81} \rfloor$  & 82/82 \\
+$S_3$ & $\lfloor 2^{(N-1)/27} \rfloor$  & 81/82 \\
+$S_6$--$S_8$ & $\lfloor 2^{(N-1)/3^\ell} \rfloor$ & 82/82 each \\
+\bottomrule
+\end{tabular}
+\end{center}
+The sole $S_3$ miss occurs at $N=63$ (observed 5, formula 4).
+\end{empirical}
+
+\begin{empirical}[$R_2$ scaling --- Tier I observation, Tier II prediction]
+\label{law:r2scale}
+On solved keys, $\log_2 R_2 \approx 0.1122 \cdot N - 0.1408$ with mean
+residual $\alpha = 0.0319$.  Equivalently $\log_2 R_2 \approx (N-1)/9$.
+\end{empirical}
+
+\begin{empirical}[Falsified ratio heuristics --- Tier III]
+\label{law:ratios}
+$D_1/R_1^2$ has mean 0.482 and range $[0.002, 0.953]$; $\Delta_2/R_2^2$ has
+mean 0.485 and range $[0.019, 0.999]$.  Fixed-ratio Phase~3 sampling was
+removed after backtest disproof.
+\end{empirical}
+
+\section{Phase Pipeline}
+\label{sec:pipeline}
+
+C-Theory organizes ECDLP search into four phases when applied heuristically to
+unsolved puzzles.
+
+\subsection{Phase 0: Deterministic Anchors}
+
+For $N=135$: $S_5 = S_6 = S_7 = S_8 = 1$, $S_4 = 3$, $S_3 = 31$.  Deep anchors
+add no search freedom at high~$N$.
+
+\subsection{Phase 1: FUSED $R_2$ Prediction}
+
+For unsolved tier~$N$, predict $R_2$ by ensemble averaging:
+\begin{equation}
+  \widehat{R}_2(N) = \mathrm{mean}\bigl(
+    \widehat{R}_{2}^{\mathrm{gap5}},
+    \widehat{R}_{2}^{\mathrm{gap15}},
+    2^{0.1115 N - 0.0871},
+    2^{(N-1)/9}
+  \bigr).
+\end{equation}
+
+\textbf{LOO results} (43 puzzles, $N \geq 40$):
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Metric & Value \\
+\midrule
+True $R_2$ in $\pm 1\%$ window & 53.5\% \\
+Mean $|$error$|$ & 2.56\% \\
+Max $|$error$|$ & 9.79\% \\
+$\pm 3\%$ hit rate & 67.4\% \\
+$\pm 5\%$ hit rate & 83.7\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $\pm 1\%$ window is \textbf{insufficient alone} (Tier~II limitation).
+Production hunts use $\pm 3$--$5\%$ or the \texttt{two\_phase} preset.
+
+\subsection{Feasible $R_2$ Lattice}
+
+Given fixed $S_3$, enumerate all $R_2$ consistent with $\gamma_3$ band
+constraints.  At $N=135$: \textbf{2,429} distinct values in $[30{,}339, 32{,}767]$.
+FUSED $\widehat{R}_2 \approx 31{,}341$ ranks \#1; TRAILING-derived
+$R_2 = 32{,}003$ ranks \#1324 (+2.11\%)---Tier~II metadata, not ground truth.
+
+\subsection{Phase 2: $\Delta_2$ Enumeration}
+
+For each $(R_2, C_2)$ with $C_2 \in \{0,1,2\}$, enumerate feasible
+$\Delta_2 \in [0, R_2^2)$ such that $R_1 = R_2^3 + C_2 R_2^2 + \Delta_2$ places
+$k$ in the puzzle interval.  Phase~2 cost for \#135: ${\sim}5.9 \times 10^7$ EC
+ops---trivial.
+
+\begin{algorithm}[t]
+\caption{Phase 2: $\Delta_2$ enumeration}
+\label{alg:phase2}
+\begin{algorithmic}[1]
+\Require Puzzle tier $N$, candidate $R_2$, $C_2 \in \{0,1,2\}$, interval $[k_{\mathrm{lo}}, k_{\mathrm{hi}}]$
+\State $(d_{\mathrm{lo}}, d_{\mathrm{hi}}) \gets \textsc{FeasibleDelta2Interval}(R_2, C_2, k_{\mathrm{lo}}, k_{\mathrm{hi}})$
+\For{$\Delta_2$ in \textsc{StrategicHints}$(N) \cup \mathrm{range}(d_{\mathrm{lo}}, d_{\mathrm{hi}}, \text{stride})$}
+  \State $R_1 \gets R_2^3 + C_2 R_2^2 + \Delta_2$
+  \If{\textsc{R1PuzzleFeasible}$(R_1, k_{\mathrm{lo}}, k_{\mathrm{hi}})$}
+    \State \textbf{yield} $(\Delta_2, R_1)$
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Phase 3: $D_1$ Kangaroo Recovery}
+
+Given $R_1, C_1$, find $D_1 \in [0, R_1^2)$ with $Q_{\mathrm{target}} = kG$,
+$k = R_1^3 + C_1 R_1^2 + D_1$.
+
+\begin{algorithm}[t]
+\caption{Phase 3: Direct $D_1$ kangaroo (honest costing)}
+\label{alg:phase3}
+\begin{algorithmic}[1]
+\Require $R_1, C_1, Q_{\mathrm{target}}$, optional narrowed $[d_1^{\mathrm{lo}}, d_1^{\mathrm{hi}}]$
+\State $\mathit{base} \gets R_1^3 + C_1 R_1^2$
+\State $Q' \gets Q_{\mathrm{target}} - \mathit{base} \cdot G$
+\State \Return \textsc{PollardKangaroo}$(Q', [d_1^{\mathrm{lo}}, d_1^{\mathrm{hi}}])$
+\end{algorithmic}
+\end{algorithm}
+
+For puzzle~\#135, honest cost is ${\sim}2^{47}$ ops/slot (direct D$_1$ kangaroo).
+Optional high-$N$ narrowing via $D_1/R_1^2 \in [0.3167, 0.7744]$ reduces width
+by 54\% to ${\sim}2^{45.3}$ ops when the band is correct.
+
+\textbf{Tier~III correction:} An earlier wrapped-CT variant estimated
+${\sim}2^{28.9}$ ops/slot by clustering shifted $D_1$ residues.  Live hunt
+returned \textbf{0/27} hits at $W=7$ for $N \geq 105$; this mode is superseded.
+
+\begin{algorithm}[t]
+\caption{C-Theory full decomposition}
+\label{alg:decompose}
+\begin{algorithmic}[1]
+\Require Private key $k$, puzzle tier $N$
+\State $S_5, S_4, S_3 \gets \textsc{DeterministicAnchors}(N)$
+\State Decompose $k = R_1^3 + C_1 R_1^2 + D_1$ \Comment{level 1}
+\State Decompose $R_1 = R_2^3 + C_2 R_2^2 + \Delta_2$ \Comment{level 2}
+\State Decompose $R_2 = S_3^3 + \gamma_3 S_3^2 + \delta_3$ \Comment{level 3}
+\State Continue through $S_4, S_5$ levels
+\State \Return $(R_1, C_1, D_1, R_2, C_2, \Delta_2, \gamma_3, \ldots)$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:impl}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Module & Role \\
+\midrule
+\texttt{kangaroo\_solver/ctheory.py} & Decomposition, anchors, FUSED $R_2$ \\
+\texttt{kangaroo\_solver/research.py} & Lattice enumeration, two-phase narrowing \\
+\texttt{kangaroo\_solver/phase2.py} & $\Delta_2$ feasibility \\
+\texttt{kangaroo\_solver/d1\_narrowing.py} & High-$N$ $D_1$ ratio bands \\
+\texttt{kangaroo\_solver/wrapped\_kangaroo.py} & Superseded wrapped CT (Tier III) \\
+\texttt{backtest\_ctheory.py} & Corpus backtest \\
+\texttt{scripts/validate\_ctheory\_math.py} & CLI smoke tests \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The test suite (\texttt{python3 -m pytest -q}) comprises 376 tests including
+\texttt{tests/test\_ctheory\_pipeline.py}, \texttt{tests/test\_deeper\_decomposition.py},
+and \texttt{tests/test\_search\_narrowing.py}.
+
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Universal Laws by Tier}
+
+Table~\ref{tab:universal} summarizes coefficient law compliance.
+
+\begin{table}[t]
+\centering
+\caption{Universal laws on 82 solved keys by minimum tier.}
+\label{tab:universal}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tier & $N$ & $C_1 \in \{0,1,2\}$ & $C_2 \in \{0,1,2\}$ & $D_1 < R_1^2$ \\
+\midrule
+all & 82 & no (max 6) & no (max 6) & yes \\
+$\geq 20$ & 63 & yes & no (max 3) & yes \\
+$\geq 67$ & 16 & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Leave-One-Out FUSED $R_2$ (selected rows)}
+
+Table~\ref{tab:loo} shows representative LOO predictions; full table in
+Appendix~\ref{app:loo}.
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-out FUSED $R_2$ prediction (selected puzzles).}
+\label{tab:loo}
+\small
+\begin{tabular}{@{}rrrrc@{}}
+\toprule
+$N$ & $R_2$ true & $R_2$ pred & Error\% & $\pm 1\%$ \\
+\midrule
+105 & 3{,}132 & 3{,}120 & $-$0.38 & $\times$ \\
+115 & 6{,}809 & 6{,}809 & 0.00 & $\checkmark$ \\
+120 & 9{,}906 & 9{,}864 & $-$0.43 & $\checkmark$ \\
+130 & 21{,}782 & 21{,}714 & $-$0.31 & $\checkmark$ \\
+135 & --- & 31{,}341 & --- & (unsolved) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Puzzle \#135 Focus}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Status & \textbf{Unsolved} \\
+FUSED $R_2$ (rank \#1) & 31{,}341 \\
+Feasible $R_2$ lattice & 2{,}429 values \\
+TRAILING $R_2$ & 32{,}003 (rank \#1324, +2.11\%) \\
+Phase 3 ops/slot & ${\sim}2^{47}$ (D$_1$ kangaroo) \\
+Classical full kangaroo & ${\sim}2^{67.5}$ \\
+Pubkey & \texttt{02145d26\ldots d1e16} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Search Narrowing}
+
+The \texttt{two\_phase} $R_2$ preset reduces 2{,}429 candidates to 1{,}195
+(50.8\% cut) with LOO 6/12 at $N \geq 75$, covering the TRAILING band that
+\texttt{fused\_1pct} alone misses (4/12).
+
+\subsection{Worked Example: Puzzle \#130}
+
+Decomposition self-test (Tier~I):
+$R_1 = 10{,}334{,}905{,}252{,}106$, $C_1 = 2$,
+$D_1 = 74{,}330{,}354{,}553{,}738{,}428{,}663{,}352{,}089$.
+Phase~3 D$_1$ kangaroo on solved \#130: \textbf{PASSED}.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Re-indexing vs.\ Prediction}
+
+Empirical Law~\ref{law:cubic} establishes that C-Theory is an exact
+\emph{codec} on the puzzle corpus.  It does not reduce ECDLP hardness in the
+information-theoretic sense: an adversary who already knows~$k$ can verify the
+decomposition in polynomial time.  Search acceleration arises only when
+Tier~II heuristics correctly prioritize the true $(R_2, \Delta_2, D_1)$ tuple
+among feasible candidates---a claim quantified by LOO metrics, not proven for
+\#135.
+
+\subsection{Anchor Collapse at High $N$}
+
+At $N=135$, anchors $S_5$--$S_8$ equal~1.  The hierarchy still holds exactly,
+but deep anchors confer no narrowing.  Future solved puzzles at $N > 130$ will
+test whether $S_9 = \lfloor 2^{(N-1)/19683} \rfloor$ (divisor $3^9$) continues
+the pattern.
+
+\subsection{Threat to Validity}
+
+\begin{itemize}
+  \item \textbf{Corpus dependence.}  Laws are empirical on 82 creator-generated keys.
+  \item \textbf{LOO leakage risk.}  FUSED models use corpus-derived coefficients;
+        LOO mitigates but does not eliminate overfitting.
+  \item \textbf{Unsolved confirmation.}  No positive key recovery at \#135 despite
+        structured search exports.
+\end{itemize}
+
+\subsection{Ethical Note}
+
+Puzzle funds belong to their on-chain addresses.  This research documents
+public cryptanalysis of public challenges; it does not endorse unauthorized
+spending.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented C-Theory, a five-level cubic hierarchy that losslessly re-encodes
+all 82 known Bitcoin puzzle private keys, together with deterministic anchor
+formulas and a Phase~0--3 search pipeline.  Tier~I structural laws are exact;
+Tier~II heuristics (FUSED $R_2$, two-phase narrowing, high-$N$ $D_1$ bands)
+offer quantified but incomplete LOO coverage; Tier~III falsifications (wrapped CT,
+blind ratio sampling, TRAILING-as-key) prevent repeated costly mistakes.
+
+Future work includes: (i)~validating $S_9+$ when new puzzles solve;
+(ii)~extending cubic primitive layers (CLI, Tier Surface $\Sigma(N)$, BEC audit
+envelopes); (iii)~integrating C-Theory slots with GPU fleet orchestration; and
+(iv)~formalizing conditions under which cubic nesting is guaranteed for
+interval-bounded integers.
+
+\section*{Acknowledgments}
+
+The author thanks the open Bitcoin puzzle research community and contributors to
+the \texttt{distinguished-kangaroo} reproducibility pipeline.
+
+% Unabridged repository evidence (regenerate: python3 papers/generate_paper_series.py)
+\input{generated/paper01_evidence}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{Reproducibility Commands}
+\label{app:repro}
+
+\begin{lstlisting}
+python3 backtest_ctheory.py
+python3 backtest_deeper_decomposition.py
+python3 analyze_search_narrowing.py
+python3 analyze_d1_narrowing.py
+python3 scripts/validate_ctheory_math.py
+python3 analyze_ctheory_puzzle135.py --self-test
+python3 -m pytest tests/test_ctheory_pipeline.py -q
+python3 -m pytest -q
+\end{lstlisting}
+
+\section{Full LOO FUSED $R_2$ Table ($N \geq 40$)}
+\label{app:loo}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrc@{}}
+\toprule
+$N$ & True & Pred & Err\% & $\pm 1\%$ \\
+\midrule
+40 & 21 & 19 & $-$9.79 & $\checkmark$ \\
+50 & 43 & 43 & +0.89 & $\checkmark$ \\
+60 & 101 & 96 & $-$4.54 & $\times$ \\
+70 & 214 & 210 & $-$2.04 & $\times$ \\
+80 & 469 & 456 & $-$2.85 & $\times$ \\
+90 & 984 & 939 & $-$4.61 & $\times$ \\
+100 & 2120 & 2064 & $-$2.66 & $\times$ \\
+110 & 4686 & 4516 & $-$3.63 & $\times$ \\
+120 & 9906 & 9864 & $-$0.43 & $\checkmark$ \\
+130 & 21782 & 21714 & $-$0.31 & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\caption{Representative LOO rows; complete 43-puzzle table in
+\texttt{papers/snapshots/ctheory\_backtest.md}.}
+\end{table}
+
+\section{Source File Index}
+\label{app:files}
+
+\begin{tabular}{@{}ll@{}}
+\texttt{kangaroo\_solver/ctheory.py} & Core decomposition \\
+\texttt{kangaroo\_solver/research.py} & Lattice + narrowing \\
+\texttt{papers/snapshots/ctheory\_backtest.md} & Frozen metrics \\
+\texttt{papers/snapshots/deeper\_decomposition\_backtest.md} & Anchor tower \\
+\texttt{papers/snapshots/search\_narrowing\_ladder.md} & Narrowing presets \\
+\texttt{papers/bitcoin\_research\_manuscript.md} & Extended technical report \\
+\end{tabular}
+
+\end{document}

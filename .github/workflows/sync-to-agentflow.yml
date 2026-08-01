@@ -1,0 +1,32 @@
+name: Sync main to agentflow
+
+# Requires repo secret AGENTFLOW_SYNC_TOKEN (classic PAT with repo scope on escache/agentflow).
+# Runs on every push to main, or manually from Actions tab.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push main to escache/agentflow
+        env:
+          TOKEN: ${{ secrets.AGENTFLOW_SYNC_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "Add AGENTFLOW_SYNC_TOKEN to escache/distinguished-kangaroo repository secrets"
+            exit 1
+          fi
+          git remote add agentflow "https://x-access-token:${TOKEN}@github.com/escache/agentflow.git"
+          git push agentflow HEAD:main --force
+          echo "Synced to https://github.com/escache/agentflow"

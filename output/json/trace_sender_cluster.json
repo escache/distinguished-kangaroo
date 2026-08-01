@@ -1,0 +1,535 @@
+{
+  "sender": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+  "chain_stats": {
+    "funded_txo_count": 2,
+    "funded_txo_sum": 18900,
+    "spent_txo_count": 2,
+    "spent_txo_sum": 18900,
+    "tx_count": 3
+  },
+  "relay_chain": [
+    {
+      "depth": 0,
+      "from": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+      "to": "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+      "txid": "f5c0acdc0a52f39465030f899ce164c27cef551a283487fe0dbba4a09c96a149",
+      "block": 603346,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 0,
+      "from": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+      "to": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+      "block": 603346,
+      "text": "Public key as private key trace [X]",
+      "puzzle": 110
+    },
+    {
+      "depth": 1,
+      "from": "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+      "to": null,
+      "txid": "f5c0acdc0a52f39465030f899ce164c27cef551a283487fe0dbba4a09c96a149",
+      "block": 603346,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 1,
+      "from": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "to": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+      "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+      "block": 603346,
+      "text": "Public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 1,
+      "from": "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+      "to": "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+      "txid": "23c06402797567a1a2654fc4b66128de712ab9ac954922c7880a7b16b90a2033",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 2,
+      "from": "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+      "to": "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+      "txid": "b3e59c07d3077f5889b8a99d15aaca02e3baa298539750dbe15b2211701a9125",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 2,
+      "from": "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+      "to": null,
+      "txid": "23c06402797567a1a2654fc4b66128de712ab9ac954922c7880a7b16b90a2033",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 3,
+      "from": "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+      "to": "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+      "txid": "4e405bf49ba1ba15499a6ef5be0548cb482ff82b8d3723bf43639fe3d017625b",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 3,
+      "from": "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+      "to": null,
+      "txid": "b3e59c07d3077f5889b8a99d15aaca02e3baa298539750dbe15b2211701a9125",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 4,
+      "from": "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+      "to": "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+      "txid": "f3b437e82de50d7659b0fe489f0eee7c942d1a9cb9d0f12c1dba6282561392a2",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 4,
+      "from": "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+      "to": null,
+      "txid": "4e405bf49ba1ba15499a6ef5be0548cb482ff82b8d3723bf43639fe3d017625b",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 5,
+      "from": "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+      "to": "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1",
+      "txid": "c931d581cb4299410d9dbf6694704597ff787f70b9bdda4b1ba9a1ff2bbaf108",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 5,
+      "from": "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+      "to": null,
+      "txid": "f3b437e82de50d7659b0fe489f0eee7c942d1a9cb9d0f12c1dba6282561392a2",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 6,
+      "from": "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1",
+      "to": null,
+      "txid": "c931d581cb4299410d9dbf6694704597ff787f70b9bdda4b1ba9a1ff2bbaf108",
+      "block": 603347,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 6,
+      "from": "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1",
+      "to": "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+      "txid": "b099ead64c040e9828ce5173c377f35703adeef0b5c5f5ca3f51a0bafdd0e480",
+      "block": 603348,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 7,
+      "from": "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+      "to": "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+      "txid": "69b02e6ca72a05136a33909f7d41132e8bbb874660a1b338ebc97ebab6572f8d",
+      "block": 603348,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 7,
+      "from": "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+      "to": null,
+      "txid": "b099ead64c040e9828ce5173c377f35703adeef0b5c5f5ca3f51a0bafdd0e480",
+      "block": 603348,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 8,
+      "from": "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+      "to": null,
+      "txid": "69b02e6ca72a05136a33909f7d41132e8bbb874660a1b338ebc97ebab6572f8d",
+      "block": 603348,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 8,
+      "from": "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+      "to": "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+      "txid": "4eb197d78eaf7d6bb961527f908edb336f767c1a6a66146aa34407c6cc9575b3",
+      "block": 603355,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 9,
+      "from": "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+      "to": "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+      "txid": "845a475eac07632231686bd056e39f8e20af5532e796b66648a4f3f4bccc9055",
+      "block": 603355,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 9,
+      "from": "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+      "to": null,
+      "txid": "4eb197d78eaf7d6bb961527f908edb336f767c1a6a66146aa34407c6cc9575b3",
+      "block": 603355,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    },
+    {
+      "depth": 10,
+      "from": "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+      "to": null,
+      "txid": "845a475eac07632231686bd056e39f8e20af5532e796b66648a4f3f4bccc9055",
+      "block": 603355,
+      "text": "This is public key as private key trace [X]",
+      "puzzle": null
+    }
+  ],
+  "relay_hops": 22,
+  "max_block_seen": 603355,
+  "endpoints": [
+    "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+    "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+    "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+    "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+    "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+    "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+    "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+    "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+    "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+    "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+    "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+    "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1"
+  ],
+  "cluster_addresses": [
+    "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+    "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+    "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+    "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+    "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+    "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+    "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+    "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+    "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+    "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+    "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+    "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1"
+  ],
+  "puzzle_touches": [
+    {
+      "depth": 0,
+      "from": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+      "to": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+      "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+      "block": 603346,
+      "text": "Public key as private key trace [X]",
+      "puzzle": 110
+    }
+  ],
+  "cluster_scan": {
+    "relay_block_window": [
+      603346,
+      603355
+    ],
+    "address_stats": {
+      "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg": {
+        "funded_txo_count": 8,
+        "funded_txo_sum": 110035333,
+        "spent_txo_count": 8,
+        "spent_txo_sum": 110035333,
+        "tx_count": 11
+      },
+      "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 7600,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 7600,
+        "tx_count": 2
+      },
+      "14qmni233XDugDygUqRdKP6nJNtDEBHZmc": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 8200,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 8200,
+        "tx_count": 2
+      },
+      "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 6100,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 6100,
+        "tx_count": 2
+      },
+      "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 5800,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 5800,
+        "tx_count": 2
+      },
+      "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 7000,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 7000,
+        "tx_count": 2
+      },
+      "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K": {
+        "funded_txo_count": 2,
+        "funded_txo_sum": 18900,
+        "spent_txo_count": 2,
+        "spent_txo_sum": 18900,
+        "tx_count": 3
+      },
+      "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 6400,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 6400,
+        "tx_count": 2
+      },
+      "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 7300,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 7300,
+        "tx_count": 2
+      },
+      "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 5500,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 5500,
+        "tx_count": 2
+      },
+      "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 7900,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 7900,
+        "tx_count": 2
+      },
+      "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1": {
+        "funded_txo_count": 1,
+        "funded_txo_sum": 6700,
+        "spent_txo_count": 1,
+        "spent_txo_sum": 6700,
+        "tx_count": 2
+      }
+    },
+    "puzzle_hits": [
+      {
+        "cluster_addr": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+        "puzzle_addr": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+        "puzzle_bits": 110,
+        "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+        "block": 603346,
+        "value_sats": 997
+      },
+      {
+        "cluster_addr": "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+        "puzzle_addr": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+        "puzzle_bits": 110,
+        "txid": "b0a92ea5ae2a58bdf7c6252edc10e6a5a0f1cc4a05455792e4984ca84d2607f4",
+        "block": 603355,
+        "value_sats": 1636
+      }
+    ],
+    "watch_hits": [],
+    "op_returns": [
+      {
+        "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+        "txid": "b0a92ea5ae2a58bdf7c6252edc10e6a5a0f1cc4a05455792e4984ca84d2607f4",
+        "block": 603355,
+        "text": "<<< Good luck to everybody reading this >>>",
+        "hex": "3c3c3c20476f6f64206c75636b20746f206576657279626f64792072656164696e672074686973203e3e3e"
+      },
+      {
+        "address": "12JzYkkN76xkwvcPT6AWKZtGX6w2LAgsJg",
+        "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+        "block": 603346,
+        "text": "Public key as private key trace [X]",
+        "hex": "5075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+        "txid": "4e405bf49ba1ba15499a6ef5be0548cb482ff82b8d3723bf43639fe3d017625b",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "12ye1wB3y86BGxcUStaQPu82BwvvnRuhuN",
+        "txid": "b3e59c07d3077f5889b8a99d15aaca02e3baa298539750dbe15b2211701a9125",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+        "txid": "23c06402797567a1a2654fc4b66128de712ab9ac954922c7880a7b16b90a2033",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "14qmni233XDugDygUqRdKP6nJNtDEBHZmc",
+        "txid": "f5c0acdc0a52f39465030f899ce164c27cef551a283487fe0dbba4a09c96a149",
+        "block": 603346,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+        "txid": "4eb197d78eaf7d6bb961527f908edb336f767c1a6a66146aa34407c6cc9575b3",
+        "block": 603355,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "14u27uJrHMAmSU8Amm2d6hzgQqFg5Y4Nzc",
+        "txid": "69b02e6ca72a05136a33909f7d41132e8bbb874660a1b338ebc97ebab6572f8d",
+        "block": 603348,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+        "txid": "845a475eac07632231686bd056e39f8e20af5532e796b66648a4f3f4bccc9055",
+        "block": 603355,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "15TvvTiMUSqDqeCWbmBXAgGRHg1QH2VgVh",
+        "txid": "4eb197d78eaf7d6bb961527f908edb336f767c1a6a66146aa34407c6cc9575b3",
+        "block": 603355,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+        "txid": "c931d581cb4299410d9dbf6694704597ff787f70b9bdda4b1ba9a1ff2bbaf108",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "19hwLB1eQ1rjAqjYfphA7qJ2hBQYTkTGUU",
+        "txid": "f3b437e82de50d7659b0fe489f0eee7c942d1a9cb9d0f12c1dba6282561392a2",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+        "txid": "f5c0acdc0a52f39465030f899ce164c27cef551a283487fe0dbba4a09c96a149",
+        "block": 603346,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1A9pDbsousBMqAENF2jGL3rQZHJsPMuP1K",
+        "txid": "03217c5fa3ab110901d53c998d8ea67e6d9b57f957815a9bd973c7d7fb7ed0f0",
+        "block": 603346,
+        "text": "Public key as private key trace [X]",
+        "hex": "5075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+        "txid": "69b02e6ca72a05136a33909f7d41132e8bbb874660a1b338ebc97ebab6572f8d",
+        "block": 603348,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1B35gnsHiC2rJ1SY48jdGE6pQN61Tjphkx",
+        "txid": "b099ead64c040e9828ce5173c377f35703adeef0b5c5f5ca3f51a0bafdd0e480",
+        "block": 603348,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+        "txid": "f3b437e82de50d7659b0fe489f0eee7c942d1a9cb9d0f12c1dba6282561392a2",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1CzUBkP8Bths7GP6cJH6PaMgwjkAnQnZS4",
+        "txid": "4e405bf49ba1ba15499a6ef5be0548cb482ff82b8d3723bf43639fe3d017625b",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+        "txid": "b0a92ea5ae2a58bdf7c6252edc10e6a5a0f1cc4a05455792e4984ca84d2607f4",
+        "block": 603355,
+        "text": "<<< Good luck to everybody reading this >>>",
+        "hex": "3c3c3c20476f6f64206c75636b20746f206576657279626f64792072656164696e672074686973203e3e3e"
+      },
+      {
+        "address": "1EfvU2wDvytQTQsgexWBiRZQpjukfUXLqJ",
+        "txid": "845a475eac07632231686bd056e39f8e20af5532e796b66648a4f3f4bccc9055",
+        "block": 603355,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+        "txid": "b3e59c07d3077f5889b8a99d15aaca02e3baa298539750dbe15b2211701a9125",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1HyEW8MPGuh86V7U7nXAngg3aw92KVfyxu",
+        "txid": "23c06402797567a1a2654fc4b66128de712ab9ac954922c7880a7b16b90a2033",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1",
+        "txid": "b099ead64c040e9828ce5173c377f35703adeef0b5c5f5ca3f51a0bafdd0e480",
+        "block": 603348,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      },
+      {
+        "address": "1MrqatXTqXt4V4NHPzcw31Tazmt2wbUWz1",
+        "txid": "c931d581cb4299410d9dbf6694704597ff787f70b9bdda4b1ba9a1ff2bbaf108",
+        "block": 603347,
+        "text": "This is public key as private key trace [X]",
+        "hex": "54686973206973207075626c6963206b65792061732070726976617465206b6579207472616365205b585d"
+      }
+    ],
+    "hex_hits": []
+  },
+  "aranyn_x": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+  "interpretation": "[X] = x-coordinate of on-chain P2PK (Block 1 coinbase). Trace: solve w where w*G = R, then d = (s*w-z)*r^-1 mod n."
+}

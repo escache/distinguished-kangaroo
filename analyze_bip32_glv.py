@@ -1,0 +1,1 @@
+bin/analyze/analyze_bip32_glv.py

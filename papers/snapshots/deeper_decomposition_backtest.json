@@ -1,0 +1,305 @@
+{
+  "anchor_tower": {
+    "total": 82,
+    "exact_by_level": {
+      "3": 81,
+      "4": 82,
+      "5": 82,
+      "6": 82,
+      "7": 82,
+      "8": 82
+    },
+    "misses": [
+      "N=63 L3: got=5 formula=4"
+    ]
+  },
+  "puzzle135_anchors": {
+    "n": 135,
+    "anchors": {
+      "S3": 31,
+      "S4": 3,
+      "S5": 1,
+      "S6": 1,
+      "S7": 1,
+      "S8": 1
+    },
+    "gamma5_deterministic": 2,
+    "delta5_at_gamma5": 0,
+    "gamma4_bands": [
+      0
+    ],
+    "gamma3_bands": [
+      2,
+      1,
+      3
+    ],
+    "fused_r2": 31341.48,
+    "note": "No TRAILING \u2014 formulas validated on 82 solved keys only"
+  },
+  "remainder_recursion": {
+    "n_keys": 16,
+    "d1_sub_c0": {
+      "1": 6,
+      "2": 8,
+      "0": 2
+    },
+    "delta2_sub_c0": {
+      "2": 4,
+      "1": 9,
+      "0": 3
+    },
+    "delta_sub_c0": {
+      "delta3": {
+        "3": 2,
+        "6": 1,
+        "1": 3,
+        "2": 5,
+        "0": 4,
+        "4": 1
+      },
+      "delta4": {
+        "0": 13,
+        "2": 1,
+        "1": 2
+      },
+      "delta5": {
+        "0": 16
+      }
+    },
+    "eps_over_r0_sq": {
+      "mean": 0.5199,
+      "min": 0.1267,
+      "max": 0.7898,
+      "std": 0.1784
+    },
+    "d1_over_r1_sq": {
+      "mean": 0.4298,
+      "min": 0.0589,
+      "max": 0.7744,
+      "std": 0.1874
+    },
+    "inner_eps_bits": {
+      "mean": 40.125,
+      "min": 28.0,
+      "max": 57.0,
+      "std": 9.3733
+    }
+  },
+  "bounded_d1_fused": [
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 0,
+      "delta2": 0,
+      "c1": 0,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 0,
+      "delta2": 0,
+      "c1": 1,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 0,
+      "delta2": 0,
+      "c1": 2,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 1,
+      "delta2": 0,
+      "c1": 0,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 1,
+      "delta2": 0,
+      "c1": 1,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 1,
+      "delta2": 0,
+      "c1": 2,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 2,
+      "delta2": 0,
+      "c1": 0,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 2,
+      "delta2": 0,
+      "c1": 1,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    },
+    {
+      "source": "FUSED",
+      "r2": 31341,
+      "c2": 2,
+      "delta2": 0,
+      "c1": 2,
+      "r1_bits": 45,
+      "full_d1_bits": 90,
+      "bounded_d1_bits": 90,
+      "narrows": false
+    }
+  ],
+  "feasible_lattice": {
+    "n": 135,
+    "tier": "I",
+    "feasible_r2_count": 2429,
+    "fused_r2": 31341.48,
+    "feasible_in_fused_1pct": 626,
+    "feasible_in_fused_3pct": 1880,
+    "feasible_in_fused_5pct": 2429,
+    "r2_range": [
+      30339,
+      32767
+    ],
+    "top12_fused_ranked": [
+      {
+        "rank": 1,
+        "r2": 31341,
+        "fused_distance": 0.4827624062927498,
+        "fused_distance_pct": 0.0015
+      },
+      {
+        "rank": 2,
+        "r2": 31342,
+        "fused_distance": 0.5172375937072502,
+        "fused_distance_pct": 0.0017
+      },
+      {
+        "rank": 3,
+        "r2": 31340,
+        "fused_distance": 1.4827624062927498,
+        "fused_distance_pct": 0.0047
+      },
+      {
+        "rank": 4,
+        "r2": 31343,
+        "fused_distance": 1.5172375937072502,
+        "fused_distance_pct": 0.0048
+      },
+      {
+        "rank": 5,
+        "r2": 31339,
+        "fused_distance": 2.48276240629275,
+        "fused_distance_pct": 0.0079
+      },
+      {
+        "rank": 6,
+        "r2": 31344,
+        "fused_distance": 2.51723759370725,
+        "fused_distance_pct": 0.008
+      },
+      {
+        "rank": 7,
+        "r2": 31338,
+        "fused_distance": 3.48276240629275,
+        "fused_distance_pct": 0.0111
+      },
+      {
+        "rank": 8,
+        "r2": 31345,
+        "fused_distance": 3.51723759370725,
+        "fused_distance_pct": 0.0112
+      },
+      {
+        "rank": 9,
+        "r2": 31337,
+        "fused_distance": 4.48276240629275,
+        "fused_distance_pct": 0.0143
+      },
+      {
+        "rank": 10,
+        "r2": 31346,
+        "fused_distance": 4.51723759370725,
+        "fused_distance_pct": 0.0144
+      },
+      {
+        "rank": 11,
+        "r2": 31336,
+        "fused_distance": 5.48276240629275,
+        "fused_distance_pct": 0.0175
+      },
+      {
+        "rank": 12,
+        "r2": 31347,
+        "fused_distance": 5.51723759370725,
+        "fused_distance_pct": 0.0176
+      }
+    ],
+    "trailing_r2_rank": {
+      "rank": 1324,
+      "r2": 32003,
+      "fused_distance": 661.5172375937073,
+      "fused_distance_pct": 2.1107
+    },
+    "search_order": "FUSED distance ascending (see export_p135_r2_ranked.py)"
+  },
+  "glv_d1": {
+    "total": 6,
+    "both_halves_below_64b": 0
+  },
+  "tier2_trailing": {
+    "tier": "II",
+    "trailing_hex": "0x677c41c59a37363851bba21a2db1a8eb95",
+    "in_puzzle_135_range": true,
+    "is_k135": false,
+    "decomp_r2": 32003,
+    "decomp_c2": 0,
+    "decomp_delta2": 55703163,
+    "decomp_c1": 2,
+    "fused_r2": 31341.48,
+    "r2_vs_fused_pct": 2.11,
+    "levels_6_8": {
+      "S6": 1,
+      "S7": 1,
+      "S8": 1
+    },
+    "warning": "Decomposition is exact for THIS integer; does not prove k135 structure"
+  }
+}

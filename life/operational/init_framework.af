@@ -1,0 +1,152 @@
+# §1 Initialization Framework — operational adapters (not echo stubs)
+# Run: agentflow life run life/operational/init_framework.af
+
+component BEGIN_GATEWAY_ZERO_TRANSFER {
+  responsibility: "Gateway Transfer Initiated?"
+  section: "1. Initialization Framework"
+  relay: check
+  do: life("BEGIN_GATEWAY_ZERO_TRANSFER")
+  produces: exit, stdout, stderr, gateway_marker, connectivity
+  gate: BEGIN_GATEWAY_ZERO_TRANSFER.exit == 0
+  gate: BEGIN_GATEWAY_ZERO_TRANSFER.stdout contains "[BEGIN_GATEWAY_ZERO_TRANSFER]"
+}
+
+component CRYPTO_UNIFORM_NET_ENABLE {
+  responsibility: "Cryptography Enabled?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: BEGIN_GATEWAY_ZERO_TRANSFER
+  do: life("CRYPTO_UNIFORM_NET_ENABLE")
+  produces: exit, stdout, stderr, key_path, ssl
+  gate: CRYPTO_UNIFORM_NET_ENABLE.exit == 0
+  gate: CRYPTO_UNIFORM_NET_ENABLE.stdout contains "[CRYPTO_UNIFORM_NET_ENABLE]"
+}
+
+component ZERO_ENCRYPT_WAIT_HASH {
+  responsibility: "Hash Function Verified?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: CRYPTO_UNIFORM_NET_ENABLE
+  do: life("ZERO_ENCRYPT_WAIT_HASH")
+  produces: exit, stdout, stderr, digest
+  gate: ZERO_ENCRYPT_WAIT_HASH.exit == 0
+  gate: ZERO_ENCRYPT_WAIT_HASH.stdout contains "[ZERO_ENCRYPT_WAIT_HASH]"
+}
+
+component PRIMARY_INITIALIZATION {
+  responsibility: "Primary Steps OK?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: BEGIN_GATEWAY_ZERO_TRANSFER, CRYPTO_UNIFORM_NET_ENABLE, ZERO_ENCRYPT_WAIT_HASH
+  do: life("PRIMARY_INITIALIZATION")
+  produces: exit, stdout, stderr
+  gate: PRIMARY_INITIALIZATION.exit == 0
+  gate: PRIMARY_INITIALIZATION.stdout contains "[PRIMARY_INITIALIZATION]"
+}
+
+component INIT_87_SECURE_FORWARD {
+  responsibility: "Secure Forwarding Initiated?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: ZERO_ENCRYPT_WAIT_HASH
+  do: life("INIT_87_SECURE_FORWARD")
+  produces: exit, stdout, stderr, channel
+  gate: INIT_87_SECURE_FORWARD.exit == 0
+  gate: INIT_87_SECURE_FORWARD.stdout contains "[INIT_87_SECURE_FORWARD]"
+}
+
+component INIT_6j_VERIFY_7_CHAIN {
+  responsibility: "Chain Verified?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_87_SECURE_FORWARD
+  do: life("INIT_6j_VERIFY_7_CHAIN")
+  produces: exit, stdout, stderr, chain_head, chain_len
+  gate: INIT_6j_VERIFY_7_CHAIN.exit == 0
+  gate: INIT_6j_VERIFY_7_CHAIN.stdout contains "[INIT_6j_VERIFY_7_CHAIN]"
+}
+
+component INIT_8Z_MEMORY_BUFFER {
+  responsibility: "Memory Buffer Allocated?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_6j_VERIFY_7_CHAIN
+  do: life("INIT_8Z_MEMORY_BUFFER")
+  produces: exit, stdout, stderr, buffer_bytes
+  gate: INIT_8Z_MEMORY_BUFFER.exit == 0
+  gate: INIT_8Z_MEMORY_BUFFER.stdout contains "[INIT_8Z_MEMORY_BUFFER]"
+}
+
+component SECONDARY_INITIALIZATION {
+  responsibility: "Secondary Steps OK?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_87_SECURE_FORWARD, INIT_6j_VERIFY_7_CHAIN, INIT_8Z_MEMORY_BUFFER
+  do: life("SECONDARY_INITIALIZATION")
+  produces: exit, stdout, stderr
+  gate: SECONDARY_INITIALIZATION.exit == 0
+  gate: SECONDARY_INITIALIZATION.stdout contains "[SECONDARY_INITIALIZATION]"
+}
+
+component INIT_9v_KEY_INIT_ECHO {
+  responsibility: "Key & Echo Initialized?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_8Z_MEMORY_BUFFER
+  do: life("INIT_9v_KEY_INIT_ECHO")
+  produces: exit, stdout, stderr, key_echo
+  gate: INIT_9v_KEY_INIT_ECHO.exit == 0
+  gate: INIT_9v_KEY_INIT_ECHO.stdout contains "[INIT_9v_KEY_INIT_ECHO]"
+}
+
+component INIT_82_4Z_JOIN_QUERY {
+  responsibility: "Query Join Verified?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_9v_KEY_INIT_ECHO
+  do: life("INIT_82_4Z_JOIN_QUERY")
+  produces: exit, stdout, stderr, join_nodes
+  gate: INIT_82_4Z_JOIN_QUERY.exit == 0
+  gate: INIT_82_4Z_JOIN_QUERY.stdout contains "[INIT_82_4Z_JOIN_QUERY]"
+}
+
+component INIT_6R_GATEWAY_FORWARD {
+  responsibility: "Gateway Forwarding Confirmed?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_82_4Z_JOIN_QUERY
+  do: life("INIT_6R_GATEWAY_FORWARD")
+  produces: exit, stdout, stderr, secondary_gateway
+  gate: INIT_6R_GATEWAY_FORWARD.exit == 0
+  gate: INIT_6R_GATEWAY_FORWARD.stdout contains "[INIT_6R_GATEWAY_FORWARD]"
+}
+
+component TERTIARY_INITIALIZATION {
+  responsibility: "Tertiary Steps OK?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: INIT_9v_KEY_INIT_ECHO, INIT_82_4Z_JOIN_QUERY, INIT_6R_GATEWAY_FORWARD
+  do: life("TERTIARY_INITIALIZATION")
+  produces: exit, stdout, stderr
+  gate: TERTIARY_INITIALIZATION.exit == 0
+  gate: TERTIARY_INITIALIZATION.stdout contains "[TERTIARY_INITIALIZATION]"
+}
+
+component SECTION_1_INITIALIZATION_FRAMEWORK {
+  responsibility: "Initialization Complete?"
+  section: "1. Initialization Framework"
+  relay: check
+  depends_on: PRIMARY_INITIALIZATION, SECONDARY_INITIALIZATION, TERTIARY_INITIALIZATION
+  do: life("SECTION_1_INITIALIZATION_FRAMEWORK")
+  produces: exit, stdout, stderr
+  gate: SECTION_1_INITIALIZATION_FRAMEWORK.exit == 0
+  gate: SECTION_1_INITIALIZATION_FRAMEWORK.stdout contains "[SECTION_1_INITIALIZATION_FRAMEWORK]"
+}
+
+flow init_framework_operational {
+  BEGIN_GATEWAY_ZERO_TRANSFER -> CRYPTO_UNIFORM_NET_ENABLE -> ZERO_ENCRYPT_WAIT_HASH -> PRIMARY_INITIALIZATION -> INIT_87_SECURE_FORWARD -> INIT_6j_VERIFY_7_CHAIN -> INIT_8Z_MEMORY_BUFFER -> SECONDARY_INITIALIZATION -> INIT_9v_KEY_INIT_ECHO -> INIT_82_4Z_JOIN_QUERY -> INIT_6R_GATEWAY_FORWARD -> TERTIARY_INITIALIZATION -> SECTION_1_INITIALIZATION_FRAMEWORK
+}
+
+flow init_bootstrap_operational {
+  BEGIN_GATEWAY_ZERO_TRANSFER -> CRYPTO_UNIFORM_NET_ENABLE -> ZERO_ENCRYPT_WAIT_HASH -> INIT_87_SECURE_FORWARD -> INIT_8Z_MEMORY_BUFFER
+}

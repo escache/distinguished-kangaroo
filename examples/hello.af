@@ -1,0 +1,21 @@
+# hello.af — your first AgentFlow program (new-user onboarding)
+#
+# Run: python3 -m agentflow welcome
+#   or: python3 -m agentflow harness examples/hello.af
+
+flow hello {
+  greet -> verify
+}
+
+component greet {
+  responsibility: "Write a greeting into the shared runtime context"
+  do: set(message = "Hello, AgentFlow")
+  produces: message
+  gate: exists message
+}
+
+component verify {
+  responsibility: "Gate — the greeting must match exactly"
+  depends_on: greet
+  gate: message == "Hello, AgentFlow"
+}

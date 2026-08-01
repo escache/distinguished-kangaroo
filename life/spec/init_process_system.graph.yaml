@@ -1,0 +1,194 @@
+# AgentFlow execution architecture — Init → Process chain
+# Complete execution specification (governance + graph + checks + balances)
+
+title: AgentFlow Initialization and Process Execution
+
+governance:
+  mission:
+    objectives:
+      - Establish secure gateway and memory baseline
+      - Prove process readiness before buffer echo
+    constraints:
+      - No execution without prior verification relay
+      - All steps emit audit events
+    security_classification: internal
+    risk_profile: medium
+    compliance_requirements:
+      - tamper_evident_audit
+      - policy_enforcement
+    success_criteria:
+      - PROCESS_READY emitted
+      - all nodes sealed
+
+  global_context:
+    runtime_environment: local
+    agents: [harness_agent]
+    tools: [shell, life_adapter]
+    trust_anchors: [cryptographic_root]
+    cryptographic_root: sha256:genesis
+
+  execution_plan:
+    parallelization: false
+    priorities:
+      BEGIN_GATEWAY_ZERO_TRANSFER: 1
+      PROCESS_WAIT_BUFFER_ECHO: 4
+
+verification_pipeline:
+  - precondition
+  - dependency
+  - structural
+  - semantic
+  - security
+  - execute
+  - output
+  - execution_verify
+  - runtime
+  - consensus
+  - audit
+  - state_update
+  - seal
+
+policies:
+  GatewayIntegrity:
+    category: security
+    description: Gateway must be ready
+    conditions:
+      - "BEGIN_GATEWAY_ZERO_TRANSFER.state == READY"
+  BufferIntegrity:
+    category: memory
+    conditions:
+      - "exists BUFFER_VERIFY_SEQUENCE"
+  KeyUniformity:
+    category: cryptographic
+    conditions:
+      - "exists KEY_UNIFORM_VERIFY_642"
+
+checks:
+  BufferCheck:
+    purpose: Validate buffer integrity before process
+    inputs: [BUFFER_VERIFY_SEQUENCE]
+    expected_state: [BUFFER_READY]
+    validation: ["exit == 0"]
+    evidence: [buffer_hash]
+    recovery_path: BUFFER_VERIFY_SEQUENCE
+
+balances:
+  ProcessConsensus:
+    requires: "2 of 3 verifiers"
+    operator: AND
+    conditions:
+      - "Memory Stable"
+      - "Gateway Alive"
+    confidence_threshold: 0.9
+    escalation_procedure: ERROR_STATE_HANDLER
+
+modules:
+  initialization:
+    - BEGIN_GATEWAY_ZERO_TRANSFER
+    - BUFFER_VERIFY_SEQUENCE
+    - KEY_UNIFORM_VERIFY_642
+  process:
+    - PROCESS_WAIT_BUFFER_ECHO
+
+nodes:
+  BEGIN_GATEWAY_ZERO_TRANSFER:
+    id: BEGIN_GATEWAY_ZERO_TRANSFER
+    category: gateway
+    phase: Initialization
+    owner: platform
+    version: "1.0.0"
+    executes: [echo]
+    verifies: [state]
+    outputs: [GATEWAY_READY]
+    success_criteria: ["exists GATEWAY_READY"]
+    audit:
+      hash: true
+      timestamp: true
+      event_stream: true
+      immutable_ledger: true
+
+  BUFFER_VERIFY_SEQUENCE:
+    id: BUFFER_VERIFY_SEQUENCE
+    category: memory
+    phase: Initialization
+    requires: [BEGIN_GATEWAY_ZERO_TRANSFER]
+    requires_policies: [GatewayIntegrity]
+    check_refs: [BufferCheck]
+    executes: [echo]
+    verifies: [checksum, state]
+    outputs: [BUFFER_READY]
+    recovery:
+      retry: { strategy: exponential, max_attempts: 3 }
+      rollback: { target: BEGIN_GATEWAY_ZERO_TRANSFER }
+
+  KEY_UNIFORM_VERIFY_642:
+    id: KEY_UNIFORM_VERIFY_642
+    category: memory
+    phase: Initialization
+    requires: [BUFFER_VERIFY_SEQUENCE]
+    requires_policies: [BufferIntegrity]
+    executes: [echo]
+    outputs: [KEY_READY]
+
+  PROCESS_WAIT_BUFFER_ECHO:
+    id: PROCESS_WAIT_BUFFER_ECHO
+    name: Process Wait Buffer Echo
+    description: Wait for buffer then echo process readiness
+    category: process
+    phase: Process
+    owner: runtime
+    requires:
+      - BUFFER_VERIFY_SEQUENCE
+      - KEY_UNIFORM_VERIFY_642
+    required_state: [BUFFER_READY, KEY_READY]
+    requires_policies:
+      - GatewayIntegrity
+      - BufferIntegrity
+      - KeyUniformity
+    security_policies: [GatewayIntegrity]
+    check_refs: [BufferCheck]
+    balance_ref: ProcessConsensus
+    executes: [wait, echo]
+    verifies: [checksum, state, timeout]
+    outputs: [PROCESS_READY]
+    success_criteria: ["exists PROCESS_READY"]
+    failure_criteria: ["exit != 0"]
+    next_nodes: []
+    recovery:
+      retry: { strategy: exponential, max_attempts: 3, backoff_factor: 2 }
+      rollback: { target: BUFFER_VERIFY_SEQUENCE, mode: snapshot }
+      escalation: { human_approval: oncall, emergency_policy: abort }
+    audit:
+      hash: true
+      timestamp: true
+      signature: true
+      verification_evidence: true
+      consensus_evidence: true
+      immutable_ledger: true
+    resource_requirements:
+      memory_mb: 256
+    metrics: [latency_ms, buffer_size]
+
+edges:
+  - from: KEY_UNIFORM_VERIFY_642
+    to: BUFFER_VERIFY_SEQUENCE
+    relation: provides_key
+    data_contract: [KEY_READY]
+    trust_level: high
+    verification_required: true
+  - from: BUFFER_VERIFY_SEQUENCE
+    to: PROCESS_WAIT_BUFFER_ECHO
+    relation: provides_buffer
+    data_contract: [BUFFER_READY]
+    postconditions: ["exists BUFFER_READY"]
+    recovery_strategy: rollback
+  - from: BEGIN_GATEWAY_ZERO_TRANSFER
+    to: BUFFER_VERIFY_SEQUENCE
+    relation: provides_gateway
+    trust_level: root
+
+execution_flow:
+  - BEGIN_GATEWAY_ZERO_TRANSFER
+  - BUFFER_VERIFY_SEQUENCE
+  - KEY_UNIFORM_VERIFY_642
+  - PROCESS_WAIT_BUFFER_ECHO

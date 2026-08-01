@@ -1,0 +1,125 @@
+# Executable graph specification — PROCESS_WAIT_BUFFER_ECHO
+# This is source code for a verifiable system, not static documentation.
+
+title: "Init → Memory → Process chain"
+
+verification_relay:
+  stages:
+    - structural
+    - dependency
+    - policy
+    - execution
+    - output
+    - audit
+    - state
+    - signature
+    - consensus
+
+policies:
+  GatewayIntegrity:
+    description: Gateway must be ready and signed
+    conditions:
+      - "BEGIN_GATEWAY_ZERO_TRANSFER.state == READY"
+  BufferIntegrity:
+    description: Buffer verification must have completed
+    conditions:
+      - "exists BUFFER_VERIFY_SEQUENCE"
+  KeyUniformity:
+    description: Key uniform verify must have completed
+    conditions:
+      - "exists KEY_UNIFORM_VERIFY_642"
+
+modules:
+  initialization:
+    - BEGIN_GATEWAY_ZERO_TRANSFER
+    - BUFFER_VERIFY_SEQUENCE
+    - KEY_UNIFORM_VERIFY_642
+  process:
+    - PROCESS_WAIT_BUFFER_ECHO
+
+nodes:
+  BEGIN_GATEWAY_ZERO_TRANSFER:
+    id: BEGIN_GATEWAY_ZERO_TRANSFER
+    category: gateway
+    phase: Initialization
+    executes: [echo]
+    verifies: [state]
+    outputs: [GATEWAY_READY]
+    audit: { hash: true, timestamp: true, signature: false }
+
+  BUFFER_VERIFY_SEQUENCE:
+    id: BUFFER_VERIFY_SEQUENCE
+    category: memory
+    phase: Initialization
+    requires: [BEGIN_GATEWAY_ZERO_TRANSFER]
+    requires_policies: [GatewayIntegrity]
+    executes: [echo]
+    verifies: [checksum, state]
+    outputs: [BUFFER_READY]
+    audit: { hash: true, timestamp: true }
+
+  KEY_UNIFORM_VERIFY_642:
+    id: KEY_UNIFORM_VERIFY_642
+    category: memory
+    phase: Initialization
+    requires: [BUFFER_VERIFY_SEQUENCE]
+    requires_policies: [BufferIntegrity]
+    executes: [echo]
+    verifies: [checksum]
+    outputs: [KEY_READY]
+    on_failure:
+      retry: 3
+      rollback: BUFFER_VERIFY_SEQUENCE
+      escalate: ERROR_STATE_HANDLER
+
+  PROCESS_WAIT_BUFFER_ECHO:
+    id: PROCESS_WAIT_BUFFER_ECHO
+    category: process
+    phase: Process
+    requires:
+      - BUFFER_VERIFY_SEQUENCE
+      - KEY_UNIFORM_VERIFY_642
+    requires_policies:
+      - GatewayIntegrity
+      - BufferIntegrity
+      - KeyUniformity
+    executes:
+      - wait
+      - echo
+    verifies:
+      - checksum
+      - state
+      - timeout
+    outputs:
+      - PROCESS_READY
+    on_failure:
+      retry: 3
+      rollback: BUFFER_VERIFY_SEQUENCE
+      escalate: ERROR_STATE_HANDLER
+    audit:
+      hash: true
+      timestamp: true
+      signature: true
+    consensus:
+      operator: AND
+      conditions:
+        - "Hash == Expected"
+        - "Memory Stable"
+        - "Gateway Alive"
+
+edges:
+  - from: KEY_UNIFORM_VERIFY_642
+    to: BUFFER_VERIFY_SEQUENCE
+    relation: provides_key
+  - from: BUFFER_VERIFY_SEQUENCE
+    to: PROCESS_WAIT_BUFFER_ECHO
+    relation: provides_buffer
+  - from: BEGIN_GATEWAY_ZERO_TRANSFER
+    to: BUFFER_VERIFY_SEQUENCE
+    relation: provides_gateway
+
+execution_flow:
+  - BEGIN_GATEWAY_ZERO_TRANSFER
+  - BUFFER_VERIFY_SEQUENCE
+  - KEY_UNIFORM_VERIFY_642
+  - PROCESS_WAIT_BUFFER_ECHO

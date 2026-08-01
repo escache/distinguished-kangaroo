@@ -1,0 +1,8 @@
+# SECURITY_SCAN composite — SCAN → ANALYZE → REPORT → ADJUST
+# Source: life_framework.txt § maintenance / SECURITY_SCAN verb chain
+
+import "../components/verbs.af"
+
+flow security_scan {
+  SCAN -> ANALYZE -> REPORT -> ADJUST
+}

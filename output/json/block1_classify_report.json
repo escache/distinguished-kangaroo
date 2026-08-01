@@ -1,0 +1,102 @@
+{
+  "target": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+  "range_min": "1",
+  "range_max": "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140",
+  "signature": {
+    "r": "96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "s": "73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+    "z": "2f05bc8b91e2074697f2a3432ea4a2687cc1943df9428caf5a12a22a85a71179",
+    "message": "Aranyn is backed by the wallet with private key used as manual nonce in this DER signature."
+  },
+  "points": [
+    {
+      "index": 1,
+      "x": "910bf299ac0e4f4efc54180143c4458b1c6e6315a8c92c4d18c789ce82ebd5ef",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 2,
+      "x": "162c05950cd182620008bb7885c592377d783d5ff3ed7e2fd92bc489f5b8898b",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 3,
+      "x": "2c6eff26a85f83eef604faffc7dba2cf4f744322c31bf85832dcb0f1d2823e14",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 4,
+      "x": "30a2385f526b11131718ddf016d3a2045ba36d10c8b54703f923ea8e07dee3c8",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 5,
+      "x": "7741bf4d221e2c91b9fefd10b1728dc4cef443a2cf1aaa0d88868b8c6ebd714b",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 6,
+      "x": "c303b3f97b98f621e2cb1b9c43c59a372efaf8811658dc707dbe1d1c4245c637",
+      "distance": 1896581916,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 7,
+      "x": "c1ddaa2222cd1bcefcc8303a45e948bfe3727dd7a8d34821f1621e2d31c1eb63",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 8,
+      "x": "5b5c4a741026dfef15fc9025b164889518195088858b747756f629b38b496bcb",
+      "distance": 1126844177,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 9,
+      "x": "ae377aa057ba52ce20e2df1a8c07910ce2045b2372c421eef502873ee9f47971",
+      "distance": null,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 10,
+      "x": "cddf14fbc43e2e11b96a0f197e6fbd0a8c9ad42fe8dae8878b6c77779358fe86",
+      "distance": 783018631,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    },
+    {
+      "index": 11,
+      "x": "e2e51a9e7ffc1ff3b9f59c44462c51a8d99d254dddfba8caba441c5b6377339b",
+      "distance": 434049137,
+      "herd": "unknown",
+      "confidence": "low",
+      "reason": "no tame/wild path match for known distances"
+    }
+  ],
+  "internal_collisions": 0
+}

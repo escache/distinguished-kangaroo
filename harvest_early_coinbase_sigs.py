@@ -1,0 +1,1 @@
+bin/harvest/harvest_early_coinbase_sigs.py

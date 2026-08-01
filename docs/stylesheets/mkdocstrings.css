@@ -1,0 +1,13 @@
+/* Tighter API reference layout for mkdocstrings + Material */
+div.doc.doc-contents dl dt {
+  font-weight: 600;
+}
+
+div.doc.doc-object.doc-class > .doc.doc-contents > p:first-child,
+div.doc.doc-object.doc-module > .doc.doc-contents > p:first-child {
+  font-size: 0.95rem;
+}
+
+.md-typeset .doc-heading code {
+  font-size: 0.85em;
+}

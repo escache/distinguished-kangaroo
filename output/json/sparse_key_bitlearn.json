@@ -1,0 +1,658 @@
+{
+  "train_pairs": 39,
+  "test_pairs": 30,
+  "msb_predictor": {
+    "msb_offset": 0,
+    "best_predictor": "const1",
+    "accuracy": 1.0,
+    "n_samples": 39,
+    "beats_random": true
+  },
+  "confident_bit_models": [
+    {
+      "msb_offset": 34,
+      "best_predictor": "const0",
+      "accuracy": 1.0,
+      "n_samples": 6,
+      "beats_random": true
+    },
+    {
+      "msb_offset": 35,
+      "best_predictor": "prev_abs_plus1",
+      "accuracy": 1.0,
+      "n_samples": 5,
+      "beats_random": true
+    },
+    {
+      "msb_offset": 37,
+      "best_predictor": "prev_bit0_xor_same",
+      "accuracy": 1.0,
+      "n_samples": 3,
+      "beats_random": true
+    },
+    {
+      "msb_offset": 38,
+      "best_predictor": "const1",
+      "accuracy": 1.0,
+      "n_samples": 2,
+      "beats_random": true
+    },
+    {
+      "msb_offset": 39,
+      "best_predictor": "const0",
+      "accuracy": 1.0,
+      "n_samples": 1,
+      "beats_random": true
+    }
+  ],
+  "confident_count": 5,
+  "min_conf": 0.85,
+  "test_bit_accuracy": [
+    {
+      "n": 41,
+      "confident_bits_checked": 5,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    {
+      "n": 42,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 43,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 44,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 45,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 46,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 47,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 48,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 49,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 50,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 51,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 52,
+      "confident_bits_checked": 5,
+      "correct": 1,
+      "accuracy": 0.2
+    },
+    {
+      "n": 53,
+      "confident_bits_checked": 5,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    {
+      "n": 54,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 55,
+      "confident_bits_checked": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "n": 56,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 57,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 58,
+      "confident_bits_checked": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "n": 59,
+      "confident_bits_checked": 5,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    {
+      "n": 60,
+      "confident_bits_checked": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "n": 61,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 62,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    {
+      "n": 63,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 64,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 65,
+      "confident_bits_checked": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "n": 66,
+      "confident_bits_checked": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "n": 67,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 68,
+      "confident_bits_checked": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "n": 69,
+      "confident_bits_checked": 5,
+      "correct": 1,
+      "accuracy": 0.2
+    },
+    {
+      "n": 70,
+      "confident_bits_checked": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    }
+  ],
+  "test_bit_mean_accuracy": 0.48000000000000004,
+  "cluster_template_top": [
+    {
+      "source_n": 25,
+      "template": [
+        [
+          24,
+          24
+        ],
+        [
+          17,
+          19
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 3,
+      "hits": [
+        2,
+        3,
+        6
+      ],
+      "mean_xor_pop": 10.333333333333334
+    },
+    {
+      "source_n": 9,
+      "template": [
+        [
+          7,
+          8
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.179487179487179
+    },
+    {
+      "source_n": 33,
+      "template": [
+        [
+          30,
+          31
+        ],
+        [
+          25,
+          28
+        ],
+        [
+          21,
+          23
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.35897435897436
+    },
+    {
+      "source_n": 15,
+      "template": [
+        [
+          13,
+          14
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.435897435897436
+    },
+    {
+      "source_n": 6,
+      "template": [
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.564102564102564
+    },
+    {
+      "source_n": 20,
+      "template": [
+        [
+          18,
+          18
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.615384615384615
+    },
+    {
+      "source_n": 18,
+      "template": [
+        [
+          16,
+          16
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.64102564102564
+    },
+    {
+      "source_n": 24,
+      "template": [
+        [
+          21,
+          22
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "train_exact_other": 2,
+      "hits": [
+        2,
+        3
+      ],
+      "mean_xor_pop": 9.846153846153847
+    }
+  ],
+  "orig_like_gap_hits_top": [
+    {
+      "gap": 3,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 4,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 5,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 6,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 7,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 8,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 9,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    },
+    {
+      "gap": 10,
+      "hits": [
+        2,
+        3
+      ],
+      "count": 2
+    }
+  ],
+  "unknown_partial_constraints": [
+    {
+      "puzzle": 71,
+      "fixed_bits": 6,
+      "free_bits_after": 65,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000000000000400000000100000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 76,
+      "fixed_bits": 6,
+      "free_bits_after": 70,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000000000008000000016000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 81,
+      "fixed_bits": 6,
+      "free_bits_after": 75,
+      "reduction_bits": 5,
+      "partial_key_hex": "00000000000000000000000000000000000000000001000000002c0000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 86,
+      "fixed_bits": 6,
+      "free_bits_after": 80,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000000002000000001800000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 91,
+      "fixed_bits": 6,
+      "free_bits_after": 85,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000000040000000090000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 96,
+      "fixed_bits": 6,
+      "free_bits_after": 90,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000000800000000200000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 101,
+      "fixed_bits": 6,
+      "free_bits_after": 95,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000010000000024000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 106,
+      "fixed_bits": 6,
+      "free_bits_after": 100,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000000200000000080000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 111,
+      "fixed_bits": 6,
+      "free_bits_after": 105,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000004000000001000000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 116,
+      "fixed_bits": 6,
+      "free_bits_after": 110,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000000080000000160000000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 121,
+      "fixed_bits": 6,
+      "free_bits_after": 115,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000001000000000400000000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 126,
+      "fixed_bits": 6,
+      "free_bits_after": 120,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000020000000018000000000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    },
+    {
+      "puzzle": 131,
+      "fixed_bits": 6,
+      "free_bits_after": 125,
+      "reduction_bits": 5,
+      "partial_key_hex": "0000000000000000000000000000000400000000300000000000000000000000",
+      "note": "partial only \u2014 not a full key unless free_bits_after==0"
+    }
+  ],
+  "fully_determined_candidates": [],
+  "verdict": "MSB is reliably 1 (range). Beyond that, 5 relative bit predictors pass 85% on train; mean accuracy on test=0.480. Cluster-template transfer exact hits remain rare. Use confident bits only as soft kangaroo hints, not as full key derivation."
+}

@@ -1,0 +1,104 @@
+{
+  "ecdsa": {
+    "scheme": "ECDSA (Aranyn DER)",
+    "equation": "w\u00b7G = s\u207b\u00b9(z\u00b7G + r\u00b7P)  with  r=x(R), w=manual nonce",
+    "point_check_ok": true,
+    "r_equals_x_block1": true,
+    "linear_form": "w \u2261 A + B\u00b7d  (A=0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c, B=0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94)"
+  },
+  "forced_schnorr": {
+    "forced_vanilla": {
+      "assumed_scheme": "forced Schnorr (vanilla)",
+      "e": "0x442dc7d29a10ee8c87b09c4f146daf6238fbb0ae972bd240a00b9318a0a30170",
+      "check": "s\u00b7G == R + e\u00b7P",
+      "ok": false,
+      "note": "Published s is ECDSA, not Schnorr \u2014 expect False"
+    },
+    "forced_bip340": {
+      "assumed_scheme": "forced Schnorr (bip340)",
+      "e": "0xeaa838cbba26bff2dd9a15b7c306af6b1bff6f240c00031d005297a9dcc99794",
+      "check": "s\u00b7G == R + e\u00b7P",
+      "ok": false,
+      "note": "Published s is ECDSA, not Schnorr \u2014 expect False"
+    },
+    "published_s_is_ecdsa": true,
+    "ecdsa_s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+    "vanilla_e_from_hash": "0x442dc7d29a10ee8c87b09c4f146daf6238fbb0ae972bd240a00b9318a0a30170",
+    "bip340_e_from_hash": "0xeaa838cbba26bff2dd9a15b7c306af6b1bff6f240c00031d005297a9dcc99794"
+  },
+  "same_keys_both_schemes": {
+    "demo_w": "0xf0e0d0c0b0a0908070605040302010f0e0d0c0b0a090807060504030201",
+    "demo_d": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab",
+    "aranyn_published_s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d",
+    "synthetic_ecdsa_s_same_message": "0xac8f74b1e89808fa75cf4e32a4edd10cb5f5c5ea234d170db10eddf1cb668dd1",
+    "synthetic_schnorr_vanilla_s": "0x7c23b307b0b50e15c5213343361bd283c4456313a8ca13984142b4d43ca9db47",
+    "synthetic_schnorr_bip340_s": "0x822204aec2ba2b0bb988096f2a56eabc0884beada311984a491fb3f533b20df5",
+    "published_s_equals_synthetic_ecdsa": false,
+    "note": "Published Aranyn s matches ECDSA form for unknown real w,d \u2014 not equal to demo scalars above."
+  },
+  "nonce_reuse": {
+    "ecdsa_nonce_reuse": {
+      "scenario": "Two ECDSA signatures, same nonce k, same key d",
+      "k_recovered": "0xf0e0d0c0b0a0908070605040302010f0e0d0c0b0a090807060504030201",
+      "d_recovered": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab",
+      "k_match": true,
+      "d_match": true,
+      "formula": "k = (z1-z2)/(s1-s2),  d = (s1\u00b7k-z1)/r"
+    },
+    "schnorr_nonce_reuse": {
+      "scenario": "Two Schnorr signatures, same nonce k, same key d",
+      "d_recovered": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab",
+      "k_recovered": "0xf0e0d0c0b0a0908070605040302010f0e0d0c0b0a090807060504030201",
+      "d_match": true,
+      "k_match": true,
+      "formula": "d = (s1-s2)/(e1-e2),  k = s1 - e1\u00b7d"
+    },
+    "aranyn_known_w": {
+      "scenario": "If Block 1 key w were known (Aranyn ECDSA binding)",
+      "formula": "d = (s\u00b7w - z)\u00b7r\u207b\u00b9",
+      "demo_with_fake_w": "0xdeadbeef",
+      "d_from_fake_w": "0x5ace79bf2fd8b114a2fe9e4e2244ab3a21a273f82ff25ae20b549b96ba264922",
+      "roundtrip_w": "0xdeadbeef",
+      "roundtrip_ok": true,
+      "note": "Real w unknown; demo uses arbitrary w_fake to show algebra only"
+    }
+  },
+  "e_consistency": {
+    "message_sha256_z": "0x2f05bc8b91e2074697f2a3432ea4a2687cc1943df9428caf5a12a22a85a71179",
+    "vanilla_e": "0x442dc7d29a10ee8c87b09c4f146daf6238fbb0ae972bd240a00b9318a0a30170",
+    "bip340_e": "0xeaa838cbba26bff2dd9a15b7c306af6b1bff6f240c00031d005297a9dcc99794",
+    "ecdsa_uses_r_not_e": "ECDSA binds via r=x(k\u00b7G) and s=k\u207b\u00b9(z+r\u00b7d). No challenge hash e appears in DER.",
+    "if_you_compute_e_anyway": {
+      "vanilla_e": "0x442dc7d29a10ee8c87b09c4f146daf6238fbb0ae972bd240a00b9318a0a30170",
+      "meaning": "H(R||P||m) is well-defined but unrelated to published ECDSA s",
+      "would_need_schnorr_s": "s' = w + e\u00b7d (unknown w,d)",
+      "published_ecdsa_s": "0x73aace427d8715464d2d0d74631c632c754bb40e33afbf392c4f646f9d84fc7d"
+    },
+    "r_is_not_hash": "r = 0x96b538\u2026 is x(Block1 pubkey), not H(\u00b7). Puzzle [X] points at on-chain pubkey x-coordinate."
+  },
+  "modern": {
+    "today_bip340_single_sig": {
+      "pubkey_encoding": "32-byte x-only P (even y implied)",
+      "signature": "64 bytes: rx (32) || s (32)",
+      "challenge": "e = tagged_hash('BIP0340/challenge', rx || px || m)",
+      "signing": "s = k + e\u00b7d  with R = k\u00b7G (even y)",
+      "verification": "s\u00b7G == R + e\u00b7P",
+      "aranyn_story_as_bip340": "Prover would publish (rx, s) where rx=x(R) is Block 1 coinbase x, message still claims k=d_manual is Block 1 key. Linear recovery: w = s - e\u00b7d after ECDLP for w or d.",
+      "why_not_used_in_2019_puzzle": "Puzzle #110 relay and Aranyn DER are pre-Taproot; ECDSA r=x(R) is the natural 'trace [X]' hook."
+    },
+    "musig_threshold_contrast": {
+      "musig2_idea": "Multiple signers publish partial nonces; aggregated pubkey P_agg and single 64-byte signature. Linearity s = k_agg + e\u00b7d_agg.",
+      "aranyn_fit": "Poor fit: Aranyn has one off-chain signer P and one on-chain anchor R. No multi-party nonce ceremony. MuSig would only matter if Block 1 key and signer key were meant to be co-signed \u2014 message says manual nonce, not multisig.",
+      "aggregation_vs_aranyn": "Schnorr aggregation hides participants; Aranyn does opposite \u2014 expose link between hidden w (Block 1) and hidden d (signer) via algebra."
+    },
+    "deterministic_nonce": {
+      "rfc6979_ecdsa": "Derive k from (d,m) \u2014 would break 'manual nonce = Block 1 key' story",
+      "bip340_default": "Nonce derived from aux random + hash(key||m) \u2014 also not manual w",
+      "aranyn_point": "Manual nonce is the puzzle: w is external, huge, and equals Block 1 ECDLP unknown"
+    },
+    "batch_verification": {
+      "schnorr_benefit": "Verify many (R,s) pairs faster",
+      "aranyn": "Single off-chain signature \u2014 irrelevant"
+    }
+  }
+}

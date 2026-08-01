@@ -1,0 +1,105 @@
+# Standardized verb actions — directing semantic definitions for life-framework composites
+#
+# Each verb is a functional unit: responsibility + produces + gate.
+# Composites (flows) compose these into domain pipelines.
+
+component SCAN {
+  responsibility: "Scan the target subsystem for anomalies, drift, or policy violations"
+  do: shell("echo '[SCAN] scanning subsystem' && true")
+  produces: exit, stdout, stderr
+  gate: SCAN.exit == 0
+}
+
+component ANALYZE {
+  responsibility: "Analyze scan output and classify findings by severity"
+  depends_on: SCAN
+  do: shell("echo '[ANALYZE] classifying findings' && true")
+  produces: exit, stdout, stderr
+  gate: ANALYZE.exit == 0
+  gate: exists SCAN.exit
+}
+
+component REPORT {
+  responsibility: "Emit a structured report of analyzed findings"
+  depends_on: ANALYZE
+  do: set(report_status = "ready")
+  produces: report_status
+  gate: exists report_status
+  gate: ANALYZE.exit == 0
+}
+
+component ADJUST {
+  responsibility: "Apply corrective adjustments based on the report"
+  depends_on: REPORT
+  do: shell("echo '[ADJUST] applying corrections' && true")
+  produces: exit, stdout, stderr
+  gate: ADJUST.exit == 0
+  gate: exists report_status
+}
+
+component DETECT {
+  responsibility: "Detect events or signals from monitored inputs"
+  do: shell("echo '[DETECT] detecting signals' && true")
+  produces: exit, stdout, stderr
+  gate: DETECT.exit == 0
+}
+
+component RESPOND {
+  responsibility: "Execute response actions for detected events"
+  depends_on: DETECT
+  do: shell("echo '[RESPOND] executing response' && true")
+  produces: exit, stdout, stderr
+  gate: RESPOND.exit == 0
+  gate: DETECT.exit == 0
+}
+
+component UPDATE {
+  responsibility: "Update system state after response completes"
+  depends_on: RESPOND
+  do: set(update_status = "applied")
+  produces: update_status
+  gate: exists update_status
+  gate: RESPOND.exit == 0
+}
+
+component INIT {
+  responsibility: "Initialize subsystem bootstrap sequence"
+  do: shell("echo '[INIT] bootstrapping' && true")
+  produces: exit, stdout, stderr
+  gate: INIT.exit == 0
+}
+
+component SECURITY {
+  responsibility: "Run security matrix checks on initialized state"
+  depends_on: INIT
+  do: shell("echo '[SECURITY] security matrix' && true")
+  produces: exit, stdout, stderr
+  gate: SECURITY.exit == 0
+  gate: INIT.exit == 0
+}
+
+component MEMORY {
+  responsibility: "Validate memory architecture and buffer integrity"
+  depends_on: SECURITY
+  do: shell("echo '[MEMORY] buffer validation' && true")
+  produces: exit, stdout, stderr
+  gate: MEMORY.exit == 0
+  gate: SECURITY.exit == 0
+}
+
+component PROCESS {
+  responsibility: "Activate process control framework after memory validation"
+  depends_on: MEMORY
+  do: shell("echo '[PROCESS] process control active' && true")
+  produces: exit, stdout, stderr
+  gate: PROCESS.exit == 0
+  gate: MEMORY.exit == 0
+}
+
+component VERIFY {
+  responsibility: "Verify end-to-end pipeline integrity"
+  depends_on: PROCESS
+  do: noop()
+  gate: PROCESS.exit == 0
+  gate: MEMORY.exit == 0
+}

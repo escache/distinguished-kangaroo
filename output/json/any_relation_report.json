@@ -1,0 +1,219 @@
+{
+  "title": "any relation? \u2014 uncovered relationships",
+  "relationships": [
+    {
+      "strength": "confirmed",
+      "category": "prompt",
+      "summary": "Binary opens with ASCII \"any relation?\" \u2014 explicit hunt instruction",
+      "text": "any"
+    },
+    {
+      "strength": "confirmed",
+      "category": "binary_structure",
+      "summary": "DP11 post-x metadata (138 bits) equals trailing constant TRAILING_138",
+      "value": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "bits": 138
+    },
+    {
+      "strength": "confirmed",
+      "category": "binary_structure",
+      "summary": "DP11 metadata decomposes: 32b kangaroo distance + 106b suffix",
+      "distance_hex": "0x19df1071",
+      "rest_hex": "0x19a37363851bba21a2db1a8eb95",
+      "rest_bits": 105
+    },
+    {
+      "strength": "confirmed",
+      "category": "aranyn_crypto",
+      "summary": "Off-chain signature binds Block 1 key w and signer d (one ECDLP)",
+      "formula": "w \u2261 (z/s) + (r/s)\u00b7d",
+      "r_is_block1_x": true
+    },
+    {
+      "strength": "confirmed",
+      "category": "aranyn_crypto",
+      "summary": "r in signature equals x-coordinate of Block 1 coinbase pubkey R",
+      "r": "0x96b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+      "pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52"
+    },
+    {
+      "strength": "confirmed",
+      "category": "binary_structure",
+      "summary": "Only DPs 6/8/10/11 carry metadata gaps (512/1024/256/138 bits); 1\u20135 are bare x-coords",
+      "gaps": [
+        {
+          "dp": 1,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 2,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 3,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 4,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 5,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 6,
+          "metadata_bits": 512
+        },
+        {
+          "dp": 7,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 8,
+          "metadata_bits": 1024
+        },
+        {
+          "dp": 9,
+          "metadata_bits": 0
+        },
+        {
+          "dp": 10,
+          "metadata_bits": 256
+        },
+        {
+          "dp": 11,
+          "metadata_bits": 138
+        }
+      ]
+    },
+    {
+      "strength": "strong_hint",
+      "category": "puzzle_tier_ladder",
+      "summary": "DP06 walk distance (31 bits) lies in puzzle #31 key range",
+      "dp": 6,
+      "distance": "0x710b8b1c",
+      "puzzle": 31,
+      "note": "bit-length of distance matches puzzle number"
+    },
+    {
+      "strength": "strong_hint",
+      "category": "puzzle_tier_ladder",
+      "summary": "DP08 walk distance (31 bits) lies in puzzle #31 key range",
+      "dp": 8,
+      "distance": "0x432a4711",
+      "puzzle": 31,
+      "note": "bit-length of distance matches puzzle number"
+    },
+    {
+      "strength": "strong_hint",
+      "category": "puzzle_tier_ladder",
+      "summary": "DP10 walk distance (30 bits) lies in puzzle #30 key range",
+      "dp": 10,
+      "distance": "0x2eabea87",
+      "puzzle": 30,
+      "note": "bit-length of distance matches puzzle number"
+    },
+    {
+      "strength": "strong_hint",
+      "category": "puzzle_tier_ladder",
+      "summary": "DP11 walk distance (29 bits) lies in puzzle #29 key range",
+      "dp": 11,
+      "distance": "0x19df1071",
+      "puzzle": 29,
+      "note": "bit-length of distance matches puzzle number"
+    },
+    {
+      "strength": "strong_hint",
+      "category": "puzzle_target",
+      "summary": "Trailing 138-bit value sits in puzzle #135 private-key range",
+      "value": "0x677c41c59a37363851bba21a2db1a8eb95",
+      "puzzle": 135,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "verified_key": false
+    },
+    {
+      "strength": "pattern",
+      "category": "puzzle_tier_ladder",
+      "summary": "Distance bit-lengths [31, 31, 30, 29] sum to 121 (121); trails 138b target puzzle #135",
+      "sum_bit_lengths": 121,
+      "trailing_bits": 138,
+      "delta_135": 3
+    },
+    {
+      "strength": "pattern",
+      "category": "distance_math",
+      "summary": "XOR of 4 distances = 0x55536fb",
+      "sum_distances": "0xfcc0cd25"
+    },
+    {
+      "strength": "weak_hint",
+      "category": "puzzle_target",
+      "summary": "Lower 71 bits of trailing fall in puzzle #71 range (numeric only, not verified key)",
+      "low71": "0x51bba21a2db1a8eb95",
+      "puzzle": 71,
+      "verified_key": false
+    }
+  ],
+  "dead_ends": [
+    {
+      "category": "chain",
+      "summary": "Block 1 coinbase 50 BTC P2PK never spent \u2014 no downstream graph from w"
+    },
+    {
+      "category": "chain",
+      "summary": "Signer pubkey/address has zero on-chain transactions"
+    },
+    {
+      "category": "chain",
+      "summary": "Genesis pubkey \u2260 Block 1 R; first spend (block 170) uses block-9 coinbase"
+    },
+    {
+      "category": "chain",
+      "summary": "No on-chain signatures from w, d, or any of 160 puzzle keys (prior scans)"
+    },
+    {
+      "category": "binary_crypto",
+      "summary": "No DP x-coordinate equals Block 1 R, signer P, or any puzzle pubkey x"
+    },
+    {
+      "category": "binary_crypto",
+      "summary": "No pairwise DP collision recovers Block1 w, signer d, or puzzle #135 key"
+    }
+  ],
+  "distance_table": [
+    {
+      "dp": 6,
+      "distance": 1896581916,
+      "bit_len": 31,
+      "puzzle": 31,
+      "in_range": true,
+      "is_key": false
+    },
+    {
+      "dp": 8,
+      "distance": 1126844177,
+      "bit_len": 31,
+      "puzzle": 31,
+      "in_range": true,
+      "is_key": false
+    },
+    {
+      "dp": 10,
+      "distance": 783018631,
+      "bit_len": 30,
+      "puzzle": 30,
+      "in_range": true,
+      "is_key": false
+    },
+    {
+      "dp": 11,
+      "distance": 434049137,
+      "bit_len": 29,
+      "puzzle": 29,
+      "in_range": true,
+      "is_key": false
+    }
+  ],
+  "actionable_interpretation": "The binary answers its own question: relate kangaroo walk metadata to the puzzle ladder. Walk distances encode small puzzle tiers (#29\u2013#31 by bit-width). The 138-bit tail after DP11 encodes a #135-range search center. Aranyn ties Block 1 R to off-chain signer via algebra \u2014 not via chain spends. Recovery path: GPU ECDLP on trailing-66 window for #135 / Block1 R / signer P; merge 11 DPs with matching GPU workfiles."
+}

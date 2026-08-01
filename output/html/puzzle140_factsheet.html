@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Puzzle #140 — C-Theory Fact Sheet</title>
+<style>
+  @page { size: letter; margin: 0.55in; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.35;
+    color: #1a1a1a;
+    max-width: 7.5in;
+    margin: 0 auto;
+    padding: 0.2in;
+  }
+  h1 { font-size: 18pt; margin: 0 0 4px; color: #0d1b2a; }
+  h2 {
+    font-size: 11pt; margin: 14px 0 6px; padding-bottom: 3px;
+    border-bottom: 2px solid #1b4965; color: #1b4965;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 10pt; margin: 10px 0 4px; color: #415a77; }
+  .meta { font-size: 8.5pt; color: #555; margin-bottom: 12px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 8pt; font-weight: 600; margin-right: 6px;
+  }
+  .tier1 { background: #d8f3dc; color: #1b4332; }
+  .tier2 { background: #fff3cd; color: #664d03; }
+  .tier3 { background: #f8d7da; color: #842029; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px;
+  }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+  th { background: #e9ecef; font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .summary-box {
+    background: #f0f4f8; border-left: 4px solid #1b4965;
+    padding: 8px 10px; margin: 8px 0;
+  }
+  .warn { background: #fff8e6; border-left: 4px solid #e9a100; padding: 6px 10px; margin: 8px 0; }
+  ol.steps { margin: 4px 0; padding-left: 18px; }
+  ol.steps li { margin-bottom: 3px; }
+  code { font-size: 8pt; background: #f1f3f5; padding: 1px 3px; }
+  .footer { font-size: 7.5pt; color: #777; margin-top: 16px; border-top: 1px solid #ddd; padding-top: 6px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media print {
+    body { padding: 0; }
+    h2 { page-break-after: avoid; }
+    table, .summary-box { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Bitcoin Puzzle #140 — C-Theory Fact Sheet</h1>
+<p class="meta">Generated 2026-07-30 07:28 UTC · distinguished-kangaroo · Post-#135 solve hunt</p>
+
+<div class="summary-box">
+  <strong>Target:</strong> 1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo · <strong>14.0 BTC</strong> · pubkey known<br/>
+  <strong>Classical kangaroo:</strong> ~2^70.56 ops (not viable) ·
+  <strong>C-Theory D1:</strong> ~2^48.85 ops/slot (~2^22× faster)<br/>
+  <strong>Recommended path:</strong> GPU D1 kangaroo · anchor tier (3 slots) → narrow (96) → lattice
+</div>
+
+<h2>1. Confidence framework</h2>
+<div class="two-col">
+  <div>
+    <span class="badge tier1">Tier I — Proven</span>
+    <ul style="margin:4px 0;padding-left:16px;font-size:8.5pt;">
+      <li>Cubic identity exact on <strong>82/82</strong> solved keys (N=1..130)</li>
+      <li>S₃ anchor: <strong>81/82</strong> exact; S₄..S₈ <strong>82/82</strong></li>
+      <li>C₁,C₂ ∈ {0,1,2} for N≥67: <strong>100%</strong></li>
+      <li>D1 kangaroo √-law: ops ≈ 2^(W/2 + 1.06)</li>
+    </ul>
+  </div>
+  <div>
+    <span class="badge tier2">Tier II — Heuristic</span>
+    <ul style="margin:4px 0;padding-left:16px;font-size:8.5pt;">
+      <li>FUSED R₂ LOO ±3%: <strong>67.4%</strong> (43 puzzles)</li>
+      <li>FUSED R₂ LOO ±5%: <strong>83.7%</strong></li>
+      <li>Blind full-slot recovery: <strong>31.2%</strong> (focus tier)</li>
+      <li>Δ₂ in top-16 if R₂ correct: <strong>100%</strong> (N≥105)</li>
+    </ul>
+  </div>
+</div>
+<span class="badge tier3">Tier III — Falsified</span>
+<span style="font-size:8.5pt;">Wrapped CT N≥105 · TRAILING_138=k135 · LOW71±24b · blind D₁/R₁² ratios · CPU-only D1 hunt</span>
+
+<h2>2. Puzzle #140 parameters</h2>
+<table>
+  <tr><th>Parameter</th><th>Value</th><th>Notes</th></tr>
+  <tr><td>Pubkey</td><td style="font-size:7pt;word-break:break-all;">031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640</td><td>Kangaroo-eligible</td></tr>
+  <tr><td>Range</td><td>2<sup>139</sup> .. 2<sup>140</sup>−1</td><td>140-bit key</td></tr>
+  <tr><td>S₃ / S₄ anchors</td><td>35 / 3</td><td>Deterministic (Tier I)</td></tr>
+  <tr><td>FUSED R₂</td><td class="num">46,488.1</td><td>Primary prediction</td></tr>
+  <tr><td>gap5 R₂ (#140)</td><td class="num">pending k135 ingest</td><td>R₂(135)²/R₂(130)</td></tr>
+  <tr><td>gap15 R₂</td><td class="num">47,792</td><td>Secondary model</td></tr>
+  <tr><td>linreg R₂</td><td class="num">47,082.4</td><td>log₂R₂ ≈ 0.1115·N − 0.0871</td></tr>
+  <tr><td>R₂ lattice</td><td class="num">3,571</td><td>44,590..48,160</td></tr>
+  <tr><td>two_phase pool</td><td class="num">1,522</td><td>51% R₂ cut from lattice</td></tr>
+  <tr><td>R₂ window @ N≥140</td><td class="num">±5%</td><td>Manuscript minimum</td></tr>
+</table>
+
+<div class="warn">
+  <strong>#135 calibration:</strong> <strong>Not in database.</strong> Add k135 to <code>data/puzzle_targets.csv</code> to unlock gap5 anchor (highest-confidence post-solve signal).
+</div>
+
+<h2>3. Historical backtest data</h2>
+<h3>Leave-one-out FUSED R₂ (N=40..130, n=43)</h3>
+<table>
+  <tr><th>Window</th><th class="num">Hit rate</th><th class="num">N≥105 only</th></tr>
+  <tr><td>±1% (quick)</td><td class="num">53.5%</td><td class="num">50.0%</td></tr>
+  <tr><td>±3% (normal)</td><td class="num">67.4%</td><td class="num">83.3%</td></tr>
+  <tr><td>±5% (wide)</td><td class="num">83.7%</td><td class="num">100.0%</td></tr>
+  <tr><td>focus anchors</td><td class="num">20.9%</td><td class="num">—</td></tr>
+</table>
+<p style="font-size:8pt;margin:4px 0;">Mean |R₂ error|: 2.56% · Max: 9.79% (N=40) · Fitted log₂R₂ = 0.1122·N − 0.1408</p>
+
+<h3>Blind hunt pipeline (before GPU work)</h3>
+<table>
+  <tr><th>Stage</th><th class="num">Hit rate</th></tr>
+  <tr><td>R₂ in search window</td><td class="num">68.8%</td></tr>
+  <tr><td>Δ₂ in top-16 hints</td><td class="num">37.5%</td></tr>
+  <tr><td>C₁ ordering</td><td class="num">100%</td></tr>
+  <tr><td><strong>Full slot (R₂+Δ₂+C₁)</strong></td><td class="num"><strong>31.2%</strong></td></tr>
+</table>
+<p style="font-size:8pt;">High-N (N≥105) full-slot hits in backtest: #105, #115, #120, #125, #130. Miss: #110 (R₂ out of window).</p>
+
+<h2>4. Cost &amp; time estimates (8× GPU)</h2>
+<p style="font-size:8pt;margin:2px 0;">
+  Throughput: <strong>8 GKeys/s/GPU</strong> (RetiredC/RCKangaroo README, https://raw.githubusercontent.com/RetiredC/RCKangaroo/main/README.md)<br/>
+  Completion factor: <strong>2.5×</strong> over √-law expected ops ·
+  Vultr 8×A100: <strong>$20.62/hr</strong> (benchmark hardware may differ)
+</p>
+<table>
+  <tr><th>Tier</th><th class="num">Slots</th><th class="num">Ops/slot</th><th class="num">Wall (8 GPU)</th><th class="num">Est. cost</th></tr>
+  <tr><td>minimal (FUSED #1)</td><td>1</td><td>2^48.85</td><td>0.2 d</td><td>$113</td></tr><tr><td>anchor (3 models)</td><td>3</td><td>2^48.89</td><td>0.7 d</td><td>$365</td></tr><tr><td>narrow (96 slots)</td><td>96</td><td>2^48.85</td><td>22.1 d</td><td>$10,922</td></tr>
+  <tr style="background:#fff3cd;"><td>Classical (do not run)</td><td class="num">1</td>
+      <td class="num">2^70.56</td><td class="num">~860 yr</td><td class="num">—</td></tr>
+</table>
+
+<h2>5. Anchor slots (first GPU bet)</h2>
+<table>
+  <tr><th>Model</th><th class="num">R₂</th><th class="num">Δ₂</th><th class="num">D1 ops</th></tr>
+  <tr><td>fused</td><td>46,488</td><td>0</td><td>2^48.89</td></tr><tr><td>gap15</td><td>47,792</td><td>0</td><td>2^49.01</td></tr><tr><td>linreg</td><td>47,082</td><td>0</td><td>2^48.95</td></tr>
+</table>
+
+<h2>6. Hunt process</h2>
+<ol class="steps">
+  <li><strong>Ingest k135</strong> → <code>data/puzzle_targets.csv</code> → re-run calibration</li>
+  <li><strong>Benchmark</strong> one GPU (measure actual GKeys/s on your hardware)</li>
+  <li><strong>Export anchor</strong> → <code>python3 scripts/setup_puzzle140.py --export anchor --gpus 8</code></li>
+  <li><strong>GPU hunt</strong> → <code>PUZZLE=140 bash vultr/run_puzzle140_hunt.sh</code></li>
+  <li><strong>On miss → narrow 96</strong> → <code>export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n</code></li>
+  <li><strong>On miss → D1 phase 2 tails</strong> → same with <code>--d1-phase 2</code></li>
+  <li><strong>On miss → lattice top-200</strong> → <code>--tier lattice --max-slots 200</code></li>
+  <li><strong>On hit</strong> → <code>recover_k_from_d1.py --puzzle 140 --manifest …/manifest.json</code></li>
+</ol>
+
+<h2>7. Current research status</h2>
+<table>
+  <tr><th>Item</th><th>Status</th></tr>
+  <tr><td>Puzzle #135</td><td><strong>Solved</strong> (user-confirmed; ingest key for gap5)</td></tr>
+  <tr><td>Puzzle #140</td><td>Unsolved · C-Theory hunt tooling ready</td></tr>
+  <tr><td>Phase 3 mode</td><td>d1_kangaroo (Wrapped CT falsified at N≥105)</td></tr>
+  <tr><td>D1 narrowing</td><td>two_phase_high_n: 6/6 union on #105–#130 calibration set</td></tr>
+  <tr><td>R₂ narrowing</td><td>two_phase: 2,429→1,195 at #135; 3,571→1,522 at #140</td></tr>
+  <tr><td>TRAILING metadata</td><td>Not applicable to #140 range</td></tr>
+  <tr><td>GLV 2D kangaroo</td><td>Documented, not implemented</td></tr>
+</table>
+
+<h2>8. Key commands</h2>
+<pre style="font-size:7.5pt;background:#f8f9fa;padding:8px;overflow-x:auto;">
+python3 scripts/setup_puzzle140.py
+python3 scripts/generate_puzzle140_factsheet.py
+python3 scripts/setup_puzzle140.py --export anchor --gpus 8
+PUZZLE=140 bash vultr/run_puzzle140_hunt.sh
+python3 export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n --gpus 8
+</pre>
+
+<div class="footer">
+  Sources: output/ctheory_backtest.md · output/ctheory_confidence_report.md ·
+  output/ctheory_hunt_backtest.md · papers/bitcoin_research_manuscript.md ·
+  kangaroo_solver/gpu_cost.py · output/puzzle140_calibration.json
+</div>
+</body>
+</html>

@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "block1_coinbase_btc": 50.0,
+    "block1_key_required": true,
+    "signer_on_chain_txs": 0,
+    "kangaroo_opportunities": 6,
+    "lowest_brute_puzzle": 71,
+    "r_reuse_outside_block1": 0,
+    "signer_in_early_blocks": 0
+  },
+  "recoverable_if_key_found": [
+    {
+      "type": "block1_coinbase",
+      "value_sats": 5000000000,
+      "script": "OP_PUSHBYTES_65 0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c",
+      "note": "50 BTC P2PK \u2014 recoverable ONLY with w (Block1 private key); unspendable without key",
+      "spent": null
+    },
+    {
+      "type": "spendable_balance",
+      "label": "block1_p2pkh",
+      "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "balance_btc": 1.35266916,
+      "note": "Needs private key for this address"
+    }
+  ],
+  "kangaroo_targets": [
+    {
+      "puzzle": 135,
+      "btc": 13.50003408,
+      "address": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+      "pubkey": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",
+      "work_bits": 67.5
+    },
+    {
+      "puzzle": 140,
+      "btc": 14.000016,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "pubkey": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "work_bits": 70.0
+    },
+    {
+      "puzzle": 145,
+      "btc": 14.500006,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "pubkey": "03afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "work_bits": 72.5
+    },
+    {
+      "puzzle": 150,
+      "btc": 15.000016,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "pubkey": "03137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "work_bits": 75.0
+    },
+    {
+      "puzzle": 155,
+      "btc": 15.500116,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "pubkey": "035cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "work_bits": 77.5
+    },
+    {
+      "puzzle": 160,
+      "btc": 16.00119082,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "pubkey": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "work_bits": 80.0
+    }
+  ],
+  "brute_targets_top": [
+    {
+      "puzzle": 71,
+      "btc": 7.10153872,
+      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "work_bits": 71
+    },
+    {
+      "puzzle": 72,
+      "btc": 7.20014379,
+      "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+      "work_bits": 72
+    },
+    {
+      "puzzle": 73,
+      "btc": 7.30013849,
+      "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+      "work_bits": 73
+    },
+    {
+      "puzzle": 74,
+      "btc": 7.40004977,
+      "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+      "work_bits": 74
+    },
+    {
+      "puzzle": 76,
+      "btc": 7.6,
+      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "work_bits": 76
+    },
+    {
+      "puzzle": 77,
+      "btc": 7.70002426,
+      "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+      "work_bits": 77
+    },
+    {
+      "puzzle": 78,
+      "btc": 7.8,
+      "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+      "work_bits": 78
+    },
+    {
+      "puzzle": 79,
+      "btc": 7.9,
+      "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+      "work_bits": 79
+    },
+    {
+      "puzzle": 81,
+      "btc": 8.100015,
+      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "work_bits": 81
+    },
+    {
+      "puzzle": 82,
+      "btc": 8.2,
+      "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+      "work_bits": 82
+    },
+    {
+      "puzzle": 83,
+      "btc": 8.30002046,
+      "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+      "work_bits": 83
+    },
+    {
+      "puzzle": 84,
+      "btc": 8.400015,
+      "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+      "work_bits": 84
+    },
+    {
+      "puzzle": 86,
+      "btc": 8.6,
+      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "work_bits": 86
+    },
+    {
+      "puzzle": 87,
+      "btc": 8.7,
+      "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+      "work_bits": 87
+    },
+    {
+      "puzzle": 88,
+      "btc": 8.8,
+      "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+      "work_bits": 88
+    }
+  ],
+  "address_checks": [
+    {
+      "label": "block1_p2pkh",
+      "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "tx_count": 227,
+      "balance_sats": 135266916,
+      "funded": 227,
+      "spent": 0
+    },
+    {
+      "label": "block1_compressed",
+      "address": "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y",
+      "tx_count": 0,
+      "balance_sats": 0,
+      "funded": 0,
+      "spent": 0
+    },
+    {
+      "label": "signer_p2pkh",
+      "address": "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E",
+      "tx_count": 0,
+      "balance_sats": 0,
+      "funded": 0,
+      "spent": 0
+    },
+    {
+      "label": "bip173_puzzle1",
+      "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+      "tx_count": 156,
+      "balance_sats": 0,
+      "funded": 89,
+      "spent": 89
+    }
+  ],
+  "r_coord_hits": [],
+  "signer_pubkey_hits": [],
+  "actionable_ranking": [
+    {
+      "rank": 1,
+      "opportunity": "Puzzle #135 kangaroo",
+      "btc": 13.5,
+      "needs": "GPU RCKangaroo + optional DP merge",
+      "on_chain_help": "pubkey exposed, no extra chain data"
+    },
+    {
+      "rank": 2,
+      "opportunity": "Puzzle #71 brute pool",
+      "btc": 7.1,
+      "needs": "GPU pool slice",
+      "on_chain_help": "OP_RETURN shows active competition only"
+    },
+    {
+      "rank": 3,
+      "opportunity": "Puzzles #140-160 kangaroo",
+      "btc": "14-16",
+      "needs": "GPU farm",
+      "on_chain_help": "pubkey in 1000-sat reveal txs"
+    },
+    {
+      "rank": 4,
+      "opportunity": "Block 1 coinbase 50 BTC",
+      "btc": 50.0,
+      "needs": "w = dlog_G(R) \u2014 same as Aranyn",
+      "on_chain_help": "NONE \u2014 no sigs, no OP_RETURN clues"
+    },
+    {
+      "rank": 5,
+      "opportunity": "Donation addr 12c6DSiU\u2026",
+      "btc": "~0.02",
+      "needs": "w for Block1",
+      "on_chain_help": "NONE \u2014 spam only"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+bin/analyze/schnorr_ecdsa_aranyn_compare.py

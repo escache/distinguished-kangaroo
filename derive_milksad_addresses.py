@@ -1,0 +1,1 @@
+tools/weak_entropy/derive_milksad_addresses.py

@@ -1,0 +1,450 @@
+{
+  "summary": {
+    "blocks_0_5_spent_inputs": 0,
+    "blocks_0_5_op_returns": 0,
+    "first_spends_at_block_170": 1,
+    "pattern_hits_total": 3,
+    "pattern_hits_non_block1r": [
+      {
+        "block": 0,
+        "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+        "field": "vin[0].scriptsig",
+        "type": "ascii_run",
+        "value": "EThe Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+      },
+      {
+        "block": 4,
+        "txid": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a",
+        "field": "vout[0].script",
+        "type": "ascii_run",
+        "value": "\\nR.fhc$"
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "height": 0,
+      "hash": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+          "fee": 0,
+          "weight": 816,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 04 OP_PUSHBYTES_69 5468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f OP_CHECKSIG",
+              "script_hex": "4104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 1,
+      "hash": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d0104",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 04",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee OP_CHECKSIG",
+              "script_hex": "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 2,
+      "hash": "000000006a625f06636b8bb6ac7b960a8d03705d1ace08b1a19da3fdcc99ddbd",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "9b0fc92260312ce44e74ef369f5c66bbb85848f2eddd5a7a1cde251e54ccfdd5",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d010b",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 0b",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77 OP_CHECKSIG",
+              "script_hex": "41047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77ac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 3,
+      "hash": "0000000082b5015589a3fdf2d4baff403e6f0be035a5d9742c1cae6295464449",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "999e1c837c76a1b7fbb7e57baf87b309960f5ffefbf2a9b95dd890602272f644",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d010e",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 0e",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 0494b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb9191223cd897194a08d0c2726c5747f1db49e8cf90e75dc3e3550ae9b30086f3cd5aa OP_CHECKSIG",
+              "script_hex": "410494b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb9191223cd897194a08d0c2726c5747f1db49e8cf90e75dc3e3550ae9b30086f3cd5aaac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 4,
+      "hash": "000000004ebadb55ee9096c9a2f8880e09da59c0d68b1c228da88e48844a1485",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d011a",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 1a",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 04184f32b212815c6e522e66686324030ff7e5bf08efb21f8b00614fb7690e19131dd31304c54f37baa40db231c918106bb9fd43373e37ae31a0befc6ecaefb867 OP_CHECKSIG",
+              "script_hex": "4104184f32b212815c6e522e66686324030ff7e5bf08efb21f8b00614fb7690e19131dd31304c54f37baa40db231c918106bb9fd43373e37ae31a0befc6ecaefb867ac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 5,
+      "hash": "000000009b7262315dbf071787ad3656097b892abffd1f95a1a022f896f533fc",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "63522845d294ee9b0188ae5cac91bf389a0c3723f084ca1025e7d9cdfe481ce1",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d0120",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 20",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 0456579536d150fbce94ee62b47db2ca43af0a730a0467ba55c79e2a7ec9ce4ad297e35cdbb8e42a4643a60eef7c9abee2f5822f86b1da242d9c2301c431facfd8 OP_CHECKSIG",
+              "script_hex": "410456579536d150fbce94ee62b47db2ca43af0a730a0467ba55c79e2a7ec9ce4ad297e35cdbb8e42a4643a60eef7c9abee2f5822f86b1da242d9c2301c431facfd8ac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 170,
+      "hash": "00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee",
+      "tx_count": 2,
+      "txs": [
+        {
+          "txid": "b1fea52486ce0c62bb442b530a3f0132b826c74e473d1f2c220bfa78111c5082",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d0102",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 02",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 04d46c4968bde02899d2aa0963367c7a6ce34eec332b32e42e5f3407e052d64ac625da6f0718e7b302140434bd725706957c092db53805b821a85b23a7ac61725b OP_CHECKSIG",
+              "script_hex": "4104d46c4968bde02899d2aa0963367c7a6ce34eec332b32e42e5f3407e052d64ac625da6f0718e7b302140434bd725706957c092db53805b821a85b23a7ac61725bac"
+            }
+          ]
+        },
+        {
+          "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+          "fee": 0,
+          "weight": 1100,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": false,
+              "prev_txid": "0437cd7f8525ceed2324359c2d0ba26006d92d856a9c20fa0241106ee5a597c9",
+              "prev_vout": 0,
+              "prev_address": null,
+              "prev_value": 5000000000,
+              "prev_type": "p2pk",
+              "prev_pubkey_asm": "OP_PUSHBYTES_65 0411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3 OP_CHECKSIG",
+              "scriptsig": "47304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901",
+              "scriptsig_asm": "OP_PUSHBYTES_71 304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 1000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 04ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84c OP_CHECKSIG",
+              "script_hex": "4104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac"
+            },
+            {
+              "index": 1,
+              "value": 4000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 0411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3 OP_CHECKSIG",
+              "script_hex": "410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 1
+    },
+    {
+      "height": 171,
+      "hash": "00000000c9ec538cab7f38ef9c67a95742f56ab07b0a37c5be6b02808dbfb4e0",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "d5f2d21453a6f0e67b5c42959c9700853e4c4d46fa7519d1cc58e77369c893f2",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d010e",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 0e",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 04566824c312073315df60e5aa6490b6cdd80cd90f6a8f02e022ca3c2d52968c253006c9c602e03aed7be52d6ac55f5b557c72529bcc3899ace7eb4227153eb44b OP_CHECKSIG",
+              "script_hex": "4104566824c312073315df60e5aa6490b6cdd80cd90f6a8f02e022ca3c2d52968c253006c9c602e03aed7be52d6ac55f5b557c72529bcc3899ace7eb4227153eb44bac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    },
+    {
+      "height": 172,
+      "hash": "00000000e3efabf60693ecc2519c5f761801ccac25c2ac89e32d11dd92686854",
+      "tx_count": 1,
+      "txs": [
+        {
+          "txid": "389cf9b9fc51d668dafb9dc6b9a24b8fddec5f035235a58d4a62919b39b078d5",
+          "fee": 0,
+          "weight": 536,
+          "vin": [
+            {
+              "index": 0,
+              "is_coinbase": true,
+              "prev_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+              "prev_vout": 4294967295,
+              "prev_address": null,
+              "prev_value": null,
+              "prev_type": null,
+              "prev_pubkey_asm": null,
+              "scriptsig": "04ffff001d0106",
+              "scriptsig_asm": "OP_PUSHBYTES_4 ffff001d OP_PUSHBYTES_1 06",
+              "witness": []
+            }
+          ],
+          "vout": [
+            {
+              "index": 0,
+              "value": 5000000000,
+              "type": "p2pk",
+              "address": null,
+              "asm": "OP_PUSHBYTES_65 044c718603ac207940cfce606b414b42b7cb10abbc714fe44f42f1c10a9990fb0f7202838cfb4fb8512f884ee3e2f47d55992d916880a2c6b46e254d86cd5952b3 OP_CHECKSIG",
+              "script_hex": "41044c718603ac207940cfce606b414b42b7cb10abbc714fe44f42f1c10a9990fb0f7202838cfb4fb8512f884ee3e2f47d55992d916880a2c6b46e254d86cd5952b3ac"
+            }
+          ]
+        }
+      ],
+      "spent_input_count": 0
+    }
+  ],
+  "pattern_hits": [
+    {
+      "block": 0,
+      "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+      "field": "vin[0].scriptsig",
+      "type": "ascii_run",
+      "value": "EThe Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+    },
+    {
+      "block": 1,
+      "txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+      "field": "vout[0].script",
+      "type": "block1_r"
+    },
+    {
+      "block": 4,
+      "txid": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a",
+      "field": "vout[0].script",
+      "type": "ascii_run",
+      "value": "\\nR.fhc$"
+    }
+  ],
+  "spent_inputs": [
+    {
+      "block": 170,
+      "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+      "vin": 0,
+      "spent_from_tx": "0437cd7f8525ceed2324359c2d0ba26006d92d856a9c20fa0241106ee5a597c9",
+      "spent_from_vout": 0,
+      "prev_address": null,
+      "prev_value": 5000000000,
+      "prev_type": "p2pk"
+    }
+  ],
+  "op_returns": [],
+  "all_ascii": [
+    {
+      "block": 0,
+      "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+      "field": "vin[0].scriptsig",
+      "push": 2,
+      "text": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+    }
+  ]
+}

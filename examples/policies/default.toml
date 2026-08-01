@@ -1,0 +1,18 @@
+# Production policy for AgentFlow autonomous actions.
+# Loaded via agentflow.toml [policy] path = "examples/policies/default.toml"
+
+[policy]
+environment = "production"
+require_gates = true
+deny_step_types = []
+deny_actions = []
+
+[policy.shell]
+deny = ["rm -rf *", "*|*sh", "*curl* | *bash*"]
+allow = [
+  "echo *",
+  "true",
+  "pytest *",
+  "python -m pytest *",
+  "python3 -m pytest *",
+]

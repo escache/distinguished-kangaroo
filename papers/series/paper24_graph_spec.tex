@@ -1,0 +1,723 @@
+\documentclass[11pt,a4paper]{article}
+\input{includes/thorbeck_preamble}
+
+\title{\textbf{Executable Graph Specifications: Compiling Architecture Maps into Governed Agent Execution Graphs}}
+\author{\authorblock}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\texttt{.graph.yaml}/\texttt{.json} architecture maps $\to$ knowledge graphs with typed edges, verification relays, consensus rules, lifecycle events. PROCESS\_WAIT\_BUFFER\_ECHO-style trees $\to$ typed ExecutionNode graphs $\to$ GraphExecutor.
+\end{abstract}
+
+\noindent\textbf{Keywords:} graph spec, executable graphs, agentflow, Tier I
+
+\noindent\textbf{Evidence tier:} I
+
+\section{Introduction}
+\label{sec:intro}
+\texttt{.
+
+\textbf{Contributions:}
+
+\begin{itemize}
+
+  \item Formal methodology with reproducible commands.
+
+  \item Honest limitations on unsolved puzzles.
+
+  \item Integration with \repo audit trail.
+
+\end{itemize}
+
+Puzzle~\#135, puzzle~\#71, and Block~1 $w$ remain \textbf{UNSOLVED} (July~2026).
+
+\section{Background and Related Work}
+\label{sec:background}
+Related work: Pollard kangaroo, Bitcoin puzzle series, C-Theory decomposition.
+
+Distinguish lossless re-encoding from key prediction.
+
+Evidence tier: I.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evidence tier taxonomy used throughout this series.}
+\label{tab:tiers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tier} & \textbf{Meaning} & \textbf{Reporting obligation} \\
+\midrule
+I & Proven or exact on corpus & State $n/n$ verification counts \\
+II & Heuristic with LOO or partial validation & Report hit rates and failure cases \\
+III & Tested and falsified & Document zero-hit scans and corrected costing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Method}
+\label{sec:method}
+We formalize the method implemented in agentflow/graph_parser.py, agentflow/graph_compile.py. Algorithms below are extracted from production code paths.
+
+\begin{algorithm}[ht]
+\caption{Executable Graph Specifications — primary algorithm}
+\label{alg:graph_spec-1}
+\begin{algorithmic}[1]
+\Require Input artifact $\mathcal{X}$, tier $N$
+\State $\mathcal{Y} \gets \textsc{Preprocess}(\mathcal{X})$
+\State $\mathcal{R} \gets \textsc{CoreTransform}(\mathcal{Y}, N)$
+\State $\mathcal{V} \gets \textsc{Validate}(\mathcal{R})$
+\If{$\mathcal{V}.\text{passed}$}
+    \State \Return $\mathcal{R}$
+\Else
+    \State \Return \textsc{FalsifiedRecord}$(\mathcal{V})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Executable Graph Specifications — validation loop}
+\label{alg:graph_spec-2}
+\begin{algorithmic}[1]
+\Require Corpus $\mathcal{K}$
+\State $\mathit{hits} \gets 0$, $\mathit{total} \gets 0$
+\For{each $(k, N) \in \mathcal{K}$}
+    \State $\mathit{total} \gets \mathit{total} + 1$
+    \If{\textsc{MethodPredicts}$(k, N)$}
+        \State $\mathit{hits} \gets \mathit{hits} + 1$
+    \EndIf
+\EndFor
+\State \Return $\mathit{hits}/\mathit{total}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation}
+\label{sec:implementation}
+Primary modules: \texttt{agentflow/graph_parser.py}, \texttt{agentflow/graph_compile.py}, \texttt{agentflow/graph_schema.py}.
+
+Repository: \repo.
+
+\section{Experimental Design}
+\label{sec:experiments}
+Corpus: 82 solved Bitcoin puzzle keys; binary artifact with 11 DPs. LOO and falsification protocols per RESEARCH\_PAPER\_PROMPTS.md. Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\section{Results}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{Graph compilation pipeline.}
+\label{tab:graph-pipe}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Stage} & \textbf{Output} \\
+\midrule
+Parse & Knowledge graph \\
+Compile & Execution graph \\
+Execute & Traced run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Edge types.}
+\label{tab:graph-edges}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Type} & \textbf{Semantics} \\
+\midrule
+depends\_on & Ordering \\
+verification\_relay & Check propagation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Tests.}
+\label{tab:graph-tests}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{File} & \textbf{Scope} \\
+\midrule
+test\_graph\_system.py & End-to-end \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Tier assessment: I.
+
+Threat to validity: creator-generated corpus only.
+
+Corrected Phase~3 costing: ${\sim}2^{47}$ ops/slot, not wrapped-CT ${\sim}2^{28.9}$.
+
+Puzzle~\#135, \#71, Block~1 $w$: UNSOLVED.
+
+\textbf{Honest limitations (July 2026).}
+Puzzle~\#135, puzzle~\#71, and Block~1 witness~$w$ remain \textbf{UNSOLVED}.
+C-Theory provides lossless re-encoding of known private keys; it does not break
+ECDLP. Corrected Phase~3 costing uses direct D$_1$ kangaroo at ${\sim}2^{47}$ ops/slot,
+not the superseded wrapped-CT estimate of ${\sim}2^{28.9}$.
+
+
+\section{Complete Repository Evidence (Unabridged)}
+
+\label{sec:evidence-complete-repository-evidence-(unabridged)}
+
+\subsection{Source excerpt 1}
+\begin{lstlisting}
+# Executable specification
+
+AgentFlow treats architecture maps as **source code**, not documentation. Trees and
+arrow diagrams compile into a **knowledge graph** the runtime executes.
+
+## The shift
+
+| Before | After |
+| --- | --- |
+| `PROCESS_WAIT_BUFFER_ECHO ↓ Verification Relay` | Typed `ExecutionNode` with policies, relays, recovery |
+| Hierarchy folders | Knowledge graph nodes + semantic edges |
+| `[Check]` / `[Balance]` labels | Policies + consensus rules |
+| Echo shell stubs | Verification relay pipeline + event stream |
+
+## Pipeline
+
+```
+Human specification (.graph.yaml / .json / .toml)
+        │
+        ▼
+Graph parser -> ExecutionGraph
+        │
+        ▼
+Graph compiler -> Spec + ProcessRegistry + relay expansion
+        │
+        ▼
+GraphExecutor -> Harness + node lifecycle events
+        │
+        ▼
+Audit ledger (RunStore hash chain)
+```
+
+## Node schema
+
+Every tree entry becomes an executable node:
+
+```yaml
+process:
+  id: PROCESS_WAIT_BUFFER_ECHO
+  phase: Process
+  requires:
+    - BUFFER_VERIFY_SEQUENCE
+    - KEY_UNIFORM_VERIFY_642
+  requires_policies:
+    - GatewayIntegrity
+    - BufferIntegrity
+    - KeyUniformity
+  executes:
+    - wait
+    - echo
+  verifies:
+    - checksum
+    - state
+    - timeout
+  outputs:
+    - PROCESS_READY
+  on_failure:
+    retry: 3
+    rollback: BUFFER_VERIFY_SEQUENCE
+    escalate: ERROR_STATE_HANDLER
+  audit:
+    hash: true
+    timestamp: true
+    signature: true
+  consensus:
+    operator: AND
+    conditions:
+      - "Memory Stable"
+      - "Gateway Alive"
+```
+
+## Typed edges
+
+Arrows carry meaning:
+
+```yaml
+edges:
+  - from: KEY_UNIFORM_VERIFY_642
+    to: BUFFER_VERIFY_SEQUENCE
+    relation: provides_key
+  - from: BUFFER_VERIFY_SEQUENCE
+    to: PROCESS_WAIT_BUFFER_ECHO
+    relation: provides_buffer
+```
+
+## Policies (checks)
+
+```yaml
+policies:
+  GatewayIntegrity:
+    conditions:
+      - "BEGIN_GATEWAY_ZERO_TRANSFER.state == READY"
+  BufferIntegrity:
+    conditions:
+      - "exists BUFFER_VERIFY_SEQUENCE"
+```
+
+Nodes reference policies via `requires_policies`. The compiler turns conditions
+into runtime gates.
+
+## Balance -> consensus
+
+```yaml
+consensus:
+  require_verifiers: 2
+  total_verifiers: 3
+  operator: AND
+  conditions:
+    - "Hash == Expected"
+    - "Memory Stable"
+```
+
+## Verification relay pipeline
+
+Every node is expanded into an automatic pipeline:
+
+1. structural
+2. dependency
+3. policy
+4. **execute** (verbs: wait, echo, …)
+5. output
+6. audit (hash + timestamp)
+7. state
+8. signature
+9. consensus
+
+Stages become harness components: `{NODE}__relay_{stage}` and `{NODE}__execute`.
+
+## Node lifecycle events
+
+Nothing runs silently. The executor emits:
+
+| Event | Meaning |
+| --- | --- |
+| `node_started` | Node entered |
+| `node_validated` | Preconditions satisfied |
+| `node_executing` | Verbs running |
+| `node_verified` | Gates passed |
+| `node_completed` | Node finished |
+| `node_failed` | Failure |
+| `node_recovered` | Retry succeeded |
+| `node_rolled_back` | Rollback target invoked |
+| `node_consensus_reached` | Balance/consensus satisfied |
+| `relay_stage` | Verification relay step |
+
+Events feed the tracer and audit ledger.
+
+## CLI
+
+```bash
+# Validate a graph spec
+python3 -m agentflow graph validate life/spec/process_wait_buffer_echo.graph.yaml
+
+# Compile + execute
+python3 -m agentflow graph run life/spec/minimal.graph.json -v
+
+# JSON report
+python3 -m agentflow graph run life/spec/minimal.graph.json --report /tmp/graph.json
+```
+
+Formats: `.graph.json`, `.graph.toml` (stdlib), `.graph.yaml` (requires `pyyaml`).
+
+## Example specs
+
+| File | Description |
+| --- | --- |
+| `life/spec/process_wait_buffer_echo.graph.yaml` | Full PROCESS_WAIT_BUFFER_ECHO chain |
+| `life/spec/minimal.graph.json` | Two-node test chain |
+
+## Python API
+
+```python
+from agentflow.graph_parser import parse_graph_file
+from agentflow.graph_compile import compile_graph, GraphExecutor
+
+graph = parse_graph_file("life/spec/minimal.graph.json")
+bundle = compile_graph(graph)
+result = GraphExecutor(bundle).run()
+print(result["summary"], result["events"])
+```
+
+## Module packages (roadmap)
+
+Category trees map to framework packages:
+
+```
+agentflow/initialization/
+agentflow/memory/
+agentflow/process/
+agentflow/verification/
+agentflow/recovery/
+...
+```
+
+Each package will own node type implementations; graph specs reference them by
+`category` and `executes` verbs.
+
+## Relation to `.af` and life maps
+
+| Format | Role |
+| --- | --- |
+| `.map` | Human architecture tree (import) |
+| `.graph.yaml` | **Executable specification** (nodes, edges, policies) |
+| `.af` | Compiled action graphs for harness |
+| TOML spec | IR for persistence |
+
+Roadmap: `graph compile -> .af` and `map import -> graph` in one pipeline.
+
+## See also
+
+- [EXECUTION_ARCHITECTURE.md](EXECUTION_ARCHITECTURE.md) --- complete execution model (governance, lifecycle, recovery, audit)
+- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) --- system architecture
+- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) --- life maps and operational adapters
+- `agentflow/graph_schema.py` --- datamodel source of truth
+\end{lstlisting}
+
+\subsection{Source excerpt 2}
+\begin{lstlisting}
+# AgentFlow Execution Architecture
+
+Formal execution model: every node, edge, policy, verifier, recovery action, and
+audit event is a **structured object with explicit semantics**. The framework
+compiles declarative specifications into an executable graph.
+
+For the v1 graph DSL, see [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md).
+
+---
+
+## Vision
+
+```
+Human Specification
+        │
+        ▼
+AgentFlow Execution Spec (.graph.yaml)
+        │
+        ▼
+Semantic Validator
+        │
+        ▼
+Dependency Graph Builder
+        │
+        ▼
+Policy Engine
+        │
+        ▼
+Verification Relay Generator
+        │
+        ▼
+Execution Planner
+        │
+        ▼
+Runtime Executor (Harness)
+        │
+        ▼
+Event Stream + Lifecycle State Machine
+        │
+        ▼
+Audit Ledger (hash chain)
+        │
+        ▼
+Cryptographic Verification
+```
+
+AgentFlow is an **execution operating system**: primary input is specification,
+primary output is verifiable execution trace.
+
+---
+
+## System layers
+
+```
+SYSTEM
+│
+├── GOVERNANCE LAYER
+│      ├── Mission Definition
+│      ├── Global Context
+│      └── Execution Plan
+│
+├── KNOWLEDGE GRAPH
+│      ├── NodeSpec (complete executable objects)
+│      ├── GraphEdge (typed semantic edges)
+│      ├── PolicySpec (first-class policies)
+│      ├── CheckObject (executable checks)
+│      └── BalanceObject (consensus)
+│
+├── COMPILATION
+│      ├── Verification pipeline expansion
+│      ├── Recovery wiring
+│      └── Harness Spec + Registry
+│
+└── RUNTIME
+       ├── GraphExecutor
+       ├── Node lifecycle tracker
+       ├── Event stream
+       └── Audit ledger
+```
+
+Everything below inherits **governance**.
+
+---
+
+## Complete node object
+
+A node is not a label --- it is an executable object (`NodeSpec`):
+
+| Field group | Fields |
+| --- | --- |
+| **Identity** | `id`, `name`, `description`, `category`, `phase`, `owner`, `version` |
+| **I/O** | `inputs`, `outputs`, `requires`, `required_state`, `expected_state` |
+| **Policy** | `requires_policies`, `security_policies`, `check_refs`, `balance_ref` |
+| **Execution** | `executes`, `verifies`, `timeout_seconds`, `resource_requirements` |
+| **Recovery** | `recovery.retry`, `recovery.rollback`, `recovery.escalation` |
+| **Proof** | `success_criteria`, `failure_criteria`, `evidence_produced` |
+| **Audit** | `audit.*` (hash, signature, ledger, compliance) |
+| **Navigation** | `next_nodes`, `state_transitions`, `metrics` |
+
+---
+
+## Node lifecycle
+
+Every node moves through explicit states (`NodeLifecycleState`):
+
+**Happy path:** `CREATED -> REGISTERED -> VALIDATED -> AUTHORIZED -> ALLOCATED -> READY -> EXECUTING -> CHECKPOINT -> VERIFYING -> CONSENSUS -> COMPLETED -> SEALED -> ARCHIVED`
+
+**Failure path:** `FAILED -> RECOVERY -> ROLLBACK -> RETRY -> REVERIFY -> CONTINUE`
+
+The `NodeLifecycleTracker` records transitions; each emits an audit event.
+
+---
+
+## Verification pipeline (directed graph)
+
+Every node automatically receives:
+
+```
+precondition -> dependency -> structural -> semantic -> security
+    -> execute -> output -> execution_verify -> runtime
+    -> consensus -> audit -> state_update -> seal
+```
+
+Layers expand into harness stages: `{NODE}__relay_{stage}` and `{NODE}__execute`.
+
+### Verification layers (taxonomy)
+
+| Layer | Sub-checks |
+| --- | --- |
+| Structural | schema, required_fields, dependencies, cycles |
+| Semantic | meaning, policies, intent, preconditions |
+| Runtime | resources, memory, cpu, gpu, network |
+| Security | signature, hash, authentication, authorization, integrity |
+| Execution | output, side_effects, state_changes, timing |
+| Consensus | verifier quorum, majority decision |
+| Audit | ledger, event, timestamp, signature, seal |
+
+---
+
+## Checks and balances
+
+### CheckObject (executable check)
+
+```yaml
+checks:
+  BufferCheck:
+    purpose: Validate buffer integrity
+    inputs: [BUFFER_VERIFY_SEQUENCE]
+    validation: ["exit == 0"]
+    evidence: [buffer_hash]
+    recovery_path: BUFFER_VERIFY_SEQUENCE
+```
+
+### BalanceObject (consensus)
+
+```yaml
+balances:
+  ProcessConsensus:
+    requires: "2 of 3 verifiers"
+    conditions: ["Memory Stable", "Gateway Alive"]
+    confidence_threshold: 0.9
+```
+
+---
+
+## Typed edges
+
+```yaml
+edges:
+  - from: BUFFER_VERIFY_SEQUENCE
+    to: PROCESS_WAIT_BUFFER_ECHO
+    relation: provides_buffer
+    data_contract: [BUFFER_READY]
+    trust_level: high
+    postconditions: ["exists BUFFER_READY"]
+    recovery_strategy: rollback
+    verification_required: true
+```
+
+---
+
+## Recovery subsystem
+
+```yaml
+recovery:
+  retry: { strategy: exponential, max_attempts: 3, backoff_factor: 2 }
+  rollback: { target: BUFFER_VERIFY_SEQUENCE, mode: snapshot }
+  alternative_path: { backup_agent: standby }
+  escalation: { human_approval: oncall }
+```
+
+Strategies: `immediate`, `delayed`, `exponential`, `adaptive`.
+
+Rollback modes: `previous_state`, `snapshot`, `transaction`, `compensation`.
+
+---
+
+## Audit subsystem
+
+```yaml
+audit:
+  hash: true
+  timestamp: true
+  signature: true
+  event_stream: true
+  verification_evidence: true
+  consensus_evidence: true
+  immutable_ledger: true
+```
+
+Produces: event stream, state history, input/output hashes, policy decisions,
+verification evidence, compliance report, ledger entries.
+
+---
+
+## Policy taxonomy
+
+Categories (`POLICY_CATEGORIES`): `security`, `privacy`, `resource`, `cost`,
+`trust`, `compliance`, `geographic`, `network`, `execution`, `memory`,
+`ai_usage`, `human_approval`, `cryptographic`, `audit`.
+
+Policies are **first-class objects** --- nodes reference by name, never embed rules.
+
+---
+
+## Event stream
+
+Nothing runs silently. Events include:
+
+`created`, `registered`, `validated`, `authorized`, `started`, `checkpoint`,
+`verification_passed`, `consensus_achieved`, `completed`, `sealed`, `archived`,
+`failed`, `retry_scheduled`, `rollback`, `recovery_started`, `recovered`,
+`governance_applied`, `check_executed`, `audit_recorded`, `recovery_invoked`
+
+---
+
+## Example: full system spec
+
+[`life/spec/init_process_system.graph.yaml`](../life/spec/init_process_system.graph.yaml)
+
+```bash
+python3 -m agentflow graph validate life/spec/init_process_system.graph.yaml
+python3 -m agentflow graph run life/spec/init_process_system.graph.yaml -v
+```
+
+---
+
+## Python API
+
+```python
+from agentflow.graph_parser import parse_system_file
+from agentflow.graph_compile import compile_system, GraphExecutor
+
+system = parse_system_file("life/spec/init_process_system.graph.yaml")
+bundle = compile_system(system)
+result = GraphExecutor(bundle).run()
+print(result["lifecycle"])  # per-node lifecycle states
+print(result["events"])     # full audit event stream
+```
+
+---
+
+## Module map (packages)
+
+```
+agentflow/
+  graph_architecture.py   # SystemExecutionSpec, NodeSpec, GraphEdge, governance
+  graph_lifecycle.py      # NodeLifecycleState, tracker
+  graph_parser.py         # parse_system, parse_graph
+  graph_compile.py        # compile_system, GraphExecutor
+  graph_events.py         # event taxonomy
+  initialization/         # (roadmap) node implementations
+  memory/
+  process/
+  verification/
+  recovery/
+  auditing/
+```
+
+---
+
+## Implementation status
+
+| Capability | Status |
+| --- | --- |
+| Governance layer schema | ✅ |
+| Complete NodeSpec / GraphEdge | ✅ |
+| CheckObject / BalanceObject | ✅ |
+| Verification pipeline expansion | ✅ |
+| Node lifecycle tracker | ✅ |
+| Event stream | ✅ |
+| Recovery schema | ✅ (execution wiring partial) |
+| Policy categories | ✅ schema |
+| Category packages | ⬜ roadmap |
+| Parallelization planner | ⬜ roadmap |
+| map -> system import | ⬜ roadmap |
+
+---
+
+## See also
+
+- [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md) --- v1 graph DSL
+- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) --- runtime architecture
+- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) --- life maps
+\end{lstlisting}
+
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We document graph spec with reproducible artifacts. Future work: extend validation as new puzzles solve.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility Commands}
+\label{app:repro}
+\begin{lstlisting}
+python3 -m pytest tests/test_graph_system.py -q
+\end{lstlisting}
+
+\section{Extended Metric Tables}
+\label{app:metrics}
+Extended tables in \texttt{papers/snapshots/} and module docstrings.
+
+\section{Source File Index}
+\label{app:source}
+\texttt{agentflow/graph_parser.py}, \texttt{agentflow/graph_compile.py}, \texttt{agentflow/graph_schema.py}
+
+\end{document}
+

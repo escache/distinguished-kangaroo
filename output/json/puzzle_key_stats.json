@@ -1,0 +1,25 @@
+{
+  "solved_count": 82,
+  "puzzle_range": "#1..#130",
+  "caveats": {
+    "raw_bit_bias": "invalid across tiers \u2014 low puzzles have forced zero high bits",
+    "raw_concat_compression": "low ratio from zero-padding, not RNG structure",
+    "raw_consecutive_hamming": "artifact of increasing bit-width per puzzle #"
+  },
+  "observed": {
+    "normalized_offset_mean": 0.501466316334812,
+    "normalized_lag1_autocorr": 0.019573518586208795,
+    "in_range_position_var": 0.07465810146614713,
+    "raw_consecutive_xor_hamming_mean": 23.728395061728396,
+    "concat_zlib_ratio": 0.2625762195121951,
+    "every5_high_tier_hamming_mean": 53.45454545454545
+  },
+  "null_monte_carlo": {
+    "trials": 300,
+    "normalized_lag1_mean": 0.004381797337005792,
+    "normalized_lag1_stdev": 0.10300443570796411,
+    "in_range_var_mean": 0.08536252541552537,
+    "in_range_var_stdev": 0.007758810266082689
+  },
+  "interpretation": "Observed tier-normalized stats fall within Monte Carlo null for independent uniform keys in declared ranges. No sequence structure detected."
+}

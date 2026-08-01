@@ -1,0 +1,115 @@
+{
+  "glv_self_test_errors": [],
+  "puzzle_rows": [
+    {
+      "k_bits": 67,
+      "ctheory": {
+        "r1": 5100076,
+        "c1": 0,
+        "d1": 13234013017326,
+        "r2": 172,
+        "c2": 0,
+        "delta2": 11628,
+        "r1_bits": 23,
+        "r2_bits": 8
+      },
+      "glv": {
+        "r1": 132656943602386256302,
+        "r2": 0,
+        "c1": 0,
+        "c2": 0,
+        "r1_signed_bits": 67,
+        "r2_signed_bits": 1,
+        "scalar_ok": true,
+        "point_ok": true
+      },
+      "n": 67
+    },
+    {
+      "k_bits": 75,
+      "ctheory": {
+        "r1": 28247100,
+        "c1": 0,
+        "d1": 47016712823367,
+        "r2": 304,
+        "c2": 1,
+        "delta2": 60220,
+        "r1_bits": 25,
+        "r2_bits": 9
+      },
+      "glv": {
+        "r1": 22538323240989823823367,
+        "r2": 0,
+        "c1": 0,
+        "c2": 0,
+        "r1_signed_bits": 75,
+        "r2_signed_bits": 1,
+        "scalar_ok": true,
+        "point_ok": true
+      },
+      "n": 75
+    },
+    {
+      "k_bits": 100,
+      "ctheory": {
+        "r1": 9539892209,
+        "c1": 0,
+        "d1": 50921641882974697813,
+        "r2": 2120,
+        "c2": 2,
+        "delta2": 2775409,
+        "r1_bits": 34,
+        "r2_bits": 12
+      },
+      "glv": {
+        "r1": 868221233689326498340379183142,
+        "r2": 0,
+        "c1": 0,
+        "c2": 0,
+        "r1_signed_bits": 100,
+        "r2_signed_bits": 1,
+        "scalar_ok": true,
+        "point_ok": true
+      },
+      "n": 100
+    },
+    {
+      "k_bits": 130,
+      "ctheory": {
+        "r1": 10334905252106,
+        "c1": 2,
+        "d1": 74330354553738428663352089,
+        "r2": 21782,
+        "c2": 0,
+        "delta2": 315028338,
+        "r1_bits": 44,
+        "r2_bits": 15
+      },
+      "glv": {
+        "r1": 115792089237316195423570985008687907852773183051429845964933015984213215210093,
+        "r2": 109905518819626873709495639583004631940,
+        "c1": 1,
+        "c2": 3,
+        "r1_signed_bits": 126,
+        "r2_signed_bits": 127,
+        "scalar_ok": true,
+        "point_ok": true
+      },
+      "n": 130
+    }
+  ],
+  "block1_linear": {
+    "formula": "w \u2261 (z/s) + (r/s)\u00b7d  (mod n)",
+    "A_z_over_s": "0x663b49f1febeba3d912a1dd7f9290a8c80e25d21d19e44808d9468f657ff823c",
+    "B_r_over_s": "0xc93e215eb8b42ba42cb02a49166e0c49c7bd2ac202a30692b47e59fbd76f4a94",
+    "demo_signer_d": "0xdeadbeef",
+    "recovered_w": "0x152fce10040a4965fddb6dc0be89985c37beebd8af275cc3a2b6d3fb3f14be23",
+    "linear_verify": true,
+    "roundtrip_signer": "0xdeadbeef",
+    "note": "Knowing w (Block1 key) instantly gives signer d \u2014 no kangaroo."
+  },
+  "constants": {
+    "lambda": "0x5363ad4cc05c30e0a5261c028812645a122e22ea20816678df02967c1b23bd72",
+    "beta": "0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee"
+  }
+}

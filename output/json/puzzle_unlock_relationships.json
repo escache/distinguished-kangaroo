@@ -1,0 +1,226 @@
+{
+  "trailing_decomposition": {
+    "TRAILING_138": "0x677c41c59a37363851bba21a2db1a8eb95",
+    "dist32": "0x19df1071",
+    "dist32_equals_DP11_distance": true,
+    "rest106": "0x19a37363851bba21a2db1a8eb95",
+    "rest106_bits": 105,
+    "recomposed": "0x677c41c59a37363851bba21a2db1a8eb95"
+  },
+  "distance_tier_ladder": [
+    {
+      "dp": 6,
+      "distance": 1896581916,
+      "distance_hex": "0x710b8b1c",
+      "bit_length": 31,
+      "puzzle_tier": 31,
+      "in_puzzle_range": true,
+      "is_puzzle_key": false
+    },
+    {
+      "dp": 8,
+      "distance": 1126844177,
+      "distance_hex": "0x432a4711",
+      "bit_length": 31,
+      "puzzle_tier": 31,
+      "in_puzzle_range": true,
+      "is_puzzle_key": false
+    },
+    {
+      "dp": 10,
+      "distance": 783018631,
+      "distance_hex": "0x2eabea87",
+      "bit_length": 30,
+      "puzzle_tier": 30,
+      "in_puzzle_range": true,
+      "is_puzzle_key": false
+    },
+    {
+      "dp": 11,
+      "distance": 434049137,
+      "distance_hex": "0x19df1071",
+      "bit_length": 29,
+      "puzzle_tier": 29,
+      "in_puzzle_range": true,
+      "is_puzzle_key": false
+    }
+  ],
+  "metadata_gaps": [
+    {
+      "dp": 6,
+      "metadata_bits": 512,
+      "power_of_two_tier": 9
+    },
+    {
+      "dp": 8,
+      "metadata_bits": 1024,
+      "power_of_two_tier": 10
+    },
+    {
+      "dp": 10,
+      "metadata_bits": 256,
+      "power_of_two_tier": 8
+    },
+    {
+      "dp": 11,
+      "metadata_bits": 138,
+      "power_of_two_tier": null
+    }
+  ],
+  "range_overlap_hits": [
+    {
+      "puzzle": 29,
+      "solved": true,
+      "components": [
+        "DP11_distance_32b"
+      ]
+    },
+    {
+      "puzzle": 71,
+      "solved": false,
+      "components": [
+        "low71_of_TRAILING"
+      ]
+    },
+    {
+      "puzzle": 105,
+      "solved": true,
+      "components": [
+        "rest106_suffix"
+      ]
+    },
+    {
+      "puzzle": 135,
+      "solved": false,
+      "components": [
+        "TRAILING_138"
+      ]
+    }
+  ],
+  "numeric_tier_links": [
+    {
+      "from": 29,
+      "to": 30,
+      "relation": "consecutive tier (+1)"
+    },
+    {
+      "from": 30,
+      "to": 31,
+      "relation": "consecutive tier (+1)"
+    },
+    {
+      "from": 29,
+      "to": 31,
+      "relation": "DP11\u2192DP06/08 distance bit-width ladder"
+    },
+    {
+      "from": 31,
+      "to": 135,
+      "relation": "gap 104 tiers to TRAILING target"
+    },
+    {
+      "from": 71,
+      "to": 64,
+      "relation": "71 \u2212 7 = 64 (weak)"
+    },
+    {
+      "from": 71,
+      "to": 135,
+      "relation": "71 + 64 = 135"
+    },
+    {
+      "from": 110,
+      "to": 135,
+      "relation": "110 + 25 = 135 (on-chain relay \u2192 target)"
+    },
+    {
+      "from": 121,
+      "to": 135,
+      "relation": "sum(distance bit-lengths) + 14 = 135"
+    },
+    {
+      "from": 138,
+      "to": 135,
+      "relation": "trailing width \u2212 3 = 135"
+    },
+    {
+      "from": 105,
+      "to": 135,
+      "relation": "rest106 suffix sits in #105 range; #105 solved"
+    }
+  ],
+  "unlock_chain": [
+    {
+      "tier": 29,
+      "role": "DP11 walk distance bit-length",
+      "solved": true,
+      "unlocks": "tier label, not key"
+    },
+    {
+      "tier": 30,
+      "role": "DP10 walk distance bit-length",
+      "solved": true,
+      "unlocks": "tier label, not key"
+    },
+    {
+      "tier": 31,
+      "role": "DP06/08 walk distance bit-length",
+      "solved": true,
+      "unlocks": "tier label, not key"
+    },
+    {
+      "tier": 8,
+      "role": "DP10 metadata gap 256=2^8",
+      "solved": true,
+      "unlocks": "structural (gap encodes 2^n tier)"
+    },
+    {
+      "tier": 9,
+      "role": "DP06 metadata gap 512=2^9",
+      "solved": true,
+      "unlocks": "structural"
+    },
+    {
+      "tier": 10,
+      "role": "DP08 metadata gap 1024=2^10",
+      "solved": true,
+      "unlocks": "structural"
+    },
+    {
+      "tier": 105,
+      "role": "106-bit suffix of TRAILING (rest106)",
+      "solved": true,
+      "unlocks": "numeric range hint only"
+    },
+    {
+      "tier": 71,
+      "role": "low 71 bits of TRAILING",
+      "solved": false,
+      "unlocks": "unsolved target overlap"
+    },
+    {
+      "tier": 110,
+      "role": "#110 relay OP_RETURN bookend",
+      "solved": true,
+      "unlocks": "trace [X] narrative only"
+    },
+    {
+      "tier": 135,
+      "role": "TRAILING_138 center / GPU target",
+      "solved": false,
+      "unlocks": "Block1 w / signer d / #135 key (ECDLP)"
+    }
+  ],
+  "distance_xor": "0x55536fb",
+  "distance_bit_sum": 121,
+  "dead_ends": [
+    "DP distances are not puzzle private keys (verified for #29\u2013#31)",
+    "rest106 is in #105 range but is not k105",
+    "TRAILING_138 is in #135 range but is not k135",
+    "low71 is in #71 range but is not k71",
+    "XOR/sum of solved keys #29\u2013#31, #105, #110 does not yield w or d",
+    "No puzzle private key equals Block1 w or signer d (all 160 tested)",
+    "DP distances do not combine to w/d via xor/sum"
+  ],
+  "interpretation": "Puzzle 'unlocking' is tier-labeling, not key reuse. Binary walk distances label #29\u2013#31; TRAILING = (DP11 distance << 106) | rest106 where rest106 \u2208 #105 range and full value \u2208 #135 range. On-chain #110 relay points at [X]=r with tier 110; 110+25=135. Solving #135 or finding w in trailing-66 window is the practical unlock \u2014 lower tiers do not algebraically reveal w/d."
+}

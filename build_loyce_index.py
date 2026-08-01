@@ -1,0 +1,1 @@
+tools/scan/build_loyce_index.py
