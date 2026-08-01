@@ -8,6 +8,7 @@ nested cubic tower, then uses that structure to drive a phased GPU hunt. See
 **Related reports**
 
 - Undecomposed remainder analysis: run `python3 analyze_undecomposed_levels.py`
+- **Phase 2/3 only (D₁ & Δ₂ on all keys):** run `python3 analyze_phase23_remainders.py`
 - Entropy limits of deeper recursion: run `python3 analyze_deeper_decomposition_limits.py`
 - Figures: run `python3 scripts/plot_ctheory_figures.py` → `papers/figures/`
 
