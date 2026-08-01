@@ -78,8 +78,8 @@ Two caveats that matter more than the arithmetic:
 
 `main` still lists #135 as unsolved, and the wider repo status (`README.md`) has
 not been updated. Anything derived downstream — such as the
-[#140 calibration branch](Branch-cursor-ctheory-puzzle140-math-7f0b.md), which
-treats k135 as known — inherits this dependency.
+[#140 calibration work](https://github.com/escache/distinguished-kangaroo/pull/77) (merged),
+which treats k135 as known — inherits this dependency.
 
 ## Claim 3 — there is no key-generation shortcut
 
@@ -92,7 +92,7 @@ sliding-window shared bit runs, LFSR with Berlekamp–Massey, 2-adic recurrences
 consecutive-difference factoring, BIP32 leveled derivation, iterated hashing, and
 3-term arithmetic progressions.
 
-From [`cursor/ctheory-puzzle140-math-7f0b`](Branch-cursor-ctheory-puzzle140-math-7f0b.md)
+From [`cursor/ctheory-puzzle140-math-7f0b`](https://github.com/escache/distinguished-kangaroo/pull/77)
 (PR #77), across five fresh analyses:
 
 * No shared unmasked seed: 0 prefix hits, 0 suffix hits at N≥15; maximum shared
@@ -141,7 +141,7 @@ manuscript should be read as an estimate from unverified constants.
 ## Claim 5 — no classical `o(√W)` kangaroo shortcut exists
 
 `papers/snapshots/sqrt_w_shortcuts.md` on
-[`cursor/ctheory-unified-hunt-runbook-99c6`](Branch-cursor-ctheory-unified-hunt-runbook-99c6.md)
+[`cursor/ctheory-unified-hunt-runbook-99c6`](https://github.com/escache/distinguished-kangaroo/pull/79)
 surveys arXiv and IACR ePrint for interval-DLP shortcuts. Published constants:
 about `1.71√W` for multi-kangaroo and about `1.36√W` in theory for Gaudry–Schost
 with negation, against this repo's measured `2.08√W`. That is a constant-factor

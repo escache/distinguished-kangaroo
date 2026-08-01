@@ -68,7 +68,7 @@ narrowing machinery would not have found it.
 
 ## Landing considerations
 
-* **Downstream dependency.** [`cursor/ctheory-puzzle140-math-7f0b`](Branch-cursor-ctheory-puzzle140-math-7f0b.md)
+* **Downstream dependency.** [`cursor/ctheory-puzzle140-math-7f0b`](https://github.com/escache/distinguished-kangaroo/pull/77)
   calibrates against "solved k135" and runs an 83-key backtest. It only makes
   sense once this lands.
 * **Corpus counts ripple.** Every test and report that hardcodes 82 needs review,
@@ -85,4 +85,4 @@ narrowing machinery would not have found it.
 
 * [Evidence and claims](Evidence-and-Claims.md#claim-2--puzzle-135-has-a-verified-private-key-on-an-unmerged-branch)
 * [Kangaroo and C-Theory](Kangaroo-and-C-Theory.md)
-* [`cursor/ctheory-puzzle140-math-7f0b`](Branch-cursor-ctheory-puzzle140-math-7f0b.md)
+* [`cursor/ctheory-puzzle140-math-7f0b`](https://github.com/escache/distinguished-kangaroo/pull/77)
