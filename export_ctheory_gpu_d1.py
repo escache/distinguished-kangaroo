@@ -109,7 +109,7 @@ def _default_max_slots(tier: ExportTier) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--puzzle", type=int, default=135, help="Puzzle number (default: 135)")
+    ap.add_argument("--puzzle", type=int, default=140, help="Puzzle number (default: 140)")
     ap.add_argument(
         "--tier",
         default="focus",

@@ -1,6 +1,6 @@
 # distinguished-kangaroo
 
-**Status (August 2026):** Puzzle **#135** is **unsolved on `main`** (pubkey known; honest straight kangaroo ≈ **2^67–68** ops). A [draft branch](wiki/Branch-cursor-puzzle135-solution-c7e2.md) records an externally supplied key — not recovered by this repo's hunt pipeline. Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). The headline C-Theory speedup was **retracted**; see [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md). Tier I cubic identity holds on the 82-key corpus; Tier II heuristics (TRAILING / FUSED ±3–5%) do not beat plain kangaroo at #135.
+**Status (August 2026):** Puzzle **#135** is **solved** (key in `data/puzzle_targets.csv`; R2=32,207, gap5 calibrated). Active hunt target is **#140** (14 BTC, pubkey exposed). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). The headline C-Theory speedup was **retracted**; see [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md). Tier I cubic identity holds on the 83-key corpus; focus-tier D1 hunts are the operational path for #140.
 
 | Resource | Link |
 |----------|------|
@@ -18,7 +18,7 @@
 
 This repository contains two major workstreams:
 
-1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #135 GPU hunt
+1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #140 GPU hunt
 2. **agentflow** — governance-first agentic framework (canonical copy: [github.com/escache/agentflow](https://github.com/escache/agentflow))
 
 ---
@@ -35,19 +35,19 @@ Proper Pollard's kangaroo workflow for the Bitcoin puzzle distinguished points.
 4. **Detect collisions** (same x, opposite herds) and recover `d = k1 + tame_dist - wild_dist`
 5. **Export** JeanLucPons/Kangaroo configs for GPU search when no collision exists yet
 
-### Quick start — puzzle #135
+### Quick start — puzzle #140
 
 ```bash
 # Parse binary input
 python solve.py parse data/original_binary_input.txt
 
-# Export classical kangaroo config
-python solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt
+# Export classical kangaroo config (not recommended — use C-Theory focus tier)
+python solve.py export-kangaroo --puzzle 140 -o output/puzzle140_kangaroo.txt
 
 # C-Theory pipeline (hierarchy + strategic Δ2 + GPU D1 export)
-python3 run_ctheory.py --tier focus
-python3 export_ctheory_gpu_d1.py --tier focus
-python3 hunt_ctheory_puzzle135.py --tier focus
+python3 scripts/setup_puzzle140.py
+python3 export_ctheory_gpu_d1.py --tier anchor
+PUZZLE=140 NUM_GPUS=50 bash vultr/run_puzzle140_hunt.sh
 
 # Contract-driven unified hunt (GPU PSC/RC; modular Σ→HuntSlot→BEC stack)
 python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n

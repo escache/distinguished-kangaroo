@@ -26,7 +26,7 @@ from .set_bits import (
 )
 
 BEC_SCHEMA_VERSION = "1.0.0"
-CORPUS_SOLVED_KEYS = 82
+CORPUS_SOLVED_KEYS = 83
 
 TIER_NOTES = {
     "I": "cubic identity, anchors, sqrt-law costing",
@@ -61,7 +61,7 @@ def sigma_calibration() -> dict[str, Any]:
         "cli_fingerprint": {
             "tier": "II",
             "formula": "(g3, c1, c2, quantile(D1/R1²), pop(D1), D1 & 0xFFFF)",
-            "unique_solved": "82/82",
+            "unique_solved": "83/83",
             "loo_collisions_min_n67": "0/16",
             "reproduce": "python3 analyze_set_bits.py",
         },
