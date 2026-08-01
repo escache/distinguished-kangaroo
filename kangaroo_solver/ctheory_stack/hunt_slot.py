@@ -114,8 +114,16 @@ class HuntPlan:
     def total_ops_bits_est(self) -> float:
         if not self.slots:
             return 0.0
-        # Independent slots: sum of ops (not max) — report mean for wall-planning.
+        # Mean per-slot ops (wall-planning when slots are similar width).
         return round(sum(s.ops_bits for s in self.slots) / len(self.slots), 2)
+
+    @property
+    def total_ops_bits_sum_est(self) -> float:
+        """log₂(Σ 2^ops_bits) — combined cost if every slot is searched."""
+        if not self.slots:
+            return 0.0
+        total = sum(2.0 ** s.ops_bits for s in self.slots)
+        return round(math.log2(total), 2) if total > 0 else 0.0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -125,6 +133,7 @@ class HuntPlan:
             "d1_preset": self.d1_preset,
             "count": self.count,
             "ops_bits_per_slot": self.total_ops_bits_est,
+            "ops_bits_sum_est": self.total_ops_bits_sum_est,
             "notes": self.notes,
             "slots": [s.as_dict() for s in self.slots],
         }

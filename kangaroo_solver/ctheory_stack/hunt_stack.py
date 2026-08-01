@@ -23,7 +23,7 @@ from ..executors import plan_gpu_jobs, prefer_gpu_solver, recommend_executor
 from ..runtime import get_registry, rust_base_available
 from .bec_cert import BoundedECDLPCert
 from .hunt_slot import HuntPlan, HuntSlot
-from .shortcuts import Shortcut, apply_shortcuts
+from .shortcuts import Shortcut, apply_shortcuts, stack_ops_accounting
 from .tier_surface import TierSurface
 
 ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
@@ -66,6 +66,7 @@ class HuntStack:
                 {"code": s.code, "message": s.message, "action": s.action}
                 for s in self.shortcuts
             ],
+            "stack_accounting": stack_ops_accounting(self.plan),
             "runtime": {
                 "rust_base": rust_base_available(),
                 "preferred_executor": choice,
@@ -104,6 +105,11 @@ class HuntStack:
                 "width_bits": slot.width_bits,
                 "algorithm": "d1_kangaroo",
                 "file": str(path),
+                **(
+                    {"pwsk_budget": slot.pwsk_budget, "pwsk_weight": slot.pwsk_weight}
+                    if slot.pwsk_budget is not None
+                    else {}
+                ),
             })
         manifest: dict[str, Any] = {
             **manifest_summary(self.puzzle, [
@@ -125,6 +131,14 @@ class HuntStack:
         }
         manifest = self.bec.attach_to_manifest(manifest)
         manifest = attach_contract_metadata(manifest, puzzle=self.puzzle)
+        if any(s.pwsk_budget is not None for s in self.plan.slots):
+            manifest["pwsk"] = {
+                "enabled": True,
+                "total_budget": sum(
+                    s.pwsk_budget or 0 for s in self.plan.slots
+                ),
+                "note": "Allocated in compose_hunt_stack (same-slot geometry)",
+            }
         report = validate_manifest(manifest, puzzle=self.puzzle)
         manifest["tier_discipline"] = report.to_dict()
         if not report.ok:
@@ -137,11 +151,18 @@ class HuntStack:
         return manifest
 
 
-def _raw_slots(n: int, tier: ExportTier, max_slots: int, max_delta2: int) -> list[dict[str, Any]]:
+def _raw_slots(
+    n: int,
+    tier: ExportTier,
+    max_slots: int,
+    max_delta2: int,
+    *,
+    r2_preset: str = "two_phase",
+) -> list[dict[str, Any]]:
     if tier == "minimal":
         return build_minimal_slots(n, fused_first=True)
     if tier == "narrow":
-        return build_narrow_slots(n, preset="two_phase", max_slots=max_slots)
+        return build_narrow_slots(n, preset=r2_preset, max_slots=max_slots)
     if tier == "lattice":
         return build_fused_ranked_slots(n, max_slots=max_slots, max_delta2_per_job=max_delta2)
     if tier == "focus":
@@ -160,6 +181,8 @@ def compose_hunt_stack(
     max_slots: int | None = None,
     max_delta2: int = 16,
     apply_gpu_shortcuts: bool = True,
+    pwsk_total_budget: int | None = None,
+    use_d1_histogram: bool = True,
 ) -> HuntStack:
     """Build Σ → slots → BEC stack; execute via Rust base / CUDA modules."""
     target = get_puzzle(puzzle)
@@ -170,7 +193,9 @@ def compose_hunt_stack(
         max_slots = 1 if tier == "minimal" else 96
 
     sigma = TierSurface.for_puzzle(puzzle, r2_preset=r2_preset, d1_preset=d1_preset)
-    raw = _raw_slots(puzzle, tier, max_slots, max_delta2)
+    raw = _raw_slots(
+        puzzle, tier, max_slots, max_delta2, r2_preset=r2_preset,
+    )
     d1_raw = [s for s in raw if s.get("phase3_mode") == "d1" or s.get("algorithm") == "d1_kangaroo"]
     if not d1_raw:
         d1_raw = raw
@@ -211,7 +236,11 @@ def compose_hunt_stack(
     )
     shortcuts: list[Shortcut] = []
     if apply_gpu_shortcuts:
-        plan, shortcuts = apply_shortcuts(plan)
+        plan, shortcuts = apply_shortcuts(
+            plan,
+            pwsk_total_budget=pwsk_total_budget,
+            use_d1_histogram=use_d1_histogram,
+        )
 
     bec = BoundedECDLPCert.from_plan(
         plan,
