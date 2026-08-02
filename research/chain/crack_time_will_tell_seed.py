@@ -153,6 +153,9 @@ for name, val in TARGETS.items():
             pass
 
 
+MIN_PUZZLE_MASK_TIER = 16
+
+
 def puzzle_pubkeys() -> dict[int, str]:
     """Solved tiers plus #135 (unsolved but pubkey-known)."""
     out: dict[int, str] = {}
@@ -229,6 +232,8 @@ def check_priv(priv: int, hits: list[dict], meta: dict) -> None:
 def check_puzzle_mask(wallet_key: int, hits: list[dict], meta: dict) -> None:
     """Creator mask: k_n = 2^(n-1) + (wallet_key & (2^(n-1)-1))."""
     for n, pub in _PUZZLE_PUBS.items():
+        if n < MIN_PUZZLE_MASK_TIER and n != 135:
+            continue
         masked = puzzle_mask(wallet_key, n)
         if verify_private_key(masked, pub):
             hits.append(

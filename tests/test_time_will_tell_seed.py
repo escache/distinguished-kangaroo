@@ -30,8 +30,13 @@ def test_lean_passphrases_include_silent_hash():
 
 
 def test_puzzle_mask_matches_known_tier1():
-    pubs = puzzle_pubkeys()
     from kangaroo_solver.secp256k1 import verify_private_key
 
     masked = puzzle_mask(1, 1)
-    assert verify_private_key(masked, pubs[1])
+    assert verify_private_key(masked, puzzle_pubkeys()[1])
+
+
+def test_min_puzzle_mask_tier_excludes_tiny_tiers():
+    from research.chain.crack_time_will_tell_seed import MIN_PUZZLE_MASK_TIER
+
+    assert MIN_PUZZLE_MASK_TIER >= 16
