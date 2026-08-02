@@ -514,6 +514,8 @@ def main() -> None:
         "config": {
             "addresses": addresses,
             "max_txs_per_address": args.max_txs,
+            "wallet_json": str(args.wallet_json) if args.wallet_json else None,
+            "extra_txids": args.txid,
         },
         "summary": {
             "addresses_scanned": len(addresses),
