@@ -232,5 +232,271 @@
       "witnesses": []
     }
   ],
+  "insights": [
+    {
+      "phase": "A",
+      "module": "univalent-combinatorics.pigeonhole-principle",
+      "theorem": "pigeonhole on (C1,C2)",
+      "ok": true,
+      "significant": false,
+      "detail": "unique pairs 16/83; random min/mean/max 13/16.3/19",
+      "metrics": {
+        "real_unique": 16,
+        "random_min": 13,
+        "random_max": 19
+      }
+    },
+    {
+      "phase": "A",
+      "module": "univalent-combinatorics.pigeonhole-principle",
+      "theorem": "pigeonhole on (C2,\u03b33)",
+      "ok": true,
+      "significant": false,
+      "detail": "unique pairs 24/83; random min/mean/max 21/23.9/27",
+      "metrics": {
+        "real_unique": 24,
+        "random_min": 21,
+        "random_max": 27
+      }
+    },
+    {
+      "phase": "A",
+      "module": "univalent-combinatorics.repetitions-of-values",
+      "theorem": "R2 mod S3 repetitions",
+      "ok": true,
+      "significant": false,
+      "detail": "real repeats 70; random max 76, mean 72.1",
+      "metrics": {
+        "real_repeats": 70,
+        "random_max": 76
+      }
+    },
+    {
+      "phase": "A",
+      "module": "univalent-combinatorics.counting",
+      "theorem": "KS on remainder fractions",
+      "ok": true,
+      "significant": false,
+      "detail": "d1_over_r1sq KS=0.0877 p=0.688; delta2_over_r2sq KS=0.1311 p=0.205",
+      "metrics": {
+        "ks": [
+          {
+            "digit": "d1_over_r1sq",
+            "ks": 0.08774892502015585,
+            "p": 0.6882777256082672
+          },
+          {
+            "digit": "delta2_over_r2sq",
+            "ks": 0.13110942906574397,
+            "p": 0.20547978550331292
+          }
+        ],
+        "significant_digits": []
+      }
+    },
+    {
+      "phase": "A",
+      "module": "elementary-number-theory.binomial-theorem-natural-numbers",
+      "theorem": "chi-square on coefficients",
+      "ok": true,
+      "significant": false,
+      "detail": "c1 \u03c7\u00b2=0.22 p=0.896; c2 \u03c7\u00b2=1.63 p=0.444",
+      "metrics": {
+        "chi_square": [
+          {
+            "coefficient": "c1",
+            "chi2": 0.21875000000000003,
+            "p": 0.8963942066351503
+          },
+          {
+            "coefficient": "c2",
+            "chi2": 1.6250000000000002,
+            "p": 0.4437473100810798
+          }
+        ],
+        "random_p_mean": {
+          "c1": 0.47082776251523983,
+          "c2": 0.5101408681339387
+        }
+      }
+    },
+    {
+      "phase": "B",
+      "module": "elementary-number-theory.modular-arithmetic",
+      "theorem": "k mod p uniformity",
+      "ok": true,
+      "significant": true,
+      "detail": "1 primes reject uniformity at 1% beyond random max",
+      "metrics": {
+        "significant_primes": [
+          23
+        ],
+        "sample": [
+          {
+            "p": 3,
+            "chi2": 3.5662650602409633,
+            "p_value": 0.16811070973110162
+          },
+          {
+            "p": 5,
+            "chi2": 5.012048192771084,
+            "p_value": 0.28606350795948
+          },
+          {
+            "p": 7,
+            "chi2": 4.626506024096385,
+            "p_value": 0.5925274053390275
+          },
+          {
+            "p": 11,
+            "chi2": 6.9879518072289155,
+            "p_value": 0.7265818851843386
+          },
+          {
+            "p": 13,
+            "chi2": 6.433734939759036,
+            "p_value": 0.8926602460113343
+          }
+        ]
+      }
+    },
+    {
+      "phase": "B",
+      "module": "elementary-number-theory.legendre-symbol",
+      "theorem": "quadratic residue bias",
+      "ok": true,
+      "significant": true,
+      "detail": "2 primes with \u03c7\u00b2 p<0.05 on (k/p); examples: [59, 73]",
+      "metrics": {
+        "significant_primes": [
+          59,
+          73
+        ],
+        "sample": [
+          {
+            "p": 3,
+            "plus": 35,
+            "minus": 21,
+            "zero": 27,
+            "p_value": 0.061368829139402205
+          },
+          {
+            "p": 5,
+            "plus": 28,
+            "minus": 37,
+            "zero": 18,
+            "p_value": 0.2642883452260276
+          },
+          {
+            "p": 7,
+            "plus": 34,
+            "minus": 33,
+            "zero": 16,
+            "p_value": 0.9027648250246225
+          },
+          {
+            "p": 11,
+            "plus": 44,
+            "minus": 34,
+            "zero": 5,
+            "p_value": 0.25751798224906286
+          },
+          {
+            "p": 13,
+            "plus": 41,
+            "minus": 33,
+            "zero": 9,
+            "p_value": 0.3523808651090833
+          }
+        ]
+      }
+    },
+    {
+      "phase": "B",
+      "module": "elementary-number-theory.standard-cyclic-rings",
+      "theorem": "k mod N consistency",
+      "ok": true,
+      "significant": false,
+      "detail": "coprime with N: 83/83; k\u2261R1\u00b3+C1R1\u00b2+D1 (mod N): 83/83",
+      "metrics": {
+        "coprime": 83,
+        "recon_mod_n": 83,
+        "total": 83
+      }
+    },
+    {
+      "phase": "C",
+      "module": "elementary-number-theory.greatest-common-divisor-natural-numbers",
+      "theorem": "adjacent key gcd",
+      "ok": true,
+      "significant": false,
+      "detail": "gcd>1 on 31/82 consecutive pairs; random max 48",
+      "metrics": {
+        "gt1": 31,
+        "pairs": 82,
+        "random_max_gt1": 48
+      }
+    },
+    {
+      "phase": "C",
+      "module": "group-theory.cyclic-groups",
+      "theorem": "GLV half-width bits",
+      "ok": true,
+      "significant": false,
+      "detail": "real mean max(k1,k2) bits 61.0; random mean 61.0",
+      "metrics": {
+        "real_mean": 61.015625,
+        "random_mean": 61.009140625,
+        "random_min": 60.984375
+      }
+    },
+    {
+      "phase": "C",
+      "module": "elementary-number-theory.binary-sum-decompositions-natural-numbers",
+      "theorem": "consecutive XOR popcount",
+      "ok": true,
+      "significant": false,
+      "detail": "mean popcount(xor) 24.3; random mean 23.9",
+      "metrics": {
+        "mean_popcount": 24.329268292682926,
+        "random_mean": 23.930426829268292,
+        "mean_xor_bits": 46.9390243902439
+      }
+    },
+    {
+      "phase": "D",
+      "module": "elementary-number-theory.geometric-sequences-rational-numbers",
+      "theorem": "FUSED R2 relative error",
+      "ok": true,
+      "significant": false,
+      "detail": "within \u00b11%: 5/17, \u00b13%: 12/17, \u00b15%: 17/17; mean rel err 2.10%",
+      "metrics": {
+        "within": {
+          "1pct": 5,
+          "3pct": 12,
+          "5pct": 17
+        },
+        "n": 17,
+        "mean_rel_error": 0.021032716605796444
+      }
+    },
+    {
+      "phase": "D",
+      "module": "elementary-number-theory.inequality-natural-numbers",
+      "theorem": "phase 2/3 remainder narrowing",
+      "ok": true,
+      "significant": false,
+      "detail": "\u03942 in feasible band 64/64; D1 puzzle-bounded 64/64",
+      "metrics": {
+        "phase2_hits": 64,
+        "phase3_hits": 64,
+        "total": 64
+      }
+    }
+  ],
+  "significant_insights": [
+    "k mod p uniformity",
+    "quadratic residue bias"
+  ],
   "all_ok": true
 }

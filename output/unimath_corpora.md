@@ -27,4 +27,24 @@ Corpus: **83** known private keys. Library: [https://unimath.github.io/agda-unim
 | `well-ordering-principle-natural-numbers` | `anchor extrema exist` | 1 | 1 | yes | R1∈[1,33408134995656]; R2∈[1,32207]; S3∈[1,31] |
 | `squares-natural-numbers` | `iroot(rest,2)² ≤ rest` | 221 | 221 | yes | integer square root is consistent on all remainder digits |
 
+## Insight battery (Phases A–D, tier-matched random controls)
+
+| Phase | Module | Test | significant | detail |
+|---|---|---|---|---|
+| A | `pigeonhole-principle` | `pigeonhole on (C1,C2)` | no | unique pairs 16/83; random min/mean/max 13/16.3/19 |
+| A | `pigeonhole-principle` | `pigeonhole on (C2,γ3)` | no | unique pairs 24/83; random min/mean/max 21/23.9/27 |
+| A | `repetitions-of-values` | `R2 mod S3 repetitions` | no | real repeats 70; random max 76, mean 72.1 |
+| A | `counting` | `KS on remainder fractions` | no | d1_over_r1sq KS=0.0877 p=0.688; delta2_over_r2sq KS=0.1311 p=0.205 |
+| A | `binomial-theorem-natural-numbers` | `chi-square on coefficients` | no | c1 χ²=0.22 p=0.896; c2 χ²=1.63 p=0.444 |
+| B | `modular-arithmetic` | `k mod p uniformity` | yes | 1 primes reject uniformity at 1% beyond random max |
+| B | `legendre-symbol` | `quadratic residue bias` | yes | 2 primes with χ² p<0.05 on (k/p); examples: [59, 73] |
+| B | `standard-cyclic-rings` | `k mod N consistency` | no | coprime with N: 83/83; k≡R1³+C1R1²+D1 (mod N): 83/83 |
+| C | `greatest-common-divisor-natural-numbers` | `adjacent key gcd` | no | gcd>1 on 31/82 consecutive pairs; random max 48 |
+| C | `cyclic-groups` | `GLV half-width bits` | no | real mean max(k1,k2) bits 61.0; random mean 61.0 |
+| C | `binary-sum-decompositions-natural-numbers` | `consecutive XOR popcount` | no | mean popcount(xor) 24.3; random mean 23.9 |
+| D | `geometric-sequences-rational-numbers` | `FUSED R2 relative error` | no | within ±1%: 5/17, ±3%: 12/17, ±5%: 17/17; mean rel err 2.10% |
+| D | `inequality-natural-numbers` | `phase 2/3 remainder narrowing` | no | Δ2 in feasible band 64/64; D1 puzzle-bounded 64/64 |
+
+Insights flagged significant: `k mod p uniformity`, `quadratic residue bias`.
+
 **All checks passed: True**

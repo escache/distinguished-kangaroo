@@ -26,6 +26,7 @@ from kangaroo_solver.ctheory_arithmetic import (
     tower_anchor_closed_form,
 )
 from kangaroo_solver.puzzle_db import load_puzzles
+from kangaroo_solver.unimath_insights import run_insights
 
 # UniMath module paths referenced in reports.
 UNIMATH_REF = "https://unimath.github.io/agda-unimath"
@@ -591,10 +592,14 @@ CHECKS: list[Callable[[list[tuple[int, int]]], TheoremResult]] = [
 def run_all(keys: list[tuple[int, int]] | None = None) -> dict:
     keys = keys or corpus()
     results = [fn(keys) for fn in CHECKS]
+    insights = run_insights(keys)
+    significant = [i.name for i in insights if i.significant]
     return {
         "unimath_ref": UNIMATH_REF,
         "corpus_size": len(keys),
         "statistics": corpus_statistics(keys),
         "theorems": [r.as_dict() for r in results],
+        "insights": [i.as_dict() for i in insights],
+        "significant_insights": significant,
         "all_ok": all(r.ok for r in results),
     }

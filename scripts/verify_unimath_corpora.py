@@ -58,6 +58,27 @@ def render_markdown(report: dict) -> str:
         )
     add("")
 
+    if report.get("insights"):
+        add("## Insight battery (Phases A–D, tier-matched random controls)")
+        add("")
+        add("| Phase | Module | Test | significant | detail |")
+        add("|---|---|---|---|---|")
+        for row in report["insights"]:
+            sig = "yes" if row["significant"] else "no"
+            detail = row["detail"].replace("|", "\\|")
+            add(
+                f"| {row['phase']} | `{row['module'].split('.')[-1]}` | "
+                f"`{row['theorem']}` | {sig} | {detail} |"
+            )
+        add("")
+        sig = report.get("significant_insights") or []
+        add(
+            "Insights flagged significant: "
+            + (", ".join(f"`{s}`" for s in sig) if sig else "**none**")
+            + "."
+        )
+        add("")
+
     failures = [r for r in report["theorems"] if not r["ok"]]
     if failures:
         add("## Witnesses (first failures)")
