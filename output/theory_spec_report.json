@@ -1,0 +1,72 @@
+{
+  "puzzle": 135,
+  "corpus_size": 83,
+  "hard_gates": {
+    "validate_math": true,
+    "unimath_theorems": true
+  },
+  "all_hard_gates_ok": true,
+  "phases": {
+    "math": {
+      "ok": true,
+      "detail": "ALL CHECKS PASSED",
+      "elapsed_s": 0.1
+    },
+    "unimath": {
+      "ok": true,
+      "detail": "83 keys; theorems ok=True",
+      "elapsed_s": 1.09
+    },
+    "revelation": {
+      "ok": true,
+      "detail": "probes=9 significant=['metadata_trailing']",
+      "elapsed_s": 11.67
+    },
+    "creative": {
+      "ok": true,
+      "detail": "theories=13 significant=none",
+      "elapsed_s": 43.01
+    }
+  },
+  "advisory": {
+    "unimath_insights": {
+      "significant_insights": [
+        "k mod p uniformity",
+        "quadratic residue bias"
+      ],
+      "count": 13
+    },
+    "revelation": {
+      "significant": [
+        "metadata_trailing"
+      ],
+      "catalog_size": 15,
+      "probes_run": 9
+    },
+    "creative": {
+      "significant": [],
+      "theories_run": 13
+    }
+  },
+  "optional": {
+    "seed_crack": {
+      "summary": "hits=0 seeds_swept=16"
+    },
+    "gpu_manifest": {
+      "summary": "slots=96 tier_ok=True",
+      "path": "output/ctheory_hunt_manifests/narrow_96slot_manifest.json"
+    }
+  },
+  "artifacts": {
+    "unimath": "/workspace/output/unimath_corpora.json",
+    "revelation": "/workspace/output/revelation_discovery.json",
+    "creative": "/workspace/output/creative_theories.json",
+    "backtest": "/workspace/output/ctheory_backtest.json",
+    "seed_crack": "/workspace/output/time_will_tell_seed_crack.json",
+    "gpu_manifest": "/workspace/output/ctheory_hunt_manifests/narrow_96slot_manifest.json"
+  },
+  "backtest_summary": {
+    "keys": null,
+    "loo_r2_1pct": 0.523
+  }
+}

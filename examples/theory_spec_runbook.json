@@ -1,0 +1,148 @@
+{
+  "name": "theory_spec",
+  "description": "Full theory specification harness: math gates, UniMath corpora, revelation/creative probes, optional hunt sim, GPU manifest gate, unified report.",
+  "steps": [
+    {
+      "id": "declare",
+      "type": "set",
+      "name": "Freeze harness parameters",
+      "params": {
+        "values": {
+          "puzzle": "135",
+          "outdir": "output",
+          "gpu_tier": "narrow",
+          "d1_preset": "two_phase_high_n",
+          "forbid": "wrapped_ct,trailing_as_key,blind_ratio,glv_d1,osint_narrow,shor_hotpath"
+        }
+      }
+    },
+    {
+      "id": "gate_banner",
+      "type": "shell",
+      "name": "A. Tier-III gate banner",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --banner"
+      }
+    },
+    {
+      "id": "gate_deny_list",
+      "type": "shell",
+      "name": "A. Emit Tier-III deny list",
+      "params": {
+        "cmd": "python3 scripts/gate_unified_hunt.py --deny-list > {{declare.outdir}}/tier_iii_deny_list.md && echo wrote_deny_list"
+      }
+    },
+    {
+      "id": "validate_math",
+      "type": "shell",
+      "name": "B1. Validate C-Theory math (hard gate)",
+      "params": {
+        "cmd": "python3 scripts/validate_ctheory_math.py"
+      }
+    },
+    {
+      "id": "math_ok",
+      "type": "check",
+      "name": "Gate: math validation",
+      "params": {
+        "assertions": [{ "ref": "validate_math.exit", "op": "equals", "value": 0 }]
+      },
+      "depends_on": ["validate_math"]
+    },
+    {
+      "id": "theory_fast",
+      "type": "shell",
+      "name": "B2. Theory spec fast phases (unimath, revelation, creative)",
+      "params": {
+        "cmd": "python3 scripts/run_theory_spec.py --phase fast -o {{declare.outdir}}/theory_spec_report.json"
+      },
+      "depends_on": ["math_ok"]
+    },
+    {
+      "id": "theory_ok",
+      "type": "check",
+      "name": "Gate: theory spec hard gates",
+      "params": {
+        "assertions": [{ "ref": "theory_fast.exit", "op": "equals", "value": 0 }]
+      },
+      "depends_on": ["theory_fast"]
+    },
+    {
+      "id": "structural_backtest",
+      "type": "shell",
+      "name": "C1. Structural 82-key backtest (optional full run)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_STRUCTURAL:-1}\" = \"1\" ]; then python3 backtest_ctheory.py; else echo SKIP structural; fi"
+      },
+      "depends_on": ["theory_ok"]
+    },
+    {
+      "id": "hunt_sim",
+      "type": "shell",
+      "name": "C2. Blind hunt pipeline simulation",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_HUNT_SIM:-0}\" = \"1\" ]; then python3 backtest_hunt_pipeline.py; else echo SKIP hunt_sim; fi"
+      },
+      "depends_on": ["theory_ok"]
+    },
+    {
+      "id": "seed_crack",
+      "type": "shell",
+      "name": "D1. Time-Will-Tell seed crack (quick)",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_SEED_CRACK:-0}\" = \"1\" ]; then PYTHONPATH=. python3 -m research.chain.crack_time_will_tell_seed --skip-combos; else echo SKIP seed_crack; fi"
+      },
+      "depends_on": ["theory_ok"]
+    },
+    {
+      "id": "gpu_compose",
+      "type": "shell",
+      "name": "E1. Compose GPU D1 manifest",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_GPU_EXPORT:-1}\" = \"1\" ]; then python3 scripts/compose_gpu_hunt_stack.py --puzzle {{declare.puzzle}} --tier {{declare.gpu_tier}} --d1-preset {{declare.d1_preset}} --d1-phase 1 -o {{declare.outdir}}/ctheory_gpu_d1; else echo SKIP gpu_export; fi"
+      },
+      "depends_on": ["theory_ok"]
+    },
+    {
+      "id": "gate_manifest",
+      "type": "shell",
+      "name": "E2. Gate sealed manifest",
+      "continue_on_error": true,
+      "params": {
+        "cmd": "if [ \"${RUN_GPU_EXPORT:-1}\" = \"1\" ] && [ -f {{declare.outdir}}/ctheory_gpu_d1/manifest.json ]; then python3 scripts/gate_unified_hunt.py --manifest {{declare.outdir}}/ctheory_gpu_d1/manifest.json; else echo SKIP gate_manifest; fi"
+      },
+      "depends_on": ["gpu_compose"]
+    },
+    {
+      "id": "aggregate_final",
+      "type": "shell",
+      "name": "F. Re-aggregate all artifacts",
+      "params": {
+        "cmd": "python3 scripts/run_theory_spec.py --aggregate-only -o {{declare.outdir}}/theory_spec_report.json"
+      },
+      "depends_on": ["structural_backtest", "hunt_sim", "seed_crack", "gate_manifest"]
+    },
+    {
+      "id": "pytest_gate",
+      "type": "shell",
+      "name": "G. Theory harness tests",
+      "params": {
+        "cmd": "python3 -m pytest tests/test_theory_spec.py tests/test_unimath_corpora.py tests/test_revelation_discovery.py tests/test_creative_theories.py -q"
+      },
+      "depends_on": ["aggregate_final"]
+    },
+    {
+      "id": "tests_passed",
+      "type": "check",
+      "name": "Gate: pytest passed",
+      "params": {
+        "assertions": [{ "ref": "pytest_gate.exit", "op": "equals", "value": 0 }]
+      },
+      "depends_on": ["pytest_gate"]
+    }
+  ]
+}
