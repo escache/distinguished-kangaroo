@@ -57,13 +57,22 @@
       "depends_on": ["joc_methods_backtest"]
     },
     {
+      "id": "arxiv_methods_backtest",
+      "type": "shell",
+      "name": "arXiv ECDSA misuse methods (affine nonce synthetic)",
+      "params": {
+        "cmd": "python3 backtest_arxiv_methods.py"
+      },
+      "depends_on": ["oreilly_methods_backtest"]
+    },
+    {
       "id": "self_improve",
       "type": "shell",
       "name": "Self-improvement loop (ctheory_sim)",
       "params": {
         "cmd": "python3 -m ctheory_sim.cli run --max-gens 8 -v --jsonl output/ctheory_improve_log.jsonl"
       },
-      "depends_on": ["oreilly_methods_backtest"]
+      "depends_on": ["arxiv_methods_backtest"]
     },
     {
       "id": "improve_ok",
@@ -90,7 +99,7 @@
       "type": "shell",
       "name": "Run C-Theory test suite",
       "params": {
-        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py tests/test_joc_methods.py tests/test_oreilly_methods.py -q -m \"not slow\""
+        "cmd": "python3 -m pytest tests/test_ctheory_pipeline.py tests/test_ctheory_sim_loop.py tests/test_joc_methods.py tests/test_oreilly_methods.py tests/test_ecdsa_affine_nonce.py -q -m \"not slow\""
       },
       "depends_on": ["export_manifest"]
     },
