@@ -1,6 +1,6 @@
 # Creative theories — solved puzzle keys
 
-Corpus: **83** keys with pubkeys. **11** theories tested. Regenerate: `python3 scripts/run_creative_theories.py`.
+Corpus: **83** keys with pubkeys. **13** theories tested. Regenerate: `python3 scripts/run_creative_theories.py`.
 
 ## Ranked theories
 
@@ -17,6 +17,8 @@ Corpus: **83** keys with pubkeys. **11** theories tested. Regenerate: `python3 s
 | 9 | Mersenne-adjacent keys | 0.000 | no | mean relative margin 0.4719; random 0.4847 |
 | 10 | Shared CRT residue | 0.000 | no | strongest bias mod 3: residue 1 at 42.2% |
 | 11 | Collatz stopping time | 0.000 | no | mean steps 395; random 408 |
+| 12 | Brainwallet / BIP39 phrase schedule | 0.000 | no | 0 tier hits (n>=16); random max 0 |
+| 13 | Solve-date bit encoding | 0.000 | no | date-pattern hits 0/83; mean ordinal-offset 0.0229 |
 
 ## Hypotheses and next experiments
 
@@ -107,5 +109,21 @@ Corpus: **83** keys with pubkeys. **11** theories tested. Regenerate: `python3 s
 **Result:** mean steps 395; random 408
 
 **Try next:** Likely noise; included as a null creative control.
+
+### Brainwallet / BIP39 phrase schedule
+
+**Hypothesis:** k_n = SHA256('puzzle'‖n) or short BIP39 mnemonic per tier.
+
+**Result:** 0 tier hits (n>=16); random max 0
+
+**Try next:** Expand phrase catalog; test Electrum version bytes + full wordlist combos.
+
+### Solve-date bit encoding
+
+**Hypothesis:** Private key remainder encodes solve/funding calendar date.
+
+**Result:** date-pattern hits 0/83; mean ordinal-offset 0.0229
+
+**Try next:** Pull real block timestamps for coinbase/funding txs; test UTC hour/minute.
 
 Significant: **none**.
