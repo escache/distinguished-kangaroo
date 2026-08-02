@@ -5,7 +5,7 @@
     {
       "preset": "full",
       "d1_lo": 0,
-      "d1_hi": 892496818033068251283537320,
+      "d1_hi": 892535014892274405919959168,
       "width_bits": 90,
       "reduction_pct": 0.0,
       "ops_bits": 45.82,
@@ -15,7 +15,7 @@
     {
       "preset": "puzzle_bounded",
       "d1_lo": 0,
-      "d1_hi": 892496818033068251283537320,
+      "d1_hi": 892535014892274405919959168,
       "width_bits": 90,
       "reduction_pct": 0.0,
       "ops_bits": 45.82,
@@ -24,8 +24,8 @@
     },
     {
       "preset": "high_n_minmax",
-      "d1_lo": 282653386588348368742776832,
-      "d1_hi": 691186009890691562482958336,
+      "d1_lo": 282665483518436536668389376,
+      "d1_hi": 691215591099466258629787648,
       "width_bits": 89,
       "reduction_pct": 54.23,
       "ops_bits": 45.26,
@@ -44,16 +44,16 @@
       "loo_phase1_hits": 4,
       "loo_union_hits": 6,
       "loo_total": 6,
-      "d1_lo": 282653386588348368742776832,
-      "d1_hi": 691186009890691562482958336,
+      "d1_lo": 282665483518436536668389376,
+      "d1_hi": 691215591099466258629787648,
       "note": "phase2 = complement tails; union LOO 6/6 on N=105\u2013130"
     }
   ],
   "falsified": {
     "puzzle_bounded_narrows_n_ge_105": 0,
-    "puzzle_bounded_total_n_ge_105": 6,
+    "puzzle_bounded_total_n_ge_105": 7,
     "wrapped_w7_covers_n_ge_105": 0,
-    "wrapped_w7_total_n_ge_105": 6,
+    "wrapped_w7_total_n_ge_105": 7,
     "high_n_minmax_loo": [
       4,
       6
@@ -62,24 +62,32 @@
       6,
       6
     ],
-    "remainder_eps_mean_ratio": 0.5199
+    "remainder_eps_mean_ratio": 0.5161
   },
   "cost_full": {
     "slots": 96,
     "gpu": "RTX 4090",
     "gpus": 4,
     "ops_bits_per_slot": 47.14,
-    "wall_hours": 346.8,
-    "wall_days": 14.45,
-    "cost_usd": 957.0
+    "wall_hours": 71.8,
+    "wall_days": 2.99,
+    "cost_usd": null,
+    "completion_factor": 1.0,
+    "throughput_source": "RCKangaroo v4 turbo README + vultr/benchmark_gpu.sh measured override",
+    "hourly_rate": null,
+    "throughput_gops": 14.5
   },
   "cost_narrow_phase1": {
     "slots": 96,
     "gpu": "RTX 4090",
     "gpus": 4,
     "ops_bits_per_slot": 45.26,
-    "wall_hours": 346.8,
-    "wall_days": 14.45,
-    "cost_usd": 957.0
+    "wall_hours": 71.8,
+    "wall_days": 2.99,
+    "cost_usd": null,
+    "completion_factor": 1.0,
+    "throughput_source": "RCKangaroo v4 turbo README + vultr/benchmark_gpu.sh measured override",
+    "hourly_rate": null,
+    "throughput_gops": 14.5
   }
 }
