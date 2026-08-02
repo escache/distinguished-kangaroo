@@ -1,6 +1,6 @@
 {
   "corpus_size": 83,
-  "theories_run": 11,
+  "theories_run": 13,
   "results": [
     {
       "theory_id": "low_discrepancy",
@@ -157,6 +157,33 @@
         "total": 83
       },
       "next_experiment": "Try Pythagorean numerology on addresses (NumerologyAnalyzer)."
+    },
+    {
+      "theory_id": "brainwallet",
+      "name": "Brainwallet / BIP39 phrase schedule",
+      "hypothesis": "k_n = SHA256('puzzle'\u2016n) or short BIP39 mnemonic per tier.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "0 tier hits (n>=16); random max 0",
+      "metrics": {
+        "tier_hits": [],
+        "witnesses": []
+      },
+      "next_experiment": "Expand phrase catalog; test Electrum version bytes + full wordlist combos."
+    },
+    {
+      "theory_id": "solve_date",
+      "name": "Solve-date bit encoding",
+      "hypothesis": "Private key remainder encodes solve/funding calendar date.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "date-pattern hits 0/83; mean ordinal-offset 0.0229",
+      "metrics": {
+        "day_hits": 0,
+        "dated_keys": 83,
+        "ordinal_offset": 0.02294734859205973
+      },
+      "next_experiment": "Pull real block timestamps for coinbase/funding txs; test UTC hour/minute."
     }
   ],
   "ranked": [
@@ -170,7 +197,9 @@
     "bit_jaccard",
     "mersenne_adjacent",
     "crt_residue",
-    "collatz"
+    "collatz",
+    "brainwallet",
+    "solve_date"
   ],
   "significant": [],
   "top": {
