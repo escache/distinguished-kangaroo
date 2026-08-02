@@ -7,9 +7,9 @@ Full D1 width: **90** bits → kangaroo ops ≈ **2^45.82**.
 
 ## Falsified / ineffective (Tier I)
 
-- **puzzle_bounded_d1**: narrows **0/6** keys at N≥105 (puzzle range too wide vs R₁³).
-- **Wrapped CT W=7**: covers **0/6** at N≥105; min W grows to **>1.5M** by N=130 (tame setup O(W) kills large-W wrapped).
-- **Remainder R₀/ε sub-kangaroo**: ε/R₀² variance ≈ D1/R₁² (mean ε ratio 0.5199) — no free narrowing.
+- **puzzle_bounded_d1**: narrows **0/7** keys at N≥105 (puzzle range too wide vs R₁³).
+- **Wrapped CT W=7**: covers **0/7** at N≥105; min W grows to **>1.5M** by N=130 (tame setup O(W) kills large-W wrapped).
+- **Remainder R₀/ε sub-kangaroo**: ε/R₀² variance ≈ D1/R₁² (mean ε ratio 0.5161) — no free narrowing.
 - **GLV split on D1**: degenerate for D1 ≪ n (one half carries full D1).
 
 ## Calibrated ratio band (N=105–130 neighbors)
@@ -43,7 +43,7 @@ python3 export_ctheory_gpu_d1.py --tier narrow --d1-preset two_phase_high_n --d1
 
 ### Cost sketch (96 narrow slots, 4× RTX 4090)
 
-- Full D1: **$957** (~2^47.14 ops/slot)
-- Narrow phase 1: **$957** (~2^45.26 ops/slot, 54% width cut)
+- Full D1: **n/a (no provider price)** (~2^47.14 ops/slot)
+- Narrow phase 1: **n/a (no provider price)** (~2^45.26 ops/slot, 54% width cut)
 
 **Honest caveat:** ratio band is Tier I calibration from six solved neighbors; #135 true D1/R₁² is unknown. Use `two_phase_high_n` for guaranteed coverage on the calibration tier at ~1.41× single-pass ops if both phases run.

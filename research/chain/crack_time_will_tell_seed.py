@@ -22,15 +22,15 @@ import sys
 import time
 from pathlib import Path
 
-from kangaroo_solver.bip32 import HARDENED, derive_path, master_from_seed
+from kangaroo_solver.bip32 import derive_path, master_from_seed, puzzle_mask
 from kangaroo_solver.block1 import (
     ADDRESS_COMPRESSED,
     ADDRESS_UNCOMPRESSED,
     PUBLIC_KEY_COMPRESSED,
     SIGNER_PUBLIC_KEY,
 )
-from kangaroo_solver.puzzle_db import get_puzzle
-from kangaroo_solver.secp256k1 import compress_pubkey, scalar_mul
+from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
+from kangaroo_solver.secp256k1 import compress_pubkey, scalar_mul, verify_private_key
 
 WORDS_25 = (
     "mechanic gauge basket trend sunset giggle abuse neutral "
@@ -72,6 +72,17 @@ LEAN_PATHS = [
     "m/84'/0'/0'/0/0",
     "m/0'/0/0",
     "m/0/0",
+]
+
+# Phase-2 combinatorial sweeps: include lore passphrases, not just PIN.
+LEAN_PASSPHRASES = [
+    "",
+    PIN,
+    "Silent Hash",
+    "Time Will Tell!",
+    "time will tell",
+    "Jancsinak!",
+    "ARANYN SECRET",
 ]
 
 PASSPHRASES = [
@@ -142,6 +153,21 @@ for name, val in TARGETS.items():
             pass
 
 
+MIN_PUZZLE_MASK_TIER = 16
+
+
+def puzzle_pubkeys() -> dict[int, str]:
+    """Solved tiers plus #135 (unsolved but pubkey-known)."""
+    out: dict[int, str] = {}
+    for p in load_puzzles():
+        if p.public_key and (p.solved or p.number == 135):
+            out[p.number] = p.public_key.lower()
+    return out
+
+
+_PUZZLE_PUBS = puzzle_pubkeys()
+
+
 def load_wordlist() -> list[str]:
     path = Path(__file__).resolve().parents[2] / "assets" / "bip39_english.txt"
     return path.read_text().splitlines()
@@ -203,12 +229,35 @@ def check_priv(priv: int, hits: list[dict], meta: dict) -> None:
             hits.append({**meta, "match": name, "addr": addr, "pub": pub})
 
 
+def check_puzzle_mask(wallet_key: int, hits: list[dict], meta: dict) -> None:
+    """Creator mask: k_n = 2^(n-1) + (wallet_key & (2^(n-1)-1))."""
+    for n, pub in _PUZZLE_PUBS.items():
+        if n < MIN_PUZZLE_MASK_TIER and n != 135:
+            continue
+        masked = puzzle_mask(wallet_key, n)
+        if verify_private_key(masked, pub):
+            hits.append(
+                {
+                    **meta,
+                    "kind": "puzzle_mask",
+                    "match": f"p{n}",
+                    "tier": n,
+                    "masked_key": hex(masked),
+                }
+            )
+
+
+def sweep_key(wallet_key: int, hits: list[dict], meta: dict) -> None:
+    check_priv(wallet_key, hits, meta)
+    check_puzzle_mask(wallet_key, hits, meta)
+
+
 def sweep_seed(seed: bytes, hits: list[dict], meta: dict, paths: list[str]) -> None:
     try:
         master = master_from_seed(seed)
     except ValueError:
         return
-    check_priv(master.key, hits, {**meta, "path": "m"})
+    sweep_key(master.key, hits, {**meta, "path": "m"})
     seen: set[str] = set()
     for path in paths:
         if path in seen:
@@ -218,7 +267,7 @@ def sweep_seed(seed: bytes, hits: list[dict], meta: dict, paths: list[str]) -> N
             child = derive_path(master, path)
         except ValueError:
             continue
-        check_priv(child.key, hits, {**meta, "path": path})
+        sweep_key(child.key, hits, {**meta, "path": path})
 
 
 def subsets_of_length(words: list[str], n: int):
@@ -327,7 +376,10 @@ def main() -> int:
     _WORDLIST = wordlist
     wl_set = set(wordlist)
     unknown = [w for w in WORDS_25 if w not in wl_set]
-    print(f"words25={len(WORDS_25)} unknown_bip39={unknown}", flush=True)
+    print(
+        f"words25={len(WORDS_25)} unknown_bip39={unknown} puzzle_tiers={len(_PUZZLE_PUBS)}",
+        flush=True,
+    )
 
     paths = list(PATHS)
     if args.max_paths > 1:
@@ -415,7 +467,7 @@ def main() -> int:
             consider_bip39(picked[:24], "acct_idx24")
 
     if not args.skip_combos:
-        lean_pp = ["", PIN]
+        lean_pp = LEAN_PASSPHRASES
         print("=== phase2: parallel C(25,21) ===", flush=True)
         h, s = parallel_combos(WORDS_25, 21, "c25_21", lean_pp, LEAN_PATHS, args.workers)
         hits.extend(h)
@@ -453,12 +505,12 @@ def main() -> int:
         digest = hashlib.sha256(raw.encode()).digest()
         priv = int.from_bytes(digest, "big") % 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
         if priv:
-            check_priv(priv, hits, {"kind": "sha256_as_priv", "tag": label})
+            sweep_key(priv, hits, {"kind": "sha256_as_priv", "tag": label})
         # double sha / sha512 truncated
         digest2 = hashlib.sha256(digest).digest()
         priv2 = int.from_bytes(digest2, "big") % 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
         if priv2:
-            check_priv(priv2, hits, {"kind": "sha256d_as_priv", "tag": label})
+            sweep_key(priv2, hits, {"kind": "sha256d_as_priv", "tag": label})
 
     stats["elapsed_s"] = round(time.time() - stats["started"], 2)
     out = {
@@ -466,6 +518,7 @@ def main() -> int:
         "hits": hits,
         "targets": TARGETS,
         "words25": WORDS_25,
+        "puzzle_tiers_checked": sorted(_PUZZLE_PUBS),
         "note": "Recovery phrase + PIN from Time Will Tell PDF; not committed as secrets file.",
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
