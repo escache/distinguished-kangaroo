@@ -8,15 +8,21 @@ generator-oracle sweeps.
 
 from __future__ import annotations
 
+import csv
+import hashlib
 import math
 import random
 import statistics
 from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
 
 from kangaroo_solver.ctheory import decompose_full
 from kangaroo_solver.ctheory_arithmetic import chi_square_p, ks_uniform
 from kangaroo_solver.puzzle_db import load_puzzles
-from kangaroo_solver.secp256k1 import decompress_pubkey
+from kangaroo_solver.secp256k1 import decompress_pubkey, verify_private_key
+
+CSV_PATH = Path(__file__).resolve().parents[1] / "data" / "puzzle_targets.csv"
 
 SEED = 20260802
 RANDOM_TRIALS = 150
@@ -53,6 +59,21 @@ def corpus() -> list[tuple[int, int, str]]:
         if p.private_key and p.public_key:
             out.append((p.number, int(p.private_key, 16), p.public_key))
     return out
+
+
+def corpus_with_dates() -> list[tuple[int, int, str, str]]:
+    """Add solve_date from CSV when present."""
+    rows: dict[int, tuple[int, str, str]] = {}
+    for p in load_puzzles():
+        if p.private_key and p.public_key:
+            rows[p.number] = (int(p.private_key, 16), p.public_key, "")
+    with CSV_PATH.open(newline="") as f:
+        for row in csv.DictReader(f):
+            n = int(row["bits"])
+            if n in rows and row.get("solve_date"):
+                k, pub, _ = rows[n]
+                rows[n] = (k, pub, row["solve_date"].strip())
+    return [(n, k, pub, d) for n, (k, pub, d) in sorted(rows.items())]
 
 
 def _keys_only(c: list[tuple[int, int, str]]) -> list[tuple[int, int]]:
@@ -475,6 +496,144 @@ def theory_address_numerology(corp: list[tuple[int, int, str]]) -> TheoryResult:
     )
 
 
+MIN_BRAINWALLET_TIER = 16
+
+
+def _brainwallet_tier_hits(corp: list[tuple[int, int, str]]) -> tuple[set[int], list[dict]]:
+    """Return tiers with at least one verified brainwallet/BIP39 hit (n >= MIN_BRAINWALLET_TIER)."""
+    phrases = [
+        lambda n: f"puzzle{n}",
+        lambda n: f"puzzle {n}",
+        lambda n: f"Bitcoin puzzle {n}",
+        lambda n: f"btc puzzle {n}",
+        lambda n: f"satoshi puzzle {n}",
+        lambda n: f"private key {n}",
+        lambda n: str(n),
+        lambda n: f"{n}",
+    ]
+    modes = ("sha256", "dbl_sha256")
+    tier_hits: set[int] = set()
+    witnesses: list[dict] = []
+    for n, k_exp, pub in corp:
+        if n < MIN_BRAINWALLET_TIER:
+            continue
+        lo, hi = 1 << (n - 1), (1 << n) - 1
+        width = hi - lo + 1
+        for phrase_fn in phrases:
+            msg = phrase_fn(n).encode()
+            for mode in modes:
+                d = hashlib.sha256(msg).digest()
+                if mode == "dbl_sha256":
+                    d = hashlib.sha256(d).digest()
+                cand = lo + (int.from_bytes(d, "big") % width)
+                if cand == k_exp and verify_private_key(cand, pub):
+                    tier_hits.add(n)
+                    witnesses.append({"n": n, "phrase": phrase_fn(n), "mode": mode})
+                    break
+            if n in tier_hits:
+                break
+    try:
+        from weak_entropy_wallet import wordlist
+
+        wl = wordlist()
+        for n, k_exp, pub in corp:
+            if n < MIN_BRAINWALLET_TIER or n > 30:
+                continue
+            lo, hi = 1 << (n - 1), (1 << n) - 1
+            width = hi - lo + 1
+            for wi in (0, 1, n % len(wl), (n * 7) % len(wl)):
+                mnemonic = f"{wl[wi]} {wl[(wi + n) % len(wl)]}"
+                seed = hashlib.pbkdf2_hmac("sha512", mnemonic.encode(), b"mnemonic", 2048, dklen=64)
+                cand = lo + (int.from_bytes(seed[:32], "big") % width)
+                if cand == k_exp and verify_private_key(cand, pub):
+                    tier_hits.add(n)
+                    witnesses.append({"n": n, "phrase": mnemonic, "mode": "bip39_2word"})
+                    break
+    except FileNotFoundError:
+        pass
+    return tier_hits, witnesses
+
+
+def theory_brainwallet_schedule(corp: list[tuple[int, int, str]]) -> TheoryResult:
+    """k_n from SHA256/brainwallet phrases indexed by puzzle tier."""
+    tier_hits, witnesses = _brainwallet_tier_hits(corp)
+    keys = _keys_only(corp)
+    randoms = _random_corpora(keys)
+    pub_by_tier = {n: pub for n, _k, pub in corp}
+    rand_hits = []
+    for rc in randoms:
+        fake_corp = [(n, k_rand, pub_by_tier[n]) for n, k_rand in rc]
+        rand_hits.append(len(_brainwallet_tier_hits(fake_corp)[0]))
+    real_hits = len(tier_hits)
+    significant = real_hits > 0 and real_hits > max(rand_hits, default=0)
+    return TheoryResult(
+        "brainwallet",
+        "Brainwallet / BIP39 phrase schedule",
+        "k_n = SHA256('puzzle'‖n) or short BIP39 mnemonic per tier.",
+        min(1.0, real_hits / 3) if significant else 0.0,
+        significant,
+        f"{real_hits} tier hits (n>={MIN_BRAINWALLET_TIER}); random max {max(rand_hits, default=0)}",
+        {"tier_hits": sorted(tier_hits), "witnesses": witnesses[:10]},
+        "Expand phrase catalog; test Electrum version bytes + full wordlist combos.",
+    )
+
+
+def theory_solve_date_encoding(corp: list[tuple[int, int, str]]) -> TheoryResult:
+    """Low bits of k encode solve_date ordinal or days-since-epoch from funding."""
+    dated = [(n, k, pub, d) for n, k, pub, d in corpus_with_dates() if d]
+    if len(dated) < 10:
+        return TheoryResult(
+            "solve_date",
+            "Solve-date bit encoding",
+            "Private key low bits encode on-chain solve/funding date.",
+            0.0,
+            False,
+            "insufficient solve_date metadata",
+            {},
+            "Fetch block timestamps for first-spend txs via API.",
+        )
+    correlations = []
+    day_hits = 0
+    for n, k, _pub, ds in dated:
+        dt = datetime.strptime(ds, "%Y-%m-%d")
+        ordinal = dt.toordinal()
+        lo = 1 << (n - 1)
+        rem = k - lo
+        width = 1 << (n - 1)
+        frac = rem / width
+        # encode day in low 16 bits hypothesis
+        if (rem & 0xFFFF) == (ordinal & 0xFFFF) or (rem % 366) == (dt.timetuple().tm_yday % 366):
+            day_hits += 1
+        correlations.append((ordinal % 1000) / 1000.0 - frac)
+    real_corr = abs(sum(correlations) / len(correlations))
+    keys = _keys_only(corp)
+    randoms = _random_corpora(keys)
+    rand_corr = []
+    for rc in randoms:
+        vals = []
+        for i, (n, k) in enumerate(rc):
+            if i >= len(dated):
+                break
+            _n, _k, _p, ds = dated[i]
+            dt = datetime.strptime(ds, "%Y-%m-%d")
+            lo = 1 << (n - 1)
+            frac = (k - lo) / (1 << (n - 1))
+            vals.append((dt.toordinal() % 1000) / 1000.0 - frac)
+        if vals:
+            rand_corr.append(abs(sum(vals) / len(vals)))
+    significant = day_hits > 3 or (rand_corr and real_corr > max(rand_corr) + 0.05)
+    return TheoryResult(
+        "solve_date",
+        "Solve-date bit encoding",
+        "Private key remainder encodes solve/funding calendar date.",
+        day_hits / len(dated) if significant else 0.0,
+        significant,
+        f"date-pattern hits {day_hits}/{len(dated)}; mean ordinal-offset {real_corr:.4f}",
+        {"day_hits": day_hits, "dated_keys": len(dated), "ordinal_offset": real_corr},
+        "Pull real block timestamps for coinbase/funding txs; test UTC hour/minute.",
+    )
+
+
 THEORY_CHECKS = [
     theory_low_discrepancy,
     theory_benford_r1,
@@ -487,6 +646,8 @@ THEORY_CHECKS = [
     theory_crt_common_residue,
     theory_collatz_stopping,
     theory_address_numerology,
+    theory_brainwallet_schedule,
+    theory_solve_date_encoding,
 ]
 
 
