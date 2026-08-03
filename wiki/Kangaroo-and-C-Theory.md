@@ -6,6 +6,9 @@ method, and try to narrow the search with a cubic decomposition called C-Theory.
 Read [Evidence and claims](Evidence-and-Claims.md) alongside this page — the
 narrowing half of the story was retracted on an open branch.
 
+For the **post-slot** D1 kangaroo cost model (`min_search_ops_bits ≈ max(20.93, n/3 + 2.38)`),
+see [Post-slot scaling analysis](../docs/scaling-analysis.md).
+
 ## The pipeline
 
 ```
