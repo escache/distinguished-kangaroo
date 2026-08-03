@@ -25,7 +25,7 @@ result here rules out the weak-generator hypothesis, not the key.
 
 Usage:
   python3 scan_block1_keygen_seeds.py --window-seconds 600
-  python3 scan_block1_keygen_seeds.py --center 1231006505 --window-seconds 3600
+  python3 scan_block1_keygen_seeds.py --center 1219968000 --window-seconds 7000000 --workers 8
   python3 scan_block1_keygen_seeds.py --families glibc_rand,sha256_unix_seconds
   python3 scan_block1_keygen_seeds.py --self-test
 """
@@ -38,6 +38,7 @@ import json
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Callable, Iterator
 
@@ -213,6 +214,45 @@ def candidate_key(hypothesis: Hypothesis, seed: int) -> int | None:
     return value if 0 < value < N else None
 
 
+# Worker state, populated once per process so the keystreams (which are closures
+# and therefore unpicklable) are rebuilt locally rather than shipped per task.
+_WORKER: dict[str, object] = {}
+
+
+def _worker_init(targets: dict[int, str]) -> None:
+    _WORKER["targets"] = targets
+    _WORKER["hypotheses"] = {h.id: h for h in build_hypotheses(include_unanchored=True)}
+
+
+def _sweep_chunk(task: tuple[str, int, int, int]) -> tuple[str, int, list[Hit]]:
+    """Test one hypothesis over the clock seconds [lo, hi]."""
+    hypothesis_id, lo, hi, stride = task
+    hypothesis: Hypothesis = _WORKER["hypotheses"][hypothesis_id]  # type: ignore[assignment]
+    targets: dict[int, str] = _WORKER["targets"]  # type: ignore[assignment]
+    tested = 0
+    hits: list[Hit] = []
+    for seconds in range(lo, hi + 1, stride):
+        seed = seconds * 1000 if hypothesis.unit == "ms" else seconds
+        key = candidate_key(hypothesis, seed)
+        if key is None:
+            continue
+        tested += 1
+        point = scalar_mul(key)
+        if point is None:
+            continue
+        label = targets.get(point[0])
+        if label is not None:
+            hits.append(Hit(hypothesis.id, seed, f"{key:064x}", label))
+    return hypothesis_id, tested, hits
+
+
+def _chunks(lo: int, hi: int, stride: int, workers: int) -> list[tuple[int, int]]:
+    span = hi - lo + 1
+    target_chunks = max(1, workers * 4)
+    size = max(stride, -(-span // target_chunks))
+    return [(start, min(start + size - 1, hi)) for start in range(lo, hi + 1, size)]
+
+
 def sweep(
     hypotheses: list[Hypothesis],
     targets: dict[int, str],
@@ -220,6 +260,7 @@ def sweep(
     window_seconds: int,
     stride_seconds: int,
     verbose: bool = True,
+    workers: int = 1,
 ) -> SweepReport:
     report = SweepReport(
         center=center,
@@ -227,21 +268,32 @@ def sweep(
         stride_seconds=stride_seconds,
         targets=len(targets),
     )
+    lo, hi = center - window_seconds, center + window_seconds
+    tasks = [
+        (hypothesis.id, start, end, stride_seconds)
+        for hypothesis in hypotheses
+        for start, end in _chunks(lo, hi, stride_seconds, workers)
+    ]
+
     t0 = time.time()
+    tested_by_id: dict[str, int] = {h.id: 0 for h in hypotheses}
+    if workers > 1:
+        with Pool(workers, initializer=_worker_init, initargs=(targets,)) as pool:
+            results = pool.imap_unordered(_sweep_chunk, tasks)
+            for done, (hypothesis_id, tested, hits) in enumerate(results, start=1):
+                tested_by_id[hypothesis_id] += tested
+                report.hits.extend(hits)
+                if verbose and done % max(1, len(tasks) // 20) == 0:
+                    print(f"  {done}/{len(tasks)} chunks  {time.time() - t0:6.1f}s", flush=True)
+    else:
+        _worker_init(targets)
+        for task in tasks:
+            hypothesis_id, tested, hits = _sweep_chunk(task)
+            tested_by_id[hypothesis_id] += tested
+            report.hits.extend(hits)
+
     for hypothesis in hypotheses:
-        tested = 0
-        h0 = time.time()
-        for seed in seed_values(hypothesis, center, window_seconds, stride_seconds):
-            key = candidate_key(hypothesis, seed)
-            if key is None:
-                continue
-            tested += 1
-            point = scalar_mul(key)
-            if point is None:
-                continue
-            label = targets.get(point[0])
-            if label is not None:
-                report.hits.append(Hit(hypothesis.id, seed, f"{key:064x}", label))
+        tested = tested_by_id[hypothesis.id]
         report.candidates_tested += tested
         report.hypotheses.append(
             {
@@ -249,11 +301,10 @@ def sweep(
                 "description": hypothesis.description,
                 "seed_unit": hypothesis.unit,
                 "candidates": tested,
-                "elapsed_s": round(time.time() - h0, 1),
             }
         )
-        if verbose:
-            print(f"  {hypothesis.id:<28} {tested:>8,} keys  {time.time() - h0:5.1f}s", flush=True)
+        if verbose and workers == 1:
+            print(f"  {hypothesis.id:<28} {tested:>8,} keys", flush=True)
     report.elapsed_s = time.time() - t0
     return report
 
@@ -377,6 +428,7 @@ def main() -> int:
     parser.add_argument("--stride-seconds", type=int, default=1)
     parser.add_argument("--families", default="", help="comma-separated hypothesis ids (default: all clock-anchored)")
     parser.add_argument("--include-unanchored", action="store_true", help="also sweep tick/state-seeded families")
+    parser.add_argument("--workers", type=int, default=1, help="parallel worker processes")
     parser.add_argument("--self-test", action="store_true", help="plant a known key and verify it is found")
     parser.add_argument("--json", default="output/block1_keygen_seed_sweep.json")
     parser.add_argument("--md", default="output/block1_keygen_seed_sweep.md")
@@ -406,6 +458,7 @@ def main() -> int:
         args.window_seconds,
         args.stride_seconds,
         verbose=not args.quiet,
+        workers=args.workers,
     )
     payload = build_payload(report)
     print(json.dumps({"candidates_tested": payload["candidates_tested"], "conclusion": payload["conclusion"]}, indent=2))
