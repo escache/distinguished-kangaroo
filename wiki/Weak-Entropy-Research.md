@@ -122,6 +122,29 @@ abandoning it:
   models each puzzle key as a fresh 256-bit `mt19937_64` draw and searches for a
   seed whose output chain matches the known puzzle keys nibble by nibble.
 
+## The 2009 keygen question (Block 1)
+
+"Can Block 1's key be reproduced by starting a chain the way mainnet was started?"
+No: the coinbase key came from the wallet's CSPRNG, so a replay reproduces the
+block and not the key. The version of the question that is testable is whether
+the 2009 *generator* was enumerable, and
+`research/scans/scan_block1_keygen_seeds.py` tests exactly that — it walks a
+wall-clock window, runs every clock value through each verified family plus six
+naive "timestamp is the key" shapes, and matches the derived pubkeys against all
+~209 early coinbase pubkeys in `output/chain_relationship_map.json` at once.
+
+```bash
+python3 scan_block1_keygen_seeds.py --window-seconds 600        # around block 1
+python3 scan_block1_keygen_seeds.py --center 1231238085 --window-seconds 231580
+python3 scan_block1_keygen_seeds.py --self-test                 # plant and recover
+```
+
+What it cannot cover is the real path: v0.1's `CInit` seeds OpenSSL with
+`RAND_screen()` plus a SHA-256 of a 250 KB `HKEY_PERFORMANCE_DATA` blob before
+`EC_KEY_generate_key` draws the key, and machine state of that size has no seed
+space to enumerate. Reports: `output/block1_keygen_seed_sweep*.{json,md}`, and
+both committed runs are null.
+
 ## Documentation
 
 `docs/WEAK_ENTROPY_METHODS.md` is the reference write-up; the sweep reports live

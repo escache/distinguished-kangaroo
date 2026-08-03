@@ -97,6 +97,22 @@ The index matcher is memory-mapped, so a full loyce.club dump can be used withou
 it into RAM.  With `coincurve` installed the derivation runs at roughly 20-30k
 addresses/sec per core; the pure-Python fallback is about 10x slower.
 
+## Targeting the 2009 coinbase keys
+
+`scan_block1_keygen_seeds.py` points the same families at pubkeys instead of an
+address index: it sweeps a wall-clock window through every clock-anchored family plus
+six naive "timestamp is the key" derivations and matches against all early coinbase
+pubkeys known to the repo, Block 1 included.  It answers the "reproduce the key by
+replaying the chain start" question in the only form that is testable — replaying the
+*generator* — and its report states plainly what stays out of reach: Bitcoin v0.1 fed
+OpenSSL `RAND_screen()` plus a SHA-256 of a 250 KB `HKEY_PERFORMANCE_DATA` blob before
+`EC_KEY_generate_key` drew the key, and that pool has no enumerable seed space.
+
+```bash
+python3 scan_block1_keygen_seeds.py --window-seconds 600
+python3 scan_block1_keygen_seeds.py --self-test
+```
+
 ## Detection-only (no enumerable model yet)
 
 | Method | Why it is not enumerated here | Detector |

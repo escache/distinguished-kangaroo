@@ -69,6 +69,7 @@ MOVES: list[tuple[str, str]] = [
     ("ecdlp_reduction_research.py", "research/analysis/ecdlp_reduction_research.py"),
     ("schnorr_ecdsa_aranyn_compare.py", "research/analysis/schnorr_ecdsa_aranyn_compare.py"),
     ("search_160_block1_relation.py", "research/analysis/search_160_block1_relation.py"),
+    ("scan_block1_keygen_seeds.py", "research/scans/scan_block1_keygen_seeds.py"),
     ("unified_keyspace_framework_algorithm.py", "research/frameworks/unified_keyspace_framework_algorithm.py"),
     ("benchmark_cpu_ec.py", "benchmarks/benchmark_cpu_ec.py"),
 ]
