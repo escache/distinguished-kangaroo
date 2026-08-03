@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
 import research.analysis.search_early_key_relations as ekr
-from kangaroo_solver.secp256k1 import N, scalar_mul
+from kangaroo_solver.secp256k1 import N, compress_pubkey, scalar_mul
 
 
 def _table(bits: int = 8):
@@ -89,6 +91,66 @@ def test_point_set_covers_coinbase_keys_and_nonces():
     assert "block1_coinbase_R" in labels
     assert {"coinbase_pubkey", "nonce_point", "target"} <= kinds
     assert len({p.point for p in points}) == len(points)
+
+
+def test_focus_pairs_link_each_nonce_to_its_own_pubkey():
+    wallet, other = scalar_mul(0x1111), scalar_mul(0x2222)
+    owner_hex = compress_pubkey(wallet)
+    points = [
+        ekr.LabeledPoint("block1_coinbase_R", "target", other),
+        ekr.LabeledPoint("wallet_P", "spend_pubkey", wallet),
+        ekr.LabeledPoint("nonce_R(02)", "nonce_point", scalar_mul(0x3333), owner_hex),
+    ]
+
+    pairs = ekr.focus_pairs(points)
+
+    assert (2, 1) in pairs  # nonce paired with its own wallet key
+    assert sorted(p for p in pairs if p[0] == 0) == [(0, 1), (0, 2)]  # anchor vs everything
+
+
+def test_focus_pairs_recover_a_nonce_derived_from_the_wallet_key():
+    # k = 3·d + 7: the Aranyn construction with a wide coefficient, same wallet.
+    key = 0x9E3779B9
+    wallet = scalar_mul(key)
+    owner_hex = compress_pubkey(wallet)
+    points = [
+        ekr.LabeledPoint("wallet_P", "spend_pubkey", wallet),
+        ekr.LabeledPoint("nonce_R(02)", "nonce_point", scalar_mul(3 * key + 7), owner_hex),
+    ]
+    table, labels = _table()
+
+    pairs = ekr.focus_pairs(points)
+    hits, tested, _, _ = ekr.pairwise_relations(points, ekr.coefficient_values(4), table, labels, pairs_to_test=pairs)
+
+    assert tested == 1
+    assert any(h.alpha == 1 and h.beta == (-3) % N and h.gamma == (-7) % N for h in hits)
+
+
+def test_repeated_nonce_is_reported(tmp_path):
+    harvest = tmp_path / "sigs.json"
+    harvest.write_text(
+        json.dumps(
+            {
+                "signatures": [
+                    {"r": "0x2a", "txid": "aa"},
+                    {"r": "0x2a", "txid": "bb"},
+                    {"r": "0x2b", "txid": "cc"},
+                ]
+            }
+        )
+    )
+
+    repeats, scanned = ekr.repeated_nonce_check(harvest)
+
+    assert scanned == 3
+    assert [entry["txids"] for entry in repeats] == [["aa", "bb"]]
+
+
+def test_real_harvest_has_no_reused_nonce():
+    repeats, scanned = ekr.repeated_nonce_check()
+
+    assert scanned > 0
+    assert repeats == []
 
 
 def test_null_report_states_the_implication():

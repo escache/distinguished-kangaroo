@@ -168,6 +168,27 @@ nonce points yields the signer key outright. The committed run
 test). Pairs sharing an x-coordinate are skipped: a nonce point is recovered from
 `r` alone, so both parities are in the set and `P`/`−P` would report trivially.
 
+### Focused wide-grid pass
+
+The all-pairs sweep is quadratic, so its coefficient grid has to stay narrow. `--focus`
+spends the same budget on the two pair sets with the highest prior instead, which
+affords `|α|,|β| ≤ 64`:
+
+* every nonce point against **the pubkey that signed with it**. This is exactly the
+  Aranyn/#160 construction — a nonce derived from the wallet key (`k = α·d + γ`) — and
+  a hit hands over that wallet key with no ECDLP at all.
+* Block 1's coinbase key against every other point in the set.
+
+```bash
+python3 search_early_key_relations.py --focus --grid 64 --gamma-bits 20
+```
+
+The run also reports whether any `r` repeats across the harvest, since a reused nonce
+gives up the key by hand. `output/early_key_relations_focus.{json,md}` is null: 446
+pairs, 7,307,264 coefficient combinations, and all 51 early coinbase signatures use a
+distinct `r`. So the 2009 wallets did not derive their nonces from their keys the way
+the puzzle signatures do.
+
 ## Documentation
 
 `docs/WEAK_ENTROPY_METHODS.md` is the reference write-up; the sweep reports live

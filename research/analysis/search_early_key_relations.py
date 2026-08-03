@@ -53,8 +53,9 @@ Point = tuple[int, int]
 @dataclass(frozen=True)
 class LabeledPoint:
     label: str
-    kind: str  # "coinbase_pubkey", "nonce_point", "target"
+    kind: str  # "coinbase_pubkey", "spend_pubkey", "nonce_point", "target"
     point: Point
+    owner: str | None = None  # for a nonce point: the pubkey that signed with it
 
 
 @dataclass
@@ -79,7 +80,10 @@ class Report:
     gamma_bits: int = 0
     deep_gamma_bits: int = 0
     gamma_table_size: int = 0
+    pair_mode: str = "all"
+    signatures_scanned: int = 0
     elapsed_s: float = 0.0
+    repeated_nonces: list[dict] = field(default_factory=list)
     tiny_scalars: list[dict] = field(default_factory=list)
     relations: list[RelationHit] = field(default_factory=list)
 
@@ -92,11 +96,11 @@ def load_points(chain_map: Path = CHAIN_MAP, sig_harvest: Path = SIG_HARVEST) ->
     points: list[LabeledPoint] = []
     seen: set[Point] = set()
 
-    def add(point: Point | None, label: str, kind: str) -> None:
+    def add(point: Point | None, label: str, kind: str, owner: str | None = None) -> None:
         if point is None or point in seen:
             return
         seen.add(point)
-        points.append(LabeledPoint(label, kind, point))
+        points.append(LabeledPoint(label, kind, point, owner))
 
     for pub, label in (
         (block1.PUBLIC_KEY_COMPRESSED, "block1_coinbase_R"),
@@ -121,14 +125,59 @@ def load_points(chain_map: Path = CHAIN_MAP, sig_harvest: Path = SIG_HARVEST) ->
     if sig_harvest.is_file():
         for sig in json.loads(sig_harvest.read_text()).get("signatures", []):
             r = int(sig["r"], 16)
+            owner = sig.get("pubkey")
+            if owner:
+                try:
+                    add(decompress_pubkey(owner), f"spend_pubkey:{owner[:12]}", "spend_pubkey")
+                except Exception:
+                    pass
             label = f"nonce_R@{sig.get('mined_block', '?')}:{sig['txid'][:8]}"
             for parity in ("02", "03"):
                 try:
                     point = decompress_pubkey(f"{parity}{r:064x}")
                 except Exception:
                     continue
-                add(point, f"{label}({parity})", "nonce_point")
+                add(point, f"{label}({parity})", "nonce_point", owner)
     return points
+
+
+def focus_pairs(points: list[LabeledPoint], anchor: str = "block1_coinbase_R") -> list[tuple[int, int]]:
+    """The two highest-prior pair sets, for sweeping with a wide coefficient grid.
+
+    1. every nonce point against the pubkey that signed with it — `R = α·P + γ·G` is
+       the Aranyn/#160 construction (`k` derived from the wallet key), and a hit hands
+       over that wallet key.
+    2. Block 1's coinbase key against every other point in the set.
+    """
+    by_point_hex: dict[str, int] = {}
+    for index, labelled in enumerate(points):
+        by_point_hex[f"{labelled.point[0]:064x}"] = index
+
+    pairs: list[tuple[int, int]] = []
+    for index, labelled in enumerate(points):
+        if labelled.kind != "nonce_point" or not labelled.owner:
+            continue
+        owner_point = decompress_pubkey(labelled.owner)
+        owner_index = by_point_hex.get(f"{owner_point[0]:064x}")
+        if owner_index is not None:
+            pairs.append((index, owner_index))
+
+    anchor_index = next((i for i, p in enumerate(points) if p.label == anchor), None)
+    if anchor_index is not None:
+        pairs.extend((anchor_index, other) for other in range(len(points)) if other != anchor_index)
+    return pairs
+
+
+def repeated_nonce_check(sig_harvest: Path = SIG_HARVEST) -> tuple[list[dict], int]:
+    """An `r` used twice gives up the signer key by hand; report any repeat."""
+    if not sig_harvest.is_file():
+        return [], 0
+    signatures = json.loads(sig_harvest.read_text()).get("signatures", [])
+    by_r: dict[int, list[str]] = {}
+    for sig in signatures:
+        by_r.setdefault(int(sig["r"], 16), []).append(sig["txid"])
+    repeats = [{"r": f"{r:064x}", "txids": txids} for r, txids in by_r.items() if len(txids) > 1]
+    return repeats, len(signatures)
 
 
 # -------------------------------------------------------------------- searches
@@ -188,6 +237,7 @@ def pairwise_relations(
     table: dict[int, int],
     labels: dict[int, str],
     verbose: bool = False,
+    pairs_to_test: list[tuple[int, int]] | None = None,
 ) -> tuple[list[RelationHit], int, int, int]:
     """Sweep α·P_i + β·P_j against the γ·G table.
 
@@ -206,7 +256,7 @@ def pairwise_relations(
     coefficient_pairs = 0
     t0 = time.time()
     skipped = 0
-    for left, right in combinations(range(len(points)), 2):
+    for left, right in pairs_to_test if pairs_to_test is not None else combinations(range(len(points)), 2):
         if points[left].point[0] == points[right].point[0]:
             skipped += 1
             continue
@@ -262,6 +312,7 @@ def build_payload(report: Report) -> dict:
             "nonce_points": report.nonce_points,
         },
         "search": {
+            "pair_mode": report.pair_mode,
             "grid": report.grid,
             "gamma_bits": report.gamma_bits,
             "deep_gamma_bits": report.deep_gamma_bits,
@@ -271,6 +322,8 @@ def build_payload(report: Report) -> dict:
             "coefficient_pairs_tested": report.coefficient_pairs,
             "elapsed_s": round(report.elapsed_s, 1),
         },
+        "signatures_scanned": report.signatures_scanned,
+        "repeated_nonces": report.repeated_nonces,
         "tiny_scalars": report.tiny_scalars,
         "relations": [
             {
@@ -285,7 +338,7 @@ def build_payload(report: Report) -> dict:
         ],
         "conclusion": (
             "linear structure found — see relations"
-            if report.relations or report.tiny_scalars
+            if report.relations or report.tiny_scalars or report.repeated_nonces
             else (
                 "No pair in the early-2009 point set satisfies a small-coefficient linear relation, and "
                 "no point is a small multiple of G. The keys and the nonces of their spends behave as "
@@ -313,6 +366,12 @@ def render_markdown(payload: dict, json_path: str) -> str:
         "",
         "## Search",
         "",
+        f"- Pair selection: {search.get('pair_mode', 'all')}"
+        + (
+            " (same-wallet nonce/pubkey pairs + Block 1 against every point)"
+            if search.get("pair_mode") == "focus"
+            else " (every pair)"
+        ),
         f"- Coefficients: ±1..{search['grid']} on both sides",
         f"- γ table: 2^{search['gamma_bits']} contiguous ({search['gamma_table_size']:,} entries)"
         + (f", extended to 2^{search['deep_gamma_bits']} by giant steps" if search["deep_gamma_bits"] else ""),
@@ -323,6 +382,13 @@ def render_markdown(payload: dict, json_path: str) -> str:
         "## Result",
         "",
     ]
+    if payload.get("repeated_nonces"):
+        for entry in payload["repeated_nonces"]:
+            lines.append(f"- **reused nonce** `{entry['r'][:16]}…` in {', '.join(entry['txids'])}")
+    elif payload.get("signatures_scanned"):
+        lines.append(
+            f"- {payload['signatures_scanned']} early coinbase signatures, all `r` values distinct (no reused nonce)"
+        )
     if payload["tiny_scalars"]:
         for entry in payload["tiny_scalars"]:
             lines.append(f"- **{entry['label']}** = `{entry['scalar']}`·G ({entry['via']})")
@@ -352,9 +418,11 @@ def run_search(
     gamma_bits: int = 18,
     deep_gamma_bits: int = 0,
     verbose: bool = True,
+    focus: bool = False,
 ) -> Report:
     points = load_points()
     report = Report(
+        pair_mode="focus" if focus else "all",
         points=len(points),
         coinbase_points=sum(1 for p in points if p.kind == "coinbase_pubkey"),
         nonce_points=sum(1 for p in points if p.kind == "nonce_point"),
@@ -370,9 +438,13 @@ def run_search(
     table, labels = rel.build_gamma_table(gamma_bits, verbose=verbose)
     report.gamma_table_size = len(table)
 
+    report.repeated_nonces, report.signatures_scanned = repeated_nonce_check()
     report.tiny_scalars = tiny_scalar_checks(points, table, gamma_bits, deep_gamma_bits)
+    pairs_to_test = focus_pairs(points) if focus else None
+    if verbose and pairs_to_test is not None:
+        print(f"Focus pairs: {len(pairs_to_test)}", flush=True)
     hits, pairs, coefficient_pairs, skipped = pairwise_relations(
-        points, coefficient_values(grid), table, labels, verbose=verbose
+        points, coefficient_values(grid), table, labels, verbose=verbose, pairs_to_test=pairs_to_test
     )
     report.relations = hits
     report.pairs_tested = pairs
@@ -389,6 +461,11 @@ def main() -> int:
     parser.add_argument("--deep-gamma-bits", type=int, default=0, help="extend the tiny-scalar test by giant steps")
     parser.add_argument("--json", default="output/early_key_relations.json")
     parser.add_argument("--md", default="output/early_key_relations.md")
+    parser.add_argument(
+        "--focus",
+        action="store_true",
+        help="test only same-wallet nonce/pubkey pairs and Block 1 against everything (wide grid)",
+    )
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
@@ -397,6 +474,7 @@ def main() -> int:
         gamma_bits=args.gamma_bits,
         deep_gamma_bits=args.deep_gamma_bits,
         verbose=not args.quiet,
+        focus=args.focus,
     )
     payload = build_payload(report)
     print(json.dumps({"conclusion": payload["conclusion"], "search": payload["search"]}, indent=2))
@@ -412,7 +490,7 @@ def main() -> int:
         path.write_text(text)
         print(f"Wrote {path}")
 
-    return 0 if (report.relations or report.tiny_scalars) else 1
+    return 0 if (report.relations or report.tiny_scalars or report.repeated_nonces) else 1
 
 
 if __name__ == "__main__":
