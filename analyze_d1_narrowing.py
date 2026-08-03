@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_D1_NARROWING
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 6 passed in 0.05s (tests/test_d1_narrowing.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:50Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Audit D1 search-window narrowing for puzzle #135 (Tier I).
 

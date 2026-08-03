@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     KANGAROO/SET_BITS/ANALYZE_SET_BITS
+# SYSTEM:      KANGAROO — registry subsystem SET_BITS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 7 passed in 0.08s (tests/test_set_bits_analysis.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:31:04Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Set-bit / Hamming audit for C-Theory keys and TRAILING metadata.
 

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_UNDECOMPOSED_LEVELS
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 4 passed in 0.11s (tests/test_undecomposed_levels.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:31:05Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Map C-Theory's *undecomposed* remainder levels and one-step further decomp.
 

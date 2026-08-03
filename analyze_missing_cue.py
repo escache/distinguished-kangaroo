@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_MISSING_CUE
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 1 passed in 1.68s (tests/test_missing_cue_audit.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:55Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """Audit what Q/cues exist in corpus vs what still blocks w / #135 recovery."""
 
 from __future__ import annotations

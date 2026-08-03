@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_PHASE23_REMAINDERS
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 4 passed in 0.12s (tests/test_phase23_remainders.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:56Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Analyze Phase 2 (Δ₂) and Phase 3 (D₁) remainders on all known puzzle keys.
 

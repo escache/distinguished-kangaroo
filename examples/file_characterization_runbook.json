@@ -1,0 +1,50 @@
+{
+  "name": "file_characterization",
+  "description": "Gather pytest/runstore evidence, assign SPEC-IDs, inject semantics headers.",
+  "steps": [
+    {
+      "id": "discover",
+      "type": "shell",
+      "name": "List candidate analysis scripts (dry inventory)",
+      "params": {
+        "cmd": "echo 'characterization targets: analyze_*.py backtest_*.py agentflow/*.py'"
+      }
+    },
+    {
+      "id": "pytest_smoke",
+      "type": "shell",
+      "name": "Run file-semantics unit tests",
+      "params": {
+        "cmd": "python3 -m pytest -q tests/test_file_semantics.py"
+      }
+    },
+    {
+      "id": "pytest_gate",
+      "type": "check",
+      "name": "Gate: semantics tests must pass",
+      "params": {
+        "ref": "pytest_smoke.exit",
+        "op": "equals",
+        "value": 0
+      }
+    },
+    {
+      "id": "characterize_dry",
+      "type": "shell",
+      "name": "Dry-run characterization on set-bits audit script",
+      "params": {
+        "cmd": "python3 -m agentflow characterize analyze_set_bits.py kangaroo_solver/set_bits.py --dry-run"
+      }
+    },
+    {
+      "id": "characterize_gate",
+      "type": "check",
+      "name": "Gate: characterization CLI succeeded",
+      "params": {
+        "ref": "characterize_dry.exit",
+        "op": "equals",
+        "value": 0
+      }
+    }
+  ]
+}

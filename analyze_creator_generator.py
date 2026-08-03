@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_CREATOR_GENERATOR
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     REJECTED
+# TIER:        —
+# SUMMARY:     Related pytest module failed or missing.
+# EVIDENCE:
+#   - [FAIL] pytest: no related test module found
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:50Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """Creator-method oracle for the Bitcoin puzzle private keys.
 
 Hypothesis under test
