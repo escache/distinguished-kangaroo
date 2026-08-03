@@ -136,14 +136,16 @@ naive "timestamp is the key" shapes, and matches the derived pubkeys against all
 ```bash
 python3 scan_block1_keygen_seeds.py --window-seconds 600        # around block 1
 python3 scan_block1_keygen_seeds.py --center 1231238085 --window-seconds 231580
+python3 scan_block1_keygen_seeds.py --center 1224509400 --window-seconds 6960600 --workers 8
 python3 scan_block1_keygen_seeds.py --self-test                 # plant and recover
 ```
 
 What it cannot cover is the real path: v0.1's `CInit` seeds OpenSSL with
 `RAND_screen()` plus a SHA-256 of a 250 KB `HKEY_PERFORMANCE_DATA` blob before
 `EC_KEY_generate_key` draws the key, and machine state of that size has no seed
-space to enumerate. Reports: `output/block1_keygen_seed_sweep*.{json,md}`, and
-both committed runs are null.
+space to enumerate. Reports: `output/block1_keygen_seed_sweep*.{json,md}`; all
+three committed runs are null, the widest being 2008-08-01 → 2009-01-09 at 1s
+stride (250,581,618 candidate keys).
 
 ## Documentation
 
