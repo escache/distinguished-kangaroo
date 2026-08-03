@@ -147,6 +147,27 @@ space to enumerate. Reports: `output/block1_keygen_seed_sweep*.{json,md}`; all
 three committed runs are null, the widest being 2008-08-01 → 2009-01-09 at 1s
 stride (250,581,618 candidate keys).
 
+## Linear structure without a seed
+
+Seed sweeps only reach generators whose seed space is enumerable.
+`research/analysis/search_early_key_relations.py` attacks the same question with no
+seed at all: a counter or LCG-style generator leaves `α·k_i + β·k_j + γ ≡ 0 (mod n)`
+with small coefficients, which is visible on the public points as
+`α·P_i + β·P_j + γ·G = ∞`. It sweeps that over the early-2009 point set — 205
+coinbase pubkeys, the two puzzle targets, and 102 nonce points recovered from early
+coinbase spends — plus a tiny-scalar test (`P == γ·G`) per point.
+
+```bash
+python3 search_early_key_relations.py --grid 4 --gamma-bits 20 --deep-gamma-bits 34
+```
+
+A hit among coinbase keys would collapse the whole set to one ECDLP; a hit among
+nonce points yields the signer key outright. The committed run
+(`output/early_key_relations.{json,md}`) is null over 48,154 point pairs and
+3,081,856 coefficient combinations, with `|γ| ≤ 2^20` (2^34 for the tiny-scalar
+test). Pairs sharing an x-coordinate are skipped: a nonce point is recovered from
+`r` alone, so both parities are in the set and `P`/`−P` would report trivially.
+
 ## Documentation
 
 `docs/WEAK_ENTROPY_METHODS.md` is the reference write-up; the sweep reports live
