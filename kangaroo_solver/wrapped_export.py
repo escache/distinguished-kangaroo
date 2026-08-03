@@ -271,6 +271,66 @@ def build_narrow_slots(
     )
 
 
+def build_csp_slots(
+    n: int,
+    *,
+    narrowing: str = "two_phase",
+    max_slots: int = 96,
+    max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+    window: int = 7,
+    extra_constraints: dict | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Build hunt slots via the CSP solver (injectable constraints, prune metrics).
+
+    Returns (slots, stats_dict) for audit / backtest comparison with phase scripts.
+    """
+    from .csp import CSPConfig, CSPSolver
+
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+
+    solver = CSPSolver(
+        CSPConfig(
+            puzzle=n,
+            narrowing=narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+    )
+    if extra_constraints:
+        for name, fn in extra_constraints.items():
+            solver.add_constraint(name, fn)
+
+    assignments, stats = solver.enumerate_slots(max_slots=max_slots)
+    slots: list[dict[str, Any]] = []
+    for i, a in enumerate(assignments):
+        r1 = a.r2**3 + a.c2 * a.r2**2 + a.delta2
+        slots.append(
+            _slot_from_r2_job(
+                n,
+                prio=i,
+                r2=a.r2,
+                c2=a.c2,
+                delta2=a.delta2,
+                c1=a.c1,
+                label=f"csp_g{a.gamma3}",
+                window=window,
+                lo=lo,
+                hi=hi,
+                pub=pub,
+                target=target,
+                delta2_mode="csp",
+            )
+        )
+    for j, slot in enumerate(slots):
+        slot["id"] = j
+    return slots, stats.as_dict()
+
+
 def build_minimal_slots(
     n: int,
     *,

@@ -137,7 +137,23 @@ class HuntStack:
         return manifest
 
 
-def _raw_slots(n: int, tier: ExportTier, max_slots: int, max_delta2: int) -> list[dict[str, Any]]:
+def _raw_slots(
+    n: int,
+    tier: ExportTier,
+    max_slots: int,
+    max_delta2: int,
+    *,
+    use_csp: bool = False,
+    csp_narrowing: str = "two_phase",
+) -> list[dict[str, Any]]:
+    if use_csp and tier in ("narrow", "focus", "lattice", "quick", "normal", "wide"):
+        slots, _ = build_csp_slots(
+            n,
+            narrowing=csp_narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+        return slots
     if tier == "minimal":
         return build_minimal_slots(n, fused_first=True)
     if tier == "narrow":
@@ -160,6 +176,8 @@ def compose_hunt_stack(
     max_slots: int | None = None,
     max_delta2: int = 16,
     apply_gpu_shortcuts: bool = True,
+    use_csp: bool = False,
+    csp_narrowing: str = "two_phase",
 ) -> HuntStack:
     """Build Σ → slots → BEC stack; execute via Rust base / CUDA modules."""
     target = get_puzzle(puzzle)
@@ -170,7 +188,10 @@ def compose_hunt_stack(
         max_slots = 1 if tier == "minimal" else 96
 
     sigma = TierSurface.for_puzzle(puzzle, r2_preset=r2_preset, d1_preset=d1_preset)
-    raw = _raw_slots(puzzle, tier, max_slots, max_delta2)
+    raw = _raw_slots(
+        puzzle, tier, max_slots, max_delta2,
+        use_csp=use_csp, csp_narrowing=csp_narrowing,
+    )
     d1_raw = [s for s in raw if s.get("phase3_mode") == "d1" or s.get("algorithm") == "d1_kangaroo"]
     if not d1_raw:
         d1_raw = raw
@@ -207,7 +228,8 @@ def compose_hunt_stack(
         slots=slots,
         tier=tier,
         d1_preset=d1_preset,
-        notes=[f"executor_pref=cuda|rust", base_note],
+        notes=[f"executor_pref=cuda|rust", base_note]
+        + (["csp_solver=1", f"csp_narrowing={csp_narrowing}"] if use_csp else []),
     )
     shortcuts: list[Shortcut] = []
     if apply_gpu_shortcuts:

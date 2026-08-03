@@ -43,7 +43,7 @@ def _slot_ops_bits(r1: int) -> float:
 def _mermaid_hierarchy() -> str:
     return """```mermaid
 flowchart TB
-    subgraph tier1 ["Tier I — proven (82/82 solved keys)"]
+    subgraph tier1 ["Tier I — proven (83/83 solved keys)"]
         K["k = R₁³ + C₁·R₁² + D₁"]
         R1["R₁ = R₂³ + C₂·R₂² + Δ₂"]
         ANCH["S₃…S₈ = floor(2^((N−1)/3^L))"]
@@ -110,7 +110,7 @@ flowchart TB
 def _mermaid_escalation() -> str:
     return """```mermaid
 flowchart TD
-    START([Ingest k135 key]) --> CAL[Recalibrate gap5]
+    START([k135 in corpus]) --> CAL[gap5 calibrated]
     CAL --> A["anchor tier<br/>3 slots"]
     A -->|HIT| WIN([Verify + spend])
     A -->|miss| N["narrow 96 slots<br/>two_phase R₂ + D1"]
@@ -274,7 +274,6 @@ def render_playbook(cal: dict, *, gpus: int = 8) -> str:
 
 | Phase | Command | Slots |
 |-------|---------|-------|
-| **0** | Add k135 to `data/puzzle_targets.csv` | — |
 | **1** | `python3 scripts/setup_puzzle140.py --export anchor --gpus {gpus}` | 3 |
 | **2** | `python3 export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n` | 96 |
 | **3** | Same with `--d1-phase 2` | tails |
@@ -359,7 +358,7 @@ python3 scripts/setup_puzzle140.py
  ┌────────────────── C-Theory ──────────────────┐
  │ Phase 0: S₃={cal['s3']}, S₄={cal['s4']}      │
  │ Phase 1: R₂ ≈ {cal['fused_r2']:,.0f} (FUSED) │
- │ Phase 2: Δ₂ hints (needs k135 calibration)   │
+ │ Phase 2: Δ₂ hints (k135-calibrated)        │
  │ Phase 3: D1 kangaroo ~2^49 ops/slot          │
  └──────────────────────────────────────────────┘
         │

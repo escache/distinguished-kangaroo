@@ -1,0 +1,174 @@
+{
+  "puzzle": 135,
+  "variables": [
+    {
+      "name": "gamma3",
+      "kind": "discrete",
+      "domain_size_hint": "|G3| \u2264 7",
+      "depends_on": [],
+      "description": "\u03b3\u2083 band index in R\u2082 = S\u2083\u00b3 + \u03b3\u2083\u00b7S\u2083\u00b2 + \u03b4\u2083"
+    },
+    {
+      "name": "r2",
+      "kind": "lattice",
+      "domain_size_hint": "~2,429 feasible at N=135 (Tier I)",
+      "depends_on": [
+        "gamma3"
+      ],
+      "description": "Level-3 remainder R\u2082 after anchor tower collapse"
+    },
+    {
+      "name": "c2",
+      "kind": "discrete",
+      "domain_size_hint": "|C2| = 3",
+      "depends_on": [
+        "r2"
+      ],
+      "description": "Carry at level 2: R\u2081 = R\u2082\u00b3 + C\u2082\u00b7R\u2082\u00b2 + \u0394\u2082"
+    },
+    {
+      "name": "delta2",
+      "kind": "interval",
+      "domain_size_hint": "\u2208 [0, R\u2082\u00b2); Phase-2 feasibility vs puzzle range",
+      "depends_on": [
+        "r2",
+        "c2"
+      ],
+      "description": "Remainder \u0394\u2082; full interval or strategic hint cap"
+    },
+    {
+      "name": "c1",
+      "kind": "discrete",
+      "domain_size_hint": "|C1| = 3",
+      "depends_on": [
+        "r2",
+        "c2",
+        "delta2"
+      ],
+      "description": "Carry at level 1: k = R\u2081\u00b3 + C\u2081\u00b7R\u2081\u00b2 + D\u2081"
+    },
+    {
+      "name": "d1_phase",
+      "kind": "discrete",
+      "domain_size_hint": "1 or 2 (two_phase_high_n)",
+      "depends_on": [
+        "r2",
+        "c2",
+        "delta2",
+        "c1"
+      ],
+      "description": "D\u2081 band phase when preset uses complement intervals"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "anchor_tower",
+      "scope": [
+        "r2"
+      ],
+      "tier": "I",
+      "description": "S\u2083\u2026S\u2085 anchors fixed by puzzle tier N (deterministic)",
+      "injectable": false
+    },
+    {
+      "id": "r2_feasible_lattice",
+      "scope": [
+        "r2"
+      ],
+      "tier": "I",
+      "description": "R\u2082 \u2208 feasible lattice for puzzle range",
+      "injectable": false
+    },
+    {
+      "id": "gamma3_filter",
+      "scope": [
+        "gamma3",
+        "r2"
+      ],
+      "tier": "I",
+      "description": "\u03b3\u2083 allow-list / exclude-list (SearchNarrowing)",
+      "injectable": true
+    },
+    {
+      "id": "fused_window",
+      "scope": [
+        "r2"
+      ],
+      "tier": "II",
+      "description": "R\u2082 within FUSED \u00b1 pct (LOO-backed heuristic)",
+      "injectable": true
+    },
+    {
+      "id": "delta2_feasible",
+      "scope": [
+        "r2",
+        "c2",
+        "delta2"
+      ],
+      "tier": "I",
+      "description": "\u0394\u2082 interval non-empty for puzzle [k_lo, k_hi]",
+      "injectable": false
+    },
+    {
+      "id": "delta2_hint_cap",
+      "scope": [
+        "delta2"
+      ],
+      "tier": "II",
+      "description": "Cap \u0394\u2082 candidates to strategic hint list (DEFAULT_DELTA2_HINTS_MAX)",
+      "injectable": true
+    },
+    {
+      "id": "c1_order",
+      "scope": [
+        "c1"
+      ],
+      "tier": "II",
+      "description": "C\u2081 search order from solved-neighbor statistics",
+      "injectable": true
+    },
+    {
+      "id": "d1_band",
+      "scope": [
+        "r2",
+        "c2",
+        "delta2",
+        "c1",
+        "d1_phase"
+      ],
+      "tier": "I",
+      "description": "D\u2081 \u2208 narrowed interval (preset=two_phase_high_n)",
+      "injectable": true
+    },
+    {
+      "id": "pubkey_verify",
+      "scope": [
+        "r2",
+        "c2",
+        "delta2",
+        "c1"
+      ],
+      "tier": "I",
+      "description": "k = R\u2081\u00b3 + C\u2081\u00b7R\u2081\u00b2 + D\u2081 maps to target pubkey (Phase 3 oracle)",
+      "injectable": false
+    }
+  ],
+  "default_order": [
+    "gamma3",
+    "r2",
+    "c2",
+    "delta2",
+    "c1",
+    "d1_phase"
+  ],
+  "architecture": {
+    "layers": [
+      "\u03a3 (TierSurface) \u2014 anchor tower + narrowing presets",
+      "CSP solver \u2014 variable assignment + prune accounting",
+      "HuntSlot \u2014 (R\u2082,C\u2082,\u0394\u2082,C\u2081) + D\u2081 band \u2192 GPU manifest",
+      "BEC \u2014 bounded ECDLP certificate envelope"
+    ],
+    "migration_note": "Inject constraints via CSPSolver.add_constraint() instead of editing phase-0/1/2/3 scripts.",
+    "d1_preset": "two_phase_high_n"
+  }
+}

@@ -26,9 +26,9 @@ VERIFIED: list[dict[str, int | float]] = [
 
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
-G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 82-key backtest
+G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 83-key backtest
 G4_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ4 seen on N≥75 backtest
-G5_VALUES = (0, 1, 2)  # γ5 seen on 82-key backtest (S5=1 until N≥244)
+G5_VALUES = (0, 1, 2)  # γ5 seen on 83-key backtest (S5=1 until N≥244)
 
 # Level divisors: each tier divides by 3 (243=81×3, 81=27×3, 27=9×3).
 S5_DIVISOR = 243
@@ -39,7 +39,7 @@ S7_DIVISOR = 2187  # level 7: S6 = S7³ + γ7·S7² + δ7
 S8_DIVISOR = 6561  # level 8: S7 = S8³ + γ8·S8² + δ8
 S9_DIVISOR = 19683  # level 9: S8 = S9³ + γ9·S9² + δ9 — 3^9; awaits new solved puzzle to verify
 
-# Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 82/82 keys.
+# Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 83/83 keys.
 ANCHOR_LEVELS = (3, 4, 5, 6, 7, 8)
 PENDING_ANCHOR_LEVELS = (9,)  # divisor 3^9 = 19683
 
@@ -55,32 +55,32 @@ def s_anchor_deterministic(n: int, level: int) -> int:
 
 
 def s8_deterministic(n: int) -> int:
-    """Level 8 anchor: S8 = floor(2^((N-1)/6561)). Exact on 82/82 solved keys."""
+    """Level 8 anchor: S8 = floor(2^((N-1)/6561)). Exact on 83/83 solved keys."""
     return s_anchor_deterministic(n, 8)
 
 
 def s7_deterministic(n: int) -> int:
-    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 82/82 solved keys."""
+    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S7_DIVISOR))
 
 
 def s6_deterministic(n: int) -> int:
-    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 82/82 solved keys."""
+    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S6_DIVISOR))
 
 
 def s5_deterministic(n: int) -> int:
-    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 82/82 solved keys."""
+    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S5_DIVISOR))
 
 
 def s4_deterministic(n: int) -> int:
-    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 82/82 solved keys."""
+    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S4_DIVISOR))
 
 
 def s3_deterministic(n: int) -> int:
-    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
+    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 82/83 solved keys."""
     return int(2 ** ((n - 1) / S3_DIVISOR))
 
 

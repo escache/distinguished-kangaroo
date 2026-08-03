@@ -1,5 +1,5 @@
 """
-C-Theory search priorities derived from distinguished-kangaroo backtest (82 keys).
+C-Theory search priorities derived from distinguished-kangaroo backtest (83 keys).
 
 Phase 0/1: S3 level-3 lattice  R2 = S3³ + γ3·S3² + δ3
 Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
@@ -58,14 +58,10 @@ def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
 
     getcontext().prec = 50
     ratios: list[Decimal] = []
-    k135 = 0x6D9392A16883F90903D5F78DA57AF07EB2
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if p.number == 135 and not p.private_key:
-            k = k135
-        elif not p.private_key or p.number < 105 or p.number > 135:
+        if not p.private_key or p.number < 105 or p.number > 135:
             continue
-        else:
-            k = int(p.private_key, 16)
+        k = int(p.private_key, 16)
         r1, _, _ = decompose_level1(k)
         r2, _, d2 = decompose_level2(r1)
         lim = r2 * r2
@@ -81,15 +77,11 @@ def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
     """(N, D1/R1²) from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
-    k135 = 0x6D9392A16883F90903D5F78DA57AF07EB2
     out: list[tuple[int, float]] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if p.number == 135 and not p.private_key:
-            k = k135
-        elif not p.private_key or p.number < 105 or p.number > 135:
+        if not p.private_key or p.number < 105 or p.number > 135:
             continue
-        else:
-            k = int(p.private_key, 16)
+        k = int(p.private_key, 16)
         r1, _, d1 = decompose_level1(k)
         lim = r1 * r1
         if lim > 0:
@@ -596,6 +588,27 @@ def build_research_jobs(
 
     jobs.sort(key=lambda x: (x[0], x[1], c2_order.index(x[2]) if x[2] in c2_order else 9))
     return jobs
+
+
+def build_research_jobs_csp(
+    n: int,
+    *,
+    narrowing: str = "two_phase",
+    max_slots: int = 96,
+    max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+) -> tuple[list[tuple[int, int, int, str]], dict]:
+    """CSP-backed job list with prune statistics (drop-in for ``build_research_jobs``)."""
+    from .csp import CSPConfig, build_hunt_jobs_csp
+
+    jobs, stats = build_hunt_jobs_csp(
+        CSPConfig(
+            puzzle=n,
+            narrowing=narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+    )
+    return jobs, stats.as_dict()
 
 
 def phase2_stride(n: int, r2: int, pct: float) -> int:
