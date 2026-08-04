@@ -29,18 +29,69 @@ VERIFIED: list[dict[str, int | float]] = [
 # Lazily populated lookup of actual R2 values for every solved puzzle in puzzle_db.
 _SOLVED_R2_CACHE: dict[int, int] | None = None
 
+# Local-regression anchor parameters.  Enabled for N >= the high-N calibration
+# tier; h is the Gaussian bandwidth in puzzle-number space.
+_LOCAL_ANCHOR_MIN_N = 95
+_LOCAL_ANCHOR_BANDWIDTH = 20.0
+_LOCAL_ANCHOR_WEIGHT = 1.0
 
-def _actual_r2_for_n(n: int) -> int | None:
-    """Return the true decomposed R2 for solved puzzle N, or None if unavailable."""
+
+def _solved_r2_cache() -> dict[int, int]:
+    """Return (building if needed) the N -> actual R2 map for all solved puzzles."""
     global _SOLVED_R2_CACHE
-    if n <= 0:
-        return None
     if _SOLVED_R2_CACHE is None:
         _SOLVED_R2_CACHE = {}
         for p in load_puzzles():
             if p.private_key:
                 _SOLVED_R2_CACHE[p.number] = decompose_full(int(p.private_key, 16)).r2
-    return _SOLVED_R2_CACHE.get(n)
+    return _SOLVED_R2_CACHE
+
+
+def _actual_r2_for_n(n: int) -> int | None:
+    """Return the true decomposed R2 for solved puzzle N, or None if unavailable."""
+    if n <= 0:
+        return None
+    return _solved_r2_cache().get(n)
+
+
+def _r2_local_anchor(n: int) -> float:
+    """Gaussian-kernel local regression of log2(R2) vs N on solved N>=67 keys < n."""
+    cache = _solved_r2_cache()
+    h = _LOCAL_ANCHOR_BANDWIDTH
+    # Build weighted linear regression of log2(R2) on N using a Gaussian kernel.
+    sum_w = sum_x = sum_y = sum_x2 = sum_xy = 0.0
+    for m, r2 in cache.items():
+        if m < 67 or m >= n:
+            continue
+        w = math.exp(-((m - n) ** 2) / (2.0 * h * h))
+        y = math.log2(r2)
+        sum_w += w
+        sum_x += w * m
+        sum_y += w * y
+        sum_x2 += w * m * m
+        sum_xy += w * m * y
+    if sum_w == 0.0:
+        return r2_linreg(n)
+    denom = sum_w * sum_x2 - sum_x * sum_x
+    if denom == 0.0:
+        return 2.0 ** (sum_y / sum_w)
+    b = (sum_w * sum_xy - sum_x * sum_y) / denom
+    a = (sum_y - b * sum_x) / sum_w
+    return 2.0 ** (a + b * n)
+
+
+def _r2_anchor(n: int) -> float:
+    """Blend the global linreg anchor with the high-N local anchor.
+
+    For N < 95 the local anchor is too data-poor, so we fall back to linreg.
+    """
+    global_pred = r2_linreg(n)
+    if n < _LOCAL_ANCHOR_MIN_N:
+        return global_pred
+    local_pred = _r2_local_anchor(n)
+    w = _LOCAL_ANCHOR_WEIGHT
+    # Geometric average: equal weighting in log space between global and local.
+    return 2.0 ** ((math.log2(global_pred) + w * math.log2(local_pred)) / (1.0 + w))
 
 
 C1_VALUES = (0, 1, 2)
@@ -445,19 +496,18 @@ def fused_r2(
     *,
     weights: dict[str, float] | None = None,
 ) -> float:
-    """
-    Phase 1: weighted blend of Tier-I R2 predictors.
+    """Phase 1: weighted blend of FUSED anchor plus every valid solved-pair gap.
 
-    With ``weights=None`` (default), linreg is weighted 3x and every available
-    solved-pair geometric gap ``r2_gap(n, gap)`` is weighted inversely by gap².
-    With ``weights`` supplied, only the named predictors are blended; keys are
-    ``linreg``, ``gap5``, and ``gap15``.
+    With ``weights=None`` (default), the anchor is a geometric blend of global
+    linreg and a Gaussian-kernel local regression on log2(R2) vs N (active for
+    N>=95). Each available geometric gap predictor is weighted inversely by gap².
+    With ``weights`` supplied, only the named predictors are blended (keys
+    ``linreg``, ``gap5``, ``gap15``).
 
-    `pn_weighted` is excluded: it was systematically below the true R2 at high N
-    and dragged the previous equal-weight mean away from the solved slot.
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N.
     """
     if weights is None:
-        values: list[float] = [r2_linreg(n)]
+        values: list[float] = [_r2_anchor(n)]
         ws: list[float] = [3.0]
         max_gap = (n - 1) // 2
         for gap in range(1, max_gap + 1):
