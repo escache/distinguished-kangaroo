@@ -2,7 +2,7 @@
 
 Goal: decompose the hunt into **waves** with honest GPU-hour costs.
 Use **decomposed** `(S3, γ3)` from `decompose_level3(R2)` — the deterministic
-S3 anchor (46771) can disagree with the true decomposition near band edges.
+S3 anchor (47495) can disagree with the true decomposition near band edges.
 
 ## Dimension ladder (what is free vs expensive)
 
@@ -13,15 +13,15 @@ S3 anchor (46771) can disagree with the true decomposition near band edges.
 | 2 | S3 anchor | floor(2^((N-1)/27)) | anchor=35; **decomp may be 36** |
 | 3 | R2 | feasible lattice | **3,571** values |
 | 4 | C2 | {0,1,2} | **0 only** (N≥130) |
-| 5 | Δ2 | [0, R2²) per R2 | ~2^32; **~85 strategic hints/R2** |
+| 5 | Δ2 | [0, R2²) per R2 | ~2^31.1; **empirically uniform**; strategic hints cover ~3.8e-08 — not a narrowing |
 | 6 | C1 | {0,1,2} | try **0 first** (#135 lesson) |
 | 7 | D1 | [0, R1²) kangaroo | **~2^47** ops/slot (narrow preset: ~2^46) |
 
 ## Critical #140 correction
 
-- **FUSED R2** = 46,771.4 → decomposes as **S3=36, γ3=0, δ3=115**
-- Blend center R2≈47,220 is **rank 898** (0.959% from FUSED) and decomposes as **S3=36, γ3=0** — not γ3=3.
-- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps R2=47,220 but that is the
+- **FUSED R2** = 47,495.2 → decomposes as **S3=36, γ3=0, δ3=839**
+- Blend center R2≈47,401 is **rank 189** (0.1983% from FUSED) and decomposes as **S3=36, γ3=0, δ3=745** — not γ3=3.
+- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps this blend center but that is the
   **wrong** γ3 for the integer decomposition. Filter by `decompose_level3`, not anchor bands.
 
 ## Decomposed (S3, γ3) groups in feasible lattice
@@ -40,42 +40,59 @@ Full lattice: **3,571** R2 → naive (R2×C1) = **10,713** slots
 
 | Preset | R2 count | LOO |
 |--------|----------|-----|
-| `full` | 3,571 | 12/12 (100.0%) |
-| `drop_g3_3` | 3,465 | 10/12 (83.3%) |
-| `gamma3_seq` | 2,169 | 9/12 (75.0%) |
-| `fused_3pct` | 2,686 | 8/12 (66.7%) |
-| `fused_1pct` | 830 | 4/12 (33.3%) |
-| `gamma3_1` | 944 | 3/12 (25.0%) |
-| `two_phase` | 1,765 | 6/12 (50.0%) |
+| `full` | 3,571 | 13/13 (100.0%) |
+| `drop_g3_3` | 3,465 | 11/13 (84.6%) |
+| `gamma3_seq` | 2,169 | 10/13 (76.9%) |
+| `fused_3pct` | 1,984 | 9/13 (69.2%) |
+| `fused_1pct` | 950 | 4/13 (30.8%) |
+| `gamma3_1` | 944 | 3/13 (23.1%) |
+| `two_phase` | 1,429 | 7/13 (53.8%) |
 
 ## Wave tiers (C1=0, strategic Δ2, D1 narrow preset)
 
 | Wave | R2 | Slots | GPU-hours | 96-GPU days | Est. cost @ $0.50/GPU-h |
 |------|---:|------:|----------:|------------:|------------------------:|
-| W1 — FUSED exact (1 R2) | 1 | 85 | 242 | 0.1 | $121 |
-| W2 — FUSED±0.5% | 468 | 39,784 | 113,643 | 49.3 | $56,822 |
-| W3 — FUSED±1% | 936 | 79,564 | 227,313 | 98.7 | $113,657 |
-| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 1,296 | 110,160 | 325,642 | 141.3 | $162,821 |
-| W5 — decomp γ3=2 (sequence prior) | 1,225 | 104,125 | 281,886 | 122.3 | $140,943 |
-| W6 — narrow two_phase preset | 1,765 | 150,025 | 415,560 | 180.4 | $207,780 |
-| W7 — full feasible lattice | 3,571 | 303,421 | 846,261 | 367.3 | $423,130 |
+| W1 — FUSED exact (1 R2) | 1 | 87 | 260 | 0.1 | $130 |
+| W2 — FUSED±0.5% | 475 | 41,325 | 123,633 | 53.7 | $61,816 |
+| W3 — FUSED±1% | 950 | 82,650 | 247,292 | 107.3 | $123,646 |
+| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 1,296 | 112,752 | 333,304 | 144.7 | $166,652 |
+| W5 — decomp γ3=2 (sequence prior) | 1,225 | 106,575 | 288,518 | 125.2 | $144,259 |
+| W6 — narrow two_phase preset | 1,429 | 124,323 | 362,861 | 157.5 | $181,431 |
+| W7 — full feasible lattice | 3,571 | 310,561 | 866,174 | 375.9 | $433,087 |
 
 ### Same waves with **5 Δ2 hints/R2** cap (aggressive narrowing)
 
 | Wave | Slots | GPU-hours | 96-GPU days |
 |------|------:|----------:|------------:|
-| W1 — FUSED exact (1 R2) | 5 | 14 | 0.0 |
-| W2 — FUSED±0.5% | 2,340 | 6,684 | 2.9 |
-| W3 — FUSED±1% | 4,680 | 13,371 | 5.8 |
+| W1 — FUSED exact (1 R2) | 5 | 15 | 0.0 |
+| W2 — FUSED±0.5% | 2,375 | 7,105 | 3.1 |
+| W3 — FUSED±1% | 4,750 | 14,212 | 6.2 |
 | W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 6,480 | 19,155 | 8.3 |
-| W5 — decomp γ3=2 (sequence prior) | 6,125 | 16,582 | 7.2 |
+| W5 — decomp γ3=2 (sequence prior) | 6,125 | 16,581 | 7.2 |
+
+## Δ2 coverage & honest odds
+
+With Δ2 empirically uniform conditional on R2, discrete hints cover only their literal fraction of the Δ2 domain. Probabilities below use the wave's representative R2² and the full lattice size.
+
+| Wave | R2 count | Hints/slots | Δ2 coverage per R2 | P(true (R2,Δ2) in wave \| Δ2 uniform) |
+|------|---------:|------------:|-------------------:|-----------------------------------------:|
+| W1 — FUSED exact (1 R2) | 1 | 87 | 3.86e-08 | 1.08e-11 |
+| W2 — FUSED±0.5% | 475 | 41,325 | 3.86e-08 | 5.13e-09 |
+| W3 — FUSED±1% | 950 | 82,650 | 3.86e-08 | 1.03e-08 |
+| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 1,296 | 112,752 | 3.89e-08 | 1.41e-08 |
+| W5 — decomp γ3=2 (sequence prior) | 1,225 | 106,575 | 4.12e-08 | 1.41e-08 |
+| W6 — narrow two_phase preset | 1,429 | 124,323 | 3.92e-08 | 1.57e-08 |
+| W7 — full feasible lattice | 3,571 | 310,561 | 4.04e-08 | 4.04e-08 |
+
+**Baseline:** plain interval kangaroo = **2^70.56 ops** and **34,452,243 GPU-hours** at 14e9 ops/GPU-s (honest floor).
+Naive C-Theory Δ2 enumeration ≈ **2^91.85 ops** (lattice size × representative R2² × 2^48.98 D1 ops).
 
 ## Recommended execution order
 
-1. **W1** — single FUSED R2, all strategic Δ2 hints, C1=0 only (~85 slots, ~$120 on 96 GPUs).
-2. If miss: **W2** with 5-hint cap (~2,340 slots, ~3 days on 96 GPUs).
-3. If miss: expand to **W3** (FUSED±1%) or **W4** (S3=36 γ3=0 band).
-4. Only run **W7** full lattice if waves 1–6 exhaust — ~$4,400 at 96 GPUs.
+1. **W1** — single FUSED R2 and strategic Δ2 hints are a long-shot bet, not a reduction; for #140, 85 hints imply roughly 1-in-26.5M odds conditional on the correct R2.
+2. If pursuing the bet, use W2/W3 or the 5-hint cap only as explicitly budgeted additional long-shot slots; their Δ2 coverage remains tiny.
+3. Do not interpret W6/W7 slot totals as exhaustive coverage unless Δ2 is actually enumerated across each R2.
+4. The plain-kangaroo baseline is ~2^70.5 ops for #140; C-Theory only wins if the key has predicted low-complexity Δ2 structure, which solved keys do not show.
 
 Stack **D1 two-phase** (`high_n_minmax` then complement) per slot for ~54% width cut;
 LOO 6/6 on N=105–130 calibration tier.
@@ -83,7 +100,7 @@ LOO 6/6 on N=105–130 calibration tier.
 ## What cannot be narrowed further (honest floor)
 
 - **D1 kangaroo** ~2^47 ops/slot is the hard floor; wrapped CT is falsified at N≥105.
-- **Δ2** has no Tier-I ratio band with LOO proof at N=140; strategic hints are best-effort.
+- **Δ2** is empirically uniform on [0, R2²); strategic hints are long-shot bets, not a search-space reduction.
 - **Pubkey** does not eliminate wrong (R2, Δ2) before D1 solve — Q = P − (R1³+C1·R1²)·G still needs kangaroo.
 
 ## Budget reality ($27 RunPod balance)
