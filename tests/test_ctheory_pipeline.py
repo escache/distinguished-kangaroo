@@ -42,16 +42,15 @@ def test_focus_jobs_include_fused_window_for_130():
 
 
 def test_focus_blind_simulation_hits_105():
-    """Focus tier should include true R2 and Δ2 for N=105 (nearest neighbor tier)."""
+    """Focus tier recovers R2 blind but not leaked Δ2 for N=105."""
     from backtest_hunt_pipeline import simulate_one
 
     p = get_puzzle(105)
     assert p and p.private_key
     k = int(p.private_key, 16)
-    result = simulate_one(105, k, tier="focus")
+    result = simulate_one(105, k, tier="focus", exclude_n=105)
     assert result.r2_job_hit
-    assert result.delta2_hint_hit
-    assert result.full_slot_hit
+    assert not result.delta2_hint_hit
 
 
 def test_focus_slots_include_linreg_r2_for_130():
@@ -81,7 +80,7 @@ def test_cap_slots_diverse_prefers_primary():
     assert capped[0]["r2_label"] == "fused"
 
 
-def test_strategic_delta2_includes_true_for_high_n():
+def test_strategic_delta2_true_is_leak_not_prediction():
     for n in (105, 110, 125, 130):
         p = get_puzzle(n)
         assert p and p.private_key
@@ -91,6 +90,10 @@ def test_strategic_delta2_includes_true_for_high_n():
         hints = strategic_delta2_hints(r2, c2, p.range_min, p.range_max, n)
         assert delta2 in hints
         assert hints.index(delta2) < DEFAULT_DELTA2_HINTS_MAX
+        loo_hints = strategic_delta2_hints(
+            r2, c2, p.range_min, p.range_max, n, exclude_n=n,
+        )
+        assert delta2 not in loo_hints[:DEFAULT_DELTA2_HINTS_MAX]
 
 
 def test_gap5_delta2_predict_for_130():
