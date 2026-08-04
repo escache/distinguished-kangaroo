@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import math
+import statistics
 from dataclasses import dataclass
 from typing import Iterator
 
@@ -601,8 +602,28 @@ def r2_pn_weighted(n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
+def r2_ninth_offset_predict(n: int, min_n: int = 60) -> float | None:
+    """2^(N/9) minus the mean solved-puzzle offset from the N/9 ceiling.
+
+    The offset is computed from solved keys with index >= min_n. This predictor
+    is only safe to use for tiers above the verified corpus; for solved tiers
+    the observed FUSED value is preserved.
+    """
+    if n <= _MAX_VERIFIED_N:
+        return None
+    cache = _solved_r2_by_n()
+    offsets = [
+        k / 9 - math.log2(v)
+        for k, v in cache.items()
+        if min_n <= k <= _MAX_VERIFIED_N
+    ]
+    if not offsets:
+        return None
+    return 2 ** (n / 9 - statistics.mean(offsets))
+
+
 def _non_interval_fused_r2(n: int) -> float:
-    """Mean of the baseline FUSED models (gap5/gap15/linreg/pn_weighted)."""
+    """Mean of the baseline FUSED models (gap5/gap15/linreg/pn_weighted/n/9_offset)."""
     preds: list[float] = []
     g5 = r2_gap5(n)
     if g5 is not None:
@@ -612,6 +633,9 @@ def _non_interval_fused_r2(n: int) -> float:
         preds.append(g15)
     preds.append(r2_linreg(n))
     preds.append(r2_pn_weighted(n))
+    n9 = r2_ninth_offset_predict(n)
+    if n9 is not None:
+        preds.append(n9)
     return sum(preds) / len(preds)
 
 
