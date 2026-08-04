@@ -38,7 +38,7 @@ is solved as of 2026-07-30; its true parameters are
 \(k = 0\mathrm{x}6\mathrm{d}9392\mathrm{a}16883\mathrm{f}90903\mathrm{d}5\mathrm{f}78\mathrm{da}57\mathrm{af}07\mathrm{eb}2\),
 \(C_1 = 0\), \(R_2 = 32\,207\), \(C_2 = 0\), \(\Delta_2 = 108\,621\,913\),
 \(S_3 = 31\), \(\gamma_3 = 2\), \(\delta_3 = 494\). The FUSED predictor
-returned \(R_2 \approx 31\,341\) (error \(+2.76\%\)); the solved key falls
+returned \(R_2 \approx 31\,341\) (error \(-2.69\%, predicted versus true\)); the solved key falls
 inside the FUSED \(\pm 3\%\) window but is ranked 1\,732 by simple absolute
 distance. The high-\(N\) \(D_1/R_1^2 \in [0.3167,0.7744]\) ratio band, used as
 a Phase\,3 narrowing surface, excludes the true solved value
@@ -403,7 +403,7 @@ R_1^3 + D_1 = R_1^3 + 1.095\,669\ldots\times 10^{27} = k.
 
 | Predictor / surface | Value | vs true \(R_2 = 32\,207\) |
 |---------------------|-------|----------------------|
-| FUSED \(R_2\) (rank 1 abs. distance) | 31\,341 | error +2.76%; inside \(\pm 3\%\) window; rank 1\,732 in full 2\,429 lattice |
+| FUSED \(R_2\) (rank 1 abs. distance) | 31\,341 | error \(-2.69\%\); inside \(\pm 3\%\) window; rank 1\,732 in full 2\,429 lattice |
 | TRAILING-derived \(R_2\) | 32\,003 | error -0.63% |
 | Actual \(\gamma_3\) | 2 | FUSED-\(\gamma_3\) bands are \([2,1,3]\) |
 | D\(_1\)/R\(_1^2\) actual | 0.9817 | **outside** the high-\(N\) band \([0.3167,0.7744]\) |
