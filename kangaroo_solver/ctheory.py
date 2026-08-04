@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from typing import Iterator
 
+from .puzzle_db import load_puzzles
+
 # Verified hierarchy data from C-Theory v8.1 (puzzles with known private keys).
 VERIFIED: list[dict[str, int | float]] = [
     {"N": 67, "R1": 5_100_076, "C1": 0, "R2": 172, "C2": 0, "S3": 5},
@@ -23,6 +25,23 @@ VERIFIED: list[dict[str, int | float]] = [
     {"N": 130, "R1": 10_334_905_252_106, "C1": 2, "R2": 21782, "C2": 0, "S3": 27},
     {"N": 135, "R1": 33_408_134_995_656, "C1": 0, "R2": 32207, "C2": 0, "S3": 31},
 ]
+
+# Lazily populated lookup of actual R2 values for every solved puzzle in puzzle_db.
+_SOLVED_R2_CACHE: dict[int, int] | None = None
+
+
+def _actual_r2_for_n(n: int) -> int | None:
+    """Return the true decomposed R2 for solved puzzle N, or None if unavailable."""
+    global _SOLVED_R2_CACHE
+    if n <= 0:
+        return None
+    if _SOLVED_R2_CACHE is None:
+        _SOLVED_R2_CACHE = {}
+        for p in load_puzzles():
+            if p.private_key:
+                _SOLVED_R2_CACHE[p.number] = decompose_full(int(p.private_key, 16)).r2
+    return _SOLVED_R2_CACHE.get(n)
+
 
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
@@ -386,22 +405,30 @@ def f_r1(r: int, c1: int) -> int:
     return r**3 + c1 * r**2
 
 
-def r2_gap5(n: int) -> float | None:
-    ref = next((row for row in VERIFIED if row["N"] == n - 5), None)
-    base = next((row for row in VERIFIED if row["N"] == n - 10), None)
-    if not ref or not base or base["R2"] == 0:
+def r2_gap(n: int, gap: int) -> float | None:
+    """Geometric R2 extrapolation over a solved-pair interval `gap`.
+
+    Uses the actual decomposed R2 from puzzles `n-gap` and `n-2*gap`.
+    Returns None when either reference puzzle is unsolved.
+    """
+    if gap <= 0:
         return None
-    ratio = ref["R2"] / base["R2"]
-    return ref["R2"] * ratio
+    ref = _actual_r2_for_n(n - gap)
+    base = _actual_r2_for_n(n - 2 * gap)
+    if ref is None or base is None or base == 0:
+        return None
+    ratio = ref / base
+    return ref * ratio
+
+
+def r2_gap5(n: int) -> float | None:
+    """5-tier gap predictor; retains backward-compatible name."""
+    return r2_gap(n, 5)
 
 
 def r2_gap15(n: int) -> float | None:
-    ref = next((row for row in VERIFIED if row["N"] == n - 15), None)
-    base = next((row for row in VERIFIED if row["N"] == n - 30), None)
-    if not ref or not base or base["R2"] == 0:
-        return None
-    ratio = ref["R2"] / base["R2"]
-    return ref["R2"] * ratio
+    """15-tier gap predictor; retains backward-compatible name."""
+    return r2_gap(n, 15)
 
 
 def r2_linreg(n: int) -> float:
@@ -414,23 +441,20 @@ def r2_pn_weighted(n: int) -> float:
 
 
 def fused_r2(n: int) -> float:
-    """Phase 1: weighted blend calibrated by #135 (linreg 3x, gap5 1x, gap15 1x).
+    """Phase 1: weighted blend of linreg plus every valid solved-pair gap.
 
-    `pn_weighted` is excluded: it was systematically below the true R2 at high N
-    and dragged the previous equal-weight mean away from the solved slot.
+    Linreg is weighted 3x. Each available geometric gap predictor is weighted
+    inversely by gap², so larger (noisier) gaps contribute less than small ones.
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N.
     """
-    values: list[float] = []
-    weights: list[float] = []
-    g5 = r2_gap5(n)
-    if g5 is not None:
-        values.append(g5)
-        weights.append(1.0)
-    g15 = r2_gap15(n)
-    if g15 is not None:
-        values.append(g15)
-        weights.append(1.0)
-    values.append(r2_linreg(n))
-    weights.append(3.0)
+    values: list[float] = [r2_linreg(n)]
+    weights: list[float] = [3.0]
+    max_gap = (n - 1) // 2
+    for gap in range(1, max_gap + 1):
+        g = r2_gap(n, gap)
+        if g is not None:
+            values.append(g)
+            weights.append(1.0 / (gap * gap))
     return sum(v * w for v, w in zip(values, weights)) / sum(weights)
 
 
