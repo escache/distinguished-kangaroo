@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.7in]{geometry}
 \usepackage{fontspec}
 \setmainfont{DejaVu Serif}
 \setsansfont{DejaVu Sans}
@@ -11,11 +11,18 @@
 \newunicodechar{✓}{$\checkmark$}
 \newunicodechar{✗}{$\times$}
 \newunicodechar{⚠}{!}
+\usepackage{array}
 \usepackage{longtable}
+\usepackage{etoolbox}
+\usepackage{seqsplit}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\newcommand{\breakablehex}[1]{\texttt{\seqsplit{#1}}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{microtype}
@@ -64,6 +71,19 @@
 
 \date{}
 
+\tolerance=2000
+\emergencystretch=2em
+\hbadness=1000
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{0pt}
+\makeatletter
+\renewcommand{\verbatim@font}{\ttfamily\footnotesize}
+\makeatother
+\pdfstringdefDisableCommands{%
+  \let\allowbreak\space
+  \def\breakablehex#1{#1}%
+}
+
 \begin{document}
 \maketitle
 
@@ -102,7 +122,7 @@ C-Theory, distinguished points, search narrowing
 \label{sec:intro}
 
 The Bitcoin puzzle transaction series, initiated by address
-\texttt{1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2}, places 160 challenges on-chain.
+\path{1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2}, places 160 challenges on-chain.
 Each puzzle~\#$N$ locks funds in a P2PKH address whose private key lies in a
 known interval $[2^{N-1}, 2^N)$.  Puzzles~\#136--\#160 remain unsolved
 with exposed public keys, making them targets for Pollard's kangaroo
@@ -250,8 +270,8 @@ Implementation: \texttt{kangaroo\_solver/ctheory.py}.
 \label{sec:laws}
 
 We tested all 82 publicly known solved puzzle keys ($N=1..130$) using
-\texttt{backtest\_ctheory.py}.  Results are frozen in
-\texttt{papers/snapshots/ctheory\_backtest.md}.
+\path{backtest_ctheory.py}.  Results are frozen in
+\path{papers/snapshots/ctheory_backtest.md}.
 
 \begin{empirical}[Cubic identity --- Tier I]
 \label{law:cubic}
@@ -425,9 +445,9 @@ Module & Role \\
 \end{tabular}
 \end{center}
 
-The test suite (\texttt{python3 -m pytest -q}) comprises 376 tests including
-\texttt{tests/test\_ctheory\_pipeline.py}, \texttt{tests/test\_deeper\_decomposition.py},
-and \texttt{tests/test\_search\_narrowing.py}.
+The test suite (\path{python3 -m pytest -q}) comprises 376 tests including
+\path{tests/test_ctheory_pipeline.py}, \path{tests/test_deeper_decomposition.py},
+and \path{tests/test_search_narrowing.py}.
 
 \section{Experimental Results}
 \label{sec:results}
@@ -505,8 +525,11 @@ The \texttt{two\_phase} $R_2$ preset reduces 2{,}429 candidates to 1{,}195
 \subsection{Worked Example: Puzzle \#130}
 
 Decomposition self-test (Tier~I):
-$R_1 = 10{,}334{,}905{,}252{,}106$, $C_1 = 2$,
-$D_1 = 74{,}330{,}354{,}553{,}738{,}428{,}663{,}352{,}089$.
+\begin{align*}
+R_1 &= 10{,}334{,}905{,}252{,}106, \\
+C_1 &= 2, \\
+D_1 &= 74{,}330{,}354{,}553{,}738{,}428{,}663{,}352{,}089.
+\end{align*}
 Phase~3 D$_1$ kangaroo on solved \#130: \textbf{PASSED}.
 
 \section{Discussion}
@@ -621,13 +644,13 @@ $N$ & True & Pred & Err\% & $\pm 1\%$ \\
 \section{Source File Index}
 \label{app:files}
 
-\begin{tabular}{@{}ll@{}}
-\texttt{kangaroo\_solver/ctheory.py} & Core decomposition \\
-\texttt{kangaroo\_solver/research.py} & Lattice + narrowing \\
-\texttt{papers/snapshots/ctheory\_backtest.md} & Frozen metrics \\
-\texttt{papers/snapshots/deeper\_decomposition\_backtest.md} & Anchor tower \\
-\texttt{papers/snapshots/search\_narrowing\_ladder.md} & Narrowing presets \\
-\texttt{papers/bitcoin\_research\_manuscript.md} & Extended technical report \\
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\path{kangaroo_solver/ctheory.py} & Core decomposition \\
+\path{kangaroo_solver/research.py} & Lattice + narrowing \\
+\path{papers/snapshots/ctheory_backtest.md} & Frozen metrics \\
+\path{papers/snapshots/deeper_decomposition_backtest.md} & Anchor tower \\
+\path{papers/snapshots/search_narrowing_ladder.md} & Narrowing presets \\
+\path{papers/bitcoin_research_manuscript.md} & Extended technical report \\
 \end{tabular}
 
 \end{document}

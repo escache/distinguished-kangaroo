@@ -268,9 +268,17 @@ From N & To N & R2 ratio\tabularnewline
 \subsubsection{Tier I --- \#135 deterministic anchors (no TRAILING)}\label{tier-i-135-deterministic-anchors-no-trailing}}
 
 \begin{itemize}
-\tightlist
 \item
-  Anchors: \texttt{\{\textquotesingle{}S3\textquotesingle{}:\ 31,\ \textquotesingle{}S4\textquotesingle{}:\ 3,\ \textquotesingle{}S5\textquotesingle{}:\ 1,\ \textquotesingle{}S6\textquotesingle{}:\ 1,\ \textquotesingle{}S7\textquotesingle{}:\ 1,\ \textquotesingle{}S8\textquotesingle{}:\ 1\}}
+  Anchors:
+
+\begin{verbatim}
+{'S3': 31,
+ 'S4': 3,
+ 'S5': 1,
+ 'S6': 1,
+ 'S7': 1,
+ 'S8': 1}
+\end{verbatim}
 \item
   γ5 deterministic: \textbf{2}, δ5=0
 \item
@@ -283,15 +291,36 @@ From N & To N & R2 ratio\tabularnewline
 \subsubsection{Tier I --- Remainder recursion (solved keys N≥67)}\label{tier-i-remainder-recursion-solved-keys-n67}}
 
 \begin{itemize}
-\tightlist
 \item
   Keys: 16
 \item
   D1 sub-C0: \texttt{\{1:\ 6,\ 2:\ 8,\ 0:\ 2\}} \textbar{} Δ2 sub-C0: \texttt{\{2:\ 4,\ 1:\ 9,\ 0:\ 3\}}
 \item
-  δ3--δ5 sub-C0: \texttt{\{\textquotesingle{}delta3\textquotesingle{}:\ \{3:\ 2,\ 6:\ 1,\ 1:\ 3,\ 2:\ 5,\ 0:\ 4,\ 4:\ 1\},\ \textquotesingle{}delta4\textquotesingle{}:\ \{0:\ 13,\ 2:\ 1,\ 1:\ 2\},\ \textquotesingle{}delta5\textquotesingle{}:\ \{0:\ 16\}\}}
+  δ3--δ5 sub-C0:
+
+\begin{verbatim}
+{'delta3': {3: 2, 6: 1, 1: 3, 2: 5, 0: 4, 4: 1},
+ 'delta4': {0: 13, 2: 1, 1: 2},
+ 'delta5': {0: 16}}
+\end{verbatim}
 \item
-  ε/R0²: \{`mean': 0.5199, `min': 0.1267, `max': 0.7898, `std': 0.1784\} \textbar{} D1/R1²: \{`mean': 0.4298, `min': 0.0589, `max': 0.7744, `std': 0.1874\}
+  ε/R0²:
+
+\begin{verbatim}
+{'mean': 0.5199,
+ 'min': 0.1267,
+ 'max': 0.7898,
+ 'std': 0.1784}
+\end{verbatim}
+\item
+  D1/R1²:
+
+\begin{verbatim}
+{'mean': 0.4298,
+ 'min': 0.0589,
+ 'max': 0.7744,
+ 'std': 0.1874}
+\end{verbatim}
 \item
   Inner ε bits: \{`mean': 40.125, `min': 28.0, `max': 57.0, `std': 9.3733\}
 \end{itemize}
@@ -322,7 +351,6 @@ C2 & Δ2 & C1 & R1 bits & full D1 & bounded D1 & narrows?\tabularnewline
 \subsubsection{Tier I --- Feasible R₂ lattice (\#135, S3=31 fixed)}\label{tier-i-feasible-rux2082-lattice-135-s331-fixed}}
 
 \begin{itemize}
-\tightlist
 \item
   Distinct feasible R₂: \textbf{2,429}
 \item
@@ -330,7 +358,27 @@ C2 & Δ2 & C1 & R1 bits & full D1 & bounded D1 & narrows?\tabularnewline
 \item
   Within FUSED ±1\% / ±3\% / ±5\%: 626 / 1880 / 2429
 \item
-  Top 12 FUSED-ranked: {[}\{`rank': 1, `r2': 31341, `fused\_distance': 0.4827624062927498, `fused\_distance\_pct': 0.0015\}, \{`rank': 2, `r2': 31342, `fused\_distance': 0.5172375937072502, `fused\_distance\_pct': 0.0017\}, \{`rank': 3, `r2': 31340, `fused\_distance': 1.4827624062927498, `fused\_distance\_pct': 0.0047\}, \{`rank': 4, `r2': 31343, `fused\_distance': 1.5172375937072502, `fused\_distance\_pct': 0.0048\}, \{`rank': 5, `r2': 31339, `fused\_distance': 2.48276240629275, `fused\_distance\_pct': 0.0079\}, \{`rank': 6, `r2': 31344, `fused\_distance': 2.51723759370725, `fused\_distance\_pct': 0.008\}, \{`rank': 7, `r2': 31338, `fused\_distance': 3.48276240629275, `fused\_distance\_pct': 0.0111\}, \{`rank': 8, `r2': 31345, `fused\_distance': 3.51723759370725, `fused\_distance\_pct': 0.0112\}, \{`rank': 9, `r2': 31337, `fused\_distance': 4.48276240629275, `fused\_distance\_pct': 0.0143\}, \{`rank': 10, `r2': 31346, `fused\_distance': 4.51723759370725, `fused\_distance\_pct': 0.0144\}, \{`rank': 11, `r2': 31336, `fused\_distance': 5.48276240629275, `fused\_distance\_pct': 0.0175\}, \{`rank': 12, `r2': 31347, `fused\_distance': 5.51723759370725, `fused\_distance\_pct': 0.0176\}{]}
+  Top 12 FUSED-ranked:
+
+  \begin{longtable}[]{@{}llll@{}}
+  \toprule
+  Rank & R₂ & FUSED distance & \%\tabularnewline
+  \midrule
+  \endhead
+  1 & 31341 & 0.4827624062927498 & 0.0015\tabularnewline
+  2 & 31342 & 0.5172375937072502 & 0.0017\tabularnewline
+  3 & 31340 & 1.4827624062927498 & 0.0047\tabularnewline
+  4 & 31343 & 1.5172375937072502 & 0.0048\tabularnewline
+  5 & 31339 & 2.48276240629275 & 0.0079\tabularnewline
+  6 & 31344 & 2.51723759370725 & 0.008\tabularnewline
+  7 & 31338 & 3.48276240629275 & 0.0111\tabularnewline
+  8 & 31345 & 3.51723759370725 & 0.0112\tabularnewline
+  9 & 31337 & 4.48276240629275 & 0.0143\tabularnewline
+  10 & 31346 & 4.51723759370725 & 0.0144\tabularnewline
+  11 & 31336 & 5.48276240629275 & 0.0175\tabularnewline
+  12 & 31347 & 5.51723759370725 & 0.0176\tabularnewline
+  \bottomrule
+  \end{longtable}
 \item
   TRAILING R₂=32,003 at rank \textbf{1324} (+2.11\% from FUSED) --- not search priority \#1
 \item
@@ -413,7 +461,7 @@ Tier & Preset & R₂ cap & Slots (96 cap, C1=2)\tabularnewline
 \endhead
 \texttt{minimal} & fused\_1pct & 1 & 1\tabularnewline
 \texttt{narrow} & \textbf{two\_phase} & 1,195 & 96 distinct R₂\tabularnewline
-\texttt{narrow\ -\/-aggressive} & fused\_1pct & 626 & 96 (subset)\tabularnewline
+\texttt{narrow\ \allowbreak{}-\/-aggressive} & fused\_1pct & 626 & 96 (subset)\tabularnewline
 \bottomrule
 \end{longtable}
 
@@ -453,7 +501,7 @@ S_3 = S_4^3 + \gamma_4 S_4^2 + \delta_4, \quad
 S_4 = S_5^3 + \gamma_5 S_5^2 + \delta_5
 \]
 
-\textbf{Definition 4.4 (Deterministic anchors).} From \texttt{kangaroo\_solver/ctheory.py}:
+\textbf{Definition 4.4 (Deterministic anchors).} From \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}ctheory.py}:
 
 \begin{verbatim}
 def s5_deterministic(n: int) -> int:
@@ -499,11 +547,11 @@ Level & Formula & Exact match\tabularnewline
 
 \begin{figure}
 \centering
-\includegraphics{figures/fig_law45_log2_r2.png}
+\includegraphics[width=\textwidth]{figures/fig_law45_log2_r2.png}
 \caption{Empirical Law 4.5: log₂(R₂) vs puzzle number N}
 \end{figure}
 
-\emph{Solved keys (points), FUSED mean (solid), gap-5 / gap-15 / linreg / Pn-weighted components (dashed), TRAILING hint at N=135 (star). Generated by \texttt{scripts/plot\_ctheory\_figures.py}.}
+\emph{Solved keys (points), FUSED mean (solid), gap-5 / gap-15 / linreg / Pn-weighted components (dashed), TRAILING hint at N=135 (star). Generated by \texttt{scripts/\allowbreak{}plot\_\allowbreak{}ctheory\_\allowbreak{}figures.py}.}
 
 \textbf{Empirical Law 4.6 (Falsified --- ratio heuristics).} \(D_1/R_1^2\) and \(\Delta_2/R_2^2\) are \textbf{not stable predictors}:
 
@@ -554,7 +602,7 @@ Max \textbar error\textbar{} & 9.79\%\tabularnewline
 
 \textbf{Trial-and-error correction:} initial default \texttt{r2\_pct\ =\ 0.01} (±1\%) was too narrow. For \(N \geq 105\): ±1\% covers only 3/6 keys; ±3\% covers 5/6; ±5\% covers 6/6. Current recommendation: \textbf{±3--5\%} for hunt tiers.
 
-\textbf{γ₃ band search} at \(S_3 = 31\) for \#135 (\texttt{output/ctheory\_sequence\_75\_130.md}):
+\textbf{γ₃ band search} at \(S_3 = 31\) for \#135 (\texttt{output/\allowbreak{}ctheory\_\allowbreak{}sequence\_\allowbreak{}75\_\allowbreak{}130.md}):
 
 \begin{longtable}[]{@{}ll@{}}
 \toprule
@@ -606,7 +654,7 @@ Algorithm Phase2(R2, C2, k_lo, k_hi):
             yield (Δ2, R1)
 \end{verbatim}
 
-Implementation: \texttt{kangaroo\_solver/phase2.py}. Feasibility uses the observation that for fixed \(R_1\), \(k \in [R_1^3, R_1^3 + 3R_1^2 - 1]\) when \(C_1 \in \{0,1,2\}\), \(D_1 < R_1^2\).
+Implementation: \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}phase2.py}. Feasibility uses the observation that for fixed \(R_1\), \(k \in [R_1^3, R_1^3 + 3R_1^2 - 1]\) when \(C_1 \in \{0,1,2\}\), \(D_1 < R_1^2\).
 
 \textbf{Phase 2 cost for \#135:} 627 \(R_2\) × 3 \(C_2\) = 1,881 slots; total \textasciitilde58,952,421 EC ops --- trivial.
 
@@ -627,7 +675,7 @@ Mode & When & Ops/slot\tabularnewline
 \bottomrule
 \end{longtable}
 
-\textbf{Trial-and-error correction (critical):} early analysis cited wrapped CT at \textasciitilde{}\(2^{28.9}\) for \#135. Phase-3 space backtest (\texttt{output/phase3\_space\_backtest.md}) falsified this:
+\textbf{Trial-and-error correction (critical):} early analysis cited wrapped CT at \textasciitilde{}\(2^{28.9}\) for \#135. Phase-3 space backtest (\texttt{output/\allowbreak{}phase3\_\allowbreak{}space\_\allowbreak{}backtest.md}) falsified this:
 
 \begin{itemize}
 \tightlist
@@ -639,7 +687,7 @@ Mode & When & Ops/slot\tabularnewline
   Live wrapped kangaroo: \textbf{0/27 passed}
 \end{itemize}
 
-For \#135, \textbf{honest Phase 3 is direct D1 kangaroo at \textasciitilde{}\(2^{47}\)/slot} (\texttt{vultr/GPU\_PLAYBOOK.md}). Optional \textbf{D1 narrowing} via calibrated \texttt{D\_1/R\_1\^{}2} band (§4.13) reduces interval width by \textasciitilde54\% per slot at \textasciitilde{}\(2^{45.3}\) ops when the band is correct.
+For \#135, \textbf{honest Phase 3 is direct D1 kangaroo at \textasciitilde{}\(2^{47}\)/slot} (\texttt{vultr/\allowbreak{}GPU\_\allowbreak{}PLAYBOOK.md}). Optional \textbf{D1 narrowing} via calibrated \texttt{D\_1/R\_1\^{}2} band (§4.13) reduces interval width by \textasciitilde54\% per slot at \textasciitilde{}\(2^{45.3}\) ops when the band is correct.
 
 \begin{verbatim}
 Algorithm Phase3_D1_Kangaroo(R1, C1, Q_target, d1_lo=0, d1_hi=R1²-1):
@@ -667,27 +715,27 @@ Full decomposition tables live in \protect\hyperlink{appendix-i-worked-examples-
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule
-\begin{minipage}[b]{0.27\columnwidth}\raggedright
+\begin{minipage}[b]{0.2611\columnwidth}\raggedright
 Puzzle\strut
-\end{minipage} & \begin{minipage}[b]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2611\columnwidth}\raggedright
 Status\strut
-\end{minipage} & \begin{minipage}[b]{0.37\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.3578\columnwidth}\raggedright
 Key facts\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.27\columnwidth}\raggedright
+\begin{minipage}[t]{0.2611\columnwidth}\raggedright
 \textbf{\#130}\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2611\columnwidth}\raggedright
 Solved\strut
-\end{minipage} & \begin{minipage}[t]{0.37\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.3578\columnwidth}\raggedright
 R₂=21,782; FUSED error −0.31\%; D1 self-test \textbf{PASSED}; \textasciitilde2\^{}44.3 ops full D1\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.27\columnwidth}\raggedright
+\begin{minipage}[t]{0.2611\columnwidth}\raggedright
 \textbf{\#135}\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2611\columnwidth}\raggedright
 \textbf{Unsolved}\strut
-\end{minipage} & \begin{minipage}[t]{0.37\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.3578\columnwidth}\raggedright
 FUSED R₂=31,342 (rank \#1); TRAILING R₂=32,003 at FUSED rank \textasciitilde1,324 (+2.1\%); D1 \textasciitilde2\^{}47/slot (or \textasciitilde2\^{}45.3 narrowed); pubkey known\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -702,7 +750,7 @@ The C-Theory hierarchy did not begin as an a priori mathematical theorem about e
 
 The procedure for level 1 mirrors the standard algorithm for writing \(k = q^3 + r\) with \(0 \leq r < 3q^2 + 3q\) when coefficients are bounded --- here the bound \(C_1 \in \{0,1,2\}\) and \(D_1 < R_1^2\) emerges from data rather than from a priori theory.
 
-\textbf{Procedure \texttt{decompose\_level1(k)}} (from \texttt{kangaroo\_solver/ctheory.py}):
+\textbf{Procedure \texttt{decompose\_level1(k)}} (from \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}ctheory.py}):
 
 \begin{verbatim}
 def decompose_level1(k: int) -> tuple[int, int, int]:
@@ -732,7 +780,7 @@ For fixed puzzle number \(N\) and hypothesis \(\gamma_3\), all candidate \(R_2\)
 R_2 \in \{S_3^3 + \gamma_3 S_3^2 + \delta_3 : \delta_3 \in [0, S_3^2)\}
 \]
 
-This is implemented as \texttt{iter\_r2\_from\_g3\_band(n,\ g3)} which iterates \(\delta_3\) from 0 to \(S_3^2 - 1\).
+This is implemented as \texttt{iter\_\allowbreak{}r2\_\allowbreak{}from\_\allowbreak{}g3\_\allowbreak{}band(n,\ \allowbreak{}g3)} which iterates \(\delta_3\) from 0 to \(S_3^2 - 1\).
 
 For \(N=135\), \(S_3 = 31\), so \(S_3^2 = 961\) values per \(\gamma_3\). With \(\gamma_3 \in \{0,1,2,3,4,5,6\}\) (seen on backtest), raw level-3 enumeration is \(7 \times 961 = 6{,}727\) candidates before FUSED windowing.
 
@@ -772,7 +820,7 @@ For small window \(W\), search \(R_1' \in [R_1 - W, R_1 + W]\) and check whether
 
 \textbf{Backtest result:} For \(N \geq 67\), the minimum window \(W\) needed to cover the true wrap exceeds 50,000 for \(N \geq 105\). At \(W=7\), wrapped CT covers 0\% of \(N \geq 105\) keys. The ``min\_window'' for \(N=130\) exceeds 50k; for \(N=67\) it is 930.
 
-Therefore at puzzle \#135's tier, wrapped CT is not merely slow --- it is \textbf{structurally inapplicable} without windows so large they equal full D1 search. The superseded \textasciitilde{}\(2^{28.9}\) estimate in \texttt{output/ctheory\_puzzle135.md} assumed wrapped span math that the phase-3 backtest falsified for high \(N\).
+Therefore at puzzle \#135's tier, wrapped CT is not merely slow --- it is \textbf{structurally inapplicable} without windows so large they equal full D1 search. The superseded \textasciitilde{}\(2^{28.9}\) estimate in \texttt{output/\allowbreak{}ctheory\_\allowbreak{}puzzle135.md} assumed wrapped span math that the phase-3 backtest falsified for high \(N\).
 
 \textbf{Current honest path:} \texttt{phase3\_mode\ =\ \textquotesingle{}d1\_kangaroo\textquotesingle{}}, ops \(\approx 2^{\log_2(R_1)}\) per slot, \textasciitilde{}\(2^{47}\) for \#135 TRAILING chain with \(R_1 \approx 3.28 \times 10^{13}\).
 
@@ -787,12 +835,12 @@ Given puzzle range \([k_{\text{lo}}, k_{\text{hi}}]\) for \#135: - \(k_{\text{lo
 
 Binary search finds the minimal and maximal \(R_1\) satisfying feasibility. For each \((R_2, C_2)\), \(\Delta_2 = R_1 - (R_2^3 + C_2 R_2^2)\) must lie in \([0, R_2^2)\).
 
-\textbf{Strategic \(\Delta_2\) hints:} \texttt{research.py} orders hints from backtest --- FUSED-nearest \(R_2\) and neighbor \(\Delta_2/R_2^2\) ratios for \(N \geq 105\). TRAILING \(\Delta_2 = 55{,}703{,}163\) for \(R_2 = 32{,}003\) is a Tier II metadata bet, not search priority \#1 (FUSED distance ranking: \texttt{export\_p135\_r2\_ranked.py}). Full TRAILING chain table: \protect\hyperlink{i2-puzzle-135-trailing-chain-unsolved}{Appendix I.2}.
+\textbf{Strategic \(\Delta_2\) hints:} \texttt{research.py} orders hints from backtest --- FUSED-nearest \(R_2\) and neighbor \(\Delta_2/R_2^2\) ratios for \(N \geq 105\). TRAILING \(\Delta_2 = 55{,}703{,}163\) for \(R_2 = 32{,}003\) is a Tier II metadata bet, not search priority \#1 (FUSED distance ranking: \texttt{export\_\allowbreak{}p135\_\allowbreak{}r2\_\allowbreak{}ranked.py}). Full TRAILING chain table: \protect\hyperlink{i2-puzzle-135-trailing-chain-unsolved}{Appendix I.2}.
 
 \hypertarget{search-space-narrowing-rux2082-and-dux2081}{%
 \paragraph{4.13 Search-Space Narrowing (R₂ and D₁)}\label{search-space-narrowing-rux2082-and-dux2081}}
 
-Beyond reordering candidates, Tier I constraints can \textbf{shrink} the active search space at puzzle \#135. Implementation: \texttt{kangaroo\_solver/research.py} (R₂), \texttt{kangaroo\_solver/d1\_narrowing.py} (D₁). Audit scripts: \texttt{analyze\_search\_narrowing.py}, \texttt{analyze\_d1\_narrowing.py}.
+Beyond reordering candidates, Tier I constraints can \textbf{shrink} the active search space at puzzle \#135. Implementation: \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}research.py} (R₂), \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}d1\_\allowbreak{}narrowing.py} (D₁). Audit scripts: \texttt{analyze\_\allowbreak{}search\_\allowbreak{}narrowing.py}, \texttt{analyze\_\allowbreak{}d1\_\allowbreak{}narrowing.py}.
 
 \hypertarget{rux2082-lattice-narrowing}{%
 \subparagraph{4.13.1 R₂ lattice narrowing}\label{rux2082-lattice-narrowing}}
@@ -801,61 +849,61 @@ With \(S_3 = 31\) fixed, \textbf{2,429} puzzle-feasible \(R_2\) values exist in 
 
 \begin{longtable}[]{@{}lllll@{}}
 \toprule
-\begin{minipage}[b]{0.12\columnwidth}\raggedright
+\begin{minipage}[b]{0.1300\columnwidth}\raggedright
 Preset\strut
-\end{minipage} & \begin{minipage}[b]{0.09\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1300\columnwidth}\raggedright
 Rule\strut
-\end{minipage} & \begin{minipage}[b]{0.15\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1500\columnwidth}\raggedright
 R₂ count\strut
-\end{minipage} & \begin{minipage}[b]{0.17\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1700\columnwidth}\raggedright
 Reduction\strut
-\end{minipage} & \begin{minipage}[b]{0.32\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2700\columnwidth}\raggedright
 LOO (N≥75, 12 keys)\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.12\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \texttt{full}\strut
-\end{minipage} & \begin{minipage}[t]{0.09\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 none\strut
-\end{minipage} & \begin{minipage}[t]{0.15\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1500\columnwidth}\raggedright
 2,429\strut
-\end{minipage} & \begin{minipage}[t]{0.17\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1700\columnwidth}\raggedright
 0\%\strut
-\end{minipage} & \begin{minipage}[t]{0.32\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2700\columnwidth}\raggedright
 12/12\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.12\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \texttt{gamma3\_seq}\strut
-\end{minipage} & \begin{minipage}[t]{0.09\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \(\gamma_3 \in \{1,2\}\), drop \(\gamma_3=3\)\strut
-\end{minipage} & \begin{minipage}[t]{0.15\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1500\columnwidth}\raggedright
 1,922\strut
-\end{minipage} & \begin{minipage}[t]{0.17\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1700\columnwidth}\raggedright
 21\%\strut
-\end{minipage} & \begin{minipage}[t]{0.32\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2700\columnwidth}\raggedright
 9/12\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.12\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \texttt{fused\_1pct}\strut
-\end{minipage} & \begin{minipage}[t]{0.09\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 FUSED ±1\%\strut
-\end{minipage} & \begin{minipage}[t]{0.15\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1500\columnwidth}\raggedright
 626\strut
-\end{minipage} & \begin{minipage}[t]{0.17\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1700\columnwidth}\raggedright
 74\%\strut
-\end{minipage} & \begin{minipage}[t]{0.32\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2700\columnwidth}\raggedright
 4/12\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.12\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \textbf{\texttt{two\_phase}}\strut
-\end{minipage} & \begin{minipage}[t]{0.09\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \(\gamma_3=1 \cap\) FUSED±1\% then \(\gamma_3=2 \cap\) FUSED±3\% ~phase1\strut
-\end{minipage} & \begin{minipage}[t]{0.15\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1500\columnwidth}\raggedright
 \textbf{1,195}\strut
-\end{minipage} & \begin{minipage}[t]{0.17\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1700\columnwidth}\raggedright
 \textbf{51\%}\strut
-\end{minipage} & \begin{minipage}[t]{0.32\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2700\columnwidth}\raggedright
 \textbf{6/12}\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -870,36 +918,36 @@ At \(N \geq 105\), these paths \textbf{do not} narrow D₁:
 
 \begin{longtable}[]{@{}ll@{}}
 \toprule
-\begin{minipage}[b]{0.31\columnwidth}\raggedright
+\begin{minipage}[b]{0.3043\columnwidth}\raggedright
 Method\strut
-\end{minipage} & \begin{minipage}[b]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.5757\columnwidth}\raggedright
 Result at N≥105\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.31\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 \texttt{puzzle\_bounded\_d1}\strut
-\end{minipage} & \begin{minipage}[t]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 0/6 keys narrowed (puzzle range too wide vs \(R_1^3\))\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.31\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 Wrapped CT \(W=7\)\strut
-\end{minipage} & \begin{minipage}[t]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 0/6 coverage; min \(W > 1.5\)M by \#130\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.31\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 Remainder \(R_0/\varepsilon\) sub-kangaroo\strut
-\end{minipage} & \begin{minipage}[t]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 \(\varepsilon/R_0^2\) variance ≈ \(D_1/R_1^2\)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.31\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 GLV split on \(D_1\)\strut
-\end{minipage} & \begin{minipage}[t]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Degenerate when \(D_1 \ll n\)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.31\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 Blind \(D_1/R_1^2\) ratio from all solved keys\strut
-\end{minipage} & \begin{minipage}[t]{0.63\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Unstable (0.02--1.0); \textbf{falsified} as universal heuristic\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -922,7 +970,7 @@ Preset & Width reduction & Ops/slot (example \(R_1\)) & LOO (\#105--130)\tabular
 \bottomrule
 \end{longtable}
 
-Export: \texttt{export\_ctheory\_gpu\_d1.py\ -\/-d1-preset\ high\_n\_minmax} or \texttt{-\/-d1-preset\ two\_phase\_high\_n\ -\/-d1-phase\ \{1,2\}}.
+Export: \texttt{export\_\allowbreak{}ctheory\_\allowbreak{}gpu\_\allowbreak{}d1.py\ \allowbreak{}-\/-d1-preset\ \allowbreak{}high\_\allowbreak{}n\_\allowbreak{}minmax} or \texttt{-\/-d1-preset\ \allowbreak{}two\_\allowbreak{}phase\_\allowbreak{}high\_\allowbreak{}n\ \allowbreak{}-\/-d1-phase\ \allowbreak{}\{1,2\}}.
 
 \textbf{Honest caveat:} \#135's true \(D_1/R_1^2\) is unknown; the band is empirical from six high-\(N\) solved keys. Use \texttt{two\_phase\_high\_n} when guaranteed coverage on the calibration tier is required.
 
@@ -934,7 +982,7 @@ Export: \texttt{export\_ctheory\_gpu\_d1.py\ -\/-d1-preset\ high\_n\_minmax} or 
 \hypertarget{complete-leave-one-out-tier-analysis-43-puzzles}{%
 \paragraph{4.15 Complete Leave-One-Out Tier Analysis (43 Puzzles)}\label{complete-leave-one-out-tier-analysis-43-puzzles}}
 
-The confidence report (\texttt{output/ctheory\_confidence\_report.md}) partitions puzzles \#40--\#130 into evaluation tiers and measures FUSED \(R_2\) accuracy when each puzzle is held out. This is the strongest available guard against overfitting: if a formula only works when the target is included in the training set, LOO exposes it immediately.
+The confidence report (\texttt{output/\allowbreak{}ctheory\_\allowbreak{}confidence\_\allowbreak{}report.md}) partitions puzzles \#40--\#130 into evaluation tiers and measures FUSED \(R_2\) accuracy when each puzzle is held out. This is the strongest available guard against overfitting: if a formula only works when the target is included in the training set, LOO exposes it immediately.
 
 \hypertarget{kangaroo--law-calibration}{%
 \subparagraph{4.15.1 Kangaroo √-Law Calibration}\label{kangaroo--law-calibration}}
@@ -997,41 +1045,41 @@ N & R₂ true & FUSED pred & error\% & focus & ±1\% & ±3\% & ±5\%\tabularnewl
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule
-\begin{minipage}[b]{0.18\columnwidth}\raggedright
+\begin{minipage}[b]{0.2095\columnwidth}\raggedright
 Window\strut
-\end{minipage} & \begin{minipage}[b]{0.23\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2224\columnwidth}\raggedright
 Hit rate\strut
-\end{minipage} & \begin{minipage}[b]{0.50\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.4481\columnwidth}\raggedright
 Implication for \#135\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.18\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 focus anchors\strut
-\end{minipage} & \begin{minipage}[t]{0.23\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2224\columnwidth}\raggedright
 9/43 (20.9\%)\strut
-\end{minipage} & \begin{minipage}[t]{0.50\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4481\columnwidth}\raggedright
 TRAILING R₂=32,003 is a focus anchor but not guaranteed\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.18\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 quick ±1\%\strut
-\end{minipage} & \begin{minipage}[t]{0.23\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2224\columnwidth}\raggedright
 23/43 (53.5\%)\strut
-\end{minipage} & \begin{minipage}[t]{0.50\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4481\columnwidth}\raggedright
 \textbf{Too narrow} --- TRAILING falls outside\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.18\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 normal ±3\%\strut
-\end{minipage} & \begin{minipage}[t]{0.23\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2224\columnwidth}\raggedright
 29/43 (67.4\%)\strut
-\end{minipage} & \begin{minipage}[t]{0.50\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4481\columnwidth}\raggedright
 TRAILING \textbf{inside} this window\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.18\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 wide ±5\%\strut
-\end{minipage} & \begin{minipage}[t]{0.23\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2224\columnwidth}\raggedright
 36/43 (83.7\%)\strut
-\end{minipage} & \begin{minipage}[t]{0.50\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4481\columnwidth}\raggedright
 Recommended minimum for high-N\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1091,7 +1139,7 @@ The correct mental model remains: \textbf{structural exactness on solved keys + 
 \paragraph{4.16 Quantified C-Theory Advantage vs.~Pure Kangaroo}\label{quantified-c-theory-advantage-vs.-pure-kangaroo}}
 
 \begin{quote}
-\textbf{Superseded:} the C-Theory speedup figures below are retracted; see \texttt{output/PUZZLE\_STATUS\_NOTE.md}.
+\textbf{Superseded:} the C-Theory speedup figures below are retracted; see \texttt{output/\allowbreak{}PUZZLE\_\allowbreak{}STATUS\_\allowbreak{}NOTE.md}.
 \end{quote}
 
 C-Theory does not eliminate exponential search---it \textbf{reorders and narrows} it. The advantage is quantifiable by comparing expected total work across Phase 1--3 against classical Pollard kangaroo on the full puzzle interval.
@@ -1101,42 +1149,42 @@ C-Theory does not eliminate exponential search---it \textbf{reorders and narrows
 
 \begin{longtable}[]{@{}llll@{}}
 \toprule
-\begin{minipage}[b]{0.16\columnwidth}\raggedright
+\begin{minipage}[b]{0.1625\columnwidth}\raggedright
 Method\strut
-\end{minipage} & \begin{minipage}[b]{0.25\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2500\columnwidth}\raggedright
 Operations\strut
-\end{minipage} & \begin{minipage}[b]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1625\columnwidth}\raggedright
 Bits\strut
-\end{minipage} & \begin{minipage}[b]{0.35\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.3050\columnwidth}\raggedright
 GPU cost (est.)\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.1625\columnwidth}\raggedright
 Classical kangaroo (full \([2^{134}, 2^{135})\))\strut
-\end{minipage} & \begin{minipage}[t]{0.25\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2500\columnwidth}\raggedright
 \(4.34 \times 10^{20}\)\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1625\columnwidth}\raggedright
 \textasciitilde68.6\strut
-\end{minipage} & \begin{minipage}[t]{0.35\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.3050\columnwidth}\raggedright
 \textasciitilde\$700+ GPU-days\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.1625\columnwidth}\raggedright
 D1 kangaroo per slot (TRAILING chain)\strut
-\end{minipage} & \begin{minipage}[t]{0.25\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2500\columnwidth}\raggedright
 \(1.71 \times 10^{14}\)\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1625\columnwidth}\raggedright
 \textasciitilde47.3\strut
-\end{minipage} & \begin{minipage}[t]{0.35\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.3050\columnwidth}\raggedright
 provider price required (minimal, 1 slot)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.1625\columnwidth}\raggedright
 \textbf{Per-slot speedup}\strut
-\end{minipage} & \begin{minipage}[t]{0.25\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2500\columnwidth}\raggedright
 \textbf{\textasciitilde2.5×10⁶×}\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1625\columnwidth}\raggedright
 \textbf{\textasciitilde21.3 bits}\strut
-\end{minipage} & \begin{minipage}[t]{0.35\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.3050\columnwidth}\raggedright
 ---\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1155,61 +1203,61 @@ Let \(p_{\text{hit}}\) denote the probability that the true \((R_2, C_2, \Delta_
 
 \begin{longtable}[]{@{}lllll@{}}
 \toprule
-\begin{minipage}[b]{0.08\columnwidth}\raggedright
+\begin{minipage}[b]{0.1300\columnwidth}\raggedright
 Strategy\strut
-\end{minipage} & \begin{minipage}[b]{0.10\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1300\columnwidth}\raggedright
 Slots \(S\)\strut
-\end{minipage} & \begin{minipage}[b]{0.29\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2400\columnwidth}\raggedright
 \(p_{\text{hit}}\) (backtest prior)\strut
-\end{minipage} & \begin{minipage}[b]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2300\columnwidth}\raggedright
 \(\mathbb{E}[\text{work}]\) bits\strut
-\end{minipage} & \begin{minipage}[b]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.1300\columnwidth}\raggedright
 vs.~classical\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.08\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 Minimal (FUSED rank \#1, 1 slot)\strut
-\end{minipage} & \begin{minipage}[t]{0.10\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 1\strut
-\end{minipage} & \begin{minipage}[t]{0.29\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2400\columnwidth}\raggedright
 \textasciitilde0.15--0.21 (FUSED / focus-anchor prior)\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2300\columnwidth}\raggedright
 \textasciitilde49.5\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \textbf{\textasciitilde380,000× faster}\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.08\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 Focus tier\strut
-\end{minipage} & \begin{minipage}[t]{0.10\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 99\strut
-\end{minipage} & \begin{minipage}[t]{0.29\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2400\columnwidth}\raggedright
 0.67 (±3\% R₂ window)\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2300\columnwidth}\raggedright
 \textasciitilde54.5\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \textbf{\textasciitilde14,000× faster}\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.08\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 Normal ±3\% (× C₁/C₂ combos)\strut
-\end{minipage} & \begin{minipage}[t]{0.10\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \textasciitilde891\strut
-\end{minipage} & \begin{minipage}[t]{0.29\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2400\columnwidth}\raggedright
 0.67\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2300\columnwidth}\raggedright
 \textasciitilde57.6\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 \textbf{\textasciitilde1,900× faster}\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.08\columnwidth}\raggedright
+\begin{minipage}[t]{0.1300\columnwidth}\raggedright
 Classical kangaroo\strut
-\end{minipage} & \begin{minipage}[t]{0.10\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 1\strut
-\end{minipage} & \begin{minipage}[t]{0.29\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2400\columnwidth}\raggedright
 1.0 (no decomposition)\strut
-\end{minipage} & \begin{minipage}[t]{0.27\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2300\columnwidth}\raggedright
 \textasciitilde68.6\strut
-\end{minipage} & \begin{minipage}[t]{0.12\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.1300\columnwidth}\raggedright
 1×\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1299,7 +1347,7 @@ A 2--3\% MAE is modest in percentage terms but compounds into large absolute \(R
 \hypertarget{recommended-visualization-future-pdf}{%
 \subparagraph{4.17.4 Recommended Visualization (Future PDF)}\label{recommended-visualization-future-pdf}}
 
-For a rendered publication, the following plots would strengthen §4 (data available in \texttt{output/ctheory\_backtest.json}):
+For a rendered publication, the following plots would strengthen §4 (data available in \texttt{output/\allowbreak{}ctheory\_\allowbreak{}backtest.json}):
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1311,7 +1359,7 @@ For a rendered publication, the following plots would strengthen §4 (data avail
 \item
   \textbf{D1 ops bits vs \(N\)} --- Phase-3 backtest curve showing √-law knee at N≥105
 \item
-  \textbf{GPU throughput} --- ops/s vs GPU model from \texttt{vultr/GPU\_PLAYBOOK.md}
+  \textbf{GPU throughput} --- ops/s vs GPU model from \texttt{vultr/\allowbreak{}GPU\_\allowbreak{}PLAYBOOK.md}
 \item
   \textbf{Expected-work comparison} --- log-scale bar chart: classical vs minimal vs focus tier
 \end{enumerate}
@@ -1322,41 +1370,41 @@ See \protect\hyperlink{appendix-h-recommended-figures-for-pdf-render}{Appendix H
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule
-\begin{minipage}[b]{0.43\columnwidth}\raggedright
+\begin{minipage}[b]{0.4158\columnwidth}\raggedright
 Version\strut
-\end{minipage} & \begin{minipage}[b]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2321\columnwidth}\raggedright
 Bug\strut
-\end{minipage} & \begin{minipage}[b]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2321\columnwidth}\raggedright
 Fix\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.43\columnwidth}\raggedright
+\begin{minipage}[t]{0.4158\columnwidth}\raggedright
 v1\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 Phase 3 per Δ₂ sample → \textasciitilde97M jobs, apparent freeze\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 Phase 2 per \((R_2,C_2)\) → Phase 3 once per \(R_1\)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.43\columnwidth}\raggedright
+\begin{minipage}[t]{0.4158\columnwidth}\raggedright
 v1\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 Ratio-based Δ₂ hints\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 Removed from \texttt{delta2\_samples()}\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.43\columnwidth}\raggedright
+\begin{minipage}[t]{0.4158\columnwidth}\raggedright
 v1\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 \texttt{r2\_pct\ =\ 0.01}\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 Default → 0.03--0.05\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.43\columnwidth}\raggedright
+\begin{minipage}[t]{0.4158\columnwidth}\raggedright
 v2\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 3 slots tested\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 \texttt{ctheory135\_hunt.log}: 3/3 miss in 91.3s\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1378,10 +1426,10 @@ Miss is expected for 3 slots at \textasciitilde{}\(2^{47}\) each on CPU with 200
 \subsection{C-Theory cheat sheet}\label{c-theory-cheat-sheet}}
 
 \begin{quote}
-\textbf{Retraction:} The \textasciitilde380,000× C-Theory speedup claim is \textbf{withdrawn}. Honest expected work for \#135 slot fanout is ≈\textbf{2\^{}91} ops --- worse than plain kangaroo (≈2\^{}68). See \href{../output/PUZZLE_STATUS_NOTE.md}{\texttt{output/PUZZLE\_STATUS\_NOTE.md}}. §4.16 of the manuscript retains superseded tables for audit history only.
+\textbf{Retraction:} The \textasciitilde380,000× C-Theory speedup claim is \textbf{withdrawn}. Honest expected work for \#135 slot fanout is ≈\textbf{2\^{}91} ops --- worse than plain kangaroo (≈2\^{}68). See \href{../output/PUZZLE_STATUS_NOTE.md}{\texttt{output/\allowbreak{}PUZZLE\_\allowbreak{}STATUS\_\allowbreak{}NOTE.md}}. §4.16 of the manuscript retains superseded tables for audit history only.
 \end{quote}
 
-Quick reference for \texttt{papers/bitcoin\_research\_manuscript.md}. Full detail in Appendices A--H.
+Quick reference for \texttt{papers/\allowbreak{}bitcoin\_\allowbreak{}research\_\allowbreak{}manuscript.md}. Full detail in Appendices A--H.
 
 \hypertarget{core-identity-tier-i}{%
 \subsubsection{Core identity (Tier I)}\label{core-identity-tier-i}}
@@ -1415,7 +1463,7 @@ Phase & Work & Output\tabularnewline
 \hypertarget{targets-unsolved}{%
 \subsubsection{\#135 targets (unsolved)}\label{targets-unsolved}}
 
-\begin{longtable}[]{@{}ll@{}}
+\begin{longtable}[]{@{}p{2.8cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.8cm-2\tabcolsep\relax}@{}}
 \toprule
 Hint & Value\tabularnewline
 \midrule
@@ -1424,7 +1472,7 @@ FUSED R₂ (rank \#1) & \textbf{31,341}\tabularnewline
 TRAILING R₂ & 32,003 (+2.1\% vs FUSED) --- \textbf{Tier II metadata, rank \textasciitilde1,324}\tabularnewline
 Feasible R₂ lattice & 2,429 values (S₃=31 fixed)\tabularnewline
 TRAILING Δ₂ & 55,703,163\tabularnewline
-Pubkey & \texttt{02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16}\tabularnewline
+Pubkey & \texttt{\breakablehex{02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16}}\tabularnewline
 \bottomrule
 \end{longtable}
 
@@ -1476,47 +1524,47 @@ Window & Hit rate\tabularnewline
 \end{longtable}
 
 \hypertarget{arithmetic-not-evidence-see-ctheory_arithmetic.tex}{%
-\subsubsection{\texorpdfstring{Arithmetic, not evidence (see \texttt{ctheory\_arithmetic.tex})}{Arithmetic, not evidence (see ctheory\_arithmetic.tex)}}\label{arithmetic-not-evidence-see-ctheory_arithmetic.tex}}
+\subsubsection{\texorpdfstring{Arithmetic, not evidence (see \texttt{ctheory\_\allowbreak{}arithmetic.tex})}{Arithmetic, not evidence (see ctheory\_arithmetic.tex)}}\label{arithmetic-not-evidence-see-ctheory_arithmetic.tex}}
 
 These Tier I ``laws'' hold for \textbf{any} integer and carry no information about key generation. Uniform random keys score the same on all of them.
 
 \begin{longtable}[]{@{}ll@{}}
 \toprule
-\begin{minipage}[b]{0.24\columnwidth}\raggedright
+\begin{minipage}[b]{0.3043\columnwidth}\raggedright
 Claim\strut
-\end{minipage} & \begin{minipage}[b]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.5757\columnwidth}\raggedright
 Why it cannot fail\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 Round-trip 82/82\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Division algorithm --- the tower is a mixed-radix numeral system\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 \texttt{D₁\ \textless{}\ R₁²}, \texttt{Δ₂\ \textless{}\ R₂²}\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 True by construction (remainder of a division)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 \texttt{C₁,C₂\ ∈\ \{0,1,2\}} at N≥67\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 \texttt{C\ ≤\ 3} for any \texttt{R\ ≥\ 4}; expected exceptions on the corpus: 0.03\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 \texttt{S₄..S₈} exact 82/82\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Those anchors are constants of the whole tier\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 \texttt{S₃} miss at N=63\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Forced: \texttt{5²⁷\ ∈\ {[}2⁶²,\ 2⁶³)} breaks the top 38.4\% of the tier\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.24\columnwidth}\raggedright
+\begin{minipage}[t]{0.3043\columnwidth}\raggedright
 Feasible R₂ lattice = 2,429\strut
-\end{minipage} & \begin{minipage}[t]{0.70\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.5757\columnwidth}\raggedright
 Equals \texttt{{[}⌊2\^{}(134/9)⌋,\ ⌊(2¹³⁵−1)\^{}(1/9)⌋{]}} --- no pruning from anchors\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1556,11 +1604,11 @@ Equals \texttt{{[}⌊2\^{}(134/9)⌋,\ ⌊(2¹³⁵−1)\^{}(1/9)⌋{]}} --- no 
 \item
   \textbf{BASE} \texttt{rust/kangaroo\_fast} (\textasciitilde40--50×) --- required herd engine\\
 \item
-  \textbf{MODULE} ports in \texttt{kangaroo\_solver/runtime/}\\
+  \textbf{MODULE} ports in \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}runtime/\allowbreak{}}\\
 \item
   \textbf{CUDA} stubs in \texttt{cuda/ctheory\_modules/\textless{}id\textgreater{}/}\\
 \item
-  \textbf{PKG} \texttt{packages/ctheory-kangaroo} via \texttt{bash\ packages/build\_ctheory\_kangaroo\_package.sh}
+  \textbf{PKG} \texttt{packages/\allowbreak{}ctheory-kangaroo} via \texttt{bash\ \allowbreak{}packages/\allowbreak{}build\_\allowbreak{}ctheory\_\allowbreak{}kangaroo\_\allowbreak{}package.sh}
 \end{enumerate}
 
 \begin{verbatim}
@@ -1600,34 +1648,34 @@ The backtest corpus (82 solved keys, \(N=1..130\)) establishes three distinct \e
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule
-\begin{minipage}[b]{0.16\columnwidth}\raggedright
+\begin{minipage}[b]{0.2095\columnwidth}\raggedright
 Kind\strut
-\end{minipage} & \begin{minipage}[b]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.2321\columnwidth}\raggedright
 Example\strut
-\end{minipage} & \begin{minipage}[b]{0.51\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{0.4384\columnwidth}\raggedright
 Cryptographic role\strut
 \end{minipage}\tabularnewline
 \midrule
 \endhead
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 \textbf{Structural law}\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 \(k = R_1^3 + C_1 R_1^2 + D_1\) exact on 82/82\strut
-\end{minipage} & \begin{minipage}[t]{0.51\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4384\columnwidth}\raggedright
 Lossless re-encoding of \(k\) (not hiding)\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 \textbf{Deterministic anchor}\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 \(S_\ell = \lfloor 2^{(N-1)/3^\ell} \rfloor\)\strut
-\end{minipage} & \begin{minipage}[t]{0.51\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4384\columnwidth}\raggedright
 Puzzle-tier index, not key derivation\strut
 \end{minipage}\tabularnewline
-\begin{minipage}[t]{0.16\columnwidth}\raggedright
+\begin{minipage}[t]{0.2095\columnwidth}\raggedright
 \textbf{Calibrated surface}\strut
-\end{minipage} & \begin{minipage}[t]{0.24\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.2321\columnwidth}\raggedright
 FUSED \(R_2\), high-\(N\) \(D_1/R_1^2\) band\strut
-\end{minipage} & \begin{minipage}[t]{0.51\columnwidth}\raggedright
+\end{minipage} & \begin{minipage}[t]{0.4384\columnwidth}\raggedright
 Search guidance with finite LOO risk\strut
 \end{minipage}\tabularnewline
 \bottomrule
@@ -1669,9 +1717,9 @@ Empirical probes on the corpus:
 \item
   \texttt{reconstruct(CLI)\ →\ k} --- \texttt{reconstruct\_full()}\\
 \item
-  \texttt{verify(CLI,\ P)} --- check \texttt{reconstruct(CLI)·G\ =\ P}\\
+  \texttt{verify(CLI,\ P)} --- check \texttt{reconstruct(CLI)·G\ \allowbreak{}=\ \allowbreak{}P}\\
 \item
-  \texttt{fingerprint(CLI)\ →\ bytes32} --- hash of quantized tuple for dedup / audit
+  \texttt{fingerprint(CLI)\ \allowbreak{}→\ \allowbreak{}bytes32} --- hash of quantized tuple for dedup / audit
 \end{itemize}
 
 \textbf{Artifact:} \texttt{cli.json} per known or candidate key; \textasciitilde35--45 bytes of semantic fields vs \textasciitilde17 bytes for minimal \(k\) at \#135 tier (CLI is \textbf{wider} but \textbf{more searchable}).
@@ -1703,9 +1751,9 @@ where \(\rho_D = D_1/R_1^2\). Current calibration (\#105--130): \(\rho_D^{lo}=0.
 \item
   \texttt{narrow\_r2(N,\ preset)\ →\ list{[}R2{]}} --- \texttt{two\_phase}, \texttt{fused\_1pct}, etc.\\
 \item
-  \texttt{narrow\_d1(r1,\ Σ)\ →\ (d1\_lo,\ d1\_hi)} --- ratio band or two-phase complement\\
+  \texttt{narrow\_\allowbreak{}d1(r1,\ \allowbreak{}Σ)\ \allowbreak{}→\ \allowbreak{}(d1\_\allowbreak{}lo,\ \allowbreak{}d1\_\allowbreak{}hi)} --- ratio band or two-phase complement\\
 \item
-  \texttt{loo\_report(preset)\ →\ (hits,\ total)} --- honesty metadata
+  \texttt{loo\_\allowbreak{}report(preset)\ \allowbreak{}→\ \allowbreak{}(hits,\ \allowbreak{}total)} --- honesty metadata
 \end{itemize}
 
 \textbf{Artifact:} \texttt{sigma\_135.json} versioned with corpus hash; ships with GPU manifests.
@@ -1726,7 +1774,7 @@ where \(\rho_D = D_1/R_1^2\). Current calibration (\#105--130): \(\rho_D^{lo}=0.
 HS = (puzzle_N, pubkey, R2, C2, Δ2, R1, C1, d1_lo, d1_hi, phase3_mode, priority, tier)
 \end{verbatim}
 
-Already emitted by \texttt{wrapped\_export.build\_narrow\_slots()} and \texttt{export\_ctheory\_gpu\_d1.py}.
+Already emitted by \texttt{wrapped\_\allowbreak{}export.build\_\allowbreak{}narrow\_\allowbreak{}slots()} and \texttt{export\_\allowbreak{}ctheory\_\allowbreak{}gpu\_\allowbreak{}d1.py}.
 
 \textbf{Primitive operations:}
 
@@ -1735,9 +1783,9 @@ Already emitted by \texttt{wrapped\_export.build\_narrow\_slots()} and \texttt{e
 \item
   \texttt{expand(Σ,\ max\_slots)\ →\ list{[}HS{]}} --- lattice × Δ₂ hints × C₁ order\\
 \item
-  \texttt{to\_kangaroo\_config(HS)\ →\ (lo,\ hi,\ Q,\ max\_steps)} --- RCKangaroo file\\
+  \texttt{to\_\allowbreak{}kangaroo\_\allowbreak{}config(HS)\ \allowbreak{}→\ \allowbreak{}(lo,\ \allowbreak{}hi,\ \allowbreak{}Q,\ \allowbreak{}max\_\allowbreak{}steps)} --- RCKangaroo file\\
 \item
-  \texttt{expected\_ops(HS)\ →\ float} --- √-law estimate\\
+  \texttt{expected\_\allowbreak{}ops(HS)\ \allowbreak{}→\ \allowbreak{}float} --- √-law estimate\\
 \item
   \texttt{compose(HS₁,\ HS₂,\ \ldots{})\ →\ HuntPlan} --- ordered slot list with cost sum
 \end{itemize}
@@ -1775,11 +1823,11 @@ RB = (
 \item
   \texttt{parse(binary)\ →\ RB} --- \texttt{dp\_parser}\\
 \item
-  \texttt{centers(RB)\ →\ list{[}SearchWindow{]}} --- \texttt{reduction.candidate\_windows}\\
+  \texttt{centers(RB)\ →\ list{[}SearchWindow{]}} --- \texttt{reduction.candidate\_\allowbreak{}windows}\\
 \item
-  \texttt{ctheory\_hypothesis(RB)\ →\ CLI\_partial} --- decompose TRAILING as \emph{candidate} CLI\\
+  \texttt{ctheory\_\allowbreak{}hypothesis(RB)\ \allowbreak{}→\ \allowbreak{}CLI\_\allowbreak{}partial} --- decompose TRAILING as \emph{candidate} CLI\\
 \item
-  \texttt{verify\_key(RB,\ P)\ →\ bool} --- \textbf{False} for TRAILING vs \#135 pubkey (Tier III result)
+  \texttt{verify\_\allowbreak{}key(RB,\ \allowbreak{}P)\ \allowbreak{}→\ \allowbreak{}bool} --- \textbf{False} for TRAILING vs \#135 pubkey (Tier III result)
 \end{itemize}
 
 \textbf{Artifact:} \texttt{relation\_bundle.json} --- single schema linking DP file, TRAILING split, and derived C-Theory hypothesis.
@@ -1812,9 +1860,9 @@ BEC = {
 \begin{itemize}
 \tightlist
 \item
-  \texttt{attest(manifest,\ logs)\ →\ BEC}~\\
+  \texttt{attest(manifest,\ \allowbreak{}logs)\ \allowbreak{}→\ \allowbreak{}BEC}~\\
 \item
-  \texttt{verify\_interval(BEC,\ slot\_i)} --- check \(D_1 \in [d1\_lo, d1\_hi]\) and \(k \in\) puzzle range\\
+  \texttt{verify\_\allowbreak{}interval(BEC,\ \allowbreak{}slot\_\allowbreak{}i)} --- check \(D_1 \in [d1\_lo, d1\_hi]\) and \(k \in\) puzzle range\\
 \item
   \texttt{verify\_hit(BEC)} --- \texttt{k·G\ =\ P} via secp256k1
 \end{itemize}
@@ -1838,9 +1886,9 @@ BEC = {
 \item
   \texttt{merkle\_root(N)\ →\ root}~\\
 \item
-  \texttt{membership(r2,\ root)\ →\ proof}~\\
+  \texttt{membership(r2,\ \allowbreak{}root)\ \allowbreak{}→\ \allowbreak{}proof}~\\
 \item
-  \texttt{verify\_subplan(S,\ root)\ →\ bool} --- prove searched set is subset of committed lattice
+  \texttt{verify\_\allowbreak{}subplan(S,\ \allowbreak{}root)\ \allowbreak{}→\ \allowbreak{}bool} --- prove searched set is subset of committed lattice
 \end{itemize}
 
 \textbf{Crypto use:} \textbf{Transparency for distributed search} --- pool operators prove they only searched committed candidates. Does not hide \(k\) or speed up ECDLP without breaking assumptions.
@@ -1862,7 +1910,7 @@ D1·G = Q  →  2D kangaroo on (k1, k2) where D1 ≡ k1 + λ·k2 (mod n)
 
 \textbf{Result on corpus:} For \(N \geq 105\), GLV splits \(D_1\) into \((|D_1|, 0)\) --- \textbf{no dimension reduction}. GCS is viable only when inner scalar approaches 128-bit balance (late puzzles \#150+ or full-width scalars).
 
-\textbf{Artifact:} \texttt{gcs\_eligibility(N,\ d1\_bits)\ →\ bool} gate in \texttt{phase3\_mode}.
+\textbf{Artifact:} \texttt{gcs\_\allowbreak{}eligibility(N,\ \allowbreak{}d1\_\allowbreak{}bits)\ \allowbreak{}→\ \allowbreak{}bool} gate in \texttt{phase3\_mode}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1909,7 +1957,7 @@ Port & Type & Producer & Consumer\tabularnewline
 \bottomrule
 \end{longtable}
 
-This unifies today's silos: \texttt{ecdlp\_reduction\_research.py}, \texttt{export\_ctheory\_gpu\_d1.py}, and \texttt{analyze\_*\_narrowing.py}.
+This unifies today's silos: \texttt{ecdlp\_\allowbreak{}reduction\_\allowbreak{}research.py}, \texttt{export\_\allowbreak{}ctheory\_\allowbreak{}gpu\_\allowbreak{}d1.py}, and \texttt{analyze\_\allowbreak{}*\_\allowbreak{}narrowing.py}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1943,7 +1991,7 @@ Proposed primitive & Why it fails\tabularnewline
 \endhead
 Ratio-KDF (blind \(D_1/R_1^2\)) & Distribution 0.02--1.0; not stable\tabularnewline
 Wrapped-CT accelerator & 0/6 at N≥105 for W=7; large W impractical\tabularnewline
-TRAILING-as-key extractor & \texttt{verify\_private\_key(TRAILING,\ P\_135)\ =\ False}\tabularnewline
+TRAILING-as-key extractor & \texttt{verify\_\allowbreak{}private\_\allowbreak{}key(TRAILING,\ \allowbreak{}P\_\allowbreak{}135)\ \allowbreak{}=\ \allowbreak{}False}\tabularnewline
 CLI-from-\(N\) alone & Anchors collapse; \(\gamma,\delta\) bands too wide\tabularnewline
 Cubic ZK proof of key & Reduces to ECDLP; no free proof\tabularnewline
 \bottomrule
@@ -1962,7 +2010,7 @@ Cubic ZK proof of key & Reduces to ECDLP; no free proof\tabularnewline
 \item
   \textbf{L1} --- Versioned \texttt{sigma\_N.json} generator from backtest scripts\\
 \item
-  \textbf{L3} --- \texttt{relation\_bundle.json} exporter from \texttt{data/original\_binary\_input.txt}\\
+  \textbf{L3} --- \texttt{relation\_bundle.json} exporter from \texttt{data/\allowbreak{}original\_\allowbreak{}binary\_\allowbreak{}input.txt}\\
 \item
   \textbf{L0} --- \texttt{cli\ encode/decode} CLI subcommand\\
 \item
@@ -2012,14 +2060,14 @@ MAC / signature & BEC attestation (audit trail, not unforgeability)\tabularnewli
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\emph{Reproduce calibration: \texttt{python3\ analyze\_d1\_narrowing.py}, \texttt{python3\ analyze\_search\_narrowing.py}, \texttt{python3\ backtest\_deeper\_decomposition.py}, \texttt{python3\ analyze\_set\_bits.py}}
+\emph{Reproduce calibration: \texttt{python3\ \allowbreak{}analyze\_\allowbreak{}d1\_\allowbreak{}narrowing.py}, \texttt{python3\ \allowbreak{}analyze\_\allowbreak{}search\_\allowbreak{}narrowing.py}, \texttt{python3\ \allowbreak{}backtest\_\allowbreak{}deeper\_\allowbreak{}decomposition.py}, \texttt{python3\ \allowbreak{}analyze\_\allowbreak{}set\_\allowbreak{}bits.py}}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \hypertarget{set-bit-layer-l8-audit-results}{%
 \subsubsection{9. Set-bit layer (L8) --- audit results}\label{set-bit-layer-l8-audit-results}}
 
-\textbf{Module:} \texttt{kangaroo\_solver/set\_bits.py} · \textbf{Report:} \texttt{output/set\_bits\_audit.md}
+\textbf{Module:} \texttt{kangaroo\_\allowbreak{}solver/\allowbreak{}set\_\allowbreak{}bits.py} · \textbf{Report:} \texttt{output/\allowbreak{}set\_\allowbreak{}bits\_\allowbreak{}audit.md}
 
 \hypertarget{cli-fingerprint-tier-ii-clustering-not-narrowing}{%
 \paragraph{CLI fingerprint (Tier II --- clustering, not narrowing)}\label{cli-fingerprint-tier-ii-clustering-not-narrowing}}
@@ -2046,7 +2094,7 @@ Test & Result\tabularnewline
 \endhead
 \texttt{popcount(k)} vs N/2 & Mean error \textbf{2.1} bits; \textbf{1} outlier (N=48)\tabularnewline
 \texttt{pop(D₁)} ±15\% LOO band & \textbf{5/16} --- \textbf{falsified} for narrowing\tabularnewline
-\texttt{corr(D₁/R₁²,\ pop(D₁))} & \textbf{0.32} --- too weak\tabularnewline
+\texttt{corr(D₁/\allowbreak{}R₁²,\ \allowbreak{}pop(D₁))} & \textbf{0.32} --- too weak\tabularnewline
 TRAILING popcount & \textbf{68/135} (50.4\%) --- random-like\tabularnewline
 \bottomrule
 \end{longtable}
@@ -2075,7 +2123,7 @@ Idea & Tier & Status\tabularnewline
 \texttt{popcount(k)\ ≈\ N/2} narrowing & III & Falsified (by puzzle construction)\tabularnewline
 \texttt{pop(D₁)} band for \#135 & III & LOO 5/16 --- falsified\tabularnewline
 CLI\_fp + mask\_lo16 clustering & II & \textbf{Implemented} --- unique per solved key\tabularnewline
-Block height → bit index & III & Falsified (\texttt{early\_spent\_encoding\_trace.md})\tabularnewline
+Block height → bit index & III & Falsified (\texttt{early\_\allowbreak{}spent\_\allowbreak{}encoding\_\allowbreak{}trace.md})\tabularnewline
 TRAILING Hamming vs k & II & Baseline documented\tabularnewline
 \bottomrule
 \end{longtable}

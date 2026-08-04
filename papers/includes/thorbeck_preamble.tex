@@ -1,14 +1,24 @@
 % Shared preamble for Cory L. Thorbeck research series
 % distinguished-kangaroo — July 2026
 
-\usepackage[margin=1in]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
 \usepackage{textcomp}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{etoolbox}
+\usepackage{seqsplit}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\newcommand{\breakablehex}[1]{\texttt{\seqsplit{#1}}}
 \usepackage{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{microtype}
@@ -47,4 +57,17 @@
 \newcommand{\authorblock}{%
   Cory L. Thorbeck\\[0.3em]
   \small Technical Report --- July 2026
+}
+
+\tolerance=2000
+\emergencystretch=2em
+\hbadness=1000
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{0pt}
+\makeatletter
+\renewcommand{\verbatim@font}{\ttfamily\footnotesize}
+\makeatother
+\pdfstringdefDisableCommands{%
+  \let\allowbreak\space
+  \def\breakablehex#1{#1}%
 }
