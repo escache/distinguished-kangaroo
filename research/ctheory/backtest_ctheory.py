@@ -24,8 +24,7 @@ from kangaroo_solver.ctheory import (
     decompose_level3,
     decompose_level4,
     fused_r2,
-    r2_gap5,
-    r2_gap15,
+    r2_gap,
     r2_linreg,
     r2_pn_weighted,
     r2_search_window,
@@ -89,19 +88,16 @@ def decompose_puzzle(p: PuzzleTarget) -> KeyDecomp | None:
 
 def fused_loo(n: int, rows: list[KeyDecomp]) -> float:
     """Leave-one-out FUSED R2 (exclude target N from training rows)."""
-    train = [r for r in VERIFIED if int(r["N"]) != n and int(r["N"]) < n]
-    if len(train) < 2:
-        preds = [r2_linreg(n), r2_pn_weighted(n)]
-    else:
-        preds = [r2_linreg(n), r2_pn_weighted(n)]
-        # gap models from VERIFIED table only
-        g5 = r2_gap5(n)
-        g15 = r2_gap15(n)
-        if g5 is not None:
-            preds.append(g5)
-        if g15 is not None:
-            preds.append(g15)
-    return sum(preds) / len(preds)
+    values: list[float] = [r2_linreg(n), r2_pn_weighted(n)]
+    weights: list[float] = [3.0, 1.0]
+    max_gap = (n - 1) // 2
+    # gap models from all solved keys (gap references only N < n)
+    for gap in range(1, max_gap + 1):
+        g = r2_gap(n, gap)
+        if g is not None:
+            values.append(g)
+            weights.append(1.0 / (gap * gap))
+    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
 
 
 def fused_loo_from_decomps(n: int, decomps: list[KeyDecomp]) -> float:
@@ -110,20 +106,19 @@ def fused_loo_from_decomps(n: int, decomps: list[KeyDecomp]) -> float:
     if len(train) < 3:
         return fused_loo(n, [])
 
-    preds: list[float] = [r2_linreg(n), r2_pn_weighted(n)]
+    values: list[float] = [r2_linreg(n), r2_pn_weighted(n)]
+    weights: list[float] = [3.0, 1.0]
 
-    # gap-5 from solved data
-    ref = next((d for d in train if d.n == n - 5), None)
-    base = next((d for d in train if d.n == n - 10), None)
-    if ref and base and base.r2:
-        preds.append(ref.r2 * (ref.r2 / base.r2))
+    # gap predictors from the provided decomp training rows, inverse-square weighting
+    max_gap = (n - 1) // 2
+    for gap in range(1, max_gap + 1):
+        ref = next((d for d in train if d.n == n - gap), None)
+        base = next((d for d in train if d.n == n - 2 * gap), None)
+        if ref and base and base.r2:
+            values.append(ref.r2 * (ref.r2 / base.r2))
+            weights.append(1.0 / (gap * gap))
 
-    ref15 = next((d for d in train if d.n == n - 15), None)
-    base30 = next((d for d in train if d.n == n - 30), None)
-    if ref15 and base30 and base30.r2:
-        preds.append(ref15.r2 * (ref15.r2 / base30.r2))
-
-    return sum(preds) / len(preds)
+    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
 
 
 def linreg_r2(decomps: list[KeyDecomp]) -> tuple[float, float]:

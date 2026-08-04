@@ -14,11 +14,11 @@ import argparse
 import json
 from pathlib import Path
 
-from kangaroo_solver.ctheory import DEFAULT_FUSED_WEIGHTS, fused_r2, s3_deterministic
+from kangaroo_solver.ctheory import fused_r2, s3_deterministic
 from kangaroo_solver.research import enumerate_feasible_r2_lattice, rank_feasible_r2_by_fused
 
 
-def parse_fused_weights(spec: str) -> dict[str, float]:
+def parse_fused_weights(spec: str) -> dict[str, float] | None:
     weights: dict[str, float] = {}
     for part in spec.split(","):
         part = part.strip()
@@ -29,7 +29,7 @@ def parse_fused_weights(spec: str) -> dict[str, float]:
         if k not in ("linreg", "gap5", "gap15"):
             raise SystemExit(f"unknown fused weight key: {k}")
         weights[k] = float(v)
-    return weights or DEFAULT_FUSED_WEIGHTS
+    return weights if weights else None
 
 
 def main() -> int:

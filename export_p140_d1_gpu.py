@@ -29,7 +29,6 @@ from kangaroo_solver.bec import (
     slots_searched_from_configs,
 )
 from kangaroo_solver.ctheory import (
-    DEFAULT_FUSED_WEIGHTS,
     d1_kangaroo_budget,
     d1_kangaroo_required_ops_interval,
     fused_r2,
@@ -124,7 +123,7 @@ def r2_mixture_score(n: int, r2: int) -> float:
     return total / inv_sum if inv_sum else total
 
 
-def parse_fused_weights(spec: str) -> dict[str, float]:
+def parse_fused_weights(spec: str) -> dict[str, float] | None:
     """Parse ``linreg=8,gap15=1,gap5=0`` into a weight dict."""
     weights: dict[str, float] = {}
     for part in spec.split(","):
@@ -136,7 +135,7 @@ def parse_fused_weights(spec: str) -> dict[str, float]:
         if k not in ("linreg", "gap5", "gap15"):
             raise SystemExit(f"unknown fused weight key: {k}")
         weights[k] = float(v)
-    return weights or DEFAULT_FUSED_WEIGHTS
+    return weights if weights else None
 
 
 def build_p140_slots(
@@ -162,7 +161,7 @@ def build_p140_slots(
     lo, hi = target.range_min, target.range_max
     pub = target.public_key
 
-    weights = fused_weights or DEFAULT_FUSED_WEIGHTS
+    weights = fused_weights
     fused_val = fused_r2(n, weights=weights)
     r2_set = set(two_phase_narrow_r2(n, fused_weights=weights))
 
