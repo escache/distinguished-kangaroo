@@ -65,7 +65,7 @@ falsified claims of Section~\ref{sec:consequences} are Tier~III.
 \label{sec:intro}
 
 The Bitcoin puzzle series locks the private key of puzzle~\#$N$ into the
-interval $[2^{N-1}, 2^N)$.  Puzzles \#135 and beyond remain unsolved with
+interval $[2^{N-1}, 2^N)$.  Puzzle \#135 was solved on 2026-07-30; puzzles \#136 and beyond remain unsolved with
 exposed public keys, making them interval-ECDLP targets for Pollard's kangaroo
 method~\cite{pollard1978kangaroo,pollard2000kangaroos,galbraith2013interval}.
 C-Theory~\cite{thorbeck2026ctheory} is the structural hypothesis at the centre
@@ -144,8 +144,7 @@ Nothing here shows C-Theory is wrong.  The decomposition is exact, the counts
 are accurate, and as a coordinate system for distributing GPU work it remains
 serviceable (Section~\ref{sec:consequences}).  What we show is that the Tier~I
 laws are not evidence, and that the Tier~II heuristics carry the entire
-argument and must be measured against a quantified budget.  Puzzles \#135 and
-\#71 remain \textbf{unsolved} as of July~2026.
+argument and must be measured against a quantified budget.  Puzzle \#135 was solved on 2026-07-30; puzzle \#71 remains \textbf{unsolved} as of August~2026.
 
 \section{Preliminaries}
 \label{sec:prelim}
@@ -682,6 +681,8 @@ $C_1$ for which no leave-one-out hit rate has been published.  That is the
 precise location of the risk, and it is measurable: the same leave-one-out
 protocol applied to $\Delta_2$ on solved tiers $N \geq 105$ would settle it.
 
+\textit{Post-solve note (2026-08-04):} Puzzle~\#135 was solved on 2026-07-30.  The true decomposition has $R_2 = 32{,}207$, $C_2 = 0$, $\Delta_2 = 108{,}621{,}913$, and $D_1/R_1^2 = 0.9817$; the latter value falsifies the universal high-$N$ $D_1/R_1^2 \in [0.3167,0.7744]$ band proposed as a Phase~3 narrowing surface in the companion report.
+
 \subsection{Restating the Tier~I claims}
 
 \begin{center}
@@ -700,9 +701,10 @@ $S_4$--$S_8$ exact on 82/82 & True; those anchors are constants of each tier
 $S_3$ exact on 81/82, miss at $N = 63$ & True; the miss is forced by
 $5^{27} \in [2^{62}, 2^{63})$ and $2.06$ misses were expected
 (Cor.~\ref{cor:n63}). \\
-Feasible $R_2$ lattice: 2{,}429 values at \#135 & True, but equal to the plain
-integer range of $\rho_9$ over the tier (Cor.~\ref{cor:lattice}); the anchor
-tower contributes no pruning. \\
+Feasible $R_2$ lattice: 2{,}429 values at \#135 & True, and the 2026-07-30 solve
+gives actual $R_2 = 32{,}207$ inside it, but it is equal to the plain integer
+range of $\rho_9$ over the tier (Cor.~\ref{cor:lattice}); the anchor tower
+contributes no pruning. \\
 $\log_2 R_2 \approx (N-1)/9$ & True and now explained: $R_2 = \rho_9(k)$, so
 $\lfloor 2^{(N-1)/9}\rfloor \leq R_2 < 2^{N/9}$ identically. \\
 \bottomrule
