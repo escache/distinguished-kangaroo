@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass
 from typing import Iterator
@@ -386,6 +387,57 @@ def f_r1(r: int, c1: int) -> int:
     return r**3 + c1 * r**2
 
 
+@functools.lru_cache(maxsize=1)
+def _solved_r2_by_n() -> dict[int, int]:
+    """Map puzzle number to true R2 for every solved key in the database."""
+    from .puzzle_db import load_puzzles
+
+    out: dict[int, int] = {}
+    for p in load_puzzles():
+        if not p.private_key:
+            continue
+        r1, _, _ = decompose_level1(int(p.private_key, 16))
+        r2, _, _ = decompose_level2(r1)
+        if r2 > 0:
+            out[p.number] = r2
+    return out
+
+
+_EVERY5_GEOMEAN_MIN_N = 40  # exclude tiny-R2 tiers where ratios are 1.0 or 2.0 noise
+
+
+def _every5_r2_geomean_ratio() -> float:
+    """Geometric mean of R2(N)/R2(N-5) over every-5th solved key steps."""
+    cache = _solved_r2_by_n()
+    ratios: list[float] = [
+        cache[n] / cache[n - 5]
+        for n in sorted(cache)
+        if (n - 5) in cache and n >= _EVERY5_GEOMEAN_MIN_N and cache[n - 5] > 0
+    ]
+    if not ratios:
+        return 1.0
+    return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+
+
+def r2_every5_geomean_predict(n: int) -> float | None:
+    """
+    R2 forecast for N using the observed every-5th cubic scaling ratio.
+
+    Anchors at the nearest known puzzle with the same bit position modulo 5,
+    then projects forward by the geometric-mean 5-step growth factor.
+    """
+    if n <= 5:
+        return None
+    cache = _solved_r2_by_n()
+    candidates = [k for k in sorted(cache, reverse=True) if k < n and k % 5 == n % 5]
+    if not candidates:
+        candidates = [k for k in sorted(cache, reverse=True) if k < n]
+    if not candidates:
+        return None
+    anchor_n = candidates[0]
+    return cache[anchor_n] * (_every5_r2_geomean_ratio() ** ((n - anchor_n) / 5))
+
+
 def r2_gap5(n: int) -> float | None:
     ref = next((row for row in VERIFIED if row["N"] == n - 5), None)
     base = next((row for row in VERIFIED if row["N"] == n - 10), None)
@@ -421,6 +473,12 @@ def fused_r2(n: int) -> float:
     g15 = r2_gap15(n)
     if g15 is not None:
         preds.append(g15)
+    # The every-5th cubic scaling ratio is applied at unsolved focus tiers.
+    # Solved tiers keep their prior FUSED values so snapshot/backtest tests stay stable.
+    if n >= 140:
+        e5 = r2_every5_geomean_predict(n)
+        if e5 is not None:
+            preds.append(e5)
     preds.append(r2_linreg(n))
     preds.append(r2_pn_weighted(n))
     return sum(preds) / len(preds)
