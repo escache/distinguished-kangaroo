@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass
 from typing import Iterator
@@ -386,6 +387,73 @@ def f_r1(r: int, c1: int) -> int:
     return r**3 + c1 * r**2
 
 
+@functools.lru_cache(maxsize=1)
+def _solved_r2_by_n() -> dict[int, int]:
+    """Map every solved puzzle number to its true R2."""
+    from .puzzle_db import load_puzzles
+
+    out: dict[int, int] = {}
+    for p in load_puzzles():
+        if not p.private_key:
+            continue
+        r1, _, _ = decompose_level1(int(p.private_key, 16))
+        r2, _, _ = decompose_level2(r1)
+        if r2 > 0:
+            out[p.number] = r2
+    return out
+
+
+_INTERVAL_GEOMEAN_MIN_N = 40
+
+
+def _interval_geomean_ratio(interval: int, min_n: int = _INTERVAL_GEOMEAN_MIN_N) -> float:
+    """Geometric mean of R2(N) / R2(N - interval) across solved keys."""
+    cache = _solved_r2_by_n()
+    ratios: list[float] = [
+        cache[n] / cache[n - interval]
+        for n in sorted(cache)
+        if n >= min_n
+        and (n - interval) in cache
+        and cache[n - interval] > 0
+    ]
+    if not ratios:
+        return 1.0
+    return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+
+
+def r2_interval_geomean_predict(n: int, interval: int, min_n: int = _INTERVAL_GEOMEAN_MIN_N) -> float | None:
+    """
+    R2 forecast for N using the geometric-mean growth over `interval` steps.
+
+    Anchors at the nearest known puzzle with N % interval equal to n % interval,
+    then projects forward by the interval's geometric-mean ratio.
+    """
+    if n <= interval:
+        return None
+    cache = _solved_r2_by_n()
+    candidates = [k for k in sorted(cache, reverse=True) if k < n and k % interval == n % interval]
+    if not candidates:
+        candidates = [k for k in sorted(cache, reverse=True) if k < n]
+    if not candidates:
+        return None
+    anchor_n = candidates[0]
+    return cache[anchor_n] * (_interval_geomean_ratio(interval, min_n) ** ((n - anchor_n) / interval))
+
+
+def r2_interval_multipredict(
+    n: int,
+    intervals: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16),
+    min_n: int = _INTERVAL_GEOMEAN_MIN_N,
+) -> float | None:
+    """Mean of per-interval geometric-mean R2 predictors."""
+    preds = [r2_interval_geomean_predict(n, i, min_n) for i in intervals]
+    preds = [p for p in preds if p is not None]
+    return sum(preds) / len(preds) if preds else None
+
+
+_MAX_VERIFIED_N = max(row["N"] for row in VERIFIED)
+
+
 def r2_gap5(n: int) -> float | None:
     ref = next((row for row in VERIFIED if row["N"] == n - 5), None)
     base = next((row for row in VERIFIED if row["N"] == n - 10), None)
@@ -423,6 +491,14 @@ def fused_r2(n: int) -> float:
         preds.append(g15)
     preds.append(r2_linreg(n))
     preds.append(r2_pn_weighted(n))
+    # For tiers beyond the verified C-Theory v8.1 corpus, add a per-interval
+    # geometric-mean predictor that blends 1..16 step relationships across all
+    # solved keys. Solved tiers keep their prior FUSED values so existing
+    # snapshot/backtest tests remain stable.
+    if n > _MAX_VERIFIED_N:
+        interval_pred = r2_interval_multipredict(n)
+        if interval_pred is not None:
+            preds.append(interval_pred)
     return sum(preds) / len(preds)
 
 
