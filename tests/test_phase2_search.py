@@ -21,7 +21,7 @@ def test_build_phase2_candidates_gap5_branch():
     )
     assert len(cands) == 4
     assert cands[0].delta2 == 667_393_900
-    assert cands[0].c1 == 2
+    assert cands[0].c1 == 0  # primary C1 order for N>=130 now leads with 0
     assert cands[0].d1_label.startswith("d1_")
     assert cands[0].d1_width_bits < 90
 

@@ -405,7 +405,8 @@ def r2_gap15(n: int) -> float | None:
 
 
 def r2_linreg(n: int) -> float:
-    return 2 ** (0.1115 * n - 0.0871)
+    """log2(R2) vs N, re-fit on all solved N>=67 including #135."""
+    return 2 ** (0.111534 * n - 0.091765)
 
 
 def r2_pn_weighted(n: int) -> float:
@@ -413,17 +414,24 @@ def r2_pn_weighted(n: int) -> float:
 
 
 def fused_r2(n: int) -> float:
-    """Phase 1: mean of available FUSED models."""
-    preds: list[float] = []
+    """Phase 1: weighted blend calibrated by #135 (linreg 3x, gap5 1x, gap15 1x).
+
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N
+    and dragged the previous equal-weight mean away from the solved slot.
+    """
+    values: list[float] = []
+    weights: list[float] = []
     g5 = r2_gap5(n)
     if g5 is not None:
-        preds.append(g5)
+        values.append(g5)
+        weights.append(1.0)
     g15 = r2_gap15(n)
     if g15 is not None:
-        preds.append(g15)
-    preds.append(r2_linreg(n))
-    preds.append(r2_pn_weighted(n))
-    return sum(preds) / len(preds)
+        values.append(g15)
+        weights.append(1.0)
+    values.append(r2_linreg(n))
+    weights.append(3.0)
+    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
 
 
 def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
