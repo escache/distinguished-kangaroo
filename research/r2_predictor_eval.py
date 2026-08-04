@@ -98,6 +98,35 @@ def pn_weighted(_cache: dict[int, int], n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
+def n_over_9(_cache: dict[int, int], n: int) -> float:
+    """Theoretical upper bound R2 ~ 2^(N/9) (matches the user's ceiling line)."""
+    return 2 ** (n / 9)
+
+
+def n_over_9_offset_high(cache: dict[int, int], n: int) -> float | None:
+    """2^(N/9) minus the mean high-N offset from solved puzzles before N."""
+    offsets = [
+        x / 9 - math.log2(cache[x])
+        for x in sorted(cache)
+        if x < n and x >= 100
+    ]
+    if not offsets:
+        return None
+    return 2 ** (n / 9 - statistics.mean(offsets))
+
+
+def n_over_9_offset_per_min(cache: dict[int, int], n: int, min_n: int = 60) -> float | None:
+    """2^(N/9) minus the mean offset over solved puzzles with index >= min_n before N."""
+    offsets = [
+        x / 9 - math.log2(cache[x])
+        for x in sorted(cache)
+        if x < n and x >= min_n
+    ]
+    if not offsets:
+        return None
+    return 2 ** (n / 9 - statistics.mean(offsets))
+
+
 def fused_predict(cache: dict[int, int], n: int) -> float | None:
     preds: list[float] = []
     g5 = r2_gap5(cache, n)
@@ -125,6 +154,11 @@ PREDICTORS: dict[str, Predictor] = {
     "loglin_high": lambda c, n: log_linear(c, n, min_n=100),
     "linreg": linreg_builtin,
     "pn_weighted": pn_weighted,
+    "n/9": n_over_9,
+    "n/9_offset_high": n_over_9_offset_high,
+    "n/9_offset_min60": lambda c, n: n_over_9_offset_per_min(c, n, min_n=60),
+    "n/9_offset_min80": lambda c, n: n_over_9_offset_per_min(c, n, min_n=80),
+    "n/9_offset_min100": lambda c, n: n_over_9_offset_per_min(c, n, min_n=100),
     "fused": fused_predict,
 }
 
