@@ -108,6 +108,8 @@ def test_seal_and_validate_minimal_export(tmp_path):
         [
             sys.executable,
             str(ROOT / "export_ctheory_gpu_d1.py"),
+            "--puzzle",
+            "135",
             "--tier",
             "minimal",
             "--d1-preset",
