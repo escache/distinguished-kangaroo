@@ -8,14 +8,14 @@
 
 | Model | R2 |
 |-------|-----|
-| fused | 46,771.4 |
+| fused | 47,495.2 |
 | linreg | 47,082.4 |
 | gap5 | 47,621.5 |
 | gap15 | 47,791.6 |
 | pn_weighted | 44,590.4 |
-| **recommended center** | **47,220** (gap5_k135) |
+| **recommended center** | **47,401** (gap5_k135) |
 
-Search window: **±5%** → R2 ∈ [44,433, 49,109] (4,677 values)
+Search window: **±5%** → R2 ∈ [45,121, 49,869] (4,749 values)
 
 ## Anchors
 
@@ -24,8 +24,8 @@ Search window: **±5%** → R2 ∈ [44,433, 49,109] (4,677 values)
 
 ### Decomposed level-3 at key R2 values
 
-- FUSED R2=46,771 → **S3=36, γ3=0, δ3=115** (anchor S3=35 — mismatch)
-- blend center R2=47,220 → **S3=36, γ3=0, δ3=564** (anchor S3=35 — mismatch)
+- FUSED R2=47,495 → **S3=36, γ3=0, δ3=839** (anchor S3=35 — mismatch)
+- blend center R2=47,401 → **S3=36, γ3=0, δ3=745** (anchor S3=35 — mismatch)
 
 ### Anchor γ3 bands (S3 anchor only — can disagree with decomp above)
 
@@ -41,13 +41,13 @@ Feasible lattice: 3571 R2 values [44,590, 48,160]
 
 ## Δ2 prediction at recommended R2
 
-- ratio_from_135: `233,490,312`
-- gap5: n/a
+- ratio_from_135: `235,283,736`
+- gap5: `235,283,736`
 - range_estimate: `0`
 
 ## Phase 3 (D1 kangaroo)
 
-- Typical R1 ≈ `105,288,008,538,312`
+- Typical R1 ≈ `106,503,399,705,937`
 - Ops/slot ≈ `2^49.0`
 - D1/R1² linreg center ≈ `0.9568`
 
