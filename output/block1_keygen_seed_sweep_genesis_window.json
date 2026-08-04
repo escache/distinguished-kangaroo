@@ -1,0 +1,155 @@
+{
+  "model": {
+    "claim_tested": "the 2009 wallet key was produced by a clock-seeded PRNG, so replaying the generator (not the chain) reproduces the key",
+    "center_timestamp": 1231238085,
+    "center_utc": "2009-01-06T10:34:45+00:00",
+    "window_seconds": 231580,
+    "stride_seconds": 1,
+    "chain_replay_note": "Re-mining genesis/block 1 reproduces the block, not the wallet key: the coinbase key comes from the wallet CSPRNG and is independent of every chain input."
+  },
+  "targets": 209,
+  "hypotheses": [
+    {
+      "id": "java_util_random",
+      "description": "java.util.Random.nextBytes (48-bit LCG)",
+      "seed_unit": "ms",
+      "candidates": 463161,
+      "elapsed_s": 18.3
+    },
+    {
+      "id": "java_sha1prng",
+      "description": "SUN SHA1PRNG after setSeed(low entropy)",
+      "seed_unit": "ms",
+      "candidates": 463161,
+      "elapsed_s": 19.8
+    },
+    {
+      "id": "glibc_rand",
+      "description": "glibc rand()/random() TYPE_3 truncated to bytes",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 53.0
+    },
+    {
+      "id": "minstd_rand0",
+      "description": "std::minstd_rand0 (Lehmer a=16807)",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 18.4
+    },
+    {
+      "id": "minstd_rand",
+      "description": "std::minstd_rand (Lehmer a=48271)",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 18.3
+    },
+    {
+      "id": "avr_libc_rand",
+      "description": "avr-libc rand() behind Arduino random()",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 18.3
+    },
+    {
+      "id": "php_mt_rand",
+      "description": "PHP 7.1+ mt_rand() byte fill",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 190.4
+    },
+    {
+      "id": "php_mt_rand_legacy",
+      "description": "PHP < 7.1 mt_rand() (broken twist + bad range scaling)",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 192.2
+    },
+    {
+      "id": "phpcoinaddress_legacy",
+      "description": "PHPCoinAddress create_key_pair() on PHP < 7.1",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 192.7
+    },
+    {
+      "id": "phpcoinaddress_modern",
+      "description": "PHPCoinAddress create_key_pair() on PHP >= 7.1",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 190.9
+    },
+    {
+      "id": "sha256_unix_seconds",
+      "description": "sha256(str(unix_seconds)) as the private key",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 15.2
+    },
+    {
+      "id": "sha256_unix_millis",
+      "description": "sha256(str(unix_millis)) as the private key",
+      "seed_unit": "ms",
+      "candidates": 463161,
+      "elapsed_s": 15.2
+    },
+    {
+      "id": "raw_unix_seconds",
+      "description": "the unix timestamp used directly as the 256-bit key",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 14.8
+    },
+    {
+      "id": "sha256_unix_be32",
+      "description": "sha256 of the timestamp as 4 big-endian bytes",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 15.1
+    },
+    {
+      "id": "sha256_unix_le32",
+      "description": "sha256 of the timestamp as 4 little-endian bytes",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 15.0
+    },
+    {
+      "id": "sha256_unix_le64",
+      "description": "sha256 of the timestamp as 8 little-endian bytes (QueryPerformanceCounter shape)",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 15.0
+    },
+    {
+      "id": "sha256_iso_utc",
+      "description": "sha256 of the UTC timestamp string 'YYYY-MM-DD HH:MM:SS'",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 16.4
+    },
+    {
+      "id": "double_sha256_unix_seconds",
+      "description": "sha256(sha256(str(unix_seconds)))",
+      "seed_unit": "s",
+      "candidates": 463161,
+      "elapsed_s": 15.2
+    }
+  ],
+  "candidates_tested": 8336898,
+  "elapsed_s": 1034.5,
+  "hits": [],
+  "not_covered": [
+    {
+      "path": "OpenSSL md_rand pool seeded by RAND_screen() + RandAddSeed(true)",
+      "why": "Bitcoin v0.1's CInit seeds OpenSSL with a screen scrape and a SHA-256 of a 250 KB HKEY_PERFORMANCE_DATA blob (credited min(nSize/500, 32) bytes), on top of OpenSSL's own RAND_poll. The pool input is machine state, not a clock value, so there is no seed space to enumerate.",
+      "what_would_change_it": "Evidence that a specific early wallet ran with a degenerate pool (e.g. a build where RAND_poll failed and only QueryPerformanceCounter was credited), which would reduce the space to a counter sweep of the kind this program already runs."
+    },
+    {
+      "path": "Debian OpenSSL CVE-2008-0166 (32,768 keys per arch)",
+      "why": "Enumerable in principle, but requires the broken OpenSSL build to reproduce; not modelled in this repo.",
+      "what_would_change_it": "A verified reimplementation of the patched generator, diffed against the real build."
+    }
+  ],
+  "conclusion": "No early coinbase pubkey (Block 1 included) is reachable from any verified weak-PRNG family or naive timestamp derivation over the searched window. The weak-generator hypothesis is unsupported in that range; the real v0.1 entropy path remains non-enumerable."
+}
