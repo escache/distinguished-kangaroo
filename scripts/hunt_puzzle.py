@@ -39,6 +39,11 @@ from kangaroo_solver.wrapped_kangaroo import d1_kangaroo  # noqa: E402
 GH_PER_GPU = 14e9
 HINT_BUDGETS = (85, 5)
 TIERS = ("anchor", "narrow", "minimal")
+# Validated by scripts/loo_fused_compare.py after high-N baseline pruning:
+# N≥120 MAE = 0.80%; use a 3× band with a 1.5% minimum guardrail.
+WINDOW_SIGMAS = 3
+LOO_MAE_HIGH_N = 0.0080
+WINDOW_FLOOR = 0.015
 
 
 def _bits(value: float) -> float:
@@ -76,9 +81,14 @@ def plan_puzzle(n: int) -> int:
     fused = fused_r2(n)
     r2 = max(1, round(fused))
     lattice = enumerate_feasible_r2_lattice(n)
-    window_r2 = [
+    old_window_r2 = [
         value for value in lattice
         if abs(value - fused) / max(fused, 1.0) <= 0.05
+    ]
+    window_band = max(WINDOW_FLOOR, WINDOW_SIGMAS * LOO_MAE_HIGH_N)
+    window_r2 = [
+        value for value in lattice
+        if abs(value - fused) / max(fused, 1.0) <= window_band
     ]
     delta2_span = r2 * r2
     r1, d1_ops = _representative_d1(n, r2, target)
@@ -92,8 +102,14 @@ def plan_puzzle(n: int) -> int:
     print(f"  FUSED R2: {fused:,.1f} (representative integer R2={r2:,})")
     print(f"  feasible R2 lattice: {len(lattice):,}")
     print(
-        f"  ±5% feasible R2 window: {len(window_r2):,} candidate R2 slots "
-        "(before Δ2 enumeration)"
+        f"  ±5% feasible R2 window (legacy-width reference): "
+        f"{len(old_window_r2):,} candidate R2 slots"
+    )
+    print(
+        f"  ±{window_band * 100:.1f}% window "
+        f"({WINDOW_SIGMAS}× validated N≥120 LOO MAE "
+        f"{LOO_MAE_HIGH_N * 100:.2f}%, floor {WINDOW_FLOOR * 100:.1f}%): "
+        f"{len(window_r2):,} candidate R2 slots"
     )
     print(
         f"  Δ2 span at representative R2: {delta2_span:,} "
@@ -118,7 +134,8 @@ def plan_puzzle(n: int) -> int:
     )
     print(
         "  conclusion: C-Theory slots only win if the key has predicted "
-        "low-complexity Δ2 structure, which solved keys do not show."
+        "low-complexity Δ2 structure, which solved keys do not show; "
+        "this R2 band does not reduce the Δ2 wall."
     )
     return 0
 

@@ -556,7 +556,7 @@ def _interval_blend_alpha() -> float:
         alpha = step / 100.0
         errs: list[float] = []
         for n in targets:
-            old = _non_interval_fused_r2(n)
+            old = _high_n_baseline_r2(n)
             interval_pred = loo_interval(n)
             if interval_pred is None:
                 pred = old
@@ -639,6 +639,22 @@ def _non_interval_fused_r2(n: int) -> float:
     return sum(preds) / len(preds)
 
 
+def _high_n_baseline_r2(n: int) -> float:
+    """High-N baseline without the poorly calibrated fixed-slope linreg term."""
+    preds: list[float] = []
+    g5 = r2_gap5(n)
+    if g5 is not None:
+        preds.append(g5)
+    g15 = r2_gap15(n)
+    if g15 is not None:
+        preds.append(g15)
+    preds.append(r2_pn_weighted(n))
+    n9 = r2_ninth_offset_predict(n)
+    if n9 is not None:
+        preds.append(n9)
+    return sum(preds) / len(preds)
+
+
 def fused_r2(n: int) -> float:
     """Phase 1: weighted blend of FUSED R2 predictors."""
     old = _non_interval_fused_r2(n)
@@ -646,6 +662,7 @@ def fused_r2(n: int) -> float:
     # per-interval ensemble. Solved tiers keep their prior FUSED values so existing
     # snapshot/backtest tests remain stable.
     if n > _MAX_VERIFIED_N:
+        old = _high_n_baseline_r2(n)
         interval_pred = r2_interval_ensemble_predict(n)
         if interval_pred is not None:
             alpha = _interval_blend_alpha()
