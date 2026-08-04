@@ -103,8 +103,13 @@ list_hunt_pods() {
 }
 
 export_configs() {
-  log "Exporting #140 FUSED-ranked GPU D1 configs..."
-  "$REPO/.venv/bin/python" "$REPO/export_p140_d1_gpu.py" --max-slots "${MAX_SLOTS:-384}" --gpus "${NUM_WORKERS:-8}" -o "$REPO/output/ctheory_gpu_d1_p140"
+  log "Exporting #140 solve-prob-ranked GPU D1 configs..."
+  "$REPO/.venv/bin/python" "$REPO/export_p140_d1_gpu.py" \
+    --max-slots "${MAX_SLOTS:-384}" \
+    --gpus "${NUM_WORKERS:-8}" \
+    --ordering "${ORDERING:-solve_prob}" \
+    --c1-values "${C1_VALUES:-0,1,2}" \
+    -o "$REPO/output/ctheory_gpu_d1_p140"
   local n
   n=$(find "$REPO/output/ctheory_gpu_d1_p140" -name 'p140_d1_*.txt' | wc -l)
   log "Exported $n configs"
