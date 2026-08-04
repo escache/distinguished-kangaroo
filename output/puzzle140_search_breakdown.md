@@ -2,7 +2,7 @@
 
 Goal: decompose the hunt into **waves** with honest GPU-hour costs.
 Use **decomposed** `(S3, γ3)` from `decompose_level3(R2)` — the deterministic
-S3 anchor (46771) can disagree with the true decomposition near band edges.
+S3 anchor (47495) can disagree with the true decomposition near band edges.
 
 ## Dimension ladder (what is free vs expensive)
 
@@ -19,9 +19,9 @@ S3 anchor (46771) can disagree with the true decomposition near band edges.
 
 ## Critical #140 correction
 
-- **FUSED R2** = 46,771.4 → decomposes as **S3=36, γ3=0, δ3=115**
-- Blend center R2≈47,220 is **rank 898** (0.959% from FUSED) and decomposes as **S3=36, γ3=0** — not γ3=3.
-- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps R2=47,220 but that is the
+- **FUSED R2** = 47,495.2 → decomposes as **S3=36, γ3=0, δ3=839**
+- Blend center R2≈47,401 is **rank 189** (0.1983% from FUSED) and decomposes as **S3=36, γ3=0, δ3=745** — not γ3=3.
+- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps this blend center but that is the
   **wrong** γ3 for the integer decomposition. Filter by `decompose_level3`, not anchor bands.
 
 ## Decomposed (S3, γ3) groups in feasible lattice
@@ -40,35 +40,35 @@ Full lattice: **3,571** R2 → naive (R2×C1) = **10,713** slots
 
 | Preset | R2 count | LOO |
 |--------|----------|-----|
-| `full` | 3,571 | 12/12 (100.0%) |
-| `drop_g3_3` | 3,465 | 10/12 (83.3%) |
-| `gamma3_seq` | 2,169 | 9/12 (75.0%) |
-| `fused_3pct` | 2,686 | 8/12 (66.7%) |
-| `fused_1pct` | 830 | 4/12 (33.3%) |
-| `gamma3_1` | 944 | 3/12 (25.0%) |
-| `two_phase` | 1,765 | 6/12 (50.0%) |
+| `full` | 3,571 | 13/13 (100.0%) |
+| `drop_g3_3` | 3,465 | 11/13 (84.6%) |
+| `gamma3_seq` | 2,169 | 10/13 (76.9%) |
+| `fused_3pct` | 1,984 | 9/13 (69.2%) |
+| `fused_1pct` | 950 | 4/13 (30.8%) |
+| `gamma3_1` | 944 | 3/13 (23.1%) |
+| `two_phase` | 1,429 | 7/13 (53.8%) |
 
 ## Wave tiers (C1=0, strategic Δ2, D1 narrow preset)
 
 | Wave | R2 | Slots | GPU-hours | 96-GPU days | Est. cost @ $0.50/GPU-h |
 |------|---:|------:|----------:|------------:|------------------------:|
-| W1 — FUSED exact (1 R2) | 1 | 85 | 242 | 0.1 | $121 |
-| W2 — FUSED±0.5% | 468 | 39,784 | 113,643 | 49.3 | $56,822 |
-| W3 — FUSED±1% | 936 | 79,564 | 227,313 | 98.7 | $113,657 |
-| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 1,296 | 110,160 | 325,642 | 141.3 | $162,821 |
-| W5 — decomp γ3=2 (sequence prior) | 1,225 | 104,125 | 281,886 | 122.3 | $140,943 |
-| W6 — narrow two_phase preset | 1,765 | 150,025 | 415,560 | 180.4 | $207,780 |
-| W7 — full feasible lattice | 3,571 | 303,421 | 846,261 | 367.3 | $423,130 |
+| W1 — FUSED exact (1 R2) | 1 | 87 | 260 | 0.1 | $130 |
+| W2 — FUSED±0.5% | 475 | 41,325 | 123,633 | 53.7 | $61,816 |
+| W3 — FUSED±1% | 950 | 82,650 | 247,292 | 107.3 | $123,646 |
+| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 1,296 | 112,752 | 333,304 | 144.7 | $166,652 |
+| W5 — decomp γ3=2 (sequence prior) | 1,225 | 106,575 | 288,518 | 125.2 | $144,259 |
+| W6 — narrow two_phase preset | 1,429 | 124,323 | 362,861 | 157.5 | $181,431 |
+| W7 — full feasible lattice | 3,571 | 310,561 | 866,174 | 375.9 | $433,087 |
 
 ### Same waves with **5 Δ2 hints/R2** cap (aggressive narrowing)
 
 | Wave | Slots | GPU-hours | 96-GPU days |
 |------|------:|----------:|------------:|
-| W1 — FUSED exact (1 R2) | 5 | 14 | 0.0 |
-| W2 — FUSED±0.5% | 2,340 | 6,684 | 2.9 |
-| W3 — FUSED±1% | 4,680 | 13,371 | 5.8 |
+| W1 — FUSED exact (1 R2) | 5 | 15 | 0.0 |
+| W2 — FUSED±0.5% | 2,375 | 7,105 | 3.1 |
+| W3 — FUSED±1% | 4,750 | 14,212 | 6.2 |
 | W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 6,480 | 19,155 | 8.3 |
-| W5 — decomp γ3=2 (sequence prior) | 6,125 | 16,582 | 7.2 |
+| W5 — decomp γ3=2 (sequence prior) | 6,125 | 16,581 | 7.2 |
 
 ## Recommended execution order
 

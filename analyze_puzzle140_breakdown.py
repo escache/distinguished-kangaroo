@@ -34,6 +34,7 @@ from kangaroo_solver.ctheory import decompose_level3, fused_r2
 from kangaroo_solver.d1_narrowing import d1_kangaroo_ops_bits, narrowed_d1_interval
 from kangaroo_solver.phase2 import enumerate_feasible_delta2
 from kangaroo_solver.puzzle_db import get_puzzle
+from research.ctheory.predict_puzzle import predict_r2_center
 from kangaroo_solver.research import (
     c1_search_order,
     enumerate_feasible_r2_lattice,
@@ -131,11 +132,13 @@ def render_md(
     ladder: list[dict],
     k_lo: int,
     k_hi: int,
+    blend_center: int,
 ) -> str:
     center = int(round(fused))
     s3_c, g3_c, d3_c = decompose_level3(center)
     ranked = rank_feasible_r2_by_fused(n)
-    gap5_center = next((r for r in ranked if r["r2"] == 47220), None)
+    blend_rank = next((r for r in ranked if r["r2"] == blend_center), None)
+    s3_b, g3_b, d3_b = decompose_level3(blend_center)
 
     lines = [
         f"# Puzzle #{n} — hierarchical search breakdown",
@@ -160,10 +163,10 @@ def render_md(
         "## Critical #140 correction",
         "",
         f"- **FUSED R2** = {fused:,.1f} → decomposes as **S3={s3_c}, γ3={g3_c}, δ3={d3_c}**",
-        f"- Blend center R2≈47,220 is **rank {gap5_center['rank'] if gap5_center else '?'}** "
-        f"({gap5_center['fused_distance_pct'] if gap5_center else '?'}% from FUSED) "
-        f"and decomposes as **S3=36, γ3=0** — not γ3=3.",
-        "- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps R2=47,220 but that is the",
+        f"- Blend center R2≈{blend_center:,} is **rank {blend_rank['rank'] if blend_rank else '?'}** "
+        f"({blend_rank['fused_distance_pct'] if blend_rank else '?'}% from FUSED) "
+        f"and decomposes as **S3={s3_b}, γ3={g3_b}, δ3={d3_b}** — not γ3=3.",
+        "- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps this blend center but that is the",
         "  **wrong** γ3 for the integer decomposition. Filter by `decompose_level3`, not anchor bands.",
         "",
         "## Decomposed (S3, γ3) groups in feasible lattice",
@@ -267,6 +270,7 @@ def main() -> int:
     waves = wave_definitions(n, lattice, fused)
     ladder = summarize_narrowing_ladder(n)
 
+    blend_center = int(round(predict_r2_center(n)["center"]))
     report = render_md(
         n,
         lattice=lattice,
@@ -276,6 +280,7 @@ def main() -> int:
         ladder=ladder,
         k_lo=p.range_min,
         k_hi=p.range_max,
+        blend_center=blend_center,
     )
     args.o.parent.mkdir(parents=True, exist_ok=True)
     args.o.write_text(report)
