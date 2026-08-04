@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,6 +57,29 @@ def verbatim_block(title: str, body: str, label: str | None = None) -> str:
 {safe}
 \\end{{lstlisting}}
 """.strip()
+
+
+def latex_block(body: str) -> str:
+    """Convert markdown snippet to real LaTeX (tables, lists, math) via pandoc."""
+    # Known typos that pandoc would otherwise parse as raw LaTeX commands.
+    body = body.replace(r"\phase1", " phase 1")
+    proc = subprocess.run(
+        [
+            "pandoc",
+            "-f",
+            "markdown+tex_math_single_backslash",
+            "-t",
+            "latex",
+            "--shift-heading-level-by=1",
+            "--wrap=none",
+            "--no-highlight",
+        ],
+        input=body,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    return proc.stdout.strip()
 
 
 def md_table_to_latex(md: str) -> str:
@@ -142,17 +166,17 @@ def json_pretty(name: str) -> str:
     if not path.exists():
         return f"% MISSING JSON: {name}\n"
     data = json.loads(path.read_text(encoding="utf-8"))
-    return json.dumps(data, indent=2)
+    return "\\begin{lstlisting}\n" + json.dumps(data, indent=2) + "\n\\end{lstlisting}\n"
 
 
 def build_evidence_block(title: str, parts: list[str]) -> str:
-    """Unlimited-length evidence section: all *parts* included verbatim."""
+    """Convert all markdown *parts* to real LaTeX via pandoc."""
     blocks = [f"\\section{{{title}}}", f"\\label{{sec:evidence-{title.lower().replace(' ', '-')}}}"]
-    for i, part in enumerate(parts):
-        if part.startswith("\\"):
+    for part in parts:
+        if part.lstrip().startswith("\\"):
             blocks.append(part)
         else:
-            blocks.append(verbatim_block(f"Source excerpt {i + 1}", part))
+            blocks.append(latex_block(part))
     return "\n\n".join(blocks)
 
 
