@@ -127,6 +127,18 @@ def n_over_9_offset_per_min(cache: dict[int, int], n: int, min_n: int = 60) -> f
     return 2 ** (n / 9 - statistics.mean(offsets))
 
 
+def n_over_9_offset_per_mod9(cache: dict[int, int], n: int, min_n: int = 60) -> float | None:
+    """2^(N/9) minus the mean offset for puzzles sharing the same N mod 9 class."""
+    offsets = [
+        x / 9 - math.log2(cache[x])
+        for x in sorted(cache)
+        if x < n and x >= min_n and x % 9 == n % 9
+    ]
+    if not offsets:
+        return None
+    return 2 ** (n / 9 - statistics.mean(offsets))
+
+
 def fused_predict(cache: dict[int, int], n: int) -> float | None:
     preds: list[float] = []
     g5 = r2_gap5(cache, n)
@@ -159,6 +171,9 @@ PREDICTORS: dict[str, Predictor] = {
     "n/9_offset_min60": lambda c, n: n_over_9_offset_per_min(c, n, min_n=60),
     "n/9_offset_min80": lambda c, n: n_over_9_offset_per_min(c, n, min_n=80),
     "n/9_offset_min100": lambda c, n: n_over_9_offset_per_min(c, n, min_n=100),
+    "n/9_mod9_min60": lambda c, n: n_over_9_offset_per_mod9(c, n, min_n=60),
+    "n/9_mod9_min80": lambda c, n: n_over_9_offset_per_mod9(c, n, min_n=80),
+    "n/9_mod9_min100": lambda c, n: n_over_9_offset_per_mod9(c, n, min_n=100),
     "fused": fused_predict,
 }
 
