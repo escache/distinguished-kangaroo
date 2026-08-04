@@ -732,6 +732,11 @@ NARROW_PRESETS: dict[str, SearchNarrowing] = {
         gamma3_exclude=(3,),
         label="FUSED±1% LOO quick window",
     ),
+    "fused_cov": SearchNarrowing(
+        fused_pct=0.02,
+        gamma3_exclude=(3,),
+        label="FUSED±2% (LOO-covered)",
+    ),
     "gamma3_1": SearchNarrowing(
         gamma3_allow=(1,),
         gamma3_exclude=(),

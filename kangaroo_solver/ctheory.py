@@ -520,6 +520,25 @@ def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
     return int(fused), lo, hi
 
 
+# LOO-calibrated symmetric R2 window that guarantees the true R2 is contained.
+# Worst-case leave-one-out |error| on solved N>=95 is ~1.69%, so ±2% yields
+# 100% coverage on that tier (the regime relevant to #140); noisier small-N
+# tiers need a wider band.
+_R2_COVERAGE_MIN_N = 95
+_R2_COVERAGE_PCT_HIGH_N = 0.02
+_R2_COVERAGE_PCT_LOW_N = 0.03
+
+
+def r2_coverage_pct(n: int) -> float:
+    """Calibrated ±pct that contains the true R2 in leave-one-out backtests."""
+    return _R2_COVERAGE_PCT_HIGH_N if n >= _R2_COVERAGE_MIN_N else _R2_COVERAGE_PCT_LOW_N
+
+
+def r2_search_window_covered(n: int) -> tuple[int, int, int]:
+    """R2 window sized by the calibrated coverage pct (LOO-guaranteed coverage)."""
+    return r2_search_window(n, r2_coverage_pct(n))
+
+
 @dataclass(frozen=True)
 class WrappedWindow:
     r1_mid: int
