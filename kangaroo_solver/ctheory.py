@@ -413,25 +413,43 @@ def r2_pn_weighted(n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
-def fused_r2(n: int) -> float:
-    """Phase 1: weighted blend calibrated by #135 (linreg 3x, gap5 1x, gap15 1x).
+DEFAULT_FUSED_WEIGHTS = {
+    "linreg": 3.0,
+    "gap5": 1.0,
+    "gap15": 1.0,
+}
 
-    `pn_weighted` is excluded: it was systematically below the true R2 at high N
-    and dragged the previous equal-weight mean away from the solved slot.
+
+def fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
+    """Weighted blend of Tier-I R2 predictors.
+
+    Default weights (3x linreg, 1x gap5, 1x gap15) are the #135 calibration.
+    Pass ``weights`` to override, e.g. ``{"linreg": 8.0, "gap5": 0.0, "gap15": 1.0}``.
     """
+    weights = weights or DEFAULT_FUSED_WEIGHTS
     values: list[float] = []
-    weights: list[float] = []
-    g5 = r2_gap5(n)
-    if g5 is not None:
-        values.append(g5)
-        weights.append(1.0)
-    g15 = r2_gap15(n)
-    if g15 is not None:
-        values.append(g15)
-        weights.append(1.0)
-    values.append(r2_linreg(n))
-    weights.append(3.0)
-    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
+    ws: list[float] = []
+    if weights.get("gap5", 0.0):
+        g5 = r2_gap5(n)
+        if g5 is not None:
+            values.append(g5)
+            ws.append(weights["gap5"])
+    if weights.get("gap15", 0.0):
+        g15 = r2_gap15(n)
+        if g15 is not None:
+            values.append(g15)
+            ws.append(weights["gap15"])
+    if weights.get("linreg", 0.0):
+        values.append(r2_linreg(n))
+        ws.append(weights["linreg"])
+    if not values:
+        values.append(r2_linreg(n))
+        ws.append(1.0)
+    return sum(v * w for v, w in zip(values, ws)) / sum(ws)
 
 
 def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:

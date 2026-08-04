@@ -14,8 +14,22 @@ import argparse
 import json
 from pathlib import Path
 
-from kangaroo_solver.ctheory import fused_r2, s3_deterministic
+from kangaroo_solver.ctheory import DEFAULT_FUSED_WEIGHTS, fused_r2, s3_deterministic
 from kangaroo_solver.research import enumerate_feasible_r2_lattice, rank_feasible_r2_by_fused
+
+
+def parse_fused_weights(spec: str) -> dict[str, float]:
+    weights: dict[str, float] = {}
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, _, v = part.partition("=")
+        k, v = k.strip(), v.strip()
+        if k not in ("linreg", "gap5", "gap15"):
+            raise SystemExit(f"unknown fused weight key: {k}")
+        weights[k] = float(v)
+    return weights or DEFAULT_FUSED_WEIGHTS
 
 
 def main() -> int:
@@ -25,12 +39,14 @@ def main() -> int:
         type=Path,
         default=Path("papers/snapshots/p140_r2_fused_ranked.json"),
     )
+    ap.add_argument("--fused-weights", default="linreg=8,gap15=1", help="e.g. linreg=8,gap15=1")
     args = ap.parse_args()
 
     n = 140
-    fused_val = fused_r2(n)
+    fused_weights = parse_fused_weights(args.fused_weights)
+    fused_val = fused_r2(n, weights=fused_weights)
     lattice = enumerate_feasible_r2_lattice(n)
-    ranked = rank_feasible_r2_by_fused(n)
+    ranked = rank_feasible_r2_by_fused(n, fused_weights=fused_weights)
 
     payload = {
         "puzzle": n,

@@ -86,6 +86,9 @@ def _d1_bounds_for_slot(
     if preset == "high_n_minmax":
         iv = narrowed_d1_interval(r1, c1, k_lo, k_hi, preset)
         return [(iv.d1_lo, iv.d1_hi, 1)]
+    if preset == "calibrated_high_n":
+        iv = narrowed_d1_interval(r1, c1, k_lo, k_hi, preset)
+        return [(iv.d1_lo, iv.d1_hi, 1)]
     if preset == "two_phase_high_n":
         p1, low, high = two_phase_d1_intervals(r1, c1, k_lo, k_hi)
         if phase == 1:

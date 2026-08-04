@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-Export puzzle #140 GPU D1 kangaroo configs:
-  - Rank feasible R2 by FUSED distance.
-  - Apply the two_phase R2 narrowing preset (~1583 R2).
-  - Sort the remaining R2 candidates by ascending FUSED distance.
-  - Take a modest slot budget (default 384, cap 512) with C1 in {0,1,2} and C2=0.
-  - Direct D1 kangaroo only (phase3_mode == d1).
-  - Use two_phase_high_n D1 narrowing (phase 1 band) for a ~46% interval reduction.
+Export puzzle #140 GPU D1 kangaroo configs.
+
+Improvements over the first pass:
+  - FUSED R2 point is recalibratable (``--fused-weights``).  LOO on N>=100 favors
+    a linreg-heavy blend, e.g. ``linreg=8,gap15=1,gap5=0``.
+  - D1 narrowing uses ``calibrated_high_n`` by default: a widened ratio band
+    [0.30, 1.00] covering all solved N>=100 (including #135's 0.9817 ratio).
+  - C1 values are configurable via ``--c1-values`` to trade C1 diversity for R2
+    coverage.  Using only C1=0 within the slot budget covers 384 distinct R2.
 
   .venv/bin/python export_p140_d1_gpu.py --max-slots 384 --gpus 8
+  .venv/bin/python export_p140_d1_gpu.py --fused-weights linreg=8,gap15=1 --c1-values 0 --d1-preset calibrated_high_n
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ from kangaroo_solver.bec import (
     slots_searched_from_configs,
 )
 from kangaroo_solver.ctheory import (
+    DEFAULT_FUSED_WEIGHTS,
     d1_kangaroo_budget,
     d1_kangaroo_required_ops_interval,
     fused_r2,
@@ -42,11 +46,27 @@ from kangaroo_solver.wrapped_export import _slot_from_r2_job, manifest_summary
 WINDOW = 7
 
 
+def parse_fused_weights(spec: str) -> dict[str, float]:
+    """Parse ``linreg=8,gap15=1,gap5=0`` into a weight dict."""
+    weights: dict[str, float] = {}
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, _, v = part.partition("=")
+        k, v = k.strip(), v.strip()
+        if k not in ("linreg", "gap5", "gap15"):
+            raise SystemExit(f"unknown fused weight key: {k}")
+        weights[k] = float(v)
+    return weights or DEFAULT_FUSED_WEIGHTS
+
+
 def build_p140_slots(
     max_slots: int,
     c1_values: tuple[int, ...] = (0, 1, 2),
     c2_values: tuple[int, ...] = (0,),
     max_delta2_per_job: int = 1,
+    fused_weights: dict[str, float] | None = None,
 ) -> list[dict]:
     """Focus #140 slots: two_phase R2 ∩ C2=0 × strategic Δ2 × C1 values, FUSED-sorted."""
     n = 140
@@ -56,8 +76,10 @@ def build_p140_slots(
     lo, hi = target.range_min, target.range_max
     pub = target.public_key
 
-    fused_val = fused_r2(n)
-    r2_set = set(two_phase_narrow_r2(n))
+    weights = fused_weights or DEFAULT_FUSED_WEIGHTS
+    fused_val = fused_r2(n, weights=weights)
+    r2_set = set(two_phase_narrow_r2(n, fused_weights=weights))
+    # Tie-break by preferring the lower R2 first to keep the sorted list symmetric-ish.
     r2s = sorted(r2_set, key=lambda r: (abs(r - fused_val), r))
 
     slots: list[dict] = []
@@ -118,8 +140,11 @@ def build_p140_slots(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--max-slots", type=int, default=384)
-    ap.add_argument("--d1-preset", default="two_phase_high_n", choices=(
-        "full", "puzzle_bounded", "high_n_minmax", "two_phase_high_n",
+    ap.add_argument("--fused-weights", default="linreg=8,gap15=1", help="e.g. linreg=8,gap15=1 or linreg=3,gap5=1,gap15=1")
+    ap.add_argument("--c1-values", default="0,1,2", help="comma-separated C1 values, default 0,1,2; use 0 for max R2 coverage")
+    ap.add_argument("--max-delta2", type=int, default=1, help="strategic Δ2 hints per (R2,C2)")
+    ap.add_argument("--d1-preset", default="calibrated_high_n", choices=(
+        "full", "puzzle_bounded", "high_n_minmax", "two_phase_high_n", "calibrated_high_n",
     ))
     ap.add_argument("--d1-phase", type=int, default=1, choices=(1, 2))
     ap.add_argument("--gpus", type=int, default=8)
@@ -129,6 +154,12 @@ def main() -> int:
     if args.max_slots < 96 or args.max_slots > 512:
         raise SystemExit("--max-slots must be between 96 and 512")
 
+    c1_values = tuple(int(x.strip()) for x in args.c1_values.split(",") if x.strip() != "")
+    if not c1_values or any(c not in (0, 1, 2) for c in c1_values):
+        raise SystemExit("--c1-values must be a non-empty subset of {0,1,2}")
+
+    fused_weights = parse_fused_weights(args.fused_weights)
+
     puzzle = 140
     out_dir: Path = args.o
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -137,9 +168,14 @@ def main() -> int:
     if not target:
         raise SystemExit(f"puzzle #{puzzle} not in database")
     k_lo, k_hi = target.range_min, target.range_max
-    fused_val = fused_r2(puzzle)
+    fused_val = fused_r2(puzzle, weights=fused_weights)
 
-    slots = build_p140_slots(args.max_slots)
+    slots = build_p140_slots(
+        args.max_slots,
+        c1_values=c1_values,
+        max_delta2_per_job=args.max_delta2,
+        fused_weights=fused_weights,
+    )
 
     configs: list[dict] = []
     cfg_idx = 0
