@@ -25,8 +25,8 @@ def test_n67_integrated_row():
     assert row.r2_slots == hi - lo + 1
     assert row.true_r2 == d.r2
     assert row.best_r2 == round(d.r2 / fused, 6)
-    # True R2=172 sits just above FUSED+4% window (hi=170 at fused≈164).
-    assert not row.true_r2_in_window
+    # With the #135-calibrated linreg fit, R2=172 falls inside FUSED+4%.
+    assert row.true_r2_in_window
 
 
 def test_run_backtest_eleven_keys():

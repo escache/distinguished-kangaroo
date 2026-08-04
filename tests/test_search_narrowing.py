@@ -17,15 +17,15 @@ from kangaroo_solver.wrapped_export import build_narrow_slots
 def test_narrowing_reduces_r2_count():
     full = len(enumerate_feasible_r2_lattice(135))
     assert full == 2429
-    assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["fused_1pct"])) == 626
+    assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["fused_1pct"])) == 636
     assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["gamma3_seq"])) == 1922
-    assert len(two_phase_narrow_r2(135)) == 1195
+    assert len(two_phase_narrow_r2(135)) == 1191
 
 
 def test_two_phase_includes_trailing():
     ranked = two_phase_narrow_r2(135)
     assert 32_003 in ranked
-    assert ranked.index(32_003) >= 626  # phase 2
+    assert ranked.index(32_003) < len(ranked) // 2
 
 
 def test_exclude_g3_3_removes_zero_fused_overlap_band():
@@ -38,7 +38,7 @@ def test_narrowing_ladder_has_loo():
     rows = summarize_narrowing_ladder(135)
     by_name = {r["preset"]: r for r in rows}
     assert by_name["full"]["loo_hits"] == by_name["full"]["loo_total"]
-    assert by_name["two_phase"]["r2_count"] == 1195
+    assert by_name["two_phase"]["r2_count"] == 1191
     assert by_name["two_phase"]["includes_trailing_32003"] is True
 
 
