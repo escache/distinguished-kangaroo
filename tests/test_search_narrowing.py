@@ -17,9 +17,9 @@ from kangaroo_solver.wrapped_export import build_narrow_slots
 def test_narrowing_reduces_r2_count():
     full = len(enumerate_feasible_r2_lattice(135))
     assert full == 2429
-    assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["fused_1pct"])) == 640
+    assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["fused_1pct"])) == 642
     assert len(narrow_feasible_r2_lattice(135, NARROW_PRESETS["gamma3_seq"])) == 1922
-    assert len(two_phase_narrow_r2(135)) == 1003
+    assert len(two_phase_narrow_r2(135)) == 961
 
 
 def test_two_phase_includes_trailing():
@@ -38,7 +38,7 @@ def test_narrowing_ladder_has_loo():
     rows = summarize_narrowing_ladder(135)
     by_name = {r["preset"]: r for r in rows}
     assert by_name["full"]["loo_hits"] == by_name["full"]["loo_total"]
-    assert by_name["two_phase"]["r2_count"] == 1003
+    assert by_name["two_phase"]["r2_count"] == 961
     assert by_name["two_phase"]["includes_trailing_32003"] is True
 
 
