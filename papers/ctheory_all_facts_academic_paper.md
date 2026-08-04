@@ -166,7 +166,7 @@ solved keys.
 
 The lone \(S_3\) miss is not a puzzle-specific anomaly: it occurs because
 \(5^{27}\) lies in \([2^{62},2^{63})\), which breaks the top 38.4% of that
-tier. At \(#135\) the anchors collapse to
+tier. At #135 the anchors collapse to
 
 \[
 S_3 = 31,\quad S_4 = 3,\quad S_5 = S_6 = S_7 = S_8 = 1,
@@ -189,7 +189,7 @@ identities are a lossless mixed-radix re-encoding, not a break of ECDLP.
 | \(D_1 < R_1^2\), \(\Delta_2 < R_2^2\) | Remainder of a division by \(R^2\). |
 | \(C_1,C_2 \in \{0,1,2\}\) for \(N \ge 67\) | For \(R \ge 4\), the next cube \((R+1)^3\) is at distance \(\approx 3R^2\) from \(R^3\), so the quotient digit is \(\le 3\); for large \(R\) the maximal quotient is almost always below 3. |
 | \(S_4\)–\(S_8\) exact 82/82 | These anchors are constants across an entire puzzle tier. |
-| Feasible \(R_2\) lattice = 2\,429 at \(#135\) | Plain integer range \([\lfloor 2^{134/9}\rfloor, \lfloor (2^{135}-1)^{1/9}\rfloor]\); no anchor pruning is involved. |
+| Feasible \(R_2\) lattice = 2\,429 at #135 | Plain integer range \([\lfloor 2^{134/9}\rfloor, \lfloor (2^{135}-1)^{1/9}\rfloor]\); no anchor pruning is involved. |
 
 The maximal coefficient probability for a given \(R\) is approximately
 \(1/R\) (see `papers/ctheory_arithmetic.tex`, Theorem 1). Table 3 gives selected
@@ -415,8 +415,7 @@ ranked 1\,732 by absolute Euclidean distance. It is, however, included in the
 `two_phase` narrow set of 1\,195–1\,196 candidates (defined below).
 
 The high-\(N\) D\(_1\) narrowing band
-\(D_1/R_1^2 \in [0.3167,0.7744]\), calibrated on solved puzzles
-\(#105\)–\(#130\), excludes the true value 0.9817. This is a Tier\,III
+\(D_1/R_1^2 \in [0.3167,0.7744]\), calibrated on solved puzzles #105–#130, excludes the true value 0.9817. This is a Tier\,III
 falsification of the universal D\(_1\) ratio band.
 
 ---
@@ -458,7 +457,7 @@ Two D\(_1\) narrowing surfaces were evaluated:
 - `high_n_minmax`: \(D_1/R_1^2 \in [0.3167, 0.7744]\), a 54% width band.
 - `two_phase_high_n`: 54% band plus complement fallback.
 
-Their LOO performance on solved puzzles \(#105\)–\(#130\) is:
+Their LOO performance on solved puzzles #105–#130 is:
 
 | Layer | Preset | Cut | LOO | Contains solved #135? |
 |-------|--------|-----|-----|----------------------|
