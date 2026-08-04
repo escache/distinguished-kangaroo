@@ -13,7 +13,7 @@ S3 anchor (37435) can disagree with the true decomposition near band edges.
 | 2 | S3 anchor | floor(2^((N-1)/27)) | anchor=35; **decomp may be 36** |
 | 3 | R2 | feasible lattice | **3,571** values |
 | 4 | C2 | {0,1,2} | **0 only** (N≥130) |
-| 5 | Δ2 | [0, R2²) per R2 | ~2^32; **~85 strategic hints/R2** |
+| 5 | Δ2 | [0, R2²) per R2 | ~2^30.4; **empirically uniform**; strategic hints cover ~6.1e-08 — not a narrowing |
 | 6 | C1 | {0,1,2} | try **0 first** (#135 lesson) |
 | 7 | D1 | [0, R1²) kangaroo | **~2^47** ops/slot (narrow preset: ~2^46) |
 
@@ -70,12 +70,29 @@ Full lattice: **2,834** R2 → naive (R2×C1) = **8,502** slots
 | W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 0 | 0 | 0.0 |
 | W5 — decomp γ3=2 (sequence prior) | 2,790 | 3,680 | 1.6 |
 
+## Δ2 coverage & honest odds
+
+With Δ2 empirically uniform conditional on R2, discrete hints cover only their literal fraction of the Δ2 domain. Probabilities below use the wave's representative R2² and the full lattice size.
+
+| Wave | R2 count | Hints/slots | Δ2 coverage per R2 | P(true (R2,Δ2) in wave \| Δ2 uniform) |
+|------|---------:|------------:|-------------------:|-----------------------------------------:|
+| W1 — FUSED exact (1 R2) | 1 | 85 | 6.07e-08 | 2.14e-11 |
+| W2 — FUSED±0.5% | 375 | 31,875 | 6.07e-08 | 8.03e-09 |
+| W3 — FUSED±1% | 749 | 63,665 | 6.07e-08 | 1.60e-08 |
+| W4 — decomp S3=36 γ3=0 (FUSED neighborhood) | 0 | 0 | 0.00e+00 | 0.00e+00 |
+| W5 — decomp γ3=2 (sequence prior) | 559 | 47,430 | 6.50e-08 | 1.28e-08 |
+| W6 — narrow two_phase preset | 859 | 73,015 | 6.04e-08 | 1.83e-08 |
+| W7 — full feasible lattice | 2,834 | 240,809 | 6.27e-08 | 6.27e-08 |
+
+**Baseline:** plain interval kangaroo = **2^69.06 ops** and **12,180,707 GPU-hours** at 14e9 ops/GPU-s (honest floor).
+Naive C-Theory Δ2 enumeration ≈ **2^89.80 ops** (lattice size × representative R2² × 2^47.95 D1 ops).
+
 ## Recommended execution order
 
-1. **W1** — single FUSED R2, all strategic Δ2 hints, C1=0 only (~85 slots, ~$120 on 96 GPUs).
-2. If miss: **W2** with 5-hint cap (~2,340 slots, ~3 days on 96 GPUs).
-3. If miss: expand to **W3** (FUSED±1%) or **W4** (S3=36 γ3=0 band).
-4. Only run **W7** full lattice if waves 1–6 exhaust — ~$4,400 at 96 GPUs.
+1. **W1** — single FUSED R2 and strategic Δ2 hints are a long-shot bet, not a reduction; for #140, 85 hints imply roughly 1-in-26.5M odds conditional on the correct R2.
+2. If pursuing the bet, use W2/W3 or the 5-hint cap only as explicitly budgeted additional long-shot slots; their Δ2 coverage remains tiny.
+3. Do not interpret W6/W7 slot totals as exhaustive coverage unless Δ2 is actually enumerated across each R2.
+4. The plain-kangaroo baseline is ~2^70.5 ops for #140; C-Theory only wins if the key has predicted low-complexity Δ2 structure, which solved keys do not show.
 
 Stack **D1 two-phase** (`high_n_minmax` then complement) per slot for ~54% width cut;
 LOO 6/6 on N=105–130 calibration tier.
@@ -83,7 +100,7 @@ LOO 6/6 on N=105–130 calibration tier.
 ## What cannot be narrowed further (honest floor)
 
 - **D1 kangaroo** ~2^47 ops/slot is the hard floor; wrapped CT is falsified at N≥105.
-- **Δ2** has no Tier-I ratio band with LOO proof at N=140; strategic hints are best-effort.
+- **Δ2** is empirically uniform on [0, R2²); strategic hints are long-shot bets, not a search-space reduction.
 - **Pubkey** does not eliminate wrong (R2, Δ2) before D1 solve — Q = P − (R1³+C1·R1²)·G still needs kangaroo.
 
 ## Budget reality ($27 RunPod balance)
