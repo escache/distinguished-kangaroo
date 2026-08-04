@@ -27,6 +27,7 @@ site/
 runs.db
 output/*.log
 output/ctheory_gpu_d1/
+output/ctheory_gpu_d1_*/
 output/ctheory_wrapped/
 output/solve135_checkpoint.json
 output/bitsavers_cache/
