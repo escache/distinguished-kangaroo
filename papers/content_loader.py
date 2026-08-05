@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,6 +57,158 @@ def verbatim_block(title: str, body: str, label: str | None = None) -> str:
 {safe}
 \\end{{lstlisting}}
 """.strip()
+
+
+def _is_hex_only(s: str, min_len: int = 40) -> bool:
+    """Return True if *s* is a long lower/upper/digit hex string."""
+    return len(s) >= min_len and re.fullmatch(r"[0-9a-fA-F]+", s) is not None
+
+
+def _raw_texttt_length(content: str) -> int:
+    """Approximate printed length (strip common LaTeX escapes)."""
+    return len(re.sub(r"\\([{}_ #&%$~^\\])", "", content))
+
+
+def _breakable_texttt_content(content: str) -> str:
+    """Insert \\allowbreak hints into long inline \\texttt bodies."""
+    # Long hex strings: use the seqsplit-based breakable macro.
+    if _is_hex_only(content):
+        return f"\\breakablehex{{{content}}}"
+    if _raw_texttt_length(content) < 20:
+        return content
+    # Enable breaks after directory separators, underscores, and escaped spaces
+    # so long command/file paths can wrap cleanly.
+    out = content
+    out = re.sub(r"\\_", lambda m: m.group(0) + r"\allowbreak{}", out)
+    out = re.sub(r"(?<!\\)/", lambda m: m.group(0) + r"\allowbreak{}", out)
+    out = re.sub(r"(?<!\\)\\ ", lambda m: m.group(0) + r"\allowbreak{}", out)
+    return out
+
+def _breakify_texttt(out: str) -> str:
+    """Post-process pandoc LaTeX so long \texttt strings do not overfull hboxes."""
+
+    def repl(match: re.Match) -> str:
+        content = match.group(1)
+        return f"\\texttt{{{_breakable_texttt_content(content)}}}"
+
+    # Match \texttt{...} allowing balanced \{ / \} inside.
+    out = re.sub(
+        r"\\texttt\{\s*((?:[^{}]|\\\{|\\\})*)\s*\}",
+        repl,
+        out,
+    )
+    # A two-column table that contains a long binary/hex string needs a paragraph
+    # column so \breakablehex can line-wrap instead of protruding.
+    def _widen_hex_table(match: re.Match) -> str:
+        block = match.group(0)
+        if "\\breakablehex" not in block:
+            return block
+        block = re.sub(
+            r"(\\begin\{longtable\}\[\]\{@\{\})ll(@\{\}\})",
+            r"\1p{2.8cm}>{\\raggedright\\arraybackslash}p{\\dimexpr\\textwidth-2.8cm-2\\tabcolsep\\relax}\2",
+            block,
+        )
+        return block
+
+    out = re.sub(
+        r"\\begin\{longtable\}.*?\\end\{longtable\}",
+        _widen_hex_table,
+        out,
+        flags=re.DOTALL,
+    )
+    out = _balance_minipage_table_widths(out)
+    return out
+
+
+def _balance_minipage_table_widths(out: str) -> str:
+    """Widen narrow minipage columns in pandoc longtables so text does not protrude."""
+
+    def _balance(block: str) -> str:
+        col_match = re.search(r"\\begin\{longtable\}\[\]\{@\{\}([l]+)@\{\}\}", block)
+        if not col_match:
+            return block
+        cols = col_match.group(1)
+        n = len(cols)
+        cells = [
+            (m.group(1), float(m.group(2)))
+            for m in re.finditer(
+                r"\\begin\{minipage\}\[([bt])\]\{([0-9.]+)\\columnwidth\}", block
+            )
+        ]
+        if not cells or len(cells) % n != 0:
+            return block
+        # Use the header row as the canonical row layout.
+        row = [w for _, w in cells[:n]]
+        min_target = max(0.12, 0.65 / n)
+        new_row = list(row)
+        for i in range(n):
+            if new_row[i] < min_target:
+                deficit = min_target - new_row[i]
+                new_row[i] = min_target
+                # Take the space from the widest columns first.
+                while deficit > 1e-6:
+                    max_i = max(range(n), key=lambda j: new_row[j])
+                    avail = new_row[max_i] - min_target
+                    if avail <= 0:
+                        break
+                    take = min(deficit, avail)
+                    new_row[max_i] -= take
+                    deficit -= take
+        total = sum(new_row)
+        if total > 0.90:
+            scale = 0.88 / total
+            new_row = [w * scale for w in new_row]
+
+        # Replace widths in the same order they appear (header, then each data row).
+        cell_iter = iter(cells)
+
+        def repl(m):
+            _, _ = next(cell_iter)
+            col = (repl.counter % n)
+            repl.counter += 1
+            orient = m.group(1)
+            return f"\\begin{{minipage}}[{orient}]{{{new_row[col]:.4f}\\columnwidth}}"
+
+        repl.counter = 0
+        block = re.sub(
+            r"\\begin\{minipage\}\[([bt])\]\{([0-9.]+)\\columnwidth\}",
+            repl,
+            block,
+        )
+        return block
+
+    return re.sub(r"\\begin\{longtable\}.*?\\end\{longtable\}", lambda m: _balance(m.group(0)), out, flags=re.DOTALL)
+
+
+def latex_block(body: str) -> str:
+    """Convert markdown snippet to real LaTeX (tables, lists, math) via pandoc."""
+    # Known typos that pandoc would otherwise parse as raw LaTeX commands.
+    body = body.replace(r"\phase1", " phase 1")
+    proc = subprocess.run(
+        [
+            "pandoc",
+            "-f",
+            "markdown+tex_math_single_backslash",
+            "-t",
+            "latex",
+            "--shift-heading-level-by=1",
+            "--wrap=none",
+            "--no-highlight",
+        ],
+        input=body,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    out = proc.stdout.strip()
+    # Scale included figures so they never overflow the text width.
+    out = re.sub(
+        r"\\includegraphics\{([^}]+)\}",
+        r"\\includegraphics[width=\\textwidth]{\1}",
+        out,
+    )
+    out = _breakify_texttt(out)
+    return out
 
 
 def md_table_to_latex(md: str) -> str:
@@ -142,17 +295,17 @@ def json_pretty(name: str) -> str:
     if not path.exists():
         return f"% MISSING JSON: {name}\n"
     data = json.loads(path.read_text(encoding="utf-8"))
-    return json.dumps(data, indent=2)
+    return "\\begin{lstlisting}\n" + json.dumps(data, indent=2) + "\n\\end{lstlisting}\n"
 
 
 def build_evidence_block(title: str, parts: list[str]) -> str:
-    """Unlimited-length evidence section: all *parts* included verbatim."""
+    """Convert all markdown *parts* to real LaTeX via pandoc."""
     blocks = [f"\\section{{{title}}}", f"\\label{{sec:evidence-{title.lower().replace(' ', '-')}}}"]
-    for i, part in enumerate(parts):
-        if part.startswith("\\"):
+    for part in parts:
+        if part.lstrip().startswith("\\"):
             blocks.append(part)
         else:
-            blocks.append(verbatim_block(f"Source excerpt {i + 1}", part))
+            blocks.append(latex_block(part))
     return "\n\n".join(blocks)
 
 
