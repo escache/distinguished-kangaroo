@@ -687,13 +687,17 @@ def enumerate_feasible_r2_lattice(n: int) -> tuple[int, ...]:
     return tuple(sorted(feasible))
 
 
-def rank_feasible_r2_by_fused(n: int) -> list[dict[str, int | float]]:
+def rank_feasible_r2_by_fused(
+    n: int,
+    *,
+    fused_weights: dict[str, float] | None = None,
+) -> list[dict[str, int | float]]:
     """
     Order feasible R2 by |R2 − FUSED| ascending (Tier I search order).
 
     Returns one row per feasible R2 with rank, distance, and pct from FUSED.
     """
-    fused = fused_r2(n)
+    fused = fused_r2(n, weights=fused_weights)
     ranked = sorted(enumerate_feasible_r2_lattice(n), key=lambda r: (abs(r - fused), r))
     out: list[dict[str, int | float]] = []
     for i, r2 in enumerate(ranked, start=1):
@@ -776,7 +780,11 @@ NARROW_PRESETS: dict[str, SearchNarrowing] = {
 NARROW_STRATEGIES: tuple[str, ...] = ("two_phase",)
 
 
-def two_phase_narrow_r2(n: int) -> tuple[int, ...]:
+def two_phase_narrow_r2(
+    n: int,
+    *,
+    fused_weights: dict[str, float] | None = None,
+) -> tuple[int, ...]:
     """
     Two-phase Tier I narrowing for #135-scale puzzles.
 
@@ -785,13 +793,19 @@ def two_phase_narrow_r2(n: int) -> tuple[int, ...]:
 
     LOO on N≥75: 6/12 vs fused_1pct 4/12; includes R2=32,003 at rank ~627.
     """
-    fused = fused_r2(n)
-    phase1 = narrow_feasible_r2_lattice(n, NARROW_PRESETS["fused_1pct"])
+    fused = fused_r2(n, weights=fused_weights)
+    phase1 = apply_r2_narrowing(
+        enumerate_feasible_r2_lattice(n),
+        n,
+        NARROW_PRESETS["fused_1pct"],
+        fused,
+    )
     phase2_pool = set(
         apply_r2_narrowing(
             enumerate_feasible_r2_lattice(n),
             n,
             SearchNarrowing(gamma3_allow=(2,), fused_pct=0.03, gamma3_exclude=()),
+            fused,
         )
     )
     phase2_only = tuple(
@@ -830,9 +844,11 @@ def apply_r2_narrowing(
     r2_values: tuple[int, ...] | list[int],
     n: int,
     narrowing: SearchNarrowing,
+    fused: float | None = None,
 ) -> tuple[int, ...]:
     """Filter R2 candidates; returns sorted tuple."""
-    fused = fused_r2(n)
+    if fused is None:
+        fused = fused_r2(n)
     out: list[int] = []
     for r2 in r2_values:
         _, g3, _ = decompose_level3(r2)

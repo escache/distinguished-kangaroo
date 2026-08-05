@@ -24,7 +24,13 @@ D1NarrowPreset = Literal[
     "puzzle_bounded",
     "high_n_minmax",
     "two_phase_high_n",
+    "calibrated_high_n",
 ]
+
+# Empirical D1/R1^2 band for solved N>=100, extended by a margin to cover outliers.
+# Covers puzzle #135 (ratio 0.9817) while still removing the low-ratio 30% tail.
+CALIBRATED_D1_RATIO_MIN = 0.30
+CALIBRATED_D1_RATIO_MAX = 1.0
 
 # Calibrated from solved keys N=105..130 (6 keys, Tier I).
 HIGH_N_D1_RATIO_MIN = 0.3166996014745183
@@ -96,6 +102,12 @@ def narrowed_d1_interval(
         lo, hi = _ratio_interval(r1, HIGH_N_D1_RATIO_MIN, HIGH_N_D1_RATIO_MAX)
         return D1Interval(
             lo, hi, preset, 1, HIGH_N_D1_RATIO_MIN, HIGH_N_D1_RATIO_MAX,
+        )
+
+    if preset == "calibrated_high_n":
+        lo, hi = _ratio_interval(r1, CALIBRATED_D1_RATIO_MIN, CALIBRATED_D1_RATIO_MAX)
+        return D1Interval(
+            lo, hi, preset, 1, CALIBRATED_D1_RATIO_MIN, CALIBRATED_D1_RATIO_MAX,
         )
 
     if preset == "two_phase_high_n":

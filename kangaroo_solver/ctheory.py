@@ -491,24 +491,51 @@ def r2_pn_weighted(n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
-def fused_r2(n: int) -> float:
+def fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
     """Phase 1: weighted blend of FUSED anchor plus every valid solved-pair gap.
 
-    The anchor is a geometric blend of the global linreg and a Gaussian-kernel
-    local regression on log2(R2) vs N (active for N>=95). Each available geometric
-    gap predictor is weighted inversely by gap², so larger (noisier) gaps
-    contribute less than small ones. `pn_weighted` is excluded: it was
-    systematically below the true R2 at high N.
+    With ``weights=None`` (default), the anchor is a geometric blend of global
+    linreg and a Gaussian-kernel local regression on log2(R2) vs N (active for
+    N>=95). Each available geometric gap predictor is weighted inversely by gap².
+    With ``weights`` supplied, only the named predictors are blended (keys
+    ``linreg``, ``gap5``, ``gap15``).
+
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N.
     """
-    values: list[float] = [_r2_anchor(n)]
-    weights: list[float] = [3.0]
-    max_gap = (n - 1) // 2
-    for gap in range(1, max_gap + 1):
-        g = r2_gap(n, gap)
-        if g is not None:
-            values.append(g)
-            weights.append(1.0 / (gap * gap))
-    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
+    if weights is None:
+        values: list[float] = [_r2_anchor(n)]
+        ws: list[float] = [3.0]
+        max_gap = (n - 1) // 2
+        for gap in range(1, max_gap + 1):
+            g = r2_gap(n, gap)
+            if g is not None:
+                values.append(g)
+                ws.append(1.0 / (gap * gap))
+        return sum(v * w for v, w in zip(values, ws)) / sum(ws)
+
+    values = []
+    ws = []
+    if weights.get("gap5", 0.0):
+        g5 = r2_gap5(n)
+        if g5 is not None:
+            values.append(g5)
+            ws.append(weights["gap5"])
+    if weights.get("gap15", 0.0):
+        g15 = r2_gap15(n)
+        if g15 is not None:
+            values.append(g15)
+            ws.append(weights["gap15"])
+    if weights.get("linreg", 0.0):
+        values.append(r2_linreg(n))
+        ws.append(weights["linreg"])
+    if not values:
+        values.append(r2_linreg(n))
+        ws.append(1.0)
+    return sum(v * w for v, w in zip(values, ws)) / sum(ws)
 
 
 def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
