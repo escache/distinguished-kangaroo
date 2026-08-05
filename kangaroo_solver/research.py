@@ -52,14 +52,19 @@ C1_ORDER_130 = (0, 1, 2)  # #135 had C1=0 (like #125); #130 had C1=2 — don't b
 _DELTA2_RATIO_OFFSETS = (0, -1, 1, -2, 2, -10, 10, -100, 100, -1000, 1000)
 
 
-def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
+def _load_high_n_delta2_ratios(exclude_n: int | None = None) -> tuple[Decimal, ...]:
     """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
     getcontext().prec = 50
     ratios: list[Decimal] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 135:
+        if (
+            not p.private_key
+            or p.number < 105
+            or p.number > 135
+            or p.number == exclude_n
+        ):
             continue
         k = int(p.private_key, 16)
         r1, _, _ = decompose_level1(k)
@@ -73,13 +78,24 @@ def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
 HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
-def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
+@functools.lru_cache(maxsize=None)
+def high_n_delta2_ratios(exclude_n: int | None = None) -> tuple[Decimal, ...]:
+    """Return high-N Δ2/R2² ratios, optionally leaving out puzzle ``exclude_n``."""
+    return _load_high_n_delta2_ratios(exclude_n)
+
+
+def _load_high_n_d1_ratios(exclude_n: int | None = None) -> tuple[tuple[int, float], ...]:
     """(N, D1/R1²) from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
     out: list[tuple[int, float]] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 135:
+        if (
+            not p.private_key
+            or p.number < 105
+            or p.number > 135
+            or p.number == exclude_n
+        ):
             continue
         k = int(p.private_key, 16)
         r1, _, d1 = decompose_level1(k)
@@ -92,12 +108,19 @@ def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
 HIGH_N_D1_RATIOS: tuple[tuple[int, float], ...] = _load_high_n_d1_ratios()
 
 
-def d1_linreg_ratio(n: int) -> float | None:
+@functools.lru_cache(maxsize=None)
+def high_n_d1_ratios(exclude_n: int | None = None) -> tuple[tuple[int, float], ...]:
+    """Return high-N D1/R1² ratios, optionally leaving out puzzle ``exclude_n``."""
+    return _load_high_n_d1_ratios(exclude_n)
+
+
+def d1_linreg_ratio(n: int, exclude_n: int | None = None) -> float | None:
     """Linear regression of D1/R1² vs N from solved keys N=105–130."""
-    if not HIGH_N_D1_RATIOS:
+    ratios = high_n_d1_ratios(exclude_n)
+    if not ratios:
         return None
-    ns = [row[0] for row in HIGH_N_D1_RATIOS]
-    rs = [row[1] for row in HIGH_N_D1_RATIOS]
+    ns = [row[0] for row in ratios]
+    rs = [row[1] for row in ratios]
     n_mean = sum(ns) / len(ns)
     r_mean = sum(rs) / len(rs)
     den = sum((ns[i] - n_mean) ** 2 for i in range(len(ns)))
@@ -120,7 +143,11 @@ def sequence_d1_gap5_predict(n: int, r1: int) -> int | None:
     return int(d1_5 * (r1 / r1_5) ** 2)
 
 
-def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
+def strategic_d1_centers(
+    r1: int,
+    n: int,
+    exclude_n: int | None = None,
+) -> tuple[tuple[int, str], ...]:
     """
     Priority-ordered D1 centers for Phase-3 windowing (N≥105).
 
@@ -136,7 +163,7 @@ def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
             seen.add(center)
             out.append((center, label))
 
-    lr = d1_linreg_ratio(n)
+    lr = d1_linreg_ratio(n, exclude_n)
     if lr is not None:
         add(int(lr * r1_sq), "d1_linreg")
 
@@ -144,7 +171,7 @@ def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
     if g5 is not None:
         add(g5, "d1_gap5")
 
-    for _n, ratio in reversed(HIGH_N_D1_RATIOS):
+    for _n, ratio in reversed(high_n_d1_ratios(exclude_n)):
         if _n >= n - 10:
             add(int(ratio * r1_sq), f"d1_n{_n}")
 
@@ -200,6 +227,7 @@ def strategic_delta2_hints(
     k_lo: int,
     k_hi: int,
     n: int,
+    exclude_n: int | None = None,
 ) -> tuple[int, ...]:
     """
     Priority-ordered Δ2 candidates for Phase 2 before any full scan.
@@ -228,7 +256,7 @@ def strategic_delta2_hints(
 
     if n >= 105:
         lim_d = Decimal(limit)
-        centers = [int(lim_d * ratio) for ratio in HIGH_N_DELTA2_RATIOS]
+        centers = [int(lim_d * ratio) for ratio in high_n_delta2_ratios(exclude_n)]
         tiers.append(centers)
         ratio_offs: list[int] = []
         for center in centers:
