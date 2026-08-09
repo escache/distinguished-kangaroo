@@ -24,16 +24,21 @@ from weak_entropy_wallet import wordlist
 BASE = 2048
 
 
-def _load_wordlist() -> tuple[list[str], dict[str, int]]:
-    wl = wordlist()
+def _load_wordlist(path: Path | None = None) -> tuple[list[str], dict[str, int]]:
+    if path is not None:
+        wl = [w.strip() for w in path.read_text().splitlines() if w.strip()]
+    else:
+        wl = wordlist()
     if len(wl) != BASE:
-        raise RuntimeError(f"BIP39 wordlist has {len(wl)} words, expected {BASE}")
+        raise RuntimeError(f"wordlist has {len(wl)} words, expected {BASE}")
     return wl, {w: i for i, w in enumerate(wl)}
 
 
-def int_to_mnemonic_pattern(value: int, word_count: int = 24) -> str:
+def int_to_mnemonic_pattern(value: int, word_count: int = 24, wordlist_file: Path | None = None) -> str:
     """Encode an integer as a base-2048 mnemonic pattern padded to `word_count` words."""
-    wl, _ = _load_wordlist()
+    if value < 0:
+        raise ValueError("negative values cannot be encoded")
+    wl, _ = _load_wordlist(wordlist_file)
     if value == 0:
         changed = [wl[0]]
     else:
@@ -47,9 +52,9 @@ def int_to_mnemonic_pattern(value: int, word_count: int = 24) -> str:
     return " ".join([wl[0]] * (word_count - len(changed)) + changed)
 
 
-def mnemonic_pattern_to_int(mnemonic: str) -> int:
+def mnemonic_pattern_to_int(mnemonic: str, wordlist_file: Path | None = None) -> int:
     """Decode a base-2048 mnemonic pattern back to an integer."""
-    _, idx = _load_wordlist()
+    _, idx = _load_wordlist(wordlist_file)
     value = 0
     for word in mnemonic.split():
         if word not in idx:
@@ -65,6 +70,7 @@ def _cli() -> None:
     parser.add_argument("input", type=Path, help="JSON file with puzzle entries")
     parser.add_argument("-o", "--output", type=Path, required=True, help="output JSON file")
     parser.add_argument("-c", "--word-count", type=int, default=24)
+    parser.add_argument("-w", "--wordlist", type=Path, default=None, help="custom 2048-word wordlist file (one word per line)")
     parser.add_argument("--verify", action="store_true", help="verify each entry round-trips")
     args = parser.parse_args()
 
@@ -75,8 +81,8 @@ def _cli() -> None:
     corrected = []
     for entry in data:
         pk = int(entry["private_key"], 16)
-        mnemonic = int_to_mnemonic_pattern(pk, args.word_count)
-        if args.verify and mnemonic_pattern_to_int(mnemonic) != pk:
+        mnemonic = int_to_mnemonic_pattern(pk, args.word_count, args.wordlist)
+        if args.verify and mnemonic_pattern_to_int(mnemonic, args.wordlist) != pk:
             raise RuntimeError(f"round-trip failed for puzzle {entry.get('puzzle')}")
         corrected.append({
             "puzzle": entry.get("puzzle"),
