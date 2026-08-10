@@ -9,11 +9,12 @@ pipeline.
 Usage:
   python3 research/scans/search_signed_bitcoin_messages.py
   python3 research/scans/search_signed_bitcoin_messages.py --self-test
-  python3 research/scans/search_signed_bitcoin_messages.py --backend github
+  python3 research/scans/search_signed_bitcoin_messages.py --backend gh --loop
   python3 research/scans/search_signed_bitcoin_messages.py --urls "https://example.com/page"
 
 Writes:
   output/signed_bitcoin_message_hits.{json,md}
+  output/signed_btc_checkpoint.json (with --loop / --checkpoint)
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -311,7 +314,6 @@ class DDGSearch(SearchBackend):
             try:
                 text = fetch_text(url, timeout=DEFAULT_TIMEOUT)
             except urllib.error.HTTPError as exc:
-                # Some networks return CAPTCHA/interstitial pages; stop.
                 raise RuntimeError(f"DDG HTML returned {exc.code}: {exc.reason}") from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 raise RuntimeError(f"DDG search failed: {exc}") from exc
@@ -382,6 +384,48 @@ class GitHubCodeSearch(SearchBackend):
                         return results
             if not data.get("items") or len(data.get("items", [])) < self.per_page:
                 break
+        return results[:max_results]
+
+
+class GHCliCodeSearch(SearchBackend):
+    """GitHub code search via the authenticated `gh` CLI.
+
+    This is the most reliable search path in environments that have `gh`
+    installed and authenticated (as is the case in the Devin-managed git proxy).
+    """
+
+    def __init__(self, max_results: int = 50):
+        self.max_results = max_results
+
+    @staticmethod
+    def available() -> bool:
+        return shutil.which("gh") is not None
+
+    def search(self, query: str, max_results: int = 50) -> list[tuple[str, str]]:
+        if not self.available():
+            raise RuntimeError("gh CLI not found on PATH")
+        limit = max(1, max_results)
+        cmd = ["gh", "search", "code", query, "--limit", str(limit), "--json", "url,path,repository"]
+        try:
+            completed = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(f"gh search failed: {exc.stderr.strip() or exc.returncode}") from exc
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            raise RuntimeError(f"gh search failed: {exc}") from exc
+
+        data = json.loads(completed.stdout or "[]")
+        results: list[tuple[str, str]] = []
+        for item in data:
+            url = item.get("url")
+            path = item.get("path", "")
+            if url:
+                results.append((path, url))
         return results[:max_results]
 
 
@@ -496,7 +540,7 @@ def fetch_and_extract(url: str) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- #
-# Reporting
+# Reporting / checkpoint
 # --------------------------------------------------------------------------- #
 
 @dataclass
@@ -519,6 +563,7 @@ def write_outputs(hits: list[Hit], errors: list[str], out_dir: Path, args: argpa
     records = [asdict(h) for h in hits]
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "cycle": getattr(args, "cycle", 0),
         "queries": args.queries,
         "seed_urls": args.urls or [],
         "backend": args.backend,
@@ -533,6 +578,7 @@ def write_outputs(hits: list[Hit], errors: list[str], out_dir: Path, args: argpa
         "# Signed Bitcoin Message Search Report",
         "",
         f"- Generated: {payload['generated_at']}",
+        f"- Cycle: {payload['cycle']}",
         f"- Backend: {payload['backend']}",
         f"- Verified hits: {payload['verified_count']} / {payload['total_count']}",
         "",
@@ -583,6 +629,25 @@ def write_outputs(hits: list[Hit], errors: list[str], out_dir: Path, args: argpa
     print(f"Wrote {md_path}")
 
 
+def load_checkpoint(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text())
+    return {"urls_seen": [], "hits": [], "cycle": 0, "queries": []}
+
+
+def save_checkpoint(path: Path, seen: set[str], hits: list[Hit], cycle: int, queries: list[str]) -> None:
+    payload = {
+        "cycle": cycle,
+        "queries": queries,
+        "urls_seen": sorted(seen),
+        "hits": [asdict(h) for h in hits],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
+    print(f"Wrote checkpoint {path}")
+
+
 # --------------------------------------------------------------------------- #
 # Self-test: generate and verify a known signed message locally
 # --------------------------------------------------------------------------- #
@@ -617,12 +682,24 @@ def self_test() -> dict:
 # CLI
 # --------------------------------------------------------------------------- #
 
-DEFAULT_QUERIES = [
+DEFAULT_QUERIES_DDG = [
     '"BEGIN BITCOIN SIGNED MESSAGE"',
     '"Bitcoin Signed Message" "BEGIN BITCOIN SIGNATURE"',
     'site:bitcointalk.org "Bitcoin Signed Message"',
     'site:reddit.com/r/Bitcoin "signed message"',
     'site:github.com "BEGIN BITCOIN SIGNED MESSAGE"',
+]
+
+DEFAULT_QUERIES_GH = [
+    "BEGIN BITCOIN SIGNED MESSAGE",
+    "BEGIN BITCOIN SIGNATURE",
+    "Bitcoin Signed Message",
+    "BEGIN BITCOIN SIGNED MESSAGE extension:txt",
+    "BEGIN BITCOIN SIGNED MESSAGE extension:md",
+    "BEGIN BITCOIN SIGNED MESSAGE extension:sig",
+    "BEGIN BITCOIN SIGNED MESSAGE extension:json",
+    "BEGIN BITCOIN SIGNED MESSAGE filename:signed",
+    "BEGIN BITCOIN SIGNED MESSAGE filename:signature",
 ]
 
 
@@ -632,9 +709,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--urls", nargs="+", default=[], help="directly scan these pages")
     p.add_argument(
         "--backend",
-        choices=["ddg", "github", "composite", "none"],
-        default="composite",
-        help="search backend (default: composite; tries GitHub then DDG)",
+        choices=["gh", "github", "ddg", "composite", "none"],
+        default="gh",
+        help="search backend (default: gh; uses the authenticated gh CLI)",
     )
     p.add_argument(
         "--github-token",
@@ -644,18 +721,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--max-search-results",
         type=int,
-        default=20,
-        help="max result URLs to fetch from search (default 20)",
+        default=50,
+        help="max result URLs to fetch from each search query (default 50)",
     )
     p.add_argument(
         "--max-search-pages",
         type=int,
         default=2,
-        help="search result pages to traverse (default 2)",
+        help="search result pages to traverse for the API/DDG backends (default 2)",
     )
     p.add_argument("--delay", type=float, default=DEFAULT_DELAY, help="seconds between HTTP requests")
     p.add_argument("--self-test", action="store_true", help="verify local synthetic signed message")
     p.add_argument("--no-search", action="store_true", help="skip search (use --urls only)")
+    p.add_argument("--loop", action="store_true", help="run continuously, pausing between cycles")
+    p.add_argument("--loop-delay", type=float, default=60.0, help="seconds between cycles when looping")
+    p.add_argument("--max-cycles", type=int, default=0, help="max search cycles, 0 = infinite")
+    p.add_argument(
+        "--checkpoint",
+        default="output/signed_btc_checkpoint.json",
+        help="state file for loop resume / deduplication",
+    )
     p.add_argument("-o", "--out-dir", default="output", help="output directory")
     return p
 
@@ -665,14 +750,51 @@ def create_backend(args: argparse.Namespace) -> SearchBackend | None:
         return DDGSearch(max_pages=args.max_search_pages, delay=args.delay)
     if args.backend == "github":
         return GitHubCodeSearch(token=args.github_token, max_pages=args.max_search_pages)
+    if args.backend == "gh":
+        return GHCliCodeSearch(max_results=args.max_search_results)
     if args.backend == "composite":
         return CompositeSearch(
             [
+                GHCliCodeSearch(max_results=args.max_search_results),
                 GitHubCodeSearch(token=args.github_token, max_pages=args.max_search_pages),
                 DDGSearch(max_pages=args.max_search_pages, delay=args.delay),
             ]
         )
     return None
+
+
+def handle_blocks_for_url(
+    url: str,
+    raw_blocks: list[dict],
+    hits: list[Hit],
+    errors: list[str],
+) -> None:
+    for block in raw_blocks:
+        if "error" in block:
+            errors.append(f"{url}: {block['error']}")
+            continue
+        try:
+            ok, candidates = verify_bitcoin_message(
+                block["address"], block["message"], block["signature"]
+            )
+            note = "" if ok else "signature did not recover to stated address"
+        except Exception as exc:
+            errors.append(f"{url}: verify failed: {exc}")
+            continue
+        hits.append(
+            Hit(
+                source=block["source"],
+                address=block["address"],
+                message=block["message"],
+                signature=block["signature"],
+                format=block["format"],
+                verified=ok,
+                candidates=candidates,
+                note=note,
+            )
+        )
+        status = "VERIFIED" if ok else "unverified"
+        print(f"  [{status}] {block['address']} from {url}")
 
 
 def main() -> int:
@@ -684,90 +806,65 @@ def main() -> int:
         return 0 if result["verified"] else 1
 
     if not args.queries:
-        args.queries = DEFAULT_QUERIES
-
-    out_dir = Path(args.out_dir)
-    hits: list[Hit] = []
-    errors: list[str] = []
-    seen: set[str] = set()
-    delay = args.delay
+        args.queries = DEFAULT_QUERIES_GH if args.backend in ("gh", "composite", "github") else DEFAULT_QUERIES_DDG
 
     backend = create_backend(args) if not args.no_search else None
 
-    # Search phase
-    if backend:
-        for query in args.queries:
-            print(f"Searching: {query}")
-            try:
-                results = backend.search(query, max_results=args.max_search_results)
-            except Exception as exc:
-                errors.append(f"search failed for {query!r}: {exc}")
-                continue
-            print(f"  {len(results)} result(s)")
-            for title, url in results:
-                if url in seen:
-                    continue
-                seen.add(url)
-                time.sleep(delay)
-                raw_blocks = fetch_and_extract(url)
-                for block in raw_blocks:
-                    if "error" in block:
-                        errors.append(f"{url}: {block['error']}")
-                        continue
-                    try:
-                        ok, candidates = verify_bitcoin_message(
-                            block["address"], block["message"], block["signature"]
-                        )
-                    except Exception as exc:
-                        errors.append(f"{url}: verify failed: {exc}")
-                        continue
-                    hits.append(
-                        Hit(
-                            source=block["source"],
-                            address=block["address"],
-                            message=block["message"],
-                            signature=block["signature"],
-                            format=block["format"],
-                            verified=ok,
-                            candidates=candidates,
-                            note="" if ok else "signature did not recover to stated address",
-                        )
-                    )
-                    status = "VERIFIED" if ok else "unverified"
-                    print(f"  [{status}] {block['address']} from {url}")
+    out_dir = Path(args.out_dir)
+    checkpoint_path = Path(args.checkpoint)
+    state = load_checkpoint(checkpoint_path)
+    seen: set[str] = set(state.get("urls_seen", []))
+    hits: list[Hit] = [Hit(**h) for h in state.get("hits", [])]
+    cycle = state.get("cycle", 0)
 
-    # Direct URL phase
+    # Seed URLs are processed once, then checkpoint preserves progress.
     for url in args.urls:
         if url in seen:
             continue
         seen.add(url)
-        time.sleep(delay)
-        raw_blocks = fetch_and_extract(url)
-        for block in raw_blocks:
-            if "error" in block:
-                errors.append(f"{url}: {block['error']}")
-                continue
-            try:
-                ok, candidates = verify_bitcoin_message(
-                    block["address"], block["message"], block["signature"]
-                )
-            except Exception as exc:
-                errors.append(f"{url}: verify failed: {exc}")
-                continue
-            hits.append(
-                Hit(
-                    source=block["source"],
-                    address=block["address"],
-                    message=block["message"],
-                    signature=block["signature"],
-                    format=block["format"],
-                    verified=ok,
-                    candidates=candidates,
-                )
-            )
+        time.sleep(args.delay)
+        handle_blocks_for_url(url, fetch_and_extract(url), hits, [])
 
-    write_outputs(hits, errors, out_dir, args)
-    print(f"Done: {sum(1 for h in hits if h.verified)} verified, {len(hits)} total")
+    while True:
+        cycle += 1
+        args.cycle = cycle
+        cycle_errors: list[str] = []
+        print(f"\n=== Cycle {cycle} ===")
+
+        if backend:
+            for query in args.queries:
+                print(f"Searching: {query}")
+                try:
+                    results = backend.search(query, max_results=args.max_search_results)
+                except Exception as exc:
+                    cycle_errors.append(f"search failed for {query!r}: {exc}")
+                    continue
+                print(f"  {len(results)} result(s)")
+                for title, url in results:
+                    if url in seen:
+                        continue
+                    seen.add(url)
+                    time.sleep(args.delay)
+                    handle_blocks_for_url(url, fetch_and_extract(url), hits, cycle_errors)
+
+        write_outputs(hits, cycle_errors, out_dir, args)
+        save_checkpoint(checkpoint_path, seen, hits, cycle, args.queries)
+
+        print(
+            f"Cycle {cycle} done: {sum(1 for h in hits if h.verified)} verified, "
+            f"{len(hits)} total, {len(seen)} URLs seen"
+        )
+
+        if not args.loop or (args.max_cycles > 0 and cycle >= args.max_cycles):
+            break
+
+        print(f"Sleeping {args.loop_delay}s before next cycle...")
+        try:
+            time.sleep(args.loop_delay)
+        except KeyboardInterrupt:
+            print("Interrupted by user")
+            break
+
     return 0
 
 
