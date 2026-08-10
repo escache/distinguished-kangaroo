@@ -1,0 +1,34 @@
+{
+  "name": "search_signed_bitcoin_messages",
+  "description": "OSINT agent: search the internet for signed Bitcoin messages and verify signatures against their stated addresses.",
+  "steps": [
+    {
+      "id": "self_test",
+      "type": "shell",
+      "name": "Verify local ECDSA self-test signature",
+      "params": {
+        "cmd": "python3 research/scans/search_signed_bitcoin_messages.py --self-test"
+      }
+    },
+    {
+      "id": "search_run",
+      "type": "shell",
+      "name": "Run signed Bitcoin message search",
+      "params": {
+        "cmd": "python3 research/scans/search_signed_bitcoin_messages.py --backend composite -o output/search_signed_btc",
+        "timeout": 600
+      }
+    },
+    {
+      "id": "verified_gate",
+      "type": "check",
+      "name": "Self-test passed and search completed cleanly",
+      "params": {
+        "assertions": [
+          { "ref": "self_test.exit", "op": "equals", "value": 0 },
+          { "ref": "search_run.exit", "op": "equals", "value": 0 }
+        ]
+      }
+    }
+  ]
+}
