@@ -367,7 +367,7 @@ def r1_puzzle_feasible(r1: int, k_lo: int, k_hi: int) -> bool:
 
 def decompose_level1(k: int) -> tuple[int, int, int]:
     """k = R1³ + C1·R1² + D1."""
-    r1 = int(k ** (1 / 3))
+    r1 = int_cbrt(k)
     while (r1 + 1) ** 3 <= k:
         r1 += 1
     while r1 ** 3 > k:
@@ -379,7 +379,7 @@ def decompose_level1(k: int) -> tuple[int, int, int]:
 
 def decompose_level2(r1: int) -> tuple[int, int, int]:
     """R1 = R2³ + C2·R2² + Δ2."""
-    r2 = int(r1 ** (1 / 3))
+    r2 = int_cbrt(r1)
     while (r2 + 1) ** 3 <= r1:
         r2 += 1
     while r2**3 > r1:
@@ -509,7 +509,7 @@ def fused_r2(
     if weights is None:
         values: list[float] = [_r2_anchor(n)]
         ws: list[float] = [3.0]
-        max_gap = (n - 1) // 2
+        max_gap = min((n - 1) // 2, 15)
         for gap in range(1, max_gap + 1):
             g = r2_gap(n, gap)
             if g is not None:

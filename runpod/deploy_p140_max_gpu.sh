@@ -95,7 +95,7 @@ create_pod() {
       supportPublicIp: true,
       env: { PUBLIC_KEY: $pub },
       dockerStartCmd: ["bash", "-lc", $cmd]
-    }' | rest POST /pods --data @- | jq -r '.id'
+    }' | rest POST /pods --data @- | jq -r '.id // empty'
 }
 
 list_hunt_pods() {
@@ -153,6 +153,10 @@ scale_pods() {
     name="${POD_PREFIX}-$((i+1))"
     log "Creating $name..."
     id=$(create_pod "$gpu" "$name")
+    if [[ -z "$id" ]]; then
+      log "ERROR: failed to create $name (empty pod id)"
+      continue
+    fi
     log "Created $id"
   done
 }
