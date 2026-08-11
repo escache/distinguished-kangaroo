@@ -148,6 +148,42 @@ python -m agentflow runbook --name production --goal "SEV1 payment-api"
 
 See [`docs/CLI.md`](docs/CLI.md) for the full command book.
 
+### Model endpoint (OpenAI-compatible)
+
+`agentflow.llm` talks to any OpenAI-compatible chat endpoint; the default target is the
+Hugging Face Inference Endpoint serving the `huihui-agents-a1-abliterated-wcl` deployment
+of `huihui-ai/Huihui-Agents-A1-abliterated`.
+
+```bash
+export AGENTFLOW_LLM_API_KEY=hf_...   # or HF_TOKEN
+python -m agentflow llm --list-models
+python -m agentflow llm --check "Summarise C-Theory in one sentence"
+python -m agentflow llm - --system "You are a cryptography expert." < prompt.txt
+python -m agentflow agent specs/life_framework.txt --goal "deploy safely" --planner llm
+```
+
+| Variable | Default |
+|----------|---------|
+| `AGENTFLOW_LLM_BASE_URL` | `https://khty6mbudeanpyim.us-east-2.aws.endpoints.huggingface.cloud` |
+| `AGENTFLOW_LLM_MODEL` | `huihui-ai/Huihui-Agents-A1-abliterated` (a wrong name is auto-corrected from `/v1/models`) |
+| `AGENTFLOW_LLM_API_KEY` | falls back to `HF_TOKEN` / `HUGGINGFACEHUB_API_TOKEN` / `OPENAI_API_KEY` |
+| `AGENTFLOW_LLM_TIMEOUT` / `_TEMPERATURE` / `_MAX_RETRIES` | `600` / `0.2` / `4` |
+| `AGENTFLOW_LLM_MAX_TOKENS` | `0` — no client-side output cap is sent |
+| `AGENTFLOW_LLM_KEEP_REASONING` | unset — `<think>...</think>` blocks are stripped from replies |
+| `AGENTFLOW_LLM_TRANSPORT` | `openai` SDK when installed; set to `stdlib` to force urllib |
+
+In Python:
+
+```python
+from agentflow import ChatClient, LLMConfig, chat_completer
+from agentflow.agent import LLMPlanner
+
+print(ChatClient().complete("hello"))
+planner = LLMPlanner(chat_completer(LLMConfig.from_env()))
+```
+
+Scale-to-zero endpoints return 503 while a replica boots; requests retry with backoff.
+
 ### Layout
 
 | Path | Purpose |
