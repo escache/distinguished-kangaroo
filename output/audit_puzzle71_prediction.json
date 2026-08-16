@@ -1,0 +1,140 @@
+{
+  "puzzle": 71,
+  "fused_r2": 229.91563094128443,
+  "r2_window": [
+    227,
+    231
+  ],
+  "claimed_central_key": "0x638702fccbccba9070",
+  "claimed_candidates": 2816319640,
+  "keys_with_exact_r2": 71718140380041394471,
+  "keys_in_r2_window": 346700798398296534845,
+  "r2_window_fraction_of_range": 0.29366699908272814,
+  "d2_ratio_mean": 0.5328453798950158,
+  "d1_ratio_mean": 0.46230482209486884,
+  "d1_ratio_stdev": 0.23029077342421886,
+  "median_err_fraction_oracle_r2": 0.002093968911933737,
+  "expected_miss_keys_puzzle71": 2.472122151471725e+18,
+  "gpu_years_exact_r2": 22741.673129135397,
+  "backtest": [
+    {
+      "n": 67,
+      "err_bits_fused_r2": 64.89798096957422,
+      "err_bits_oracle_r2": 61.12028202695849,
+      "range_bits": 66.0,
+      "err_frac_of_range_oracle_r2": 0.033967103904723475
+    },
+    {
+      "n": 68,
+      "err_bits_fused_r2": 63.78354825974253,
+      "err_bits_oracle_r2": 61.98406972248519,
+      "range_bits": 67.0,
+      "err_frac_of_range_oracle_r2": 0.030906834764592453
+    },
+    {
+      "n": 69,
+      "err_bits_fused_r2": 66.69798571821791,
+      "err_bits_oracle_r2": 61.40063944004188,
+      "range_bits": 68.0,
+      "err_frac_of_range_oracle_r2": 0.010313225630434072
+    },
+    {
+      "n": 70,
+      "err_bits_fused_r2": 67.6156525884556,
+      "err_bits_oracle_r2": 63.055949589311275,
+      "range_bits": 69.0,
+      "err_frac_of_range_oracle_r2": 0.016242861106210395
+    },
+    {
+      "n": 75,
+      "err_bits_fused_r2": 71.85800681823848,
+      "err_bits_oracle_r2": 65.1063750342029,
+      "range_bits": 74.0,
+      "err_frac_of_range_oracle_r2": 0.002102577996033426
+    },
+    {
+      "n": 80,
+      "err_bits_fused_r2": 77.69570853481947,
+      "err_bits_oracle_r2": 71.21020706355246,
+      "range_bits": 79.0,
+      "err_frac_of_range_oracle_r2": 0.004518961758163179
+    },
+    {
+      "n": 85,
+      "err_bits_fused_r2": 82.54184482099765,
+      "err_bits_oracle_r2": 75.48634217428,
+      "range_bits": 84.0,
+      "err_frac_of_range_oracle_r2": 0.0027361104301212398
+    },
+    {
+      "n": 90,
+      "err_bits_fused_r2": 83.79399153077082,
+      "err_bits_oracle_r2": 79.32092674122764,
+      "range_bits": 89.0,
+      "err_frac_of_range_oracle_r2": 0.001219856146674339
+    },
+    {
+      "n": 95,
+      "err_bits_fused_r2": 90.58276934563908,
+      "err_bits_oracle_r2": 84.80210462756386,
+      "range_bits": 94.0,
+      "err_frac_of_range_oracle_r2": 0.0017027762963729965
+    },
+    {
+      "n": 100,
+      "err_bits_fused_r2": 90.18256211522974,
+      "err_bits_oracle_r2": 90.18256211522974,
+      "range_bits": 99.0,
+      "err_frac_of_range_oracle_r2": 0.0022165968502840657
+    },
+    {
+      "n": 105,
+      "err_bits_fused_r2": 98.9712951790799,
+      "err_bits_oracle_r2": 95.10045573882346,
+      "range_bits": 104.0,
+      "err_frac_of_range_oracle_r2": 0.002093968911933737
+    },
+    {
+      "n": 110,
+      "err_bits_fused_r2": 106.92886107392287,
+      "err_bits_oracle_r2": 97.73740570277124,
+      "range_bits": 109.0,
+      "err_frac_of_range_oracle_r2": 0.0004070251898495552
+    },
+    {
+      "n": 115,
+      "err_bits_fused_r2": 109.16972469516008,
+      "err_bits_oracle_r2": 103.62621577445904,
+      "range_bits": 114.0,
+      "err_frac_of_range_oracle_r2": 0.0007536674856642111
+    },
+    {
+      "n": 120,
+      "err_bits_fused_r2": 116.5585094284453,
+      "err_bits_oracle_r2": 108.37830865170173,
+      "range_bits": 119.0,
+      "err_frac_of_range_oracle_r2": 0.000634676326639857
+    },
+    {
+      "n": 125,
+      "err_bits_fused_r2": 121.87488799962448,
+      "err_bits_oracle_r2": 111.66005497537934,
+      "range_bits": 124.0,
+      "err_frac_of_range_oracle_r2": 0.00019288852973004623
+    },
+    {
+      "n": 130,
+      "err_bits_fused_r2": 122.80343061094891,
+      "err_bits_oracle_r2": 116.56433273482354,
+      "range_bits": 129.0,
+      "err_frac_of_range_oracle_r2": 0.00018050578998281814
+    },
+    {
+      "n": 135,
+      "err_bits_fused_r2": 129.95375067033797,
+      "err_bits_oracle_r2": 121.83702243136557,
+      "range_bits": 134.0,
+      "err_frac_of_range_oracle_r2": 0.0002180614598671357
+    }
+  ]
+}
