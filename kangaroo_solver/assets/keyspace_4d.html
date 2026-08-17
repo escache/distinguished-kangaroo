@@ -55,6 +55,11 @@
   <div class="kv"><span>nodes / edges</span><b id="s-size">—</b></div>
   <div class="kv"><span>corr(P.x, addr)</span><b id="s-corr">—</b></div>
 
+  <h2>Uniformity (KS vs U[0,1))</h2>
+  <div class="kv"><span>key position</span><b id="s-ks-key">—</b></div>
+  <div class="kv"><span>pubkey x</span><b id="s-ks-pub">—</b></div>
+  <div class="kv"><span>hash160</span><b id="s-ks-hash">—</b></div>
+
   <h2>4D rotation planes</h2>
   <div id="planes"></div>
 
@@ -330,8 +335,15 @@
     scene.stats.puzzles + " (" + scene.stats.known_pubkeys + " with pubkey, " + scene.stats.solved + " solved)";
   document.getElementById("s-size").textContent = nodes.length + " / " + edges.length;
   document.getElementById("s-corr").textContent = scene.stats.pubkey_address_corr;
-  document.getElementById("ax-xy").textContent = scene.layout === "ring"
-    ? "puzzle spoke × derivation shell" : "normalized point / digest halves";
+  for (const [id, key] of [["s-ks-key", "key_position"], ["s-ks-pub", "pubkey_x"], ["s-ks-hash", "hash160"]]) {
+    const d = scene.stats["ks_" + key + "_d"], p = scene.stats["ks_" + key + "_p"];
+    const n = scene.stats["ks_" + key + "_n"];
+    document.getElementById(id).textContent = "D=" + d.toFixed(3) + " p=" + p.toFixed(3) + " n=" + n;
+  }
+  document.getElementById("ax-xy").textContent = scene.layout === "raw"
+    ? "normalized point / digest halves"
+    : (scene.layout === "digest" ? "hash160 spoke × derivation shell"
+                                 : "puzzle spoke × derivation shell");
 
   resize();
   requestAnimationFrame(frame);

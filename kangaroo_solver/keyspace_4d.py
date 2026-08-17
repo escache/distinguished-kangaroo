@@ -4,7 +4,7 @@ Every puzzle target contributes a derivation chain to a shared 4-space::
 
     private key  --[k*G]-->  public key  --[hash160]-->  address
 
-Two layouts are available:
+Three layouts are available:
 
 ``raw``
     Coordinates are the normalized cryptographic values themselves, so the
@@ -18,7 +18,15 @@ Two layouts are available:
     derivation chain reads as a radial segment. ``z`` still carries the
     normalized cryptographic value of the node.
 
-In both layouts the fourth axis ``w`` is the keyspace depth (puzzle bit index),
+``digest``
+    Same concentric shells as ``ring``, but the spoke angle comes from the
+    puzzle's hash160 rather than its index. This matters for interpretation: in
+    ``ring`` both ``theta`` and ``w`` are linear in the bit index, so the targets
+    necessarily trace a one-turn helix — a property of the layout, not of the
+    keys. Under ``digest`` that helix disappears unless the values themselves
+    are structured.
+
+In all layouts the fourth axis ``w`` is the keyspace depth (puzzle bit index),
 which is what makes the animation useful: rotating in the ``xw``/``yw``/``zw``
 planes sweeps the depth axis into view and shows the anchor tower as a
 structure rather than a list.
@@ -38,6 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Sequence
 
+from kangaroo_solver.ctheory_arithmetic import ks_uniform
 from kangaroo_solver.puzzle_db import PuzzleTarget, load_puzzles
 from kangaroo_solver.secp256k1 import P, decompress_pubkey
 
@@ -45,9 +54,9 @@ TEMPLATE = Path(__file__).resolve().parent / "assets" / "keyspace_4d.html"
 
 ROTATION_PLANES = ("xy", "xz", "xw", "yz", "yw", "zw")
 HASH160_MODULUS = 1 << 160
-LAYOUTS = ("ring", "raw")
+LAYOUTS = ("ring", "raw", "digest")
 
-#: Radial shell per node kind, used by the ``ring`` layout.
+#: Radial shell per node kind, used by the ``ring`` and ``digest`` layouts.
 SHELL_RADIUS = {"key": 0.34, "pubkey": 0.68, "address": 1.0}
 
 
@@ -120,11 +129,23 @@ def _depth(bits: int, max_bits: int) -> float:
     return 2.0 * (bits - 1) / (max_bits - 1) - 1.0
 
 
-def _plane(kind: str, bits: int, max_bits: int) -> tuple[float, float]:
-    """Return the ``(x, y)`` pair for the active layout."""
+def spoke_angle(puzzle: PuzzleTarget, max_bits: int, layout: str) -> float:
+    """Angle of the puzzle's spoke.
+
+    ``ring`` indexes the angle by bit depth, which couples it to the ``w`` axis
+    and therefore *forces* a one-turn helix. ``digest`` derives it from the
+    hash160 instead, so the angular order carries key material rather than the
+    index.
+    """
+    if layout == "digest":
+        return 2.0 * math.pi * (int(puzzle.hash160, 16) / HASH160_MODULUS)
+    return 2.0 * math.pi * (puzzle.number - 1) / max(max_bits, 1)
+
+
+def _plane(kind: str, theta: float) -> tuple[float, float]:
+    """Return the ``(x, y)`` pair on the shell of ``kind`` at angle ``theta``."""
     if kind not in SHELL_RADIUS:
         raise ValueError(f"unknown node kind: {kind}")
-    theta = 2.0 * math.pi * (bits - 1) / max(max_bits, 1)
     radius = SHELL_RADIUS[kind]
     return (radius * math.cos(theta), radius * math.sin(theta))
 
@@ -142,7 +163,7 @@ def _node(
     if layout == "raw":
         x, y = raw_xy
     else:
-        x, y = _plane(kind, puzzle.number, max_bits)
+        x, y = _plane(kind, spoke_angle(puzzle, max_bits, layout))
     return Node4D(
         id=f"{kind}:{puzzle.number}",
         kind=kind,
@@ -237,6 +258,31 @@ def pearson(xs: Sequence[float], ys: Sequence[float]) -> float:
     return cov / math.sqrt(vx * vy)
 
 
+def uniformity(targets: Sequence[PuzzleTarget]) -> dict[str, float]:
+    """KS test of the embedded quantities against U[0, 1).
+
+    Answers the only interesting question the picture raises: is any visible
+    structure in the values, or only in the layout? Reports the statistic and
+    p-value for the private-key position inside its interval, the public-key
+    ``x`` coordinate, and the hash160 digest.
+    """
+    key_pos = [
+        (int(p.private_key, 16) - p.range_min) / max(p.range_max - p.range_min, 1)
+        for p in targets
+        if p.private_key
+    ]
+    pub_x = [decompress_pubkey(p.public_key)[0] / P for p in targets if p.has_pubkey]
+    digests = [int(p.hash160, 16) / HASH160_MODULUS for p in targets]
+
+    out: dict[str, float] = {}
+    for name, sample in (("key_position", key_pos), ("pubkey_x", pub_x), ("hash160", digests)):
+        d, p_value = ks_uniform(sample)
+        out[f"ks_{name}_d"] = round(d, 6)
+        out[f"ks_{name}_p"] = round(p_value, 6)
+        out[f"ks_{name}_n"] = float(len(sample))
+    return out
+
+
 def build_scene(
     puzzles: Iterable[PuzzleTarget] | None = None,
     *,
@@ -284,6 +330,7 @@ def build_scene(
         "known_pubkeys": float(sum(1 for p in targets if p.has_pubkey)),
         "solved": float(sum(1 for p in targets if p.solved)),
         "pubkey_address_corr": round(pearson(pub_z, addr_z), 6),
+        **uniformity(targets),
     }
     return Scene4D(layout=layout, max_bits=depth, nodes=nodes, edges=edges, stats=stats)
 

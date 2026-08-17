@@ -4,6 +4,7 @@
 Examples::
 
     python visualize_keyspace_4d.py                        # all targets, ring layout
+    python visualize_keyspace_4d.py --layout digest         # spoke angle from hash160
     python visualize_keyspace_4d.py --layout raw --max-bits 80
     python visualize_keyspace_4d.py --json output/keyspace_4d.json
 """
@@ -21,7 +22,8 @@ DEFAULT_HTML = Path("output") / "keyspace_4d.html"
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--layout", choices=LAYOUTS, default="ring",
-                        help="ring: puzzle spokes + derivation shells; raw: normalized values")
+                        help="ring: spokes indexed by bit depth; digest: spokes from hash160; "
+                             "raw: normalized cryptographic values")
     parser.add_argument("--max-bits", type=int, default=None,
                         help="only embed puzzles up to this bit index")
     parser.add_argument("--no-keys", action="store_true",
@@ -39,6 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"scene: {int(scene.stats['puzzles'])} puzzles, {len(scene.nodes)} nodes, "
           f"{len(scene.edges)} edges, layout={scene.layout}")
     print(f"corr(pubkey.x, address hash160) = {scene.stats['pubkey_address_corr']}")
+    for name in ("key_position", "pubkey_x", "hash160"):
+        print(f"KS {name:<13} D={scene.stats[f'ks_{name}_d']:.4f} "
+              f"p={scene.stats[f'ks_{name}_p']:.4f} n={int(scene.stats[f'ks_{name}_n'])}")
     print(f"html:  {html}")
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

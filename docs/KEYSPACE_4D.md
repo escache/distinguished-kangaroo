@@ -12,7 +12,8 @@ Every node lives in a shared 4-space; the fourth axis is the puzzle bit index
 view and the anchor tower reads as a structure rather than a list.
 
 ```bash
-python visualize_keyspace_4d.py                              # ring layout, all 160 targets
+python visualize_keyspace_4d.py                               # ring layout, all 160 targets
+python visualize_keyspace_4d.py --layout digest               # spoke angle from hash160
 python visualize_keyspace_4d.py --layout raw --max-bits 80    # raw normalized coordinates
 python visualize_keyspace_4d.py --json output/keyspace_4d.json
 ```
@@ -24,13 +25,31 @@ and is not committed. Open it directly in a browser — there are no third-party
 
 | layout | `x`, `y` | `z` | `w` |
 | --- | --- | --- | --- |
-| `ring` (default) | puzzle spoke angle × derivation shell (key < pubkey < address) | normalized value of the node (`k` position in range / point `x` / hash160) | keyspace depth |
+| `ring` (default) | puzzle spoke angle `2*pi*(bits-1)/max_bits` × derivation shell (key < pubkey < address) | normalized value of the node (`k` position in range / point `x` / hash160) | keyspace depth |
+| `digest` | spoke angle from the puzzle's hash160 × the same shells | same as above | keyspace depth |
 | `raw` | normalized secp256k1 `(x, y)` for pubkeys, hash160 halves for addresses, `(range position, set-bit density)` for keys | same as above | keyspace depth |
 
-`ring` is the legible one: each derivation chain is a radial segment. `raw`
-shows the decorrelation directly — the pubkey point coordinates and the address
-digest coordinates of the same puzzle are unrelated, which is also reported
-numerically as `corr(pubkey.x, address hash160)` in the HUD.
+`ring` is the legible one: each derivation chain is a radial segment. Note that
+it necessarily produces a one-turn helix, because the spoke angle and `w` are
+both linear in the bit index — that shape is an artifact of the layout, not a
+property of the keys. `digest` is the control: identical shells, but the angle
+comes from the hash160, so the helix disappears and any remaining structure
+would be real.
+
+## Is the shape real?
+
+The HUD (and the CLI) reports `corr(pubkey.x, address hash160)` plus a
+Kolmogorov–Smirnov test of each embedded quantity against `U[0, 1)`, reusing
+`ctheory_arithmetic.ks_uniform`. On the bundled target set:
+
+| sample | n | D | p |
+| --- | --- | --- | --- |
+| private-key position within its interval | 83 | 0.068 | 0.827 |
+| public-key `x` coordinate | 88 | 0.134 | 0.077 |
+| hash160 digest | 160 | 0.080 | 0.251 |
+
+No sample deviates significantly from uniform, so the visible structure is
+layout- and projection-induced. Tier III as far as the puzzle generator goes.
 
 ## Controls
 

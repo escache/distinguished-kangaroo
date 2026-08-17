@@ -16,7 +16,9 @@ from kangaroo_solver.keyspace_4d import (
     project,
     render_html,
     rotate4,
+    spoke_angle,
     unit,
+    uniformity,
     write_html,
 )
 from kangaroo_solver.puzzle_db import load_puzzles
@@ -56,6 +58,26 @@ def test_scene_edges_reference_known_nodes_and_relations():
     # every puzzle with a known pubkey gets the full key -> pubkey -> address chain
     hashed = {e.source for e in scene.edges if e.kind == "hash160"}
     assert hashed == {n.id for n in scene.nodes if n.kind == "pubkey"}
+
+
+def test_ring_angle_is_index_driven_and_digest_angle_is_not():
+    puzzles = [p for p in load_puzzles() if p.number <= 20]
+    ring = [spoke_angle(p, 20, "ring") for p in puzzles]
+    digest = [spoke_angle(p, 20, "digest") for p in puzzles]
+    # ring couples the angle to the bit index (the helix is a layout artifact)
+    assert ring == sorted(ring)
+    assert all(0.0 <= a < 2 * math.pi for a in ring + digest)
+    # digest angles come from hash160 instead, so they are not index-ordered
+    assert digest != sorted(digest)
+
+
+def test_uniformity_reports_ks_per_sample():
+    stats = uniformity([p for p in load_puzzles() if p.number <= 60])
+    for name in ("key_position", "pubkey_x", "hash160"):
+        assert 0.0 <= stats[f"ks_{name}_d"] <= 1.0
+        assert 0.0 <= stats[f"ks_{name}_p"] <= 1.0
+        assert stats[f"ks_{name}_n"] > 0
+    assert uniformity([])["ks_hash160_n"] == 0.0
 
 
 def test_solved_puzzles_contribute_key_nodes():
