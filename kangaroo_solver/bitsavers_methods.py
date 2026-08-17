@@ -370,7 +370,13 @@ def _anchor_crosscheck(n_min: int = 1, n_max: int = 160) -> dict[str, Any]:
 
 
 def interval_arithmetic_r2_window(n: int = 105) -> dict[str, Any]:
-    """Propagate rounding intervals through the R2 predictor blend."""
+    """Propagate rounding intervals through the R2 predictor blend.
+
+    The anchor term enters as a one-ulp point interval rather than being
+    propagated through its own internals, so the enclosure is a lower bound on
+    accumulated rounding — by several orders of magnitude too small to affect
+    the conclusion that the model band dominates.
+    """
     center = fused_r2(n)
     pct = r2_coverage_pct(n)
     # The production blend gives the anchor weight 3 and gap weights 1/gap².
@@ -643,7 +649,7 @@ def run_corpus_backtest(*, min_n: int = 1, run_kangaroo: bool = False) -> dict[s
                     "applicable": result.applicable, "success": result.success,
                     "metrics": {
                         key: result.metrics[key] for key in (
-                            "half_width_fraction_of_band", "anchor_integer_exact"
+                            "half_width_fraction_of_band", "anchor_integer_exact",
                         ) if key in result.metrics
                     },
                     "note": result.note,

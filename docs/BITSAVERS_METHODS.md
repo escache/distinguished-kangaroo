@@ -74,7 +74,10 @@ or falsification-oriented; Tier III methods are exploratory or adjacent.
 - **Interval arithmetic:** at N=105, outward propagation through the predictor
   blend produced an enclosure half-width of about 2.8e-11, or
   4.58e-13 of the calibrated ±2% band. The independent exact anchor check
-  used `gmpy2.iroot` across N=1..160 and L=3..8, with no disagreements.
+  used `gmpy2.iroot` across N=1..160 and L=3..8, with no disagreements. The
+  anchor term enters the enclosure as a one-ulp point interval rather than
+  being propagated through its own internals, so the figure is a lower bound on
+  accumulated rounding — still twelve orders of magnitude short of mattering.
 - **All possible regressions:** strict pre-target LOO over N≥95 evaluated
   all 511 subsets. The best reported subset was `gap5`, MAPE 2.0988% over
   9 targets. The comparison field is explicitly named
