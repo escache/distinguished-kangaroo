@@ -1,0 +1,6508 @@
+{
+  "min_n": 1,
+  "keys_tested": 83,
+  "run_kangaroo": false,
+  "methods": [
+    "dp_hash_probe_model",
+    "birthday_dp_collision",
+    "urand_jump_table",
+    "interval_arithmetic_r2_window",
+    "all_possible_regressions_r2",
+    "svd_least_squares_r2",
+    "von_neumann_rejection_r2",
+    "karatsuba_strassen_cost"
+  ],
+  "registry": [
+    {
+      "id": "dp_hash_probe_model",
+      "name": "Distinguished-point hash probe model",
+      "tier": "I",
+      "bitsavers_ref": "Xerox PARC CSL-76-3; Guibas, The Analysis of Hashing Algorithms (1976)",
+      "bitsavers_url": "https://bitsavers.org/pdf/xerox/parc/techReports/CSL-76-3_The_Analysis_of_Hashing_Algorithms.pdf",
+      "description": "Compare open-addressing probe-cost formulas with a measured double-hashing DP table."
+    },
+    {
+      "id": "birthday_dp_collision",
+      "name": "Birthday bound for DP collisions",
+      "tier": "I",
+      "bitsavers_ref": "STAN-CS-73-392; Knuth, Sorting and Searching: Errata and Addenda (1973)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-73-392-ocr.pdf",
+      "description": "Compare the birthday estimate with Monte Carlo and report implied DP-store sizes."
+    },
+    {
+      "id": "urand_jump_table",
+      "name": "LCG-derived Pollard jump table",
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-73-334; Malcolm and Moler, URAND (1973)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-73-334-ocr.pdf",
+      "description": "Compare a mean-tuned LCG jump table with the existing power-of-two table."
+    },
+    {
+      "id": "interval_arithmetic_r2_window",
+      "name": "Outward-rounded R2 window arithmetic",
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-68-96; Smith, Interval Arithmetic Determinant Evaluation (1968)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-68-96-ocr.pdf",
+      "description": "Falsification-oriented enclosure measurement; no predictor defaults are changed."
+    },
+    {
+      "id": "all_possible_regressions_r2",
+      "name": "All-subset R2 predictor comparison",
+      "tier": "III",
+      "bitsavers_ref": "IBM CSC 36.Y12; Efficient Calculation of All Possible Regressions (1966)",
+      "bitsavers_url": "https://bitsavers.org/pdf/ibm/cambridgeScientificCenter/36.Y12_CSC_Efficient_Calculation_of_All_Possible_Regressions_196611.pdf",
+      "description": "Report-only strict pre-target leave-one-out MAPE; the frozen PDF has no usable OCR text."
+    },
+    {
+      "id": "svd_least_squares_r2",
+      "name": "Orthogonalized least-squares R2 fit",
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-67-73; Golub, Least Squares, Singular Values and Matrix Approximations (1967)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-67-73-ocr.pdf",
+      "description": "Compare QR/orthogonalized and normal-equation fits without changing constants."
+    },
+    {
+      "id": "von_neumann_rejection_r2",
+      "name": "Residual rejection sampler for R2",
+      "tier": "III",
+      "bitsavers_ref": "STAN-CS-72-254; Forsythe, Von Neumann's Comparison Method (1972)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-72-254-ocr.pdf",
+      "description": "Exploratory residual sampler with fixed-seed acceptance and KS diagnostics."
+    },
+    {
+      "id": "karatsuba_strassen_cost",
+      "name": "Karatsuba/Strassen multiplication cost note",
+      "tier": "III",
+      "bitsavers_ref": "STAN-CS-70-157; Algorithms for Matrix Multiplication (1970); Knuth errata",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-70-157-ocr.pdf",
+      "description": "Adjacent, non-actionable word-count estimate for four 64-bit limbs."
+    }
+  ],
+  "summary": {
+    "dp_hash_probe_model": {
+      "tier": "I",
+      "bitsavers_ref": "Xerox PARC CSL-76-3; Guibas, The Analysis of Hashing Algorithms (1976)",
+      "bitsavers_url": "https://bitsavers.org/pdf/xerox/parc/techReports/CSL-76-3_The_Analysis_of_Hashing_Algorithms.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "birthday_dp_collision": {
+      "tier": "I",
+      "bitsavers_ref": "STAN-CS-73-392; Knuth, Sorting and Searching: Errata and Addenda (1973)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-73-392-ocr.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "urand_jump_table": {
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-73-334; Malcolm and Moler, URAND (1973)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-73-334-ocr.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "interval_arithmetic_r2_window": {
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-68-96; Smith, Interval Arithmetic Determinant Evaluation (1968)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-68-96-ocr.pdf",
+      "tested": 83,
+      "success_count": 83,
+      "success_pct": 100.0
+    },
+    "all_possible_regressions_r2": {
+      "tier": "III",
+      "bitsavers_ref": "IBM CSC 36.Y12; Efficient Calculation of All Possible Regressions (1966)",
+      "bitsavers_url": "https://bitsavers.org/pdf/ibm/cambridgeScientificCenter/36.Y12_CSC_Efficient_Calculation_of_All_Possible_Regressions_196611.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "svd_least_squares_r2": {
+      "tier": "II",
+      "bitsavers_ref": "STAN-CS-67-73; Golub, Least Squares, Singular Values and Matrix Approximations (1967)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-67-73-ocr.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "von_neumann_rejection_r2": {
+      "tier": "III",
+      "bitsavers_ref": "STAN-CS-72-254; Forsythe, Von Neumann's Comparison Method (1972)",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-72-254-ocr.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    },
+    "karatsuba_strassen_cost": {
+      "tier": "III",
+      "bitsavers_ref": "STAN-CS-70-157; Algorithms for Matrix Multiplication (1970); Knuth errata",
+      "bitsavers_url": "https://bitsavers.org/pdf/stanford/Stanford_CS_TR_Collection_2025-12-12/OCR/CS-TR-70-157-ocr.pdf",
+      "tested": 83,
+      "success_count": 0,
+      "success_pct": null
+    }
+  },
+  "per_key": [
+    {
+      "n": 1,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 1,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 1,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 1,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 1,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.3804543537227134e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 1,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 1,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 1,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 1,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 2,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 2,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 2,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 2,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 2,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.054563249460697e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 2,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 2,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 2,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 2,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 3,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 3,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 3,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 3,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 3,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 5.2054962503257386e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 3,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 3,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 3,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 3,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 4,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 4,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 4,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 4,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 4,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.8983175974860466e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 4,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 4,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 4,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 4,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 5,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 5,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 5,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 5,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 5,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 6.415430988995383e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 5,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 5,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 5,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 5,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 6,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 6,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 6,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 6,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 6,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 6.042326477881459e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 6,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 6,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 6,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 6,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 7,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 7,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 7,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 7,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 7,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 7.291659670550557e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 7,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 7,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 7,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 7,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 8,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 8,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 8,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 8,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 8,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 7.106338417959745e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 8,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 8,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 8,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 8,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 9,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 9,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 9,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 9,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 9,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 7.874147585481368e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 9,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 9,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 9,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 9,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 10,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 10,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 10,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 10,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 10,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 8.052071505650208e-14,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 10,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 10,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 10,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 10,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 11,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 11,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 11,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 11,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 11,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.016288940284688e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 11,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 11,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 11,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 11,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 12,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 12,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 12,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 12,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 12,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.023197679621777e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 12,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 12,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 12,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 12,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 13,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 13,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 13,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 13,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 13,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.1213229268931976e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 13,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 13,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 13,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 13,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 14,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 14,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 14,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 14,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 14,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.0917024542684783e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 14,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 14,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 14,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 14,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 15,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 15,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 15,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 15,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 15,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.1329631681170542e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 15,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 15,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 15,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 15,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 16,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 16,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 16,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 16,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 16,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.101463353153103e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 16,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 16,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 16,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 16,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 17,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 17,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 17,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 17,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 17,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.236800855933604e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 17,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 17,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 17,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 17,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 18,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 18,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 18,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 18,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 18,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.3619082241762048e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 18,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 18,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 18,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 18,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 19,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 19,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 19,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 19,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 19,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.5214854423173823e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 19,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 19,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 19,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 19,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 20,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 20,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 20,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 20,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 20,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.4707098554940284e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 20,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 20,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 20,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 20,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 21,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 21,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 21,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 21,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 21,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.580052529812727e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 21,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 21,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 21,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 21,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 22,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 22,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 22,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 22,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 22,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.5423666860241703e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 22,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 22,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 22,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 22,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 23,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 23,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 23,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 23,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 23,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.582031039385625e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 23,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 23,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 23,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 23,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 24,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 24,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 24,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 24,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 24,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.6131217708970194e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 24,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 24,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 24,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 24,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 25,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 25,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 25,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 25,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 25,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.6351622405841568e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 25,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 25,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 25,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 25,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 26,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 26,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 26,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 26,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 26,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 1.6349475891230005e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 26,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 26,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 26,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 26,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 27,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 27,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 27,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 27,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 27,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0382324421236313e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 27,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 27,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 27,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 27,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 28,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 28,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 28,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 28,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 28,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0582923753943131e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 28,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 28,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 28,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 28,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 29,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 29,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 29,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 29,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 29,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.1629456018115929e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 29,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 29,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 29,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 29,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 30,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 30,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 30,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 30,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 30,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0588566382955504e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 30,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 30,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 30,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 30,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 31,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 31,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 31,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 31,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 31,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0707969215980415e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 31,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 31,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 31,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 31,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 32,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 32,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 32,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 32,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 32,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0762838411241092e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 32,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 32,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 32,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 32,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 33,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 33,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 33,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 33,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 33,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.1055774036672946e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 33,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 33,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 33,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 33,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 34,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 34,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 34,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 34,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 34,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.0723665460272373e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 34,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 34,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 34,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 34,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 35,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 35,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 35,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 35,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 35,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.4108929947844115e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 35,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 35,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 35,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 35,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 36,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 36,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 36,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 36,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 36,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.5335401670016377e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 36,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 36,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 36,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 36,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 37,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 37,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 37,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 37,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 37,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.68622680322411e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 37,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 37,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 37,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 37,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 38,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 38,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 38,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 38,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 38,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.7041142682959257e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 38,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 38,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 38,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 38,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 39,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 39,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 39,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 39,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 39,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.6872144334736617e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 39,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 39,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 39,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 39,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 40,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 40,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 40,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 40,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 40,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.5455679305935573e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 40,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 40,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 40,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 40,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 41,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 41,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 41,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 41,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 41,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.598164924149622e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 41,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 41,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 41,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 41,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 42,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 42,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 42,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 42,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 42,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.5185711514260477e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 42,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 42,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 42,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 42,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 43,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 43,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 43,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 43,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 43,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.5361095936416543e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 43,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 43,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 43,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 43,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 44,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 44,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 44,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 44,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 44,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.8805362190305496e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 44,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 44,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 44,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 44,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 45,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 45,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 45,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 45,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 45,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.2165103075517185e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 45,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 45,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 45,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 45,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 46,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 46,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 46,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 46,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 46,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.194935588256099e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 46,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 46,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 46,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 46,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 47,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 47,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 47,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 47,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 47,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.2769894823490265e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 47,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 47,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 47,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 47,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 48,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 48,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 48,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 48,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 48,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.101020227450536e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 48,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 48,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 48,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 48,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 49,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 49,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 49,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 49,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 49,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.0921570080633854e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 49,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 49,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 49,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 49,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 50,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 50,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 50,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 50,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 50,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.016562231537927e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 50,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 50,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 50,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 50,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 51,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 51,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 51,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 51,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 51,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.060750189342896e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 51,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 51,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 51,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 51,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 52,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 52,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 52,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 52,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 52,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.9259557270636524e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 52,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 52,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 52,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 52,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 53,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 53,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 53,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 53,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 53,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.694568242718159e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 53,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 53,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 53,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 53,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 54,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 54,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 54,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 54,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 54,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.708129670000665e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 54,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 54,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 54,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 54,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 55,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 55,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 55,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 55,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 55,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.824083070255399e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 55,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 55,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 55,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 55,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 56,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 56,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 56,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 56,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 56,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.7415186799464157e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 56,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 56,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 56,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 56,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 57,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 57,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 57,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 57,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 57,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.6981669476528397e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 57,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 57,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 57,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 57,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 58,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 58,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 58,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 58,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 58,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.565705035403291e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 58,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 58,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 58,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 58,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 59,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 59,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 59,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 59,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 59,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.606020910888924e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 59,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 59,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 59,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 59,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 60,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 60,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 60,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 60,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 60,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.421498985911223e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 60,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 60,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 60,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 60,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 61,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 61,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 61,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 61,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 61,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.457286205228462e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 61,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 61,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 61,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 61,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 62,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 62,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 62,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 62,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 62,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.11235395102001e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 62,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 62,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 62,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 62,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 63,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 63,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 63,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 63,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 63,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.358165680366086e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 63,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 63,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 63,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 63,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 64,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 64,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 64,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 64,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 64,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.343850167909727e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 64,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 64,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 64,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 64,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 65,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 65,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 65,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 65,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 65,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.318657437254806e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 65,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 65,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 65,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 65,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 66,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 66,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 66,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 66,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 66,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.1425765616874607e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 66,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 66,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 66,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 66,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 67,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 67,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 67,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 67,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 67,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.1368390282589014e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 67,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 67,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 67,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 67,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 68,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 68,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 68,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 68,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 68,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.0624697409122793e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 68,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 68,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 68,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 68,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 69,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 69,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 69,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 69,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 69,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.036111227470817e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 69,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 69,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 69,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 69,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 70,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 70,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 70,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 70,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 70,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.8796728058049287e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 70,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 70,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 70,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 70,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 75,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 75,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 75,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 75,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 75,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.150262758943119e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 75,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 75,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 75,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 75,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 80,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 80,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 80,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 80,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 80,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.430628512366565e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 80,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 80,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 80,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 80,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 85,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 85,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 85,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 85,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 85,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.893524241611855e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 85,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 85,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 85,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 85,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 90,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 90,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 90,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 90,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 90,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.0544368270590666e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 90,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 90,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 90,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 90,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 95,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 95,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 95,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 95,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 95,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 5.273497718601837e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 95,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 95,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 95,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 95,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 100,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 100,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 100,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 100,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 100,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.128545725689499e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 100,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 100,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 100,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 100,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 105,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 105,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 105,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 105,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 105,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 4.583873278726063e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 105,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 105,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 105,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 105,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 110,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 110,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 110,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 110,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 110,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.5534469472275477e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 110,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 110,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 110,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 110,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 115,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 115,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 115,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 115,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 115,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.8974823694314187e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 115,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 115,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 115,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 115,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 120,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 120,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 120,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 120,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 120,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.0330332691999443e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 120,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 120,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 120,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 120,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 125,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 125,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 125,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 125,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 125,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.2401785592723976e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 125,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 125,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 125,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 125,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 130,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 130,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 130,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 130,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 130,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 3.504176488257021e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 130,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 130,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 130,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 130,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    },
+    {
+      "n": 135,
+      "methods": {
+        "dp_hash_probe_model": {
+          "n": 135,
+          "method": "dp_hash_probe_model",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "birthday_dp_collision": {
+          "n": 135,
+          "method": "birthday_dp_collision",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "urand_jump_table": {
+          "n": 135,
+          "method": "urand_jump_table",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "interval_arithmetic_r2_window": {
+          "n": 135,
+          "method": "interval_arithmetic_r2_window",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "half_width_fraction_of_band": 2.6934770400202056e-13,
+            "anchor_integer_exact": true
+          },
+          "note": ""
+        },
+        "all_possible_regressions_r2": {
+          "n": 135,
+          "method": "all_possible_regressions_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "svd_least_squares_r2": {
+          "n": 135,
+          "method": "svd_least_squares_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "von_neumann_rejection_r2": {
+          "n": 135,
+          "method": "von_neumann_rejection_r2",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        },
+        "karatsuba_strassen_cost": {
+          "n": 135,
+          "method": "karatsuba_strassen_cost",
+          "applicable": true,
+          "success": null,
+          "note": "Corpus-level measurement."
+        }
+      }
+    }
+  ],
+  "birthday_corpus": [
+    {
+      "n": 1,
+      "leaf_width": 1,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 2.08
+    },
+    {
+      "n": 2,
+      "leaf_width": 1,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 2.08
+    },
+    {
+      "n": 3,
+      "leaf_width": 1,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 2.08
+    },
+    {
+      "n": 4,
+      "leaf_width": 4,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 4.16
+    },
+    {
+      "n": 5,
+      "leaf_width": 4,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 4.16
+    },
+    {
+      "n": 6,
+      "leaf_width": 9,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 6.24
+    },
+    {
+      "n": 7,
+      "leaf_width": 16,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 8.32
+    },
+    {
+      "n": 8,
+      "leaf_width": 36,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 12.48
+    },
+    {
+      "n": 9,
+      "leaf_width": 49,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 14.56
+    },
+    {
+      "n": 10,
+      "leaf_width": 64,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 16.64
+    },
+    {
+      "n": 11,
+      "leaf_width": 100,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 20.8
+    },
+    {
+      "n": 12,
+      "leaf_width": 169,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 27.04
+    },
+    {
+      "n": 13,
+      "leaf_width": 289,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 35.36
+    },
+    {
+      "n": 14,
+      "leaf_width": 441,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 43.68
+    },
+    {
+      "n": 15,
+      "leaf_width": 841,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 60.32
+    },
+    {
+      "n": 16,
+      "leaf_width": 1369,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 76.96000000000001
+    },
+    {
+      "n": 17,
+      "leaf_width": 2025,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 93.60000000000001
+    },
+    {
+      "n": 18,
+      "leaf_width": 3364,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 120.64
+    },
+    {
+      "n": 19,
+      "leaf_width": 4900,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 145.6
+    },
+    {
+      "n": 20,
+      "leaf_width": 9025,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 197.6
+    },
+    {
+      "n": 21,
+      "leaf_width": 14641,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 251.68
+    },
+    {
+      "n": 22,
+      "leaf_width": 20736,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 299.52
+    },
+    {
+      "n": 23,
+      "leaf_width": 31329,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 368.16
+    },
+    {
+      "n": 24,
+      "leaf_width": 59049,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 505.44
+    },
+    {
+      "n": 25,
+      "leaf_width": 103041,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 667.6800000000001
+    },
+    {
+      "n": 26,
+      "leaf_width": 143641,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 788.32
+    },
+    {
+      "n": 27,
+      "leaf_width": 231361,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 1000.48
+    },
+    {
+      "n": 28,
+      "leaf_width": 372100,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 1268.8
+    },
+    {
+      "n": 29,
+      "leaf_width": 543169,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 1532.96
+    },
+    {
+      "n": 30,
+      "leaf_width": 1020100,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 2100.8
+    },
+    {
+      "n": 31,
+      "leaf_width": 1640961,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 2664.48
+    },
+    {
+      "n": 32,
+      "leaf_width": 2122849,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 3030.56
+    },
+    {
+      "n": 33,
+      "leaf_width": 3705625,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 4004.0
+    },
+    {
+      "n": 34,
+      "leaf_width": 5841889,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 5027.360000000001
+    },
+    {
+      "n": 35,
+      "leaf_width": 7392961,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 5655.52
+    },
+    {
+      "n": 36,
+      "leaf_width": 12152196,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 7250.88
+    },
+    {
+      "n": 37,
+      "leaf_width": 21576025,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 9661.6
+    },
+    {
+      "n": 38,
+      "leaf_width": 27846729,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 10976.16
+    },
+    {
+      "n": 39,
+      "leaf_width": 47141956,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 14281.28
+    },
+    {
+      "n": 40,
+      "leaf_width": 100240144,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 20824.96
+    },
+    {
+      "n": 41,
+      "leaf_width": 128572921,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 23585.120000000003
+    },
+    {
+      "n": 42,
+      "leaf_width": 203119504,
+      "dp_bits": 10,
+      "M": 1024,
+      "expected_dps": 40.106052394096004,
+      "ops_estimate": 29644.16
+    },
+    {
+      "n": 43,
+      "leaf_width": 380055025,
+      "dp_bits": 11,
+      "M": 2048,
+      "expected_dps": 56.71852322897651,
+      "ops_estimate": 40549.6
+    },
+    {
+      "n": 44,
+      "leaf_width": 619064161,
+      "dp_bits": 11,
+      "M": 2048,
+      "expected_dps": 56.71852322897651,
+      "ops_estimate": 51752.48
+    },
+    {
+      "n": 45,
+      "leaf_width": 736688164,
+      "dp_bits": 11,
+      "M": 2048,
+      "expected_dps": 56.71852322897651,
+      "ops_estimate": 56455.36
+    },
+    {
+      "n": 46,
+      "leaf_width": 1382575489,
+      "dp_bits": 12,
+      "M": 4096,
+      "expected_dps": 80.21210478819201,
+      "ops_estimate": 77340.64
+    },
+    {
+      "n": 47,
+      "leaf_width": 2428321284,
+      "dp_bits": 12,
+      "M": 4096,
+      "expected_dps": 80.21210478819201,
+      "ops_estimate": 102498.24
+    },
+    {
+      "n": 48,
+      "leaf_width": 3318912100,
+      "dp_bits": 12,
+      "M": 4096,
+      "expected_dps": 80.21210478819201,
+      "ops_estimate": 119828.8
+    },
+    {
+      "n": 49,
+      "leaf_width": 5510983696,
+      "dp_bits": 13,
+      "M": 8192,
+      "expected_dps": 113.43704645795302,
+      "ops_estimate": 154410.88
+    },
+    {
+      "n": 50,
+      "leaf_width": 7201559044,
+      "dp_bits": 13,
+      "M": 8192,
+      "expected_dps": 113.43704645795302,
+      "ops_estimate": 176512.96
+    },
+    {
+      "n": 51,
+      "leaf_width": 16183401796,
+      "dp_bits": 13,
+      "M": 8192,
+      "expected_dps": 113.43704645795302,
+      "ops_estimate": 264605.12
+    },
+    {
+      "n": 52,
+      "leaf_width": 26099371809,
+      "dp_bits": 14,
+      "M": 16384,
+      "expected_dps": 160.42420957638402,
+      "ops_estimate": 336030.24
+    },
+    {
+      "n": 53,
+      "leaf_width": 35764483225,
+      "dp_bits": 14,
+      "M": 16384,
+      "expected_dps": 160.42420957638402,
+      "ops_estimate": 393359.2
+    },
+    {
+      "n": 54,
+      "leaf_width": 46336437081,
+      "dp_bits": 14,
+      "M": 16384,
+      "expected_dps": 160.42420957638402,
+      "ops_estimate": 447738.72000000003
+    },
+    {
+      "n": 55,
+      "leaf_width": 96645752641,
+      "dp_bits": 15,
+      "M": 32768,
+      "expected_dps": 226.87409291590603,
+      "ops_estimate": 646628.3200000001
+    },
+    {
+      "n": 56,
+      "leaf_width": 125045689924,
+      "dp_bits": 15,
+      "M": 32768,
+      "expected_dps": 226.87409291590603,
+      "ops_estimate": 735525.4400000001
+    },
+    {
+      "n": 57,
+      "leaf_width": 267362419041,
+      "dp_bits": 15,
+      "M": 32768,
+      "expected_dps": 226.87409291590603,
+      "ops_estimate": 1075507.68
+    },
+    {
+      "n": 58,
+      "leaf_width": 341967648400,
+      "dp_bits": 16,
+      "M": 65536,
+      "expected_dps": 320.84841915276803,
+      "ops_estimate": 1216342.4000000001
+    },
+    {
+      "n": 59,
+      "leaf_width": 650845562500,
+      "dp_bits": 16,
+      "M": 65536,
+      "expected_dps": 320.84841915276803,
+      "ops_estimate": 1678040.0
+    },
+    {
+      "n": 60,
+      "leaf_width": 1088113938129,
+      "dp_bits": 16,
+      "M": 65536,
+      "expected_dps": 320.84841915276803,
+      "ops_estimate": 2169704.16
+    },
+    {
+      "n": 61,
+      "leaf_width": 1266784015225,
+      "dp_bits": 17,
+      "M": 131072,
+      "expected_dps": 453.74818583181207,
+      "ops_estimate": 2341071.2
+    },
+    {
+      "n": 62,
+      "leaf_width": 2481210934596,
+      "dp_bits": 17,
+      "M": 131072,
+      "expected_dps": 453.74818583181207,
+      "ops_estimate": 3276386.88
+    },
+    {
+      "n": 63,
+      "leaf_width": 4324578111844,
+      "dp_bits": 17,
+      "M": 131072,
+      "expected_dps": 453.74818583181207,
+      "ops_estimate": 4325488.96
+    },
+    {
+      "n": 64,
+      "leaf_width": 6817227004324,
+      "dp_bits": 18,
+      "M": 262144,
+      "expected_dps": 641.6968383055361,
+      "ops_estimate": 5430842.5600000005
+    },
+    {
+      "n": 65,
+      "leaf_width": 9776452999824,
+      "dp_bits": 18,
+      "M": 262144,
+      "expected_dps": 641.6968383055361,
+      "ops_estimate": 6503602.5600000005
+    },
+    {
+      "n": 66,
+      "leaf_width": 12902564576196,
+      "dp_bits": 18,
+      "M": 262144,
+      "expected_dps": 641.6968383055361,
+      "ops_estimate": 7471389.12
+    },
+    {
+      "n": 67,
+      "leaf_width": 26010775205776,
+      "dp_bits": 19,
+      "M": 524288,
+      "expected_dps": 907.4963716636241,
+      "ops_estimate": 10608158.08
+    },
+    {
+      "n": 68,
+      "leaf_width": 36431847374400,
+      "dp_bits": 19,
+      "M": 524288,
+      "expected_dps": 907.4963716636241,
+      "ops_estimate": 12554630.4
+    },
+    {
+      "n": 69,
+      "leaf_width": 44542209260025,
+      "dp_bits": 19,
+      "M": 524288,
+      "expected_dps": 907.4963716636241,
+      "ops_estimate": 13881909.6
+    },
+    {
+      "n": 70,
+      "leaf_width": 98019286419961,
+      "dp_bits": 20,
+      "M": 1048576,
+      "expected_dps": 1283.3936766110721,
+      "ops_estimate": 20592975.52
+    },
+    {
+      "n": 75,
+      "leaf_width": 797898658410000,
+      "dp_bits": 21,
+      "M": 2097152,
+      "expected_dps": 1814.9927433272483,
+      "ops_estimate": 58753968.0
+    },
+    {
+      "n": 80,
+      "leaf_width": 10691641892956816,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 215072823.68
+    },
+    {
+      "n": 85,
+      "leaf_width": 76334708611217956,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 574677721.28
+    },
+    {
+      "n": 90,
+      "leaf_width": 909949343830022500,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 1984138312.0
+    },
+    {
+      "n": 95,
+      "leaf_width": 8669351336678993284,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 6124302541.76
+    },
+    {
+      "n": 100,
+      "leaf_width": 91009543359338899681,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 19842975794.72
+    },
+    {
+      "n": 105,
+      "leaf_width": 945718228408853164225,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 63965266695.200005
+    },
+    {
+      "n": 110,
+      "leaf_width": 10592936300567659064896,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 214077741978.88
+    },
+    {
+      "n": 115,
+      "leaf_width": 99665249023784162255364,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 656651911880.64
+    },
+    {
+      "n": 120,
+      "leaf_width": 945478970182663888109824,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 2022503452802.56
+    },
+    {
+      "n": 125,
+      "leaf_width": 11233477359374203941663769,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 6971407063684.96
+    },
+    {
+      "n": 130,
+      "leaf_width": 106810266570008183417435236,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 21496602924380.48
+    },
+    {
+      "n": 135,
+      "leaf_width": 1116103483887975123138870336,
+      "dp_bits": 22,
+      "M": 4194304,
+      "expected_dps": 2566.7873532221442,
+      "ops_estimate": 69488920790964.484
+    }
+  ],
+  "analysis": {
+    "dp_hash_probe_model": {
+      "seed": 7,
+      "rows": [
+        {
+          "load_factor": 0.4993,
+          "capacity": 769,
+          "entries": 384,
+          "predicted_successful": 1.3862943611198906,
+          "predicted_unsuccessful": 2.0,
+          "measured_insertion": 1.2838541666666667,
+          "measured_successful": 1.2838541666666667,
+          "success_within_15pct": true
+        },
+        {
+          "load_factor": 0.737,
+          "capacity": 521,
+          "entries": 384,
+          "predicted_successful": 1.8483924814931874,
+          "predicted_unsuccessful": 4.0,
+          "measured_insertion": 1.84375,
+          "measured_successful": 1.84375,
+          "success_within_15pct": true
+        },
+        {
+          "load_factor": 0.891,
+          "capacity": 431,
+          "entries": 384,
+          "predicted_successful": 2.5584278811044956,
+          "predicted_unsuccessful": 10.000000000000002,
+          "measured_insertion": 2.3645833333333335,
+          "measured_successful": 2.3645833333333335,
+          "success_within_15pct": true
+        }
+      ],
+      "pass": true
+    },
+    "birthday_dp_collision": {
+      "seed": 11,
+      "trials": 4000,
+      "slots": 4096,
+      "expected": 80.21210478819201,
+      "monte_carlo_mean": 81.58825,
+      "relative_error": 0.01715632840506856,
+      "pass": true
+    },
+    "urand_jump_table": {
+      "width": 16384,
+      "seed": 13,
+      "target_mean": 64.0,
+      "HALFM": 2147483648,
+      "modulus": 4294967296,
+      "IA": 1686629717,
+      "IC": 907633385,
+      "S": 2.3283064365386963e-10,
+      "lcg_mean": 63.34375,
+      "lcg_spread": 0.3167376704431768,
+      "power_two_mean": 134217727.96875,
+      "power_two_spread": 3.109126351828391,
+      "lcg_jumps": [
+        72,
+        89,
+        44,
+        92,
+        86,
+        32,
+        77,
+        41,
+        83,
+        68,
+        44,
+        34,
+        34,
+        43,
+        44,
+        92,
+        33,
+        83,
+        51,
+        54,
+        65,
+        83,
+        68,
+        88,
+        58,
+        56,
+        86,
+        91,
+        69,
+        41,
+        53,
+        73
+      ],
+      "power_two_jumps": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144,
+        524288,
+        1048576,
+        2097152,
+        4194304,
+        8388608,
+        16777216,
+        33554432,
+        67108864,
+        134217728,
+        268435456,
+        536870912,
+        1073741824,
+        2147483648
+      ],
+      "live": false,
+      "smoke_recovered": null
+    },
+    "all_possible_regressions_r2": {
+      "min_n": 95,
+      "pool": [
+        "anchor",
+        "gap1",
+        "gap2",
+        "gap3",
+        "gap4",
+        "gap5",
+        "gap6",
+        "gap7",
+        "gap8"
+      ],
+      "best_subsets": [
+        {
+          "subset": [
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap1",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap2",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap3",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap4",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap5",
+            "gap6"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap5",
+            "gap7"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap5",
+            "gap8"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap1",
+            "gap2",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        },
+        {
+          "subset": [
+            "gap1",
+            "gap3",
+            "gap5"
+          ],
+          "mape": 2.098833945543342,
+          "n": 9
+        }
+      ],
+      "subsets_evaluated": 511,
+      "fused_r2_mape_in_sample_constants": 0.7099742877796819,
+      "metrics_note": "Subset scores are strict pre-target LOO; fused_r2 uses constants fit on all solved keys, including each target.",
+      "strict_pre_target": true
+    },
+    "svd_least_squares_r2": {
+      "min_n": 95,
+      "rows": 9,
+      "qr_coefficients": [
+        0.11212291278473273,
+        -0.16033103343263339
+      ],
+      "normal_equation_coefficients": [
+        0.11212291278473115,
+        -0.16033103343251126
+      ],
+      "condition_number": 1037.390535258747,
+      "hardcoded_coefficients": [
+        0.111534,
+        -0.091765
+      ],
+      "coefficient_max_relative_difference": 7.61702398432887e-13,
+      "strict_pre_target_loo_mape": 1.0757311795082267
+    },
+    "von_neumann_rejection_r2": {
+      "seed": 17,
+      "samples": 1000,
+      "acceptance_rate": 0.21939447125932426,
+      "ks_statistic": 0.13177777777777777,
+      "residual_count": 9,
+      "exploratory": true
+    },
+    "karatsuba_strassen_cost": {
+      "limb_bits": 64,
+      "limbs": 4,
+      "schoolbook_word_products": 16,
+      "karatsuba_recursive_products": 9,
+      "estimated_crossover_limbs": 8,
+      "basis": "Rule-of-thumb next power-of-two crossover assuming linear Karatsuba overhead; not measured.",
+      "pays_off_at_4x64": false,
+      "actionable": false
+    },
+    "interval_arithmetic_r2_window": {
+      "n": 105,
+      "center": 3124.986377656726,
+      "coverage_pct": 0.02,
+      "enclosure_lo": 3124.9863776566976,
+      "enclosure_hi": 3124.986377656755,
+      "half_width": 2.864908310584724e-11,
+      "half_width_fraction_of_band": 4.583873278726063e-13,
+      "anchor_crosscheck": {
+        "n_range": [
+          1,
+          160
+        ],
+        "levels": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "backend": "gmpy2.iroot",
+        "mismatches": [],
+        "exact": true
+      },
+      "anchor_integer_exact": true,
+      "rounding_negligible": true
+    }
+  },
+  "pipeline_integration": "Analysis-only; kangaroo_solver.kangaroo and ctheory semantics unchanged."
+}
