@@ -118,6 +118,7 @@ nav:
       - Executable graph spec: EXECUTABLE_SPEC.md
       - Execution architecture: EXECUTION_ARCHITECTURE.md
       - CLI command book: CLI.md
+      - 4D keyspace animation: KEYSPACE_4D.md
   - API reference: reference/
 
 extra:
