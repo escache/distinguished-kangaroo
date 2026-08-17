@@ -1,0 +1,1559 @@
+{
+  "cipher": "a6m5s5p6w4l5r5a5w7b3g3w6",
+  "bases": [
+    0,
+    1
+  ],
+  "pairs": [
+    [
+      "a",
+      6
+    ],
+    [
+      "m",
+      5
+    ],
+    [
+      "s",
+      5
+    ],
+    [
+      "p",
+      6
+    ],
+    [
+      "w",
+      4
+    ],
+    [
+      "l",
+      5
+    ],
+    [
+      "r",
+      5
+    ],
+    [
+      "a",
+      5
+    ],
+    [
+      "w",
+      7
+    ],
+    [
+      "b",
+      3
+    ],
+    [
+      "g",
+      3
+    ],
+    [
+      "w",
+      6
+    ]
+  ],
+  "readings": {
+    "a6": [
+      "absorb",
+      "absent"
+    ],
+    "m5": [
+      "mail",
+      "maid"
+    ],
+    "s5": [
+      "salad",
+      "sail"
+    ],
+    "p6": [
+      "panda",
+      "palm"
+    ],
+    "w4": [
+      "wall",
+      "walk"
+    ],
+    "l5": [
+      "lake",
+      "lady"
+    ],
+    "r5": [
+      "radio",
+      "radar"
+    ],
+    "a5": [
+      "absent",
+      "above"
+    ],
+    "w7": [
+      "warfare",
+      "want"
+    ],
+    "b3": [
+      "badge",
+      "bacon"
+    ],
+    "g3": [
+      "gallery",
+      "galaxy"
+    ],
+    "w6": [
+      "want",
+      "walnut"
+    ]
+  },
+  "stats": {
+    "candidates": 274,
+    "seeds_swept": 1918,
+    "mask_tiers": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110,
+      115,
+      120,
+      125,
+      130,
+      135
+    ],
+    "elapsed_s": 118.08
+  },
+  "candidates": [
+    {
+      "mnemonic": "absorb mail salad panda wall lake radio absent want bacon gallery walnut",
+      "tag": "mixed:000000001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lake radar absent warfare bacon galaxy walnut",
+      "tag": "mixed:000000100111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lake radar above warfare bacon gallery want",
+      "tag": "mixed:000000110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lake radar above want bacon gallery walnut",
+      "tag": "mixed:000000111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lake radar above want bacon galaxy want",
+      "tag": "mixed:000000111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lady radio absent warfare bacon gallery walnut",
+      "tag": "mixed:000001000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lady radio above warfare badge gallery walnut",
+      "tag": "mixed:000001010001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lady radar above warfare badge gallery walnut",
+      "tag": "mixed:000001110001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lady radar above warfare badge galaxy walnut",
+      "tag": "mixed:000001110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda wall lady radar above want badge galaxy walnut",
+      "tag": "mixed:000001111011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda walk lake radar above warfare badge galaxy want",
+      "tag": "mixed:000010110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda walk lady radio absent want badge gallery want",
+      "tag": "mixed:000011001000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda walk lady radio above want badge gallery walnut",
+      "tag": "mixed:000011011001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda walk lady radar absent want badge gallery want",
+      "tag": "mixed:000011101000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad panda walk lady radar absent want bacon galaxy want",
+      "tag": "mixed:000011101110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lake radio above warfare badge galaxy walnut",
+      "tag": "mixed:000100010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lake radar absent want badge gallery walnut",
+      "tag": "mixed:000100101001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lake radar absent want bacon galaxy walnut",
+      "tag": "mixed:000100101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lake radar above warfare badge gallery walnut",
+      "tag": "mixed:000100110001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lake radar above warfare badge galaxy want",
+      "tag": "mixed:000100110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radio above warfare bacon gallery want",
+      "tag": "mixed:000101010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radio above want badge gallery walnut",
+      "tag": "mixed:000101011001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radar absent warfare badge galaxy want",
+      "tag": "mixed:000101100010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radar absent warfare bacon gallery walnut",
+      "tag": "mixed:000101100101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radar absent warfare bacon galaxy want",
+      "tag": "mixed:000101100110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm wall lady radar absent want bacon galaxy walnut",
+      "tag": "mixed:000101101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lake radio absent warfare bacon galaxy want",
+      "tag": "mixed:000110000110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lake radar above warfare badge gallery want",
+      "tag": "mixed:000110110000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lake radar above warfare bacon galaxy want",
+      "tag": "mixed:000110110110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lake radar above want badge gallery walnut",
+      "tag": "mixed:000110111001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lady radio absent want bacon gallery want",
+      "tag": "mixed:000111001100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lady radio above want badge gallery want",
+      "tag": "mixed:000111011000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lady radar absent warfare badge gallery want",
+      "tag": "mixed:000111100000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lady radar above warfare bacon gallery want",
+      "tag": "mixed:000111110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail salad palm walk lady radar above want bacon gallery want",
+      "tag": "mixed:000111111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lake radio absent warfare badge gallery want",
+      "tag": "mixed:001000000000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lake radio absent warfare bacon gallery walnut",
+      "tag": "mixed:001000000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lake radio above want bacon gallery walnut",
+      "tag": "mixed:001000011101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lake radar above want badge gallery want",
+      "tag": "mixed:001000111000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radio absent warfare badge galaxy walnut",
+      "tag": "mixed:001001000011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radio absent warfare bacon gallery walnut",
+      "tag": "mixed:001001000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radio above warfare bacon gallery want",
+      "tag": "mixed:001001010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radio above want bacon gallery walnut",
+      "tag": "mixed:001001011101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radar absent warfare badge galaxy want",
+      "tag": "mixed:001001100010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radar absent want badge gallery walnut",
+      "tag": "mixed:001001101001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda wall lady radar above want bacon gallery walnut",
+      "tag": "mixed:001001111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lake radio above want badge gallery want",
+      "tag": "mixed:001010011000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lake radio above want bacon gallery want",
+      "tag": "mixed:001010011100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lake radar absent want badge galaxy walnut",
+      "tag": "mixed:001010101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lake radar above warfare bacon gallery walnut",
+      "tag": "mixed:001010110101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lady radio above want bacon gallery want",
+      "tag": "mixed:001011011100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail panda walk lady radio above want bacon galaxy want",
+      "tag": "mixed:001011011110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm wall lake radio above warfare badge gallery want",
+      "tag": "mixed:001100010000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm wall lake radar absent want badge gallery want",
+      "tag": "mixed:001100101000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm wall lady radio absent want bacon gallery walnut",
+      "tag": "mixed:001101001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm wall lady radar above warfare badge gallery walnut",
+      "tag": "mixed:001101110001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm wall lady radar above want bacon gallery want",
+      "tag": "mixed:001101111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radio absent want badge gallery walnut",
+      "tag": "mixed:001110001001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radio above warfare badge gallery walnut",
+      "tag": "mixed:001110010001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radio above want badge gallery walnut",
+      "tag": "mixed:001110011001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radar absent warfare bacon galaxy walnut",
+      "tag": "mixed:001110100111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radar above warfare bacon gallery want",
+      "tag": "mixed:001110110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lake radar above want bacon galaxy walnut",
+      "tag": "mixed:001110111111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lady radio absent warfare bacon galaxy want",
+      "tag": "mixed:001111000110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lady radio above warfare badge gallery walnut",
+      "tag": "mixed:001111010001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lady radio above warfare bacon galaxy walnut",
+      "tag": "mixed:001111010111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lady radio above want bacon galaxy walnut",
+      "tag": "mixed:001111011111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb mail sail palm walk lady radar absent warfare bacon galaxy want",
+      "tag": "mixed:001111100110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lake radio absent warfare badge gallery want",
+      "tag": "mixed:010000000000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lake radio above warfare badge galaxy walnut",
+      "tag": "mixed:010000010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lake radio above warfare bacon gallery want",
+      "tag": "mixed:010000010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lake radar above warfare bacon galaxy walnut",
+      "tag": "mixed:010000110111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lady radio absent warfare bacon galaxy walnut",
+      "tag": "mixed:010001000111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lady radio absent want badge galaxy walnut",
+      "tag": "mixed:010001001011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lady radar above warfare bacon gallery want",
+      "tag": "mixed:010001110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda wall lady radar above want badge gallery walnut",
+      "tag": "mixed:010001111001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radio above warfare badge galaxy walnut",
+      "tag": "mixed:010010010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radio above warfare bacon gallery walnut",
+      "tag": "mixed:010010010101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radio above want bacon gallery want",
+      "tag": "mixed:010010011100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radar absent warfare bacon gallery want",
+      "tag": "mixed:010010100100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radar absent want bacon gallery walnut",
+      "tag": "mixed:010010101101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lake radar above warfare badge galaxy want",
+      "tag": "mixed:010010110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lady radio absent warfare badge galaxy want",
+      "tag": "mixed:010011000010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lady radio absent warfare bacon gallery walnut",
+      "tag": "mixed:010011000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:010011010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad panda walk lady radio above warfare bacon galaxy walnut",
+      "tag": "mixed:010011010111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lake radio absent want badge gallery want",
+      "tag": "mixed:010100001000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lake radio above warfare bacon galaxy want",
+      "tag": "mixed:010100010110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lake radar absent want bacon gallery want",
+      "tag": "mixed:010100101100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radio absent want bacon galaxy want",
+      "tag": "mixed:010101001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radio above warfare badge gallery walnut",
+      "tag": "mixed:010101010001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radio above want badge galaxy want",
+      "tag": "mixed:010101011010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radar absent warfare badge galaxy walnut",
+      "tag": "mixed:010101100011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radar absent warfare bacon gallery want",
+      "tag": "mixed:010101100100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radar absent want bacon gallery walnut",
+      "tag": "mixed:010101101101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radar above want bacon gallery want",
+      "tag": "mixed:010101111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm wall lady radar above want bacon galaxy want",
+      "tag": "mixed:010101111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lake radio absent warfare badge gallery walnut",
+      "tag": "mixed:010110000001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lake radio absent want bacon gallery walnut",
+      "tag": "mixed:010110001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lake radio above warfare badge gallery want",
+      "tag": "mixed:010110010000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lake radar absent want badge galaxy walnut",
+      "tag": "mixed:010110101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lake radar above warfare badge galaxy walnut",
+      "tag": "mixed:010110110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radio absent want badge gallery want",
+      "tag": "mixed:010111001000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:010111010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radio above want badge gallery want",
+      "tag": "mixed:010111011000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radio above want badge galaxy want",
+      "tag": "mixed:010111011010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radio above want bacon galaxy walnut",
+      "tag": "mixed:010111011111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radar absent warfare bacon gallery walnut",
+      "tag": "mixed:010111100101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid salad palm walk lady radar absent warfare bacon galaxy want",
+      "tag": "mixed:010111100110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radio absent warfare bacon gallery walnut",
+      "tag": "mixed:011000000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radio absent want bacon galaxy want",
+      "tag": "mixed:011000001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radio above warfare bacon gallery want",
+      "tag": "mixed:011000010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radio above warfare bacon galaxy want",
+      "tag": "mixed:011000010110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radio above want bacon gallery walnut",
+      "tag": "mixed:011000011101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radar absent warfare badge gallery walnut",
+      "tag": "mixed:011000100001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lake radar above want bacon galaxy want",
+      "tag": "mixed:011000111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lady radar above warfare badge galaxy want",
+      "tag": "mixed:011001110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda wall lady radar above want badge gallery want",
+      "tag": "mixed:011001111000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lake radio absent want badge gallery want",
+      "tag": "mixed:011010001000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lake radio absent want bacon galaxy want",
+      "tag": "mixed:011010001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lake radar absent want badge galaxy want",
+      "tag": "mixed:011010101010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lake radar above warfare badge galaxy want",
+      "tag": "mixed:011010110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lake radar above want bacon gallery walnut",
+      "tag": "mixed:011010111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lady radio above warfare bacon galaxy want",
+      "tag": "mixed:011011010110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail panda walk lady radar above want bacon galaxy walnut",
+      "tag": "mixed:011011111111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lake radio absent want bacon gallery want",
+      "tag": "mixed:011100001100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lake radar above want badge galaxy want",
+      "tag": "mixed:011100111010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lake radar above want bacon galaxy walnut",
+      "tag": "mixed:011100111111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lady radar absent want bacon gallery walnut",
+      "tag": "mixed:011101101101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lady radar above warfare bacon galaxy want",
+      "tag": "mixed:011101110110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm wall lady radar above want badge galaxy want",
+      "tag": "mixed:011101111010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lake radio absent warfare bacon galaxy walnut",
+      "tag": "mixed:011110000111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lake radar absent warfare badge gallery walnut",
+      "tag": "mixed:011110100001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lake radar absent want badge galaxy walnut",
+      "tag": "mixed:011110101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lady radio absent warfare badge galaxy want",
+      "tag": "mixed:011111000010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:011111010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lady radio above want badge gallery walnut",
+      "tag": "mixed:011111011001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lady radio above want badge galaxy want",
+      "tag": "mixed:011111011010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absorb maid sail palm walk lady radar absent want bacon gallery want",
+      "tag": "mixed:011111101100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda wall lake radar absent warfare badge galaxy want",
+      "tag": "mixed:100000100010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda wall lake radar absent warfare bacon galaxy want",
+      "tag": "mixed:100000100110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda wall lady radio absent want bacon galaxy want",
+      "tag": "mixed:100001001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda wall lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:100001010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda wall lady radar absent warfare bacon gallery walnut",
+      "tag": "mixed:100001100101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lake radio above warfare bacon galaxy walnut",
+      "tag": "mixed:100010010111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lake radar absent warfare badge gallery want",
+      "tag": "mixed:100010100000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lake radar absent want bacon galaxy walnut",
+      "tag": "mixed:100010101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lady radio absent warfare bacon galaxy want",
+      "tag": "mixed:100011000110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lady radio absent want bacon gallery walnut",
+      "tag": "mixed:100011001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lady radio above want bacon gallery walnut",
+      "tag": "mixed:100011011101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lady radar above warfare bacon gallery want",
+      "tag": "mixed:100011110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad panda walk lady radar above want bacon gallery want",
+      "tag": "mixed:100011111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radio absent warfare badge gallery walnut",
+      "tag": "mixed:100100000001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radio above want badge galaxy want",
+      "tag": "mixed:100100011010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radar absent warfare bacon galaxy walnut",
+      "tag": "mixed:100100100111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radar absent want badge galaxy walnut",
+      "tag": "mixed:100100101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radar absent want bacon gallery want",
+      "tag": "mixed:100100101100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lake radar above warfare badge gallery want",
+      "tag": "mixed:100100110000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lady radio absent want bacon galaxy walnut",
+      "tag": "mixed:100101001111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lady radio above warfare bacon gallery walnut",
+      "tag": "mixed:100101010101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lady radar above warfare bacon galaxy want",
+      "tag": "mixed:100101110110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm wall lady radar above want bacon galaxy want",
+      "tag": "mixed:100101111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lake radio above want bacon galaxy walnut",
+      "tag": "mixed:100110011111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lake radar absent warfare badge galaxy walnut",
+      "tag": "mixed:100110100011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lake radar absent want bacon galaxy want",
+      "tag": "mixed:100110101110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lake radar above warfare bacon galaxy want",
+      "tag": "mixed:100110110110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lady radio absent warfare badge galaxy want",
+      "tag": "mixed:100111000010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lady radio absent warfare bacon gallery want",
+      "tag": "mixed:100111000100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lady radio absent want bacon gallery walnut",
+      "tag": "mixed:100111001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lady radio absent want bacon galaxy want",
+      "tag": "mixed:100111001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail salad palm walk lady radar above warfare badge galaxy walnut",
+      "tag": "mixed:100111110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radio absent warfare badge galaxy want",
+      "tag": "mixed:101000000010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radio absent want badge galaxy want",
+      "tag": "mixed:101000001010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radio absent want bacon gallery walnut",
+      "tag": "mixed:101000001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radio above warfare bacon gallery walnut",
+      "tag": "mixed:101000010101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radar absent warfare badge galaxy want",
+      "tag": "mixed:101000100010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radar absent want badge gallery walnut",
+      "tag": "mixed:101000101001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lake radar absent want bacon gallery walnut",
+      "tag": "mixed:101000101101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lady radar absent warfare bacon gallery want",
+      "tag": "mixed:101001100100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lady radar absent want badge galaxy want",
+      "tag": "mixed:101001101010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda wall lady radar above warfare badge galaxy want",
+      "tag": "mixed:101001110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radio absent warfare bacon galaxy walnut",
+      "tag": "mixed:101010000111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radio absent want bacon galaxy walnut",
+      "tag": "mixed:101010001111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radio above warfare bacon galaxy walnut",
+      "tag": "mixed:101010010111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radar absent want badge gallery walnut",
+      "tag": "mixed:101010101001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radar absent want bacon gallery want",
+      "tag": "mixed:101010101100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lake radar above want badge gallery want",
+      "tag": "mixed:101010111000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lady radio absent warfare bacon gallery walnut",
+      "tag": "mixed:101011000101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lady radar absent warfare badge gallery walnut",
+      "tag": "mixed:101011100001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lady radar above want badge gallery walnut",
+      "tag": "mixed:101011111001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail panda walk lady radar above want bacon gallery walnut",
+      "tag": "mixed:101011111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lake radio absent warfare badge galaxy want",
+      "tag": "mixed:101100000010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lake radar absent want badge galaxy walnut",
+      "tag": "mixed:101100101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lake radar above warfare bacon gallery want",
+      "tag": "mixed:101100110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radio absent want bacon gallery walnut",
+      "tag": "mixed:101101001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radio absent want bacon galaxy walnut",
+      "tag": "mixed:101101001111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radio above warfare badge gallery want",
+      "tag": "mixed:101101010000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radar absent want bacon galaxy walnut",
+      "tag": "mixed:101101101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radar above warfare badge gallery walnut",
+      "tag": "mixed:101101110001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm wall lady radar above want badge gallery walnut",
+      "tag": "mixed:101101111001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm walk lake radio above warfare bacon gallery walnut",
+      "tag": "mixed:101110010101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm walk lake radar above want bacon gallery walnut",
+      "tag": "mixed:101110111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm walk lady radio absent warfare badge galaxy walnut",
+      "tag": "mixed:101111000011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm walk lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:101111010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent mail sail palm walk lady radar absent want bacon galaxy walnut",
+      "tag": "mixed:101111101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lake radio absent want bacon galaxy walnut",
+      "tag": "mixed:110000001111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lake radio above warfare badge gallery want",
+      "tag": "mixed:110000010000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lake radar absent warfare bacon galaxy walnut",
+      "tag": "mixed:110000100111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lake radar absent want badge galaxy walnut",
+      "tag": "mixed:110000101011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lake radar above want bacon galaxy walnut",
+      "tag": "mixed:110000111111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radio absent warfare badge galaxy walnut",
+      "tag": "mixed:110001000011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radio above warfare bacon gallery want",
+      "tag": "mixed:110001010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radar absent warfare badge galaxy walnut",
+      "tag": "mixed:110001100011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radar above warfare badge galaxy walnut",
+      "tag": "mixed:110001110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radar above want badge gallery walnut",
+      "tag": "mixed:110001111001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda wall lady radar above want bacon gallery want",
+      "tag": "mixed:110001111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lake radio above want bacon gallery walnut",
+      "tag": "mixed:110010011101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lake radar absent warfare badge gallery walnut",
+      "tag": "mixed:110010100001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lake radar above want bacon galaxy want",
+      "tag": "mixed:110010111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lady radio absent warfare badge galaxy walnut",
+      "tag": "mixed:110011000011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lady radar absent want bacon galaxy walnut",
+      "tag": "mixed:110011101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lady radar above warfare badge galaxy walnut",
+      "tag": "mixed:110011110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad panda walk lady radar above want badge gallery want",
+      "tag": "mixed:110011111000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lake radio above want badge galaxy want",
+      "tag": "mixed:110100011010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lake radar absent warfare badge galaxy want",
+      "tag": "mixed:110100100010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lake radar absent want bacon galaxy want",
+      "tag": "mixed:110100101110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lake radar above want bacon gallery walnut",
+      "tag": "mixed:110100111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lady radar absent want badge galaxy want",
+      "tag": "mixed:110101101010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lady radar absent want bacon galaxy want",
+      "tag": "mixed:110101101110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm wall lady radar above warfare badge galaxy walnut",
+      "tag": "mixed:110101110011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lake radio absent warfare badge gallery walnut",
+      "tag": "mixed:110110000001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lake radio above warfare bacon gallery want",
+      "tag": "mixed:110110010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lake radar absent want bacon galaxy walnut",
+      "tag": "mixed:110110101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lake radar above want bacon gallery walnut",
+      "tag": "mixed:110110111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radio absent warfare badge gallery want",
+      "tag": "mixed:110111000000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radio absent warfare bacon gallery want",
+      "tag": "mixed:110111000100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radio above warfare badge galaxy want",
+      "tag": "mixed:110111010010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radio above warfare bacon galaxy walnut",
+      "tag": "mixed:110111010111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radar absent want badge gallery want",
+      "tag": "mixed:110111101000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radar above warfare badge galaxy want",
+      "tag": "mixed:110111110010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radar above want badge galaxy walnut",
+      "tag": "mixed:110111111011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid salad palm walk lady radar above want bacon gallery want",
+      "tag": "mixed:110111111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lake radio absent want bacon gallery walnut",
+      "tag": "mixed:111000001101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lake radar absent want bacon galaxy walnut",
+      "tag": "mixed:111000101111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lake radar above warfare badge gallery walnut",
+      "tag": "mixed:111000110001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lake radar above want badge galaxy walnut",
+      "tag": "mixed:111000111011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radio absent want bacon galaxy want",
+      "tag": "mixed:111001001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radio above want badge galaxy walnut",
+      "tag": "mixed:111001011011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radio above want bacon galaxy want",
+      "tag": "mixed:111001011110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radar absent warfare badge galaxy walnut",
+      "tag": "mixed:111001100011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radar absent want badge galaxy want",
+      "tag": "mixed:111001101010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda wall lady radar above want bacon galaxy want",
+      "tag": "mixed:111001111110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lake radio absent warfare bacon gallery want",
+      "tag": "mixed:111010000100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lake radio absent want badge gallery want",
+      "tag": "mixed:111010001000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lake radar above warfare bacon galaxy want",
+      "tag": "mixed:111010110110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lake radar above want bacon gallery want",
+      "tag": "mixed:111010111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:111011010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lady radio above want badge gallery walnut",
+      "tag": "mixed:111011011001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lady radar absent want badge galaxy want",
+      "tag": "mixed:111011101010",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail panda walk lady radar above warfare bacon galaxy walnut",
+      "tag": "mixed:111011110111",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lake radio absent want bacon galaxy want",
+      "tag": "mixed:111100001110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lake radio above warfare badge gallery walnut",
+      "tag": "mixed:111100010001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lake radio above warfare bacon gallery want",
+      "tag": "mixed:111100010100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lake radar above want bacon gallery walnut",
+      "tag": "mixed:111100111101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lady radio above warfare badge galaxy walnut",
+      "tag": "mixed:111101010011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lady radio above want bacon galaxy want",
+      "tag": "mixed:111101011110",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lady radar absent want bacon gallery walnut",
+      "tag": "mixed:111101101101",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm wall lady radar above want bacon gallery want",
+      "tag": "mixed:111101111100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lake radar above warfare badge gallery want",
+      "tag": "mixed:111110110000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lady radio absent warfare badge gallery walnut",
+      "tag": "mixed:111111000001",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lady radio absent warfare badge galaxy walnut",
+      "tag": "mixed:111111000011",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lady radar absent want badge gallery want",
+      "tag": "mixed:111111101000",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lady radar above warfare bacon gallery want",
+      "tag": "mixed:111111110100",
+      "origin": "cipher"
+    },
+    {
+      "mnemonic": "absent maid sail palm walk lady radar above want badge galaxy walnut",
+      "tag": "mixed:111111111011",
+      "origin": "cipher"
+    }
+  ],
+  "hits": [],
+  "passphrases": [
+    "",
+    "6985",
+    "Silent Hash",
+    "Time Will Tell!",
+    "time will tell",
+    "Jancsinak!",
+    "ARANYN SECRET"
+  ],
+  "paths": [
+    "m/44'/0'/0'/0/0",
+    "m/84'/0'/0'/0/0",
+    "m/0'/0/0",
+    "m/0/0"
+  ],
+  "targets": {
+    "block1_pub": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "signer_pub": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+    "block1_addr_u": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+    "block1_addr_c": "1PKW9GWX2P2JhCSR17BXa4B8MJ4ozUjW9Y",
+    "signer_addr": "1HkWjBS5vPkCTgdJAJZJd4y4AY1mY6oE2E",
+    "prestige": "1Prestige1zSYorBdz94KA2UbJW3hYLTn4",
+    "hub": "3Emiwzxme7Mrj4d89uqohXNncnRM15YESs",
+    "hop": "bc1q0fm3tkmhel9vuvq4fzpv6mq3nx2shqsmpc65pf",
+    "cold": "bc1qrvyn8teh3nalcq4dlnq4plskuuvncjpku76mka",
+    "p135": "16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v",
+    "p135_pub": "02145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16"
+  }
+}
