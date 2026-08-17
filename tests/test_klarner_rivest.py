@@ -27,8 +27,14 @@ from kangaroo_solver.klarner_rivest import (
     polyomino_reference_bounds,
     refine_cuts,
     refine_layered_cuts,
+    ratio_digits,
+    remainder_digit_streams,
     run_corpus_backtest,
+    run_remainder_backtest,
+    sampling_limited_width,
+    saturation_check,
     solved_keys,
+    usable_digit_length,
 )
 
 SQRT2 = math.sqrt(2.0)
@@ -208,3 +214,112 @@ def test_corpus_backtest_shape_and_soundness():
         loo = {row["margin"]: row["loo_coverage_pct"] for row in
                data["coefficient_tower"]["margin_cuts"]}
         assert loo[margin["margin"]] == 100.0
+
+
+# --- remainder coordinates + sample-size diagnostics -----------------------
+
+
+def test_ratio_digits_normalises_to_the_unit_interval():
+    # 3/8 = 0.011₂, and the same ratio in a different modulus gives the same digits.
+    assert ratio_digits(3, 8, 2, 3) == (0, 1, 1)
+    assert ratio_digits(300, 800, 2, 3) == (0, 1, 1)
+    assert ratio_digits(0, 8, 2, 4) == (0, 0, 0, 0)
+    # A remainder saturating its interval must not overflow the digit window.
+    assert ratio_digits(7, 8, 2, 3) == (1, 1, 1)
+    assert ratio_digits(8, 8, 2, 3) == (1, 1, 1)
+    assert ratio_digits(5, 10, 10, 2) == (5, 0)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"value": 1, "modulus": 4, "base": 1, "length": 2},
+        {"value": 1, "modulus": 4, "base": 2, "length": 0},
+        {"value": 1, "modulus": 0, "base": 2, "length": 2},
+    ],
+)
+def test_ratio_digits_rejects_degenerate_arguments(kwargs):
+    with pytest.raises(ValueError):
+        ratio_digits(**kwargs)
+
+
+def test_remainder_streams_drop_keys_without_the_resolution():
+    """A modulus below base^length cannot carry the digits, so those keys are excluded."""
+    coarse = remainder_digit_streams(level="delta3", base=2, length=2)
+    fine = remainder_digit_streams(level="delta3", base=2, length=40)
+    assert coarse
+    assert all(len(s) == 2 for s in coarse)
+    # δ₃ lives modulo S₃², which is far too small for 40 binary digits at any tier.
+    assert len(fine) < len(coarse)
+
+
+def test_remainder_streams_reject_unknown_level():
+    with pytest.raises(ValueError):
+        remainder_digit_streams(level="delta9")
+
+
+def test_usable_digit_length_shrinks_as_more_keys_are_demanded():
+    lengths = [usable_digit_length(level="D1", min_keys=mk) for mk in (30, 50, 70)]
+    assert lengths == sorted(lengths, reverse=True)
+    assert len(remainder_digit_streams(level="D1", length=lengths[0])) >= 30
+
+
+def test_saturation_check_matches_the_coupon_collector_expectation():
+    streams = [(0, 1, 0, 1, 1, 0), (1, 1, 0, 0, 1, 0)]
+    sat = saturation_check(streams, 2)
+    assert sat.alphabet == 2
+    assert sat.capacity == 4
+    assert sat.samples == 10
+    assert sat.distinct == 4
+    assert sat.expected_distinct == pytest.approx(4.0 * (1.0 - math.exp(-2.5)), abs=1e-9)
+    # 10 samples cannot reliably fill 4 windows, so this width proves nothing.
+    assert sat.sampling_limited is True
+    assert sat.structure_evidence is False
+
+
+def test_saturation_flags_structure_only_outside_the_sampling_limited_regime():
+    # Golden-mean streams never contain '11', with plenty of samples to have shown it.
+    forbidden = [(0, 1, 0, 0, 1, 0, 1, 0, 0, 0) for _ in range(100)]
+    sat = saturation_check(forbidden, 2)
+    assert sat.sampling_limited is False
+    assert sat.distinct == 3
+    assert sat.structure_ratio < 0.95
+    assert sat.structure_evidence is True
+
+    # The same sample size over unrestricted windows is not evidence of anything.
+    unbiased = saturation_check([(0, 0, 0, 1, 1, 0, 1, 1) for _ in range(100)], 2)
+    assert unbiased.structure_evidence is False
+    assert unbiased.structure_ratio == pytest.approx(1.0, abs=1e-6)
+
+
+def test_sampling_limited_width_is_the_first_unsaturable_width():
+    streams = [bit_stream(k, n) for n, k in solved_keys(1)]
+    ceiling = sampling_limited_width(streams)
+    assert ceiling > 1
+    assert saturation_check(streams, ceiling).sampling_limited is True
+    assert saturation_check(streams, ceiling - 1).sampling_limited is False
+
+
+def test_remainder_backtest_claims_no_structure_it_cannot_defend():
+    data = run_remainder_backtest(widths=(1, 2, 3, 8), levels=("D1", "delta2", "delta4"))
+    assert data["key_bits_ceiling"]["sampling_limited_width"] > 6
+
+    levels = {lv["level"]: lv for lv in data["levels"]}
+    assert set(levels) == {"D1", "delta2", "delta4"}
+    # δ₄'s anchor square carries no usable digits at these tiers.
+    assert "skipped" in levels["delta4"]
+
+    d1 = levels["D1"]
+    assert d1["keys"] >= 30
+    bounds = d1["refinement"]["bounds"]
+    assert bounds == sorted(bounds, reverse=True)
+    assert bounds[0] == pytest.approx(2.0, abs=1e-9)
+
+    for level in (d1, levels["delta2"]):
+        for sat, loo in zip(level["saturation"], level["loo"]):
+            # A cut is only usable when the corpus could have refuted it *and* held-out
+            # keys survive it; the narrow high-width cuts fail both.
+            if sat["width"] >= level["sampling_limited_width"]:
+                assert not sat["structure_evidence"]
+            elif loo["coverage_pct"] == 100.0:
+                assert sat["structure_ratio"] == pytest.approx(1.0, abs=0.05)

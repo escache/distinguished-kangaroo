@@ -59,3 +59,57 @@ Negative result: every window up to w=6 is fully populated by the 83 solved keys
 | 140 | 139 | 139.0 | 0.0 | 3,840,000 | 21.87 |
 
 The coefficient-prefix count bounds how many (C₁, C₂, γ₃…γ₈) tuples a Phase-2 export must cover; it is **not** a keyspace reduction, since the tower fixes only the cubic coefficients and leaves every δ remainder free.
+
+## Remainder streams (D1, δ₂, δ₃…)
+
+Key bits are uniform by construction, so θ_w = 2 there says nothing about the corpus. The remainders are the coordinates a structured generator would bias. Each stream is the base-2 expansion of remainder/anchor², restricted to keys whose modulus can carry that many digits (otherwise the low digits are integer-division artefacts, which earlier looked like δ₃ structure).
+
+Regimes: `sampling-limited` means uniform sampling alone would leave >5% of the windows unseen, so a narrow cut there is not evidence; below that width a full window set is a positive confirmation of local uniformity. `ratio` is observed distinct windows / uniform expectation.
+
+Key bits become sampling-limited only at w=11, and every narrower width has ratio 1.0 — the earlier θ_w = 2 is a confirmed local uniformity, not an artefact of having 83 keys.
+
+### D1 — 40 keys × 29 digits
+
+| Window | θ_w | LOO | distinct | uniform expectation | ratio | regime |
+|--------|-----|-----|----------|---------------------|-------|--------|
+| w=1 | 2.0000 | 100.0% | 2 | 2.0 | 1.0 | informative |
+| w=2 | 2.0000 | 100.0% | 4 | 4.0 | 1.0 | informative |
+| w=3 | 2.0000 | 100.0% | 8 | 8.0 | 1.0 | informative |
+| w=4 | 2.0000 | 100.0% | 16 | 16.0 | 1.0 | informative |
+| w=5 | 2.0000 | 100.0% | 32 | 32.0 | 1.0 | informative |
+| w=6 | 2.0000 | 100.0% | 64 | 64.0 | 1.0 | informative |
+| w=8 | 1.9286 | 57.5% | 246 | 247.77 | 0.9929 | informative |
+| w=10 | 1.4907 | 0.0% | 553 | 555.18 | 0.9961 | sampling-limited |
+| w=12 | 1.0929 | 0.0% | 667 | 660.27 | 1.0102 | sampling-limited |
+
+### delta2 — 42 keys × 9 digits
+
+| Window | θ_w | LOO | distinct | uniform expectation | ratio | regime |
+|--------|-----|-----|----------|---------------------|-------|--------|
+| w=1 | 2.0000 | 100.0% | 2 | 2.0 | 1.0 | informative |
+| w=2 | 2.0000 | 100.0% | 4 | 4.0 | 1.0 | informative |
+| w=3 | 2.0000 | 100.0% | 8 | 8.0 | 1.0 | informative |
+| w=4 | 2.0000 | 100.0% | 16 | 16.0 | 1.0 | informative |
+| w=5 | 2.0000 | 100.0% | 32 | 31.95 | 1.0014 | informative |
+| w=6 | 1.7341 | 81.0% | 54 | 59.36 | 0.9096 | sampling-limited |
+| w=8 | 1.0000 | 28.6% | 65 | 71.61 | 0.9077 | sampling-limited |
+
+### delta3 — 40 keys × 3 digits
+
+| Window | θ_w | LOO | distinct | uniform expectation | ratio | regime |
+|--------|-----|-----|----------|---------------------|-------|--------|
+| w=1 | 2.0000 | 100.0% | 2 | 2.0 | 1.0 | informative |
+| w=2 | 2.0000 | 100.0% | 4 | 4.0 | 1.0 | informative |
+| w=3 | 2.0000 | 100.0% | 8 | 7.95 | 1.0068 | informative |
+
+### delta4 — skipped
+
+fewer than 40 keys carry one base-2 digit.
+
+### delta5 — skipped
+
+fewer than 40 keys carry one base-2 digit.
+
+No level shows fewer windows than uniformity predicts in the informative regime: the remainder coordinates are locally uniform to the resolution the corpus supports. The earlier δ₃ deficit was quantisation — S₃² cannot carry 32 binary digits — and disappears once the resolution filter is applied.
+
+Widths where LOO coverage collapses while the ratio stays ≈ 1 are the overfitting signature: the windows are all present, the corpus just cannot cover them.

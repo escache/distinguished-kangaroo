@@ -5,8 +5,10 @@ Klarner–Rivest (STAN-CS-72-263) growth-rate bounds on C-Theory candidate enume
 Reproduces the paper's two closed-form polyomino bounds as a self-check (θ ≤ 6.75 for
 Eden's blocks, θ ≤ 2+2√2 for the L twigs), then runs the paper's cut-refinement
 procedure on the solved-key corpus: the C-Theory coefficient tower (C₁, C₂, γ₃…γ₈) and
-the raw key bits. Leave-one-out coverage decides which refinement is defensible for an
-unsolved target.
+the raw key bits, plus the D1/δ remainder coordinates. Leave-one-out coverage decides
+which refinement is defensible for an unsolved target, and a coupon-collector saturation
+check decides whether a cut is evidence about the source at all or only about the corpus
+size.
 
 Usage:
   python3 research/ctheory/backtest_klarner_rivest.py
@@ -31,6 +33,7 @@ from kangaroo_solver.klarner_rivest import (  # noqa: E402
     blocks_diagonal_bound,
     fixed_polyomino_counts,
     run_corpus_backtest,
+    run_remainder_backtest,
 )
 
 OUT_JSON = ROOT / "output" / "klarner_rivest_backtest.json"
@@ -143,6 +146,83 @@ def format_report(data: dict) -> str:
     return "\n".join(lines)
 
 
+def format_remainder_report(data: dict) -> str:
+    """Remainder-stream section: the coordinates a structured generator would bias."""
+    lines = [
+        "## Remainder streams (D1, δ₂, δ₃…)",
+        "",
+        "Key bits are uniform by construction, so θ_w = 2 there says nothing about the "
+        "corpus. The remainders are the coordinates a structured generator would bias. "
+        "Each stream is the base-" + str(data["base"]) + " expansion of remainder/anchor², "
+        "restricted to keys whose modulus can carry that many digits (otherwise the low "
+        "digits are integer-division artefacts, which earlier looked like δ₃ structure).",
+        "",
+        "Regimes: `sampling-limited` means uniform sampling alone would leave >5% of the "
+        "windows unseen, so a narrow cut there is not evidence; below that width a full "
+        "window set is a positive confirmation of local uniformity. `ratio` is observed "
+        "distinct windows / uniform expectation.",
+        "",
+    ]
+    ceiling = data["key_bits_ceiling"]
+    lines.extend([
+        f"Key bits become sampling-limited only at w={ceiling['sampling_limited_width']}, and "
+        "every narrower width has ratio 1.0 — the earlier θ_w = 2 is a confirmed local "
+        "uniformity, not an artefact of having 83 keys.",
+        "",
+    ])
+    for level in data["levels"]:
+        if "skipped" in level:
+            lines.extend([
+                f"### {level['level']} — skipped",
+                "",
+                f"{level['skipped']}.",
+                "",
+            ])
+            continue
+        lines.extend([
+            f"### {level['level']} — {level['keys']} keys × {level['length']} digits",
+            "",
+            "| Window | θ_w | LOO | distinct | uniform expectation | ratio | regime |",
+            "|--------|-----|-----|----------|---------------------|-------|--------|",
+        ])
+        for width, bound, loo, sat in zip(
+            level["refinement"]["widths"],
+            level["refinement"]["bounds"],
+            level["loo"],
+            level["saturation"],
+        ):
+            regime = "sampling-limited" if sat["sampling_limited"] else "informative"
+            if sat["structure_evidence"]:
+                regime = "**structure**"
+            lines.append(
+                f"| w={width} | {bound:.4f} | {loo['coverage_pct']}% | {sat['distinct']} | "
+                f"{sat['expected_distinct']} | {sat['structure_ratio']} | {regime} |"
+            )
+        lines.append("")
+
+    found = [
+        (level["level"], sat["width"])
+        for level in data["levels"]
+        for sat in level.get("saturation", [])
+        if sat["structure_evidence"]
+    ]
+    lines.extend([
+        (
+            "Structure found at: " + ", ".join(f"{lv} w={w}" for lv, w in found) + "."
+            if found
+            else "No level shows fewer windows than uniformity predicts in the informative "
+            "regime: the remainder coordinates are locally uniform to the resolution the "
+            "corpus supports. The earlier δ₃ deficit was quantisation — S₃² cannot carry "
+            "32 binary digits — and disappears once the resolution filter is applied."
+        ),
+        "",
+        "Widths where LOO coverage collapses while the ratio stays ≈ 1 are the overfitting "
+        "signature: the windows are all present, the corpus just cannot cover them.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--min-n", type=int, default=1, help="minimum puzzle number to include")
@@ -150,6 +230,22 @@ def main() -> int:
     ap.add_argument("--tower-widths", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--margins", type=int, nargs="+", default=[0, 1, 2, 3])
     ap.add_argument("--bit-widths", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6])
+    ap.add_argument("--remainder-widths", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 8, 10, 12])
+    ap.add_argument(
+        "--remainder-levels", nargs="+", default=["D1", "delta2", "delta3", "delta4", "delta5"]
+    )
+    ap.add_argument(
+        "--digit-base", type=int, default=2, help="base of the remainder-ratio digits"
+    )
+    ap.add_argument(
+        "--digit-length",
+        type=int,
+        default=None,
+        help="digits per remainder stream (default: longest the corpus supports)",
+    )
+    ap.add_argument(
+        "--min-keys", type=int, default=40, help="keys required at the chosen digit length"
+    )
     ap.add_argument("--reference-only", action="store_true", help="only run the paper checks")
     ap.add_argument("--no-write", action="store_true", help="print the report without writing")
     args = ap.parse_args()
@@ -168,7 +264,16 @@ def main() -> int:
         bit_widths=tuple(args.bit_widths),
         targets=tuple(args.targets),
     )
-    report = format_report(data)
+    remainder = run_remainder_backtest(
+        min_n=args.min_n,
+        base=args.digit_base,
+        length=args.digit_length,
+        min_keys=args.min_keys,
+        widths=tuple(args.remainder_widths),
+        levels=tuple(args.remainder_levels),
+    )
+    data["remainders"] = remainder
+    report = format_report(data) + "\n" + format_remainder_report(remainder)
     print(report)
     if not args.no_write:
         OUT_JSON.parent.mkdir(parents=True, exist_ok=True)

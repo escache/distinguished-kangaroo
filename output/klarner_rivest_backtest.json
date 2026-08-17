@@ -452,5 +452,743 @@
       "tower_margin_slots": 3840000,
       "tower_margin_bits": 21.87
     }
-  ]
+  ],
+  "remainders": {
+    "paper": "Klarner & Rivest, STAN-CS-72-263 (1972)",
+    "min_n": 1,
+    "base": 2,
+    "length": null,
+    "min_keys": 40,
+    "key_bits_ceiling": {
+      "sampling_limited_width": 11,
+      "saturation": [
+        {
+          "width": 1,
+          "alphabet": 2,
+          "samples": 3850,
+          "distinct": 2,
+          "capacity": 2,
+          "expected_distinct": 2.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 2,
+          "alphabet": 2,
+          "samples": 3767,
+          "distinct": 4,
+          "capacity": 4,
+          "expected_distinct": 4.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 3,
+          "alphabet": 2,
+          "samples": 3685,
+          "distinct": 8,
+          "capacity": 8,
+          "expected_distinct": 8.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 4,
+          "alphabet": 2,
+          "samples": 3604,
+          "distinct": 16,
+          "capacity": 16,
+          "expected_distinct": 16.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 5,
+          "alphabet": 2,
+          "samples": 3524,
+          "distinct": 32,
+          "capacity": 32,
+          "expected_distinct": 32.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 6,
+          "alphabet": 2,
+          "samples": 3445,
+          "distinct": 64,
+          "capacity": 64,
+          "expected_distinct": 64.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 8,
+          "alphabet": 2,
+          "samples": 3290,
+          "distinct": 256,
+          "capacity": 256,
+          "expected_distinct": 256.0,
+          "structure_ratio": 1.0,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 10,
+          "alphabet": 2,
+          "samples": 3139,
+          "distinct": 977,
+          "capacity": 1024,
+          "expected_distinct": 976.25,
+          "structure_ratio": 1.0008,
+          "sampling_limited": false,
+          "structure_evidence": false
+        },
+        {
+          "width": 12,
+          "alphabet": 2,
+          "samples": 2992,
+          "distinct": 2129,
+          "capacity": 4096,
+          "expected_distinct": 2123.03,
+          "structure_ratio": 1.0028,
+          "sampling_limited": true,
+          "structure_evidence": false
+        }
+      ]
+    },
+    "levels": [
+      {
+        "level": "D1",
+        "base": 2,
+        "length": 29,
+        "keys": 40,
+        "refinement": {
+          "widths": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10,
+            12
+          ],
+          "bounds": [
+            2.0,
+            2.0,
+            2.0,
+            1.9999999999999993,
+            1.9999999999999991,
+            1.9999999999999991,
+            1.9285941516383607,
+            1.49071686245795,
+            1.0928834623537187
+          ],
+          "monotone": true,
+          "models": [
+            {
+              "width": 1,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 2,
+              "states": 1,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 2,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 4,
+              "states": 2,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 3,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 8,
+              "states": 4,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 4,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 16,
+              "states": 8,
+              "growth_rate": 1.9999999999999993
+            },
+            {
+              "width": 5,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 32,
+              "states": 16,
+              "growth_rate": 1.9999999999999991
+            },
+            {
+              "width": 6,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 64,
+              "states": 32,
+              "growth_rate": 1.9999999999999996
+            },
+            {
+              "width": 8,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 246,
+              "states": 128,
+              "growth_rate": 1.9285941516383607
+            },
+            {
+              "width": 10,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 553,
+              "states": 405,
+              "growth_rate": 1.49071686245795
+            },
+            {
+              "width": 12,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 667,
+              "states": 642,
+              "growth_rate": 1.0928834623537187
+            }
+          ]
+        },
+        "loo": [
+          {
+            "width": 1,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 2,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 3,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 4,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 5,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 6,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 8,
+            "tested": 40,
+            "admitted": 23,
+            "coverage_pct": 57.5
+          },
+          {
+            "width": 10,
+            "tested": 40,
+            "admitted": 0,
+            "coverage_pct": 0.0
+          },
+          {
+            "width": 12,
+            "tested": 40,
+            "admitted": 0,
+            "coverage_pct": 0.0
+          }
+        ],
+        "saturation": [
+          {
+            "width": 1,
+            "alphabet": 2,
+            "samples": 1160,
+            "distinct": 2,
+            "capacity": 2,
+            "expected_distinct": 2.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 2,
+            "alphabet": 2,
+            "samples": 1120,
+            "distinct": 4,
+            "capacity": 4,
+            "expected_distinct": 4.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 3,
+            "alphabet": 2,
+            "samples": 1080,
+            "distinct": 8,
+            "capacity": 8,
+            "expected_distinct": 8.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 4,
+            "alphabet": 2,
+            "samples": 1040,
+            "distinct": 16,
+            "capacity": 16,
+            "expected_distinct": 16.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 5,
+            "alphabet": 2,
+            "samples": 1000,
+            "distinct": 32,
+            "capacity": 32,
+            "expected_distinct": 32.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 6,
+            "alphabet": 2,
+            "samples": 960,
+            "distinct": 64,
+            "capacity": 64,
+            "expected_distinct": 64.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 8,
+            "alphabet": 2,
+            "samples": 880,
+            "distinct": 246,
+            "capacity": 256,
+            "expected_distinct": 247.77,
+            "structure_ratio": 0.9929,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 10,
+            "alphabet": 2,
+            "samples": 800,
+            "distinct": 553,
+            "capacity": 1024,
+            "expected_distinct": 555.18,
+            "structure_ratio": 0.9961,
+            "sampling_limited": true,
+            "structure_evidence": false
+          },
+          {
+            "width": 12,
+            "alphabet": 2,
+            "samples": 720,
+            "distinct": 667,
+            "capacity": 4096,
+            "expected_distinct": 660.27,
+            "structure_ratio": 1.0102,
+            "sampling_limited": true,
+            "structure_evidence": false
+          }
+        ],
+        "sampling_limited_width": 9
+      },
+      {
+        "level": "delta2",
+        "base": 2,
+        "length": 9,
+        "keys": 42,
+        "refinement": {
+          "widths": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ],
+          "bounds": [
+            2.0,
+            2.0,
+            2.0,
+            1.9999999999999993,
+            1.9999999999999991,
+            1.7340844483077507,
+            1.0
+          ],
+          "monotone": true,
+          "models": [
+            {
+              "width": 1,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 2,
+              "states": 1,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 2,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 4,
+              "states": 2,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 3,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 8,
+              "states": 4,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 4,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 16,
+              "states": 8,
+              "growth_rate": 1.9999999999999993
+            },
+            {
+              "width": 5,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 32,
+              "states": 16,
+              "growth_rate": 1.9999999999999991
+            },
+            {
+              "width": 6,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 54,
+              "states": 32,
+              "growth_rate": 1.7340844483077507
+            },
+            {
+              "width": 8,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 65,
+              "states": 71,
+              "growth_rate": 1.0
+            }
+          ]
+        },
+        "loo": [
+          {
+            "width": 1,
+            "tested": 42,
+            "admitted": 42,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 2,
+            "tested": 42,
+            "admitted": 42,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 3,
+            "tested": 42,
+            "admitted": 42,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 4,
+            "tested": 42,
+            "admitted": 42,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 5,
+            "tested": 42,
+            "admitted": 42,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 6,
+            "tested": 42,
+            "admitted": 34,
+            "coverage_pct": 81.0
+          },
+          {
+            "width": 8,
+            "tested": 42,
+            "admitted": 12,
+            "coverage_pct": 28.6
+          }
+        ],
+        "saturation": [
+          {
+            "width": 1,
+            "alphabet": 2,
+            "samples": 378,
+            "distinct": 2,
+            "capacity": 2,
+            "expected_distinct": 2.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 2,
+            "alphabet": 2,
+            "samples": 336,
+            "distinct": 4,
+            "capacity": 4,
+            "expected_distinct": 4.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 3,
+            "alphabet": 2,
+            "samples": 294,
+            "distinct": 8,
+            "capacity": 8,
+            "expected_distinct": 8.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 4,
+            "alphabet": 2,
+            "samples": 252,
+            "distinct": 16,
+            "capacity": 16,
+            "expected_distinct": 16.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 5,
+            "alphabet": 2,
+            "samples": 210,
+            "distinct": 32,
+            "capacity": 32,
+            "expected_distinct": 31.95,
+            "structure_ratio": 1.0014,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 6,
+            "alphabet": 2,
+            "samples": 168,
+            "distinct": 54,
+            "capacity": 64,
+            "expected_distinct": 59.36,
+            "structure_ratio": 0.9096,
+            "sampling_limited": true,
+            "structure_evidence": false
+          },
+          {
+            "width": 8,
+            "alphabet": 2,
+            "samples": 84,
+            "distinct": 65,
+            "capacity": 256,
+            "expected_distinct": 71.61,
+            "structure_ratio": 0.9077,
+            "sampling_limited": true,
+            "structure_evidence": false
+          }
+        ],
+        "sampling_limited_width": 6
+      },
+      {
+        "level": "delta3",
+        "base": 2,
+        "length": 3,
+        "keys": 40,
+        "refinement": {
+          "widths": [
+            1,
+            2,
+            3
+          ],
+          "bounds": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "monotone": true,
+          "models": [
+            {
+              "width": 1,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 2,
+              "states": 1,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 2,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 4,
+              "states": 2,
+              "growth_rate": 2.0
+            },
+            {
+              "width": 3,
+              "alphabet": [
+                0,
+                1
+              ],
+              "windows": 8,
+              "states": 4,
+              "growth_rate": 2.0
+            }
+          ]
+        },
+        "loo": [
+          {
+            "width": 1,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 2,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          },
+          {
+            "width": 3,
+            "tested": 40,
+            "admitted": 40,
+            "coverage_pct": 100.0
+          }
+        ],
+        "saturation": [
+          {
+            "width": 1,
+            "alphabet": 2,
+            "samples": 120,
+            "distinct": 2,
+            "capacity": 2,
+            "expected_distinct": 2.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 2,
+            "alphabet": 2,
+            "samples": 80,
+            "distinct": 4,
+            "capacity": 4,
+            "expected_distinct": 4.0,
+            "structure_ratio": 1.0,
+            "sampling_limited": false,
+            "structure_evidence": false
+          },
+          {
+            "width": 3,
+            "alphabet": 2,
+            "samples": 40,
+            "distinct": 8,
+            "capacity": 8,
+            "expected_distinct": 7.95,
+            "structure_ratio": 1.0068,
+            "sampling_limited": false,
+            "structure_evidence": false
+          }
+        ],
+        "sampling_limited_width": 4
+      },
+      {
+        "level": "delta4",
+        "base": 2,
+        "length": 0,
+        "keys": 0,
+        "skipped": "fewer than 40 keys carry one base-2 digit"
+      },
+      {
+        "level": "delta5",
+        "base": 2,
+        "length": 0,
+        "keys": 0,
+        "skipped": "fewer than 40 keys carry one base-2 digit"
+      }
+    ]
+  }
 }

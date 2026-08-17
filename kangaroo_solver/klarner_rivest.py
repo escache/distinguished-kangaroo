@@ -644,6 +644,256 @@ def loo_margin_coverage(streams: Sequence[Sequence[int]], margin: int) -> LooRes
     return LooResult(width=margin, tested=len(streams), admitted=admitted)
 
 
+# ---------------------------------------------------------------------------
+# Sample-size ceiling: when is an observed cut informative at all?
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SaturationCheck:
+    """
+    Separates "this cut is narrow" from "this corpus is small".
+
+    A width-w cut over an alphabet of size ``a`` has capacity c = a^w windows and is fed
+    ``samples`` = S observed windows. Under a uniform source the expected number of
+    *distinct* windows is the coupon-collector value c·(1 − e^(−S/c)). Two regimes:
+
+    * S ≫ c (``sampling_limited`` false) — uniformity predicts a nearly complete window
+      set, so a full one is no evidence either way, while *missing* windows cannot be
+      blamed on the corpus size and are genuine evidence of structure.
+    * S ≲ c (``sampling_limited`` true) — uniformity predicts an incomplete window set on
+      its own, so a narrow cut here proves nothing; ``structure_ratio`` must be compared
+      against the uniform expectation rather than against the capacity.
+
+    This is the diagnostic the key-bit result needed: every width ≤ 6 sits deep in the
+    first regime with ratio 1.0, i.e. θ_w = 2 is a *confirmation of local uniformity*,
+    not a failure to find structure that a bigger corpus might reveal.
+    """
+
+    width: int
+    alphabet: int
+    samples: int
+    distinct: int
+    capacity: int
+    expected_distinct: float
+
+    @property
+    def sampling_limited(self) -> bool:
+        """True when uniform sampling alone would leave >5% of the windows unseen."""
+        return self.expected_distinct < 0.95 * self.capacity
+
+    @property
+    def structure_ratio(self) -> float:
+        """observed / expected distinct windows; < 1 means windows are missing."""
+        return self.distinct / self.expected_distinct if self.expected_distinct else 0.0
+
+    @property
+    def structure_evidence(self) -> bool:
+        """Fewer windows than uniformity predicts, in the regime where that is meaningful."""
+        return not self.sampling_limited and self.structure_ratio < 0.95
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "width": self.width,
+            "alphabet": self.alphabet,
+            "samples": self.samples,
+            "distinct": self.distinct,
+            "capacity": self.capacity,
+            "expected_distinct": round(self.expected_distinct, 2),
+            "structure_ratio": round(self.structure_ratio, 4),
+            "sampling_limited": self.sampling_limited,
+            "structure_evidence": self.structure_evidence,
+        }
+
+
+def saturation_check(streams: Sequence[Sequence[int]], width: int) -> SaturationCheck:
+    """Coupon-collector diagnostic for the width-``width`` cut of ``streams``."""
+    alphabet = len({v for s in streams for v in s})
+    samples = sum(max(0, len(s) - width + 1) for s in streams)
+    distinct = len(learn_window_model(streams, width).windows)
+    capacity = alphabet**width
+    expected = capacity * (1.0 - math.exp(-samples / capacity)) if capacity else 0.0
+    return SaturationCheck(
+        width=width,
+        alphabet=alphabet,
+        samples=samples,
+        distinct=distinct,
+        capacity=capacity,
+        expected_distinct=expected,
+    )
+
+
+def sampling_limited_width(streams: Sequence[Sequence[int]], max_width: int = 24) -> int:
+    """
+    Smallest width at which the corpus can no longer saturate the window space.
+
+    Below it a full window set means the source really is locally uniform; at or above it
+    a narrow cut is explained by the corpus size alone.
+    """
+    for width in range(1, max_width + 1):
+        if saturation_check(streams, width).sampling_limited:
+            return width
+    return max_width + 1
+
+
+# ---------------------------------------------------------------------------
+# Remainder streams: the coordinates a generator would actually constrain
+# ---------------------------------------------------------------------------
+
+#: (label, remainder key, anchor key) per cubic level; remainder ∈ [0, anchor²).
+REMAINDER_LEVELS: tuple[tuple[str, str, str], ...] = (
+    ("D1", "d1", "r1"),
+    ("delta2", "delta2", "r2"),
+    ("delta3", "delta3", "s3"),
+    ("delta4", "delta4", "s4"),
+    ("delta5", "delta5", "s5"),
+)
+
+
+def ratio_digits(value: int, modulus: int, base: int, length: int) -> tuple[int, ...]:
+    """
+    Base-``base`` digits of value/modulus ∈ [0,1), most significant first.
+
+    Remainders live in intervals of wildly different sizes (R₁² for D1, S₅² for δ₅), so
+    the digits of the *normalised* ratio are the only cross-key comparable symbols: they
+    are uniform i.i.d. exactly when the remainder is uniform on its interval.
+    """
+    if base < 2:
+        raise ValueError("base must be ≥ 2")
+    if length < 1:
+        raise ValueError("length must be ≥ 1")
+    if modulus <= 0:
+        raise ValueError("modulus must be positive")
+    scaled = min((value * base**length) // modulus, base**length - 1)
+    digits = []
+    for _ in range(length):
+        digits.append(scaled % base)
+        scaled //= base
+    return tuple(reversed(digits))
+
+
+def remainder_digit_streams(
+    *, level: str = "D1", base: int = 2, length: int = 32, min_n: int = 1
+) -> list[tuple[int, ...]]:
+    """
+    Normalised-remainder digit stream per solved key, for one cubic level.
+
+    Only keys whose modulus can actually *carry* ``length`` base-``base`` digits are kept
+    (modulus ≥ base^length). Without that filter the low digits of a coarse ratio are an
+    artefact of integer division — δ₃/S₃² has almost no resolution at these tiers — and the
+    cut would report "structure" that is really quantisation.
+    """
+    try:
+        _, rem_key, anchor_key = next(lv for lv in REMAINDER_LEVELS if lv[0] == level)
+    except StopIteration:
+        raise ValueError(f"unknown level {level!r}") from None
+    needed = base**length
+    streams = []
+    for _, k in solved_keys(min_n):
+        d = decompose_extended(k, max_level=5)
+        modulus = int(d[anchor_key]) ** 2
+        if modulus < needed:
+            continue
+        streams.append(ratio_digits(int(d[rem_key]), modulus, base, length))
+    return streams
+
+
+def usable_digit_length(*, level: str, base: int = 2, min_keys: int = 30, min_n: int = 1) -> int:
+    """Longest digit stream for which at least ``min_keys`` keys have enough resolution."""
+    _, _, anchor_key = next(lv for lv in REMAINDER_LEVELS if lv[0] == level)
+    moduli = sorted(
+        (int(decompose_extended(k, max_level=5)[anchor_key]) ** 2 for _, k in solved_keys(min_n)),
+        reverse=True,
+    )
+    if len(moduli) < min_keys or moduli[min_keys - 1] < base:
+        return 0
+    return int(math.log(moduli[min_keys - 1], base))
+
+
+def analyse_remainder_level(
+    *, level: str, base: int, length: int, widths: Sequence[int], min_n: int = 1
+) -> dict[str, object]:
+    """Cut refinement + LOO + saturation diagnostics for one remainder level."""
+    widths = [w for w in sorted(widths) if w <= length]
+    streams = remainder_digit_streams(level=level, base=base, length=length, min_n=min_n)
+    if len(streams) < 2 or not widths:
+        return {
+            "level": level,
+            "base": base,
+            "length": length,
+            "keys": len(streams),
+            "skipped": f"no width fits {length} base-{base} digits carried by ≥2 keys",
+        }
+    ref = refine_cuts(streams, widths)
+    return {
+        "level": level,
+        "base": base,
+        "length": length,
+        "keys": len(streams),
+        "refinement": ref.as_dict(),
+        "loo": [loo_window_coverage(streams, w).as_dict() for w in sorted(widths)],
+        "saturation": [saturation_check(streams, w).as_dict() for w in sorted(widths)],
+        "sampling_limited_width": sampling_limited_width(streams),
+    }
+
+
+def run_remainder_backtest(
+    *,
+    min_n: int = 1,
+    base: int = 2,
+    length: int | None = None,
+    min_keys: int = 40,
+    widths: Sequence[int] = (1, 2, 3, 4, 5, 6, 8, 10, 12),
+    levels: Sequence[str] = ("D1", "delta2", "delta3", "delta4", "delta5"),
+) -> dict[str, object]:
+    """
+    Apply the cut refinement to the remainder coordinates instead of the raw key bits.
+
+    Key bits are uniform by construction, so the earlier θ_w = 2 result was a property of
+    the encoding, not of the corpus. The δ/D1 remainders are the coordinates a structured
+    key generator would bias, and every level is reported with its resolution filter and
+    its sample-size regime, so neither quantisation nor corpus size can masquerade as
+    structure. ``length=None`` picks, per level, the longest stream that at least
+    ``min_keys`` keys can support.
+    """
+    bit_streams = [bit_stream(k, n) for n, k in solved_keys(min_n)]
+    levels_out: list[dict[str, object]] = []
+    for level in levels:
+        n_digits = (
+            length
+            if length is not None
+            else usable_digit_length(level=level, base=base, min_keys=min_keys, min_n=min_n)
+        )
+        if n_digits < 1:
+            levels_out.append(
+                {
+                    "level": level,
+                    "base": base,
+                    "length": 0,
+                    "keys": 0,
+                    "skipped": f"fewer than {min_keys} keys carry one base-{base} digit",
+                }
+            )
+            continue
+        levels_out.append(
+            analyse_remainder_level(
+                level=level, base=base, length=n_digits, widths=widths, min_n=min_n
+            )
+        )
+    return {
+        "paper": "Klarner & Rivest, STAN-CS-72-263 (1972)",
+        "min_n": min_n,
+        "base": base,
+        "length": length,
+        "min_keys": min_keys,
+        "key_bits_ceiling": {
+            "sampling_limited_width": sampling_limited_width(bit_streams),
+            "saturation": [saturation_check(bit_streams, w).as_dict() for w in sorted(widths)],
+        },
+        "levels": levels_out,
+    }
+
+
 def fixed_polyomino_counts(max_n: int = 7) -> list[int]:
     """t(n) for n = 1…max_n by direct enumeration of translation classes (paper's t(n))."""
     frontier = [frozenset({(0, 0)})]
