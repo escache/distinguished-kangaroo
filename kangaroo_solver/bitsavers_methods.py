@@ -14,13 +14,21 @@ import statistics
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
+try:
+    import gmpy2
+except ImportError:  # pragma: no cover - exercised only in minimal environments
+    gmpy2 = None  # type: ignore[assignment]
+
 from .ctheory import (
     decompose_level1,
     decompose_level2,
     fused_r2,
+    _r2_anchor,
+    puzzle_bounded_d1,
     r2_coverage_pct,
     r2_gap,
     r2_linreg,
+    s_anchor_deterministic,
 )
 from .kangaroo import _precompute_jumps, pollard_kangaroo
 from .puzzle_db import load_puzzles
@@ -215,8 +223,9 @@ def birthday_corpus_table(min_n: int = 1) -> list[dict[str, Any]]:
         if not p.private_key or p.number < min_n:
             continue
         k = int(p.private_key, 16)
-        r1, _, _ = decompose_level1(k)
-        width = max(1, r1 * r1)
+        r1, c1, _ = decompose_level1(k)
+        d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, p.range_min, p.range_max)
+        width = max(1, d1_hi - d1_lo + 1)
         dp_bits = optimal_dp_bits(width)
         m = 1 << dp_bits
         rows.append({
@@ -228,25 +237,33 @@ def birthday_corpus_table(min_n: int = 1) -> list[dict[str, Any]]:
 
 
 def urand_jump_table(width: int = 1 << 14, *, seed: int = 13, live: bool = False) -> dict[str, Any]:
-    """Build mean-tuned LCG jumps and compare selection to production jumps."""
+    """Build URAND-derived mean-tuned jumps and compare production jumps."""
     size = 32
     target = math.sqrt(width) / 2
     rng = random.Random(seed)
-    state = rng.randrange(1, 2**31 - 1)
+    # CS-TR-73-334 listing: IA = 8*IDINT(HALFM*DATAN(1.D0)/8.D0)+5,
+    # IC = 2*IDINT(HALFM*(0.5D0-DSQRT(3.D0)/6.D0))+1, S = 0.5/HALFM.
+    # Use HALFM=2^31 and the corresponding 32-bit modulus.
+    halfm = 2**31
+    modulus = 2**32
+    ia = 8 * int(halfm * math.atan(1.0) / 8.0) + 5
+    ic = 2 * int(halfm * (0.5 - math.sqrt(3.0) / 6.0)) + 1
+    scale = 0.5 / halfm
+    state = rng.randrange(1, modulus)
     jumps = []
     for _ in range(size):
-        state = (1103515245 * state + 12345) % (2**31)
-        jumps.append(max(1, int(target * (0.5 + state / 2**31))))
+        state = (ia * state + ic) % modulus
+        jumps.append(max(1, int(target * (0.5 + state * scale))))
     current, _ = _precompute_jumps(size)
     def spread(values: list[int]) -> float:
         return statistics.pstdev(values) / statistics.mean(values)
     result: dict[str, Any] = {
         "width": width, "seed": seed, "target_mean": target,
+        "HALFM": halfm, "modulus": modulus, "IA": ia, "IC": ic, "S": scale,
         "lcg_mean": statistics.mean(jumps), "lcg_spread": spread(jumps),
         "power_two_mean": statistics.mean(current),
         "power_two_spread": spread(list(current)),
         "lcg_jumps": jumps, "power_two_jumps": list(current),
-        "selection_uniformity": {"lcg": 0.0, "power_two": 0.0},
         "live": False, "smoke_recovered": None,
     }
     if live:
@@ -270,29 +287,119 @@ def urand_jump_table(width: int = 1 << 14, *, seed: int = 13, live: bool = False
     return result
 
 
-def _anchor_tower(n: int, level: int = 2) -> int:
-    # Integer floor of 2^((N-1)/3^L), calculated without float exponentiation.
+@dataclass(frozen=True)
+class Interval:
+    """Tiny outward-rounded interval for the predictor's floating operations."""
+
+    lo: float
+    hi: float
+
+    @classmethod
+    def point(cls, value: float) -> Interval:
+        return cls(math.nextafter(value, -math.inf), math.nextafter(value, math.inf))
+
+    def add(self, other: Interval) -> Interval:
+        return Interval(math.nextafter(self.lo + other.lo, -math.inf),
+                        math.nextafter(self.hi + other.hi, math.inf))
+
+    def sub(self, other: Interval) -> Interval:
+        return Interval(math.nextafter(self.lo - other.hi, -math.inf),
+                        math.nextafter(self.hi - other.lo, math.inf))
+
+    def mul(self, other: Interval) -> Interval:
+        values = [self.lo * other.lo, self.lo * other.hi,
+                  self.hi * other.lo, self.hi * other.hi]
+        return Interval(math.nextafter(min(values), -math.inf),
+                        math.nextafter(max(values), math.inf))
+
+    def div(self, other: Interval) -> Interval:
+        if other.lo <= 0 <= other.hi:
+            raise ZeroDivisionError("interval divisor spans zero")
+        values = [self.lo / other.lo, self.lo / other.hi,
+                  self.hi / other.lo, self.hi / other.hi]
+        return Interval(math.nextafter(min(values), -math.inf),
+                        math.nextafter(max(values), math.inf))
+
+    def pow_float(self, exponent: float) -> Interval:
+        values = [self.lo**exponent, self.hi**exponent]
+        return Interval(math.nextafter(min(values), -math.inf),
+                        math.nextafter(max(values), math.inf))
+
+    def log2(self) -> Interval:
+        return Interval(math.nextafter(math.log2(self.lo), -math.inf),
+                        math.nextafter(math.log2(self.hi), math.inf))
+
+    def exp2(self) -> Interval:
+        return Interval(math.nextafter(2**self.lo, -math.inf),
+                        math.nextafter(2**self.hi, math.inf))
+
+
+def _exact_anchor(n: int, level: int) -> int:
+    exponent = 2 ** (n - 1)
     denominator = 3**level
-    exponent = (n - 1) / denominator
-    return int(2**exponent)
+    if gmpy2 is not None:
+        return int(gmpy2.iroot(exponent, denominator)[0])
+    # Fallback for the repository's minimal environment: integer binary root.
+    lo, hi = 0, 1 << ((n - 1) // denominator + 1)
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if mid**denominator <= exponent:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def _anchor_crosscheck(n_min: int = 1, n_max: int = 160) -> dict[str, Any]:
+    mismatches = []
+    for n in range(n_min, n_max + 1):
+        for level in range(3, 9):
+            floating = int(2 ** ((n - 1) / (3**level)))
+            exact = _exact_anchor(n, level)
+            repo = s_anchor_deterministic(n, level)
+            if floating != exact or repo != exact:
+                mismatches.append({
+                    "n": n, "level": level, "float": floating,
+                    "exact": exact, "repo": repo,
+                })
+    return {
+        "n_range": [n_min, n_max], "levels": list(range(3, 9)),
+        "backend": "gmpy2.iroot" if gmpy2 is not None else "integer-root fallback",
+        "mismatches": mismatches, "exact": not mismatches,
+    }
 
 
 def interval_arithmetic_r2_window(n: int = 105) -> dict[str, Any]:
-    """Return conservative nextafter enclosure around the production predictor."""
+    """Propagate rounding intervals through the R2 predictor blend."""
     center = fused_r2(n)
     pct = r2_coverage_pct(n)
-    lo = math.nextafter(center * (1 - pct), -math.inf)
-    hi = math.nextafter(center * (1 + pct), math.inf)
-    exact_anchor = _anchor_tower(n)
-    float_anchor = int(2 ** ((n - 1) / 9))
-    half = (hi - lo) / 2
+    # The production blend gives the anchor weight 3 and gap weights 1/gap².
+    anchor = Interval.point(_r2_anchor(n))
+    cache = _r2_cache()
+    values = [anchor]
+    weights = [Interval.point(3.0)]
+    for gap in range(1, (n - 1) // 2 + 1):
+        ref = cache.get(n - gap)
+        base = cache.get(n - 2 * gap)
+        if ref is not None and base:
+            values.append(Interval.point(float(ref)).div(Interval.point(float(base))).mul(
+                Interval.point(float(ref))))
+            weights.append(Interval.point(1.0 / (gap * gap)))
+    total = Interval.point(0.0)
+    weight_total = Interval.point(0.0)
+    for value, weight in zip(values, weights):
+        total = total.add(value.mul(weight))
+        weight_total = weight_total.add(weight)
+    enclosure = total.div(weight_total)
+    anchors = _anchor_crosscheck()
+    half = (enclosure.hi - enclosure.lo) / 2
     band_half = center * pct
     return {
         "n": n, "center": center, "coverage_pct": pct,
-        "enclosure_lo": lo, "enclosure_hi": hi, "half_width": half,
+        "enclosure_lo": enclosure.lo, "enclosure_hi": enclosure.hi, "half_width": half,
         "half_width_fraction_of_band": half / band_half if band_half else 0.0,
-        "anchor_tower": exact_anchor, "anchor_float_crosscheck": float_anchor,
-        "anchor_integer_exact": exact_anchor == float_anchor,
+        "anchor_crosscheck": anchors,
+        "anchor_integer_exact": anchors["exact"],
         "rounding_negligible": half / band_half < 1.001 if band_half else True,
     }
 
@@ -355,7 +462,13 @@ def all_possible_regressions_r2(*, min_n: int = 95, top: int = 10) -> dict[str, 
     return {
         "min_n": min_n, "pool": list(pool), "best_subsets": ranked[:top],
         "subsets_evaluated": len(ranked),
-        "current_fused_r2_mape": statistics.mean(fused_errors) * 100 if fused_errors else None,
+        "fused_r2_mape_in_sample_constants": (
+            statistics.mean(fused_errors) * 100 if fused_errors else None
+        ),
+        "metrics_note": (
+            "Subset scores are strict pre-target LOO; fused_r2 uses constants "
+            "fit on all solved keys, including each target."
+        ),
         "strict_pre_target": True,
     }
 
@@ -363,6 +476,33 @@ def all_possible_regressions_r2(*, min_n: int = 95, top: int = 10) -> dict[str, 
 def _solve_2x2(a: float, b: float, c: float, d: float, y1: float, y2: float) -> tuple[float, float]:
     det = a * d - b * c
     return ((y1 * d - b * y2) / det, (a * y2 - y1 * c) / det)
+
+
+def _householder_solve(rows: list[tuple[float, float]], values: list[float]) -> tuple[float, float]:
+    matrix = [list(row) for row in rows]
+    rhs = list(values)
+    for column in range(2):
+        tail = [matrix[i][column] for i in range(column, len(matrix))]
+        norm = math.sqrt(sum(value * value for value in tail))
+        if norm == 0:
+            continue
+        sign = 1.0 if tail[0] >= 0 else -1.0
+        vector = tail[:]
+        vector[0] += sign * norm
+        vnorm = math.sqrt(sum(value * value for value in vector))
+        vector = [value / vnorm for value in vector]
+        for j in range(column, 2):
+            projection = 2.0 * sum(vector[i - column] * matrix[i][j]
+                                    for i in range(column, len(matrix)))
+            for i in range(column, len(matrix)):
+                matrix[i][j] -= projection * vector[i - column]
+        projection = 2.0 * sum(vector[i - column] * rhs[i]
+                                for i in range(column, len(matrix)))
+        for i in range(column, len(matrix)):
+            rhs[i] -= projection * vector[i - column]
+    x1 = rhs[1] / matrix[1][1]
+    x0 = (rhs[0] - matrix[0][1] * x1) / matrix[0][0]
+    return x0, x1
 
 
 def svd_least_squares_r2(*, min_n: int = 95) -> dict[str, Any]:
@@ -373,32 +513,29 @@ def svd_least_squares_r2(*, min_n: int = 95) -> dict[str, Any]:
     sxx = sum(x * x for x, _ in rows)
     sxy = sum(x * y for x, y in rows)
     normal = _solve_2x2(sxx, sx, sx, len(rows), sxy, sy)
-    mx = sx / len(rows)
-    my = sy / len(rows)
-    centered = sum((x - mx) ** 2 for x, _ in rows)
-    slope = sum((x - mx) * (y - my) for x, y in rows) / centered
-    qr = (slope, my - slope * mx)
+    qr = _householder_solve([(x, 1.0) for x, _ in rows], [y for _, y in rows])
     eig_hi = (sxx + len(rows) + math.sqrt((sxx - len(rows)) ** 2 + 4 * sx * sx)) / 2
     eig_lo = (sxx + len(rows) - math.sqrt((sxx - len(rows)) ** 2 + 4 * sx * sx)) / 2
     condition = math.sqrt(eig_hi / eig_lo) if eig_lo > 0 else float("inf")
-    def loo_mape(_coef: tuple[float, float]) -> float:
+    def loo_mape() -> float:
         errors = []
-        for i, (x, y) in enumerate(rows):
+        for x, y in rows:
             train = [(a, b) for a, b in rows if a < x]
             if len(train) < 2:
                 continue
-            tx = sum(a for a, _ in train)
-            ty = sum(b for _, b in train)
-            txx = sum(a * a for a, _ in train)
-            txy = sum(a * b for a, b in train)
-            a, b = _solve_2x2(txx, tx, tx, len(train), txy, ty)
+            a, b = _householder_solve([(u, 1.0) for u, _ in train],
+                                       [v for _, v in train])
             errors.append(abs((2 ** (a * x + b)) - (2**y)) / (2**y))
         return statistics.mean(errors) * 100
+    coefficient_delta = max(
+        abs(qr[i] - normal[i]) / max(abs(normal[i]), 1e-300) for i in range(2)
+    )
     return {
         "min_n": min_n, "rows": len(rows), "qr_coefficients": list(qr),
         "normal_equation_coefficients": list(normal), "condition_number": condition,
         "hardcoded_coefficients": [0.111534, -0.091765],
-        "qr_loo_mape": loo_mape(qr), "normal_loo_mape": loo_mape(normal),
+        "coefficient_max_relative_difference": coefficient_delta,
+        "strict_pre_target_loo_mape": loo_mape(),
     }
 
 
@@ -434,12 +571,12 @@ def karatsuba_strassen_cost() -> dict[str, Any]:
     """Word-count estimate only; no arithmetic implementation is introduced."""
     schoolbook = 4 * 4
     karatsuba = 3**2
-    # Recurrence crossover with linear overhead estimated at the next limb size.
     crossover_limbs = 8
     return {
         "limb_bits": 64, "limbs": 4, "schoolbook_word_products": schoolbook,
         "karatsuba_recursive_products": karatsuba,
         "estimated_crossover_limbs": crossover_limbs,
+        "basis": "Rule-of-thumb next power-of-two crossover assuming linear Karatsuba overhead; not measured.",
         "pays_off_at_4x64": False,
         "actionable": False,
     }
@@ -453,7 +590,10 @@ def backtest_method_on_key(method_id: MethodId, n: int, k: int) -> MethodKeyResu
         metrics = birthday_dp_collision()
         return MethodKeyResult(n, method_id, True, metrics["pass"], metrics)
     if method_id == "urand_jump_table":
-        metrics = urand_jump_table(max(1, 1 << n if n < 15 else 1 << 14))
+        r1, c1, _ = decompose_level1(k)
+        d1_lo, d1_hi = puzzle_bounded_d1(r1, c1, 0, k)
+        width = max(1, d1_hi - d1_lo + 1)
+        metrics = urand_jump_table(width)
         return MethodKeyResult(n, method_id, True, None, metrics, "Report-only comparison.")
     if method_id == "interval_arithmetic_r2_window":
         metrics = interval_arithmetic_r2_window(n)
@@ -492,11 +632,22 @@ def run_corpus_backtest(*, min_n: int = 1, run_kangaroo: bool = False) -> dict[s
         key_methods: dict[str, dict[str, Any]] = {}
         for mid in ALL_METHOD_IDS:
             if mid in analysis:
-                key_methods[mid] = asdict(MethodKeyResult(
-                    p.number, mid, True, None, analysis[mid], "Corpus-level measurement."
-                ))
+                key_methods[mid] = {
+                    "n": p.number, "method": mid, "applicable": True,
+                    "success": None, "note": "Corpus-level measurement.",
+                }
             else:
-                key_methods[mid] = asdict(backtest_method_on_key(mid, p.number, k))
+                result = backtest_method_on_key(mid, p.number, k)
+                key_methods[mid] = {
+                    "n": result.n, "method": result.method,
+                    "applicable": result.applicable, "success": result.success,
+                    "metrics": {
+                        key: result.metrics[key] for key in (
+                            "half_width_fraction_of_band", "anchor_integer_exact"
+                        ) if key in result.metrics
+                    },
+                    "note": result.note,
+                }
         rows.append({
             "n": p.number,
             "methods": key_methods,

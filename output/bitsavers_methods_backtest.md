@@ -76,43 +76,48 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
 
 ```json
 {
+  "HALFM": 2147483648,
+  "IA": 1686629717,
+  "IC": 907633385,
+  "S": 2.3283064365386963e-10,
   "lcg_jumps": [
-    95,
-    74,
+    72,
+    89,
+    44,
+    92,
+    86,
+    32,
+    77,
+    41,
+    83,
+    68,
+    44,
+    34,
+    34,
+    43,
+    44,
+    92,
+    33,
+    83,
+    51,
     54,
     65,
-    37,
-    72,
-    61,
+    83,
+    68,
+    88,
+    58,
+    56,
     86,
-    82,
-    92,
-    71,
-    64,
-    42,
-    54,
-    95,
-    71,
-    62,
-    68,
-    68,
-    61,
-    68,
-    55,
-    51,
-    75,
-    34,
-    45,
-    81,
-    50,
-    60,
-    63,
-    44,
-    42
+    91,
+    69,
+    41,
+    53,
+    73
   ],
-  "lcg_mean": 63.8125,
-  "lcg_spread": 0.252030121970739,
+  "lcg_mean": 63.34375,
+  "lcg_spread": 0.3167376704431768,
   "live": false,
+  "modulus": 4294967296,
   "power_two_jumps": [
     1,
     2,
@@ -150,10 +155,6 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
   "power_two_mean": 134217727.96875,
   "power_two_spread": 3.109126351828391,
   "seed": 13,
-  "selection_uniformity": {
-    "lcg": 0.0,
-    "power_two": 0.0
-  },
   "smoke_recovered": null,
   "target_mean": 64.0,
   "width": 16384
@@ -247,7 +248,8 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
       ]
     }
   ],
-  "current_fused_r2_mape": 0.7099742877796819,
+  "fused_r2_mape_in_sample_constants": 0.7099742877796819,
+  "metrics_note": "Subset scores are strict pre-target LOO; fused_r2 uses constants fit on all solved keys, including each target.",
   "min_n": 95,
   "pool": [
     "anchor",
@@ -269,6 +271,7 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
 
 ```json
 {
+  "coefficient_max_relative_difference": 7.61702398432887e-13,
   "condition_number": 1037.390535258747,
   "hardcoded_coefficients": [
     0.111534,
@@ -279,13 +282,12 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
     0.11212291278473115,
     -0.16033103343251126
   ],
-  "normal_loo_mape": 1.0757311794826672,
   "qr_coefficients": [
-    0.11212291278473258,
-    -0.16033103343261423
+    0.11212291278473273,
+    -0.16033103343263339
   ],
-  "qr_loo_mape": 1.0757311794826672,
-  "rows": 9
+  "rows": 9,
+  "strict_pre_target_loo_mape": 1.0757311795082267
 }
 ```
 
@@ -307,6 +309,7 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
 ```json
 {
   "actionable": false,
+  "basis": "Rule-of-thumb next power-of-two crossover assuming linear Karatsuba overhead; not measured.",
   "estimated_crossover_limbs": 8,
   "karatsuba_recursive_products": 9,
   "limb_bits": 64,
@@ -320,15 +323,30 @@ Keys tested: N≥1 (83 puzzles). Live kangaroo: False.
 
 ```json
 {
-  "anchor_float_crosscheck": 3010,
+  "anchor_crosscheck": {
+    "backend": "gmpy2.iroot",
+    "exact": true,
+    "levels": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "mismatches": [],
+    "n_range": [
+      1,
+      160
+    ]
+  },
   "anchor_integer_exact": true,
-  "anchor_tower": 3010,
   "center": 3124.986377656726,
   "coverage_pct": 0.02,
-  "enclosure_hi": 3187.486105209861,
-  "enclosure_lo": 3062.486650103591,
-  "half_width": 62.49972755313502,
-  "half_width_fraction_of_band": 1.000000000000008,
+  "enclosure_hi": 3124.986377656755,
+  "enclosure_lo": 3124.9863776566976,
+  "half_width": 2.864908310584724e-11,
+  "half_width_fraction_of_band": 4.583873278726063e-13,
   "n": 105,
   "rounding_negligible": true
 }
