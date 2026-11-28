@@ -17,6 +17,7 @@ from .analysis import (
     dependency_graph,
 )
 from .exporters import to_agents_md, to_markdown, to_mermaid
+from .llm import ChatClient, LLMConfig, LLMError, chat_completer
 from .context import RunContext, ProcessResult
 from .registry import ProcessRegistry, ProcessFn
 from .scaffold import build_catalog, generate_registry, write_package, CatalogEntry
@@ -62,6 +63,10 @@ __all__ = [
     "Agent",
     "EchoAgent",
     "LLMAgent",
+    "ChatClient",
+    "LLMConfig",
+    "LLMError",
+    "chat_completer",
     "AgentResult",
     "NodeTask",
     "Verifier",

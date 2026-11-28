@@ -30,6 +30,8 @@ docs = [
   "pyyaml>=6",
 ]
 graph = ["pyyaml>=6"]
+# Optional: agentflow.llm falls back to stdlib urllib when the SDK is absent.
+llm = ["openai>=1.40"]
 
 [project.scripts]
 agentflow = "agentflow.cli:main"
