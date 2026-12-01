@@ -1,0 +1,163 @@
+{
+  "seed": 20261019,
+  "control_repetitions": 2000,
+  "training_tiers": [
+    67,
+    68,
+    69,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "holdout_tiers": [
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135
+  ],
+  "normalization": "remainder / parent_anchor^2",
+  "models": [
+    "mean",
+    "linear"
+  ],
+  "selection": "training leave-one-out squared error, separately per field",
+  "control": "uniform random private key within each original tier; full pipeline replayed",
+  "source_sha256": "2fe34b693e7298525538fe1d580a90f31db39d6dae360c6bf35618995e0c9120",
+  "results": {
+    "d1": {
+      "selected_model": "mean",
+      "train_cv_sse": {
+        "mean": 0.4132108324027654,
+        "linear": 0.44110331005996445
+      },
+      "holdout_actual": [
+        0.3955476424548008,
+        0.3929669990075758,
+        0.3166996014745183,
+        0.3183728922919091,
+        0.7744408673791845,
+        0.6959102054578155,
+        0.981692117980535
+      ],
+      "holdout_predictions": [
+        0.3983551649566431,
+        0.3983551649566431,
+        0.3983551649566431,
+        0.3983551649566431,
+        0.3983551649566431,
+        0.3983551649566431,
+        0.3983551649566431
+      ],
+      "holdout_mse": 0.08333759542294303,
+      "holdout_midpoint_mse": 0.06209709935244822,
+      "gain_over_midpoint": -0.02124049607049481,
+      "control_gain_mean": -0.04817330535348646,
+      "control_mse_mean": 0.13237915551593077,
+      "control_p_gain_ge_actual": 0.6521739130434783,
+      "control_p_mse_le_actual": 0.34132933533233384
+    },
+    "delta2": {
+      "selected_model": "mean",
+      "train_cv_sse": {
+        "mean": 1.1134586139028007,
+        "linear": 1.1801096485113116
+      },
+      "holdout_actual": [
+        0.9987588465948664,
+        0.09344331486402865,
+        0.3429805449798944,
+        0.9877029826380495,
+        0.9284578014699406,
+        0.6639786493454337,
+        0.10471692978369271
+      ],
+      "holdout_predictions": [
+        0.49383323885393626,
+        0.49383323885393626,
+        0.49383323885393626,
+        0.49383323885393626,
+        0.49383323885393626,
+        0.49383323885393626,
+        0.49383323885393626
+      ],
+      "holdout_mse": 0.15016932754065074,
+      "holdout_midpoint_mse": 0.1490388320707842,
+      "gain_over_midpoint": -0.0011304954698665437,
+      "control_gain_mean": -0.04862755926664942,
+      "control_mse_mean": 0.13129338821252176,
+      "control_p_gain_ge_actual": 0.36081959020489757,
+      "control_p_mse_le_actual": 0.7786106946526736
+    },
+    "delta3": {
+      "selected_model": "mean",
+      "train_cv_sse": {
+        "mean": 0.7425656420384574,
+        "linear": 0.9832784507280802
+      },
+      "holdout_actual": [
+        0.9795918367346939,
+        0.3046875,
+        0.015432098765432098,
+        0.46258503401360546,
+        0.9809027777777778,
+        0.879286694101509,
+        0.514047866805411
+      ],
+      "holdout_predictions": [
+        0.5141093592854957,
+        0.5141093592854957,
+        0.5141093592854957,
+        0.5141093592854957,
+        0.5141093592854957,
+        0.5141093592854957,
+        0.5141093592854957
+      ],
+      "holdout_mse": 0.12330225762938839,
+      "holdout_midpoint_mse": 0.12566920766629447,
+      "gain_over_midpoint": 0.002366950036906082,
+      "control_gain_mean": -0.04645277752744502,
+      "control_mse_mean": 0.12954550781522367,
+      "control_p_gain_ge_actual": 0.23338330834582707,
+      "control_p_mse_le_actual": 0.6876561719140429
+    },
+    "delta4": {
+      "selected_model": "mean",
+      "train_cv_sse": {
+        "mean": 0.6481481481481481,
+        "linear": 0.7847467444146283
+      },
+      "holdout_actual": [
+        0.5,
+        0.0,
+        0.5,
+        0.25,
+        0.0,
+        0.0,
+        0.4444444444444444
+      ],
+      "holdout_predictions": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "holdout_mse": 0.070163139329806,
+      "holdout_midpoint_mse": 0.11651234567901235,
+      "gain_over_midpoint": 0.04634920634920635,
+      "control_gain_mean": 0.005976251445939256,
+      "control_mse_mean": 0.11018639185212072,
+      "control_p_gain_ge_actual": 0.392303848075962,
+      "control_p_mse_le_actual": 0.5402298850574713
+    }
+  }
+}

@@ -1,0 +1,4 @@
+checked=76114
+range=3..500
+failures=0
+elapsed_seconds=0.620283

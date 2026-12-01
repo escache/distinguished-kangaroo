@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "claim_id": "bitcoin-puzzle-full-32byte-visible-bits-prefix-v1",
+  "repository": {
+    "commit": "unavailable (workspace copy has no Git metadata)",
+    "dirty": true
+  },
+  "command": "python3 entropy_prefix_test.py --max-entropy-bits 12 --models sha256-counter lcg256-pcg-constants lcg256-nr-constants xorshift256-13-7-17 pcg-style256-xorshift rotate5-xor256 --json output/entropy_prefix_32byte_report.json",
+  "environment": {
+    "software": ["Python 3.13.5", "pytest 9.1.1"],
+    "hardware": "x86_64"
+  },
+  "mathematics": {
+    "assertion_tested": "For six generators producing full 32-byte words or states, exhaust seeds of exact widths 0..12 and compare only the range-forced bit and lower n-1 visible bits against solved Bitcoin Puzzle keys 1..70.",
+    "coefficient_domain": "Exact integers modulo 2^256; observations reduced modulo 2^(n-1)",
+    "conventions": "Raw generator output is a 256-bit word. Candidate k_n = 2^(n-1) + (raw_n mod 2^(n-1)); all raw bits at positions n-1 and above are ignored. Scoring stops at the first mismatch.",
+    "inputs": ["data/puzzle_targets.csv solved contiguous prefix 1..70"],
+    "bounds": {
+      "entropy_bits_min": 0,
+      "entropy_bits_max": 12,
+      "seeds_per_model": 4096,
+      "models": 6,
+      "seed_model_combinations": 24576,
+      "raw_word_bits": 256
+    },
+    "non_claims": [
+      "The run does not test every 32-byte generator, constant set, seed encoding, or seed above 12 bits.",
+      "A bounded catalog failure does not prove independent random sampling.",
+      "Masked upper bits cannot be validated from the published solved keys."
+    ]
+  },
+  "randomness": {"used": false, "generator": "", "seed": null},
+  "run": {
+    "started_at": "2026-09-04",
+    "runtime_seconds": 0.062445640563964844,
+    "exit_status": 0
+  },
+  "outputs": [
+    {
+      "path": "output/entropy_prefix_32byte_report.json",
+      "sha256": "e77b9f6fa0ffd5fd660ec1861c629b491b3ea91f35943636b7edb3abf6b0dc46"
+    }
+  ],
+  "checks": [
+    "6 focused pytest checks passed",
+    "generator outputs always map into the required puzzle interval",
+    "a dedicated invariant confirms differing masked upper bits yield the same visible candidate",
+    "synthetic seed recovery and strict first-mismatch scoring pass"
+  ],
+  "result": "Implementation and finite assertion verified in the stated range. Best full-width stateful candidate: pcg-style256-xorshift seed 0xa19, matching puzzles 1..5 and failing puzzle 6 (expected 0x31, predicted 0x26). SHA-256 counter also reached five matches and failed at puzzle 6.",
+  "residual_risks": [
+    "Only named generator parameterizations were tested.",
+    "The seed space was limited to 12 bits.",
+    "No independent implementation of the sweep was run."
+  ]
+}

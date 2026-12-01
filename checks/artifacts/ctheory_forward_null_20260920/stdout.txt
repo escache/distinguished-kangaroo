@@ -1,0 +1,243 @@
+{
+  "replicates": 2000,
+  "seed": 20260920,
+  "target_indices": [
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135
+  ],
+  "primary_method": "fused_2pct",
+  "dependency_test": "target and later roots changed; all predictions unchanged",
+  "observed_and_null": {
+    "fused_2pct": {
+      "hits": 7,
+      "uniform_expected_hits": 4.7354635598518495,
+      "excess_hits": 2.2645364401481505,
+      "rows": [
+        {
+          "n": 95,
+          "hit": true,
+          "uniform_mass": 0.46612259915190674
+        },
+        {
+          "n": 100,
+          "hit": true,
+          "uniform_mass": 0.4626302380750732
+        },
+        {
+          "n": 105,
+          "hit": true,
+          "uniform_mass": 0.47793644989367734
+        },
+        {
+          "n": 110,
+          "hit": false,
+          "uniform_mass": 0.49442489454373245
+        },
+        {
+          "n": 115,
+          "hit": true,
+          "uniform_mass": 0.5613139293230239
+        },
+        {
+          "n": 120,
+          "hit": true,
+          "uniform_mass": 0.5616130038587409
+        },
+        {
+          "n": 125,
+          "hit": false,
+          "uniform_mass": 0.531206709282153
+        },
+        {
+          "n": 130,
+          "hit": true,
+          "uniform_mass": 0.587040258800898
+        },
+        {
+          "n": 135,
+          "hit": true,
+          "uniform_mass": 0.5931754769226438
+        }
+      ],
+      "null_tail_count": 121,
+      "null_tail_fraction_plus_one": 0.06096951524237881,
+      "null_mean_hits": 4.437,
+      "null_mean_expected_hits": 4.504779883497931
+    },
+    "fused_top96": {
+      "hits": 5,
+      "uniform_expected_hits": 2.4925652879960447,
+      "excess_hits": 2.5074347120039553,
+      "rows": [
+        {
+          "n": 95,
+          "hit": true,
+          "uniform_mass": 0.8164886448071702
+        },
+        {
+          "n": 100,
+          "hit": true,
+          "uniform_mass": 0.5240425405502497
+        },
+        {
+          "n": 105,
+          "hit": true,
+          "uniform_mass": 0.3669590418421125
+        },
+        {
+          "n": 110,
+          "hit": false,
+          "uniform_mass": 0.25889852056668006
+        },
+        {
+          "n": 115,
+          "hit": true,
+          "uniform_mass": 0.19685722780406018
+        },
+        {
+          "n": 120,
+          "hit": false,
+          "uniform_mass": 0.13403384227894546
+        },
+        {
+          "n": 125,
+          "hit": false,
+          "uniform_mass": 0.08658356907577107
+        },
+        {
+          "n": 130,
+          "hit": true,
+          "uniform_mass": 0.06447671568264603
+        },
+        {
+          "n": 135,
+          "hit": false,
+          "uniform_mass": 0.04422518538840956
+        }
+      ],
+      "null_tail_count": 23,
+      "null_tail_fraction_plus_one": 0.01199400299850075,
+      "null_mean_hits": 2.638,
+      "null_mean_expected_hits": 2.653772963116357
+    },
+    "gap5_2pct": {
+      "hits": 5,
+      "uniform_expected_hits": 3.9246517936934224,
+      "excess_hits": 1.0753482063065776,
+      "rows": [
+        {
+          "n": 95,
+          "hit": false,
+          "uniform_mass": 0.49686452893837074
+        },
+        {
+          "n": 100,
+          "hit": true,
+          "uniform_mass": 0.4118060605033325
+        },
+        {
+          "n": 105,
+          "hit": true,
+          "uniform_mass": 0.5214381314892125
+        },
+        {
+          "n": 110,
+          "hit": true,
+          "uniform_mass": 0.5414192578541709
+        },
+        {
+          "n": 115,
+          "hit": false,
+          "uniform_mass": 0.356536621170355
+        },
+        {
+          "n": 120,
+          "hit": true,
+          "uniform_mass": 0.49281402572220967
+        },
+        {
+          "n": 125,
+          "hit": false,
+          "uniform_mass": 0.4560313470549708
+        },
+        {
+          "n": 130,
+          "hit": false,
+          "uniform_mass": 0.11037185607213411
+        },
+        {
+          "n": 135,
+          "hit": true,
+          "uniform_mass": 0.5373699648886663
+        }
+      ],
+      "null_tail_count": 333,
+      "null_tail_fraction_plus_one": 0.16691654172913542,
+      "null_mean_hits": 2.2895,
+      "null_mean_expected_hits": 2.352520840390379
+    }
+  },
+  "p140_forecasts_not_guarantees": {
+    "fused_2pct": {
+      "r2_center": 47286.439612786104,
+      "r2_bounds": [
+        46341,
+        48231
+      ],
+      "scalar_bounds_inclusive_hex": [
+        "0xb5056660519e4ce067cad98d3efe96a8a65",
+        "0xfffffffffffffffffffffffffffffffffff"
+      ],
+      "width_bits": 138.22841288241955,
+      "uniform_mass": 0.5857727079098943,
+      "guaranteed_containment": false
+    },
+    "fused_top96": {
+      "r2_center": 47286.439612786104,
+      "r2_bounds": [
+        47239,
+        47334
+      ],
+      "scalar_bounds_inclusive_hex": [
+        "0xd727185bf3c33b6553a95443ffe1bbd9bc7",
+        "0xdb1eb7dd037afc84851447a767eefa55726"
+      ],
+      "width_bits": 133.9881493462803,
+      "uniform_mass": 0.03099435617281013,
+      "guaranteed_containment": false
+    },
+    "gap5_2pct": {
+      "r2_center": 47621.46951611422,
+      "r2_bounds": [
+        46669,
+        48573
+      ],
+      "scalar_bounds_inclusive_hex": [
+        "0xc0e265d4e3f79fdbcaed1e6a7cb6fea81ed",
+        "0xfffffffffffffffffffffffffffffffffff"
+      ],
+      "width_bits": 137.97992549833546,
+      "uniform_mass": 0.4930908880706424,
+      "guaranteed_containment": false
+    }
+  },
+  "even_if_exact_r2_were_known": {
+    "representative_r2": 47286,
+    "remaining_width": 224977906136567524387886323720815617911,
+    "remaining_width_bits": 127.40305093484085
+  },
+  "limitations": [
+    "Uniform independent synthetic keys are a null model, not a fact about the creator.",
+    "Historical model selection and choice of high-N evaluation remain retrospective.",
+    "Monte Carlo tail fractions are descriptive; not prospective proof or calibrated puzzle odds.",
+    "Forward FUSED refits global coefficients; this is a specified variant, not unmodified production.",
+    "No scalar key search or private key recovery."
+  ]
+}

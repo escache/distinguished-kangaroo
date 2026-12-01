@@ -1,0 +1,8 @@
+Working-tree snapshot import
+
+Tried: Record the distinguished-kangaroo tree that shares a uniform 2026-08-16 mtime (bulk copy).
+
+Happened: Snapshot only. Per-file authorship inside this blob is not recoverable from git.
+
+Event-Id: mtime-2026-08-16
+Sources: filesystem-mtime

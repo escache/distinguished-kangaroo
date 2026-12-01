@@ -1,0 +1,45 @@
+{
+  "assertion_tested": "Target identity check for fully specified SplitMix64 candidates derived from tier 65 under the exact low-bit mask",
+  "cases": [
+    {
+      "model": "one_draw_per_key_low64",
+      "target": 71,
+      "candidates_checked": 64,
+      "matching_keys": []
+    },
+    {
+      "model": "four_draws_per_key",
+      "low_word_position": 0,
+      "target": 71,
+      "candidates_checked": 1,
+      "candidate_hex": "75d02ea899990c1967",
+      "target_match": false
+    },
+    {
+      "model": "four_draws_per_key",
+      "low_word_position": 0,
+      "target": 140,
+      "candidates_checked": 1,
+      "candidate_hex": "d755183d7f8d4cb5f49aa3d7f311d9ec83e",
+      "target_match": false
+    },
+    {
+      "model": "four_draws_per_key",
+      "low_word_position": 3,
+      "target": 71,
+      "candidates_checked": 1,
+      "candidate_hex": "61d02ea899990c1967",
+      "target_match": false
+    },
+    {
+      "model": "four_draws_per_key",
+      "low_word_position": 3,
+      "target": 140,
+      "candidates_checked": 1,
+      "candidate_hex": "e6ca5a96332b618c84faa3d7f311d9ec83e",
+      "target_match": false
+    }
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "script_sha256": "22286e949d53781befd4e57235e3b83180121d8835a0a2f1ab59d92aaa1c54eb"
+}

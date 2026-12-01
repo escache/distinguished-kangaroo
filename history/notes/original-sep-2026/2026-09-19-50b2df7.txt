@@ -1,0 +1,5 @@
+Tried: Make band140 deploy jq-1.6 compatible and capture create_pod status.
+
+Happened: Deploy robustness only. No key.
+
+Thought: Last commit on master before the working-tree methods were versioned.

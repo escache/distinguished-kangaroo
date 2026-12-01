@@ -1,0 +1,43 @@
+{
+  "targets": {
+    "71": {
+      "interval_size": 1180591620717411303424,
+      "public_key_available": false,
+      "r2_min": 219,
+      "r2_max": 237,
+      "r2_count": 19,
+      "s3_min": 6,
+      "s3_max": 6,
+      "uniform_normalized_r2_mean": 0.9645732877212146,
+      "uniform_normalized_r2_sd": 0.021193704076665303
+    },
+    "140": {
+      "interval_size": 696898287454081973172991196020261297061888,
+      "public_key_available": true,
+      "r2_min": 44590,
+      "r2_max": 48160,
+      "r2_count": 3571,
+      "s3_min": 35,
+      "s3_max": 36,
+      "uniform_normalized_r2_mean": 0.9667023768998164,
+      "uniform_normalized_r2_sd": 0.02118106704350352
+    }
+  },
+  "known_keys": {
+    "identities_checked": 83,
+    "normalized_sample_size": 17,
+    "normalized_r2_mean": 0.9654665344865487,
+    "normalized_r2_population_sd": 0.018272199994490524
+  },
+  "continuous_null": {
+    "mean": 0.9667127589414387,
+    "sd": 0.021181065773892085
+  },
+  "batch2_coverage_upper_bound": {
+    "slots_reported": 2688,
+    "width_per_slot": 1099511627776,
+    "covered_integers_at_most": 2955487255461888,
+    "fraction_of_p140_at_most": "21/4951760157141521099596496896",
+    "fraction_decimal": 4.2409162264681595e-27
+  }
+}

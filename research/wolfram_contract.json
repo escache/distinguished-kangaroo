@@ -1,0 +1,14 @@
+{
+  "claim_id": "WOLFRAM_PUZZLE_NUMBER_SEEDS_V1",
+  "mathematics": {
+    "assertion_tested": "Measure solved-key reproduction and held-out bit accuracy for fixed puzzle-number-seeded elementary cellular automata",
+    "coefficient_domain": "Exact binary states represented by Python integers",
+    "conventions": "Rule output bit indexed by 4*left+2*center+right; 256-cell periodic ring, MSB first; seed equals puzzle number; low bits read out and leading one forced; largest quarter held out; selection uses training bits only",
+    "inputs": ["data/puzzle_targets.csv"],
+    "bounds": {"rules": [0, 255], "generations": [1, 2, 4, 8, 16, 32, 64, 128, 256], "width": 256, "model_count": 2304},
+    "non_claims": ["No universal claim about cellular automata or other seeds", "No quantum or Shor speedup", "No inference of a key generator from training fit", "Holdout is fresh only for this experiment, not necessarily for all prior project research"]
+  },
+  "execution_artifacts": ["shor_sim/wolfram.py", "shor_sim/__init__.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

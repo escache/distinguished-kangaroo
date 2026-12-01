@@ -1,0 +1,5 @@
+Tried: Shard band hunt across hosts with --start/--count and RunPod 4×4090 batch-2.
+
+Happened: Deploy path exists. Later batch-2 finished 56 shards / 2688 slots / 0 hits.
+
+Thought: Sharding does not change P_total. Recorded chance stayed ~1e-25.

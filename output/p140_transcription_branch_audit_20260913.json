@@ -1,0 +1,32 @@
+{
+  "date_utc": "2026-09-13",
+  "artifact": "data/original_binary_input.txt",
+  "comparison_copy": "solver_data/original_binary_input.txt",
+  "artifact_copies_identical": true,
+  "filtered_symbol_count": 4746,
+  "malformed_symbols": [
+    {
+      "filtered_position_zero_based": 331,
+      "symbol": "8",
+      "raw_offset_one_based": 332
+    }
+  ],
+  "branches": [
+    {
+      "replacement": "0",
+      "valid_curve_points": 11,
+      "annotated_distances": [1896581916, 1126844177, 783018631, 434049137],
+      "parser_notes": [
+        "138 trailing bits after final x-coordinate"
+      ]
+    },
+    {
+      "replacement": "1",
+      "valid_curve_points": 10,
+      "annotated_distances": [1896581916, 1126844177, 783018631, 434049137],
+      "invalid_point_indices_zero_based": [2]
+    }
+  ],
+  "verdict": "replacement_0_is_parser_consistent_but_not_proven_original",
+  "interpretation": "Changing the sole malformed symbol to 1 makes one extracted point fail curve validation; this supports the existing 0 substitution as the only branch yielding all 11 valid points. It does not establish provenance, intended encoding, or a relationship to Puzzle 140."
+}

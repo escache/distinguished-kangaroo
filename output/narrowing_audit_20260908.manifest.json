@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "claim_id": "narrowing-coverage-audit-20260908",
+  "repository": {
+    "commit": null,
+    "dirty": null,
+    "note": "Directory has no Git metadata."
+  },
+  "command": "python3 scripts/audit_narrowing_20260908.py",
+  "environment": {
+    "software": [
+      "3.13.5 (main, Jun 13 2026, 14:18:01) [GCC 14.2.0]"
+    ],
+    "hardware": "Linux-6.6.135-09383-g1140e4f27e24-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "R2 window success versus uniform interval mass; actual focus-slot key containment.",
+    "coefficient_domain": "Integer interval endpoints; floats for fitted predictions and reported fractions.",
+    "conventions": "Inclusive key intervals; R2=floor ninth root of key.",
+    "inputs": [
+      {
+        "path": "data/puzzle_targets.csv",
+        "sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4"
+      },
+      {
+        "path": "kangaroo_solver/__init__.py",
+        "sha256": "79c696a22de112fbdc7efe5fa5f992c5bcb4e55886215d50d56d1e6132b78f49"
+      },
+      {
+        "path": "kangaroo_solver/block1.py",
+        "sha256": "f1673946807ad83e583c0779f7da8070af5e0d1bd56485c09699b593678563a7"
+      },
+      {
+        "path": "kangaroo_solver/collision.py",
+        "sha256": "6f2a2f7040f556baddab3f6f07d122197c887179b00c4344724f0f29fd82d635"
+      },
+      {
+        "path": "kangaroo_solver/ctheory.py",
+        "sha256": "0688419c7eda41fcefc2df2fc4f744b5f2b22e74bfd846a6056d911027b86bf9"
+      },
+      {
+        "path": "kangaroo_solver/dp_parser.py",
+        "sha256": "2b2188f5fa58c7ce7ed6cca9b7962386aeb990434e4b7249d6460f3f000f71b1"
+      },
+      {
+        "path": "kangaroo_solver/export.py",
+        "sha256": "77d2d3740c9dc14429e6eb746499a5c986c46791d378f68eb002c8fe13afdec1"
+      },
+      {
+        "path": "kangaroo_solver/glv.py",
+        "sha256": "15b019f44ef9f50602fe9c6039534194669a4eca37a60dcd38127736ca76d558"
+      },
+      {
+        "path": "kangaroo_solver/hunt_plan.py",
+        "sha256": "b5869206b2af6bcd5e2a1f89588a30eb447746919b72e4a3b8789e17fcee8574"
+      },
+      {
+        "path": "kangaroo_solver/phase.py",
+        "sha256": "07f615dd81754430c68a3f1e7761f36463fa85553a0785a0a16c28f4442cc174"
+      },
+      {
+        "path": "kangaroo_solver/phase2.py",
+        "sha256": "a5b3a36a557519532cd72cad1a7bab396fcdda62bcebd0a8aafd86acb8f19cec"
+      },
+      {
+        "path": "kangaroo_solver/puzzle_db.py",
+        "sha256": "913f4d54a1edcab924ae9b907d643566dd4d68bd60c3528df958adbbb5163c0c"
+      },
+      {
+        "path": "kangaroo_solver/reduction.py",
+        "sha256": "cc0dffdc8f0d47a6b48171ed8e1239543aaaacfc2be07e205126daf408816a16"
+      },
+      {
+        "path": "kangaroo_solver/research.py",
+        "sha256": "4fccebbccbf24bac80002f77167106eeb6ab098a257bbda7d4abef49e7750a1c"
+      },
+      {
+        "path": "kangaroo_solver/secp256k1.py",
+        "sha256": "148be2fb2239ed91bd111c559d0a6a59714a4707fdfafc17ff29ba0949380894"
+      },
+      {
+        "path": "kangaroo_solver/wrapped_export.py",
+        "sha256": "48a5ff163acbc07628511bb75b5c5cdaa088d86539781ba03be1008e70099601"
+      },
+      {
+        "path": "scripts/audit_narrowing_20260908.py",
+        "sha256": "6a6766cac05ba4ced898452a520536beb696a5506ea7985caf73875e24987518"
+      }
+    ],
+    "bounds": {
+      "r2_min_n": 40,
+      "focus_min_n": 105,
+      "focus_max_n": 140,
+      "max_slots": 96
+    },
+    "non_claims": [
+      "Existing model coefficients include global fitting; not a clean prospective test.",
+      "exclude_n removes target from ratio calibration, but other future solved keys remain.",
+      "Uniform masses are exact interval counts divided using floating arithmetic; not proven puzzle probabilities.",
+      "No GPU searches, network requests, transactions, or existing file changes."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-09-08T09:14:28.105803+00:00",
+    "runtime_seconds": 1.0712902940003914,
+    "exit_status": 0
+  },
+  "outputs": [
+    {
+      "path": "output/narrowing_audit_20260908.json",
+      "sha256": "5a2f1e3b98cf661e19d5349678a310f25a669bc565431557ef604f6fb07786e6"
+    }
+  ],
+  "checks": [
+    "R2 window membership independently checked by ninth-power inequalities.",
+    "D1-only mode asserted.",
+    "Overlapping intervals merged."
+  ],
+  "result": {
+    "r2_summary": {
+      "40": {
+        "0.01": {
+          "n": 44,
+          "hits": 28,
+          "uniform_expected_hits": 26.876723880195954
+        },
+        "0.02": {
+          "n": 44,
+          "hits": 32,
+          "uniform_expected_hits": 31.16804230172619
+        },
+        "0.03": {
+          "n": 44,
+          "hits": 34,
+          "uniform_expected_hits": 36.515577639542904
+        },
+        "0.05": {
+          "n": 44,
+          "hits": 42,
+          "uniform_expected_hits": 43.18875339563836
+        }
+      },
+      "95": {
+        "0.01": {
+          "n": 9,
+          "hits": 6,
+          "uniform_expected_hits": 2.449072876325721
+        },
+        "0.02": {
+          "n": 9,
+          "hits": 9,
+          "uniform_expected_hits": 4.885824301980926
+        },
+        "0.03": {
+          "n": 9,
+          "hits": 9,
+          "uniform_expected_hits": 7.007542146774691
+        },
+        "0.05": {
+          "n": 9,
+          "hits": 9,
+          "uniform_expected_hits": 8.928699998370446
+        }
+      },
+      "105": {
+        "0.01": {
+          "n": 7,
+          "hits": 4,
+          "uniform_expected_hits": 1.9492145828478318
+        },
+        "0.02": {
+          "n": 7,
+          "hits": 7,
+          "uniform_expected_hits": 3.897838784516394
+        },
+        "0.03": {
+          "n": 7,
+          "hits": 7,
+          "uniform_expected_hits": 5.5084705173129755
+        },
+        "0.05": {
+          "n": 7,
+          "hits": 7,
+          "uniform_expected_hits": 6.928699998370447
+        }
+      }
+    },
+    "focus_slots": [
+      {
+        "n": 105,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 93057006926643556560912,
+        "uniform_mass": 4.588064670081875e-09
+      },
+      {
+        "n": 110,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 944764244962160478331109,
+        "uniform_mass": 1.455639799807218e-09
+      },
+      {
+        "n": 115,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 9697752261879244221355263,
+        "uniform_mass": 4.669297868600571e-10
+      },
+      {
+        "n": 120,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 97498242947542059907467516,
+        "uniform_mass": 1.4669905126391631e-10
+      },
+      {
+        "n": 125,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 988811992681877487893312705,
+        "uniform_mass": 4.6493716456915046e-11
+      },
+      {
+        "n": 130,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 10124581816257073577279176019,
+        "uniform_mass": 1.4876735911810308e-11
+      },
+      {
+        "n": 135,
+        "slots": 96,
+        "contains_known_key": false,
+        "union_width": 102730916755268696359365994884,
+        "uniform_mass": 4.717172355492697e-12
+      },
+      {
+        "n": 140,
+        "slots": 96,
+        "contains_known_key": null,
+        "union_width": 1138915553717646521015023211694,
+        "uniform_mass": 1.6342636712142713e-12
+      }
+    ],
+    "past_only_refit_2pct": [
+      {
+        "n": 95,
+        "hit_2pct": true,
+        "uniform_mass": 0.46612259915190674
+      },
+      {
+        "n": 100,
+        "hit_2pct": true,
+        "uniform_mass": 0.4626302380750732
+      },
+      {
+        "n": 105,
+        "hit_2pct": true,
+        "uniform_mass": 0.46661107954098063
+      },
+      {
+        "n": 110,
+        "hit_2pct": false,
+        "uniform_mass": 0.4884192778258194
+      },
+      {
+        "n": 115,
+        "hit_2pct": true,
+        "uniform_mass": 0.5450976601119586
+      },
+      {
+        "n": 120,
+        "hit_2pct": true,
+        "uniform_mass": 0.5527311566157597
+      },
+      {
+        "n": 125,
+        "hit_2pct": true,
+        "uniform_mass": 0.5361509446997561
+      },
+      {
+        "n": 130,
+        "hit_2pct": true,
+        "uniform_mass": 0.5829610510918442
+      },
+      {
+        "n": 135,
+        "hit_2pct": true,
+        "uniform_mass": 0.5910635835021609
+      }
+    ],
+    "key135_matches_recorded_pubkey": true
+  },
+  "residual_risks": [
+    "Existing model coefficients include global fitting; not a clean prospective test.",
+    "exclude_n removes target from ratio calibration, but other future solved keys remain.",
+    "Uniform masses are exact interval counts divided using floating arithmetic; not proven puzzle probabilities.",
+    "No GPU searches, network requests, transactions, or existing file changes."
+  ]
+}

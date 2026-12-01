@@ -1,0 +1,317 @@
+{
+  "model": "R2(N) = R2(N-5)^2 / R2(N-10)",
+  "window": "inclusive integer R2 values within plus/minus 2% of rational estimate",
+  "backtest": [
+    {
+      "n": 95,
+      "source_tiers": [
+        85,
+        90
+      ],
+      "estimate_fraction": [
+        322752,
+        217
+      ],
+      "r2_window": [
+        1458,
+        1517
+      ],
+      "scalar_interval": [
+        "0x60335f1e6ab44203ea253200",
+        "0x7fffffffffffffffffffffff"
+      ],
+      "scalar_width": 9841415911575658235292208640,
+      "total_width": 19807040628566084398385987584,
+      "coverage_fraction": [
+        9841415911575658235292208640,
+        19807040628566084398385987584
+      ],
+      "coverage_float": 0.49686452893837074,
+      "actual_r2": 1433,
+      "hit": false
+    },
+    {
+      "n": 100,
+      "source_tiers": [
+        90,
+        95
+      ],
+      "estimate_fraction": [
+        2053489,
+        984
+      ],
+      "r2_window": [
+        2046,
+        2128
+      ],
+      "scalar_interval": [
+        "0x8000000000000000000000000",
+        "0xb57a161d3d8c6b3ffc6260ed0"
+      ],
+      "scalar_width": 264804782431640197233820176081,
+      "total_width": 633825300114114700748351602688,
+      "coverage_fraction": [
+        264804782431640197233820176081,
+        633825300114114700748351602688
+      ],
+      "coverage_float": 0.41778828075175356,
+      "actual_r2": 2120,
+      "hit": true
+    },
+    {
+      "n": 105,
+      "source_tiers": [
+        95,
+        100
+      ],
+      "estimate_fraction": [
+        4494400,
+        1433
+      ],
+      "r2_window": [
+        3074,
+        3199
+      ],
+      "scalar_interval": [
+        "0x1355a8603b7eb7c4dca206c0200",
+        "0x1bc16d674ec7fffffffffffffff"
+      ],
+      "scalar_width": 10674854207420748129975946968576,
+      "total_width": 20282409603651670423947251286016,
+      "coverage_fraction": [
+        10674854207420748129975946968576,
+        20282409603651670423947251286016
+      ],
+      "coverage_float": 0.5263109470730161,
+      "actual_r2": 3132,
+      "hit": true
+    },
+    {
+      "n": 110,
+      "source_tiers": [
+        100,
+        105
+      ],
+      "estimate_fraction": [
+        1226178,
+        265
+      ],
+      "r2_window": [
+        4535,
+        4719
+      ],
+      "scalar_interval": [
+        "0x28006113458d28815d9e8eaefe77",
+        "0x3953af8e029d95a1166fffffffff"
+      ],
+      "scalar_width": 351401188963308671501713666015625,
+      "total_width": 649037107316853453566312041152512,
+      "coverage_fraction": [
+        351401188963308671501713666015625,
+        649037107316853453566312041152512
+      ],
+      "coverage_float": 0.5414192578541709,
+      "actual_r2": 4686,
+      "hit": true
+    },
+    {
+      "n": 115,
+      "source_tiers": [
+        105,
+        110
+      ],
+      "estimate_fraction": [
+        609961,
+        87
+      ],
+      "r2_window": [
+        6871,
+        7151
+      ],
+      "scalar_interval": [
+        "0x692e81060fce9643132be8db1e897",
+        "0x7ffffffffffffffffffffffffffff"
+      ],
+      "scalar_width": 7404975912221824559657694832498537,
+      "total_width": 20769187434139310514121985316880384,
+      "coverage_fraction": [
+        7404975912221824559657694832498537,
+        20769187434139310514121985316880384
+      ],
+      "coverage_float": 0.356536621170355,
+      "actual_r2": 6809,
+      "hit": false
+    },
+    {
+      "n": 120,
+      "source_tiers": [
+        110,
+        115
+      ],
+      "estimate_fraction": [
+        4214771,
+        426
+      ],
+      "r2_window": [
+        9696,
+        10091
+      ],
+      "scalar_interval": [
+        "0x91df67a0b5233720d5e00000000000",
+        "0xd123a98c7849a2a11e89f57debffff"
+      ],
+      "scalar_width": 328499128736205157180927142039126016,
+      "total_width": 664613997892457936451903530140172288,
+      "coverage_fraction": [
+        328499128736205157180927142039126016,
+        664613997892457936451903530140172288
+      ],
+      "coverage_float": 0.49427055370169926,
+      "actual_r2": 9906,
+      "hit": true
+    },
+    {
+      "n": 125,
+      "source_tiers": [
+        115,
+        120
+      ],
+      "estimate_fraction": [
+        98128836,
+        6809
+      ],
+      "r2_window": [
+        14124,
+        14699
+      ],
+      "scalar_interval": [
+        "0x10d3d7cdfb7ce7b5205349e943ac0000",
+        "0x181d00ce3d2e2ae678756bb3dfebffff"
+      ],
+      "scalar_width": 9684465240292026062951463778963685376,
+      "total_width": 21267647932558653966460912964485513216,
+      "coverage_fraction": [
+        9684465240292026062951463778963685376,
+        21267647932558653966460912964485513216
+      ],
+      "coverage_float": 0.45536136722792336,
+      "actual_r2": 14965,
+      "hit": false
+    },
+    {
+      "n": 130,
+      "source_tiers": [
+        120,
+        125
+      ],
+      "estimate_fraction": [
+        223951225,
+        9906
+      ],
+      "r2_window": [
+        22156,
+        23059
+      ],
+      "scalar_interval": [
+        "0x3c7e1f8d03b1b94251bc20fa00e0c0000",
+        "0x3ffffffffffffffffffffffffffffffff"
+      ],
+      "scalar_width": 74592682431237403786492154544609558528,
+      "total_width": 680564733841876926926749214863536422912,
+      "coverage_fraction": [
+        74592682431237403786492154544609558528,
+        680564733841876926926749214863536422912
+      ],
+      "coverage_float": 0.10960409601325058,
+      "actual_r2": 21782,
+      "hit": false
+    },
+    {
+      "n": 135,
+      "source_tiers": [
+        125,
+        130
+      ],
+      "estimate_fraction": [
+        474455524,
+        14965
+      ],
+      "r2_window": [
+        31071,
+        32338
+      ],
+      "scalar_interval": [
+        "0x4f50bf6e0a6a0683d9c0cf21c28956345f",
+        "0x71af22f6cc4d9e5212f1650b76bc017bb2"
+      ],
+      "scalar_width": 11695064718073862878513781832062989977428,
+      "total_width": 21778071482940061661655974875633165533184,
+      "coverage_fraction": [
+        11695064718073862878513781832062989977428,
+        21778071482940061661655974875633165533184
+      ],
+      "coverage_float": 0.5370110354920654,
+      "actual_r2": 32207,
+      "hit": true
+    }
+  ],
+  "targets": [
+    {
+      "n": 71,
+      "source_tiers": [
+        61,
+        66
+      ],
+      "estimate_fraction": [
+        23409,
+        104
+      ],
+      "r2_window": [
+        221,
+        229
+      ],
+      "scalar_interval": [
+        "0x442c3898fc430856fd",
+        "0x61a403b2af4f85a5ff"
+      ],
+      "scalar_width": 543587599505162063619,
+      "total_width": 1180591620717411303424,
+      "coverage_fraction": [
+        543587599505162063619,
+        1180591620717411303424
+      ],
+      "coverage_float": 0.46043660649974766
+    },
+    {
+      "n": 140,
+      "source_tiers": [
+        130,
+        135
+      ],
+      "estimate_fraction": [
+        1037290849,
+        21782
+      ],
+      "r2_window": [
+        46670,
+        48573
+      ],
+      "scalar_interval": [
+        "0xc0ebebccfb06176c34f0ac86c8d3d76ce00",
+        "0xfffffffffffffffffffffffffffffffffff"
+      ],
+      "scalar_width": 343431656906706201354637246328175594123776,
+      "total_width": 696898287454081973172991196020261297061888,
+      "coverage_fraction": [
+        343431656906706201354637246328175594123776,
+        696898287454081973172991196020261297061888
+      ],
+      "coverage_float": 0.4928002595060683
+    }
+  ],
+  "backtest_hits": 5,
+  "backtest_total": 9,
+  "uniform_expected_hits_from_exact_scalar_coverage": 3.935166688222605,
+  "uniform_poisson_binomial_tail_ge_observed": 0.3453355894832861,
+  "caveat": "Retrospective model family examined in prior research; tail is descriptive, not a prospective significance claim."
+}
