@@ -1,0 +1,41 @@
+{
+  "claim_id": "FORCED_UNKNOWN_INDEX_COMPONENT_PROPOSALS",
+  "mathematics": {
+    "assertion_tested": "All 83 verified donors generate explicit component-transfer guesses for all 77 unknown catalog indices, clipped to valid bounds and checked against full target addresses",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "83 pinned solved records",
+      "160 pinned puzzle addresses"
+    ],
+    "bounds": {
+      "donors": 83,
+      "unknown_indices": 77,
+      "proposals": 6391
+    },
+    "non_claims": [
+      "Forced heuristic guesses, not established inference",
+      "No exhaustive interval search",
+      "No pruning"
+    ]
+  },
+  "execution_artifacts": [
+    "generate_missing_component_guesses.py",
+    "known_solved_keys.json",
+    "puzzle_address_catalog.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "claim_id": "BOUNDED_REPAIR_ALL_FORCED_PROPOSALS",
+  "mathematics": {
+    "assertion_tested": "Exact address checks of the union of +/-256 integer windows around all 6391 forced proposals, plus deliberately perturbed recovery controls for all 83 known keys",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 6391 forced proposals",
+      "All 83 known keys"
+    ],
+    "bounds": {
+      "repair_radius": 256,
+      "unknown_indices": 77,
+      "positive_controls": 83
+    },
+    "non_claims": [
+      "No unbounded recovery",
+      "No claim of proximity of guesses",
+      "No established encoding bug"
+    ]
+  },
+  "execution_artifacts": [
+    "test_bounded_candidate_repairs.py",
+    "forced-components-001/guesses.json",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

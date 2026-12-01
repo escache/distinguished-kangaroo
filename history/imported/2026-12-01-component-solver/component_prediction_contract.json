@@ -1,0 +1,40 @@
+{
+  "claim_id": "COMPONENT_HASH_PREDICTION_CONTROLS",
+  "mathematics": {
+    "assertion_tested": "18 fixed nearest-neighbor classifiers predicting C1 or R1 quartile/sixteenth from address hash; retrospective split and 999 training-label permutations",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "Pinned solved catalog; training indices 10..40, testing >40"
+    ],
+    "bounds": {
+      "train": 31,
+      "test": 43,
+      "rules": 18,
+      "permutations": 999
+    },
+    "non_claims": [
+      "No safe candidate pruning",
+      "No blinded validation",
+      "No exhaustive search of all prediction rules"
+    ]
+  },
+  "execution_artifacts": [
+    "test_component_prediction.py",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": true,
+    "generator": "Python random.Random MT19937",
+    "seed": 20261201
+  }
+}

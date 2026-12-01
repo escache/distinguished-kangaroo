@@ -39,6 +39,7 @@ from kangaroo_solver.collision import (
 )
 from kangaroo_solver.dp_parser import parse_file
 from kangaroo_solver.export import export_dp_set, export_kangaroo_config, export_work_report
+from kangaroo_solver.pubkey_kangaroo_plan import export_plan, plan_pubkey_kangaroo
 from kangaroo_solver.puzzle_db import PuzzleTarget, get_puzzle, kangaroo_targets, load_puzzles
 from kangaroo_solver.secp256k1 import N, compress_pubkey, lift_x, scalar_mul, verify_private_key
 
@@ -425,6 +426,22 @@ def cmd_export_kangaroo(args: argparse.Namespace) -> int:
         return 1
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if getattr(args, "bands", False):
+        if args.block1:
+            print("C-Theory bands apply to puzzle-interval kangaroo, not --block1", file=sys.stderr)
+            return 1
+        plan = plan_pubkey_kangaroo(target, args.band_pct)
+        band_dir = out if out.suffix == "" else out.with_suffix("")
+        paths = export_plan(plan, band_dir)
+        print(f"C-Theory kangaroo jobs for puzzle #{target.number} -> {band_dir}")
+        print(f"  Pubkey: {target.public_key}")
+        print(f"  Probe mass {plan['probe_mass']:.4f} of the interval")
+        print(f"  Exhaust vs one full kangaroo: {plan['exhaust_ops_vs_full']:.3f}×")
+        print(f"  Expected vs full (N>={plan['loo']['floor']} fused coverage {plan['loo']['hits']}/{plan['loo']['tested']}): {plan['expected_ops_vs_full']}")
+        for path in paths:
+            print(f"  {path}")
+        print("  Run probe first; complements only on a miss. Do not split jobs into D1 slots.")
+        return 0
     export_kangaroo_config(target, out)
     label = "Block 1 coinbase w" if args.block1 else f"puzzle #{target.number}"
     print(f"Kangaroo config for {label} -> {out}")
@@ -563,6 +580,12 @@ def main() -> int:
     p_exp = sub.add_parser("export-kangaroo", help="Export Kangaroo solver config")
     add_target_flags(p_exp)
     p_exp.add_argument("-o", "--output", default="output/puzzle_kangaroo.txt")
+    p_exp.add_argument(
+        "--bands",
+        action="store_true",
+        help="Export C-Theory R2 probe then complements instead of one full interval",
+    )
+    p_exp.add_argument("--band-pct", type=float, default=0.005, help="FUSED R2 half-width for --bands")
     p_exp.set_defaults(puzzle=135, func=cmd_export_kangaroo)
 
     args = parser.parse_args()

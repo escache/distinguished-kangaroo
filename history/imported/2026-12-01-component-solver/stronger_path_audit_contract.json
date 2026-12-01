@@ -1,0 +1,39 @@
+{
+  "claim_id": "STRONGER_PATH_COMPONENT_CURVE_BRIDGE",
+  "mathematics": {
+    "assertion_tested": "All 83 pinned solved keys: exact component reconstruction, elliptic point-sum equality and target address equality; concrete counterexample to additive HASH160 shortcut",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 catalog rows",
+      "Target puzzle 71 address and interval"
+    ],
+    "bounds": {
+      "records": 83
+    },
+    "non_claims": [
+      "No independent component inference",
+      "No proven cryptographic lower bound",
+      "No proof of impossibility"
+    ]
+  },
+  "execution_artifacts": [
+    "audit_stronger_path.py",
+    "stronger_path_contract.json",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}
