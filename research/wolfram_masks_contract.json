@@ -1,0 +1,14 @@
+{
+  "claim_id": "WOLFRAM_MASKED_KEYS_V1",
+  "mathematics": {
+    "assertion_tested": "Enumerate deterministic transformed key strings produced by ANDing each known key with every elementary cellular automaton state at levels 1 through 256",
+    "coefficient_domain": "Exact 256-bit integers and binary strings",
+    "conventions": "Periodic 256-cell ring, MSB first, each known key is the initial state, Wolfram rule output indexed by 4*left+2*center+right, result = key AND CA state",
+    "inputs": ["data/puzzle_targets.csv"],
+    "bounds": {"rules": [0, 255], "levels": [1, 256], "keys": "all rows with known private_key"},
+    "non_claims": ["The transformed strings are not private-key recovery", "No unknown keys are inferred", "No universal key-generation claim", "No Shor speedup is measured"]
+  },
+  "execution_artifacts": ["shor_sim/wolfram_masks.py", "shor_sim/wolfram.py", "shor_sim/__init__.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

@@ -1,0 +1,335 @@
+{
+  "claim_id": "CTHEORY_FORWARD_FAMILYWISE_20261008",
+  "seed": 20261008,
+  "replicates": 5000,
+  "target_indices": [
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135
+  ],
+  "family": {
+    "cutoffs": [
+      95,
+      105,
+      115
+    ],
+    "percentage_windows": [
+      0.5,
+      1,
+      2,
+      3,
+      5
+    ],
+    "top_k_windows": [
+      24,
+      48,
+      96,
+      192,
+      384
+    ],
+    "configuration_count": 45
+  },
+  "observed_configs": [
+    {
+      "name": "fused_2pct \u00b10.5% N\u226595",
+      "hits": 4,
+      "uniform_expected_hits": 1.1839345549945386,
+      "excess_hits": 2.8160654450054614
+    },
+    {
+      "name": "gap5_2pct \u00b10.5% N\u226595",
+      "hits": 2,
+      "uniform_expected_hits": 1.0237220716761122,
+      "excess_hits": 0.9762779283238878
+    },
+    {
+      "name": "fused_2pct \u00b11% N\u226595",
+      "hits": 6,
+      "uniform_expected_hits": 2.369181194394721,
+      "excess_hits": 3.630818805605279
+    },
+    {
+      "name": "gap5_2pct \u00b11% N\u226595",
+      "hits": 2,
+      "uniform_expected_hits": 1.9995123197330749,
+      "excess_hits": 0.000487680266925139
+    },
+    {
+      "name": "fused_2pct \u00b12% N\u226595",
+      "hits": 7,
+      "uniform_expected_hits": 4.7354635598518495,
+      "excess_hits": 2.2645364401481505
+    },
+    {
+      "name": "gap5_2pct \u00b12% N\u226595",
+      "hits": 5,
+      "uniform_expected_hits": 3.924651793693423,
+      "excess_hits": 1.0753482063065771
+    },
+    {
+      "name": "fused_2pct \u00b13% N\u226595",
+      "hits": 9,
+      "uniform_expected_hits": 6.76789145902557,
+      "excess_hits": 2.23210854097443
+    },
+    {
+      "name": "gap5_2pct \u00b13% N\u226595",
+      "hits": 6,
+      "uniform_expected_hits": 5.755627243305846,
+      "excess_hits": 0.24437275669415381
+    },
+    {
+      "name": "fused_2pct \u00b15% N\u226595",
+      "hits": 9,
+      "uniform_expected_hits": 8.90954165567885,
+      "excess_hits": 0.0904583443211493
+    },
+    {
+      "name": "gap5_2pct \u00b15% N\u226595",
+      "hits": 9,
+      "uniform_expected_hits": 7.986606620761254,
+      "excess_hits": 1.013393379238746
+    },
+    {
+      "name": "top24 N\u226595",
+      "hits": 2,
+      "uniform_expected_hits": 0.6143548837156562,
+      "excess_hits": 1.3856451162843437
+    },
+    {
+      "name": "top48 N\u226595",
+      "hits": 4,
+      "uniform_expected_hits": 1.2298297020007212,
+      "excess_hits": 2.770170297999279
+    },
+    {
+      "name": "top96 N\u226595",
+      "hits": 5,
+      "uniform_expected_hits": 2.4925652879960447,
+      "excess_hits": 2.5074347120039553
+    },
+    {
+      "name": "top192 N\u226595",
+      "hits": 5,
+      "uniform_expected_hits": 4.317037880414447,
+      "excess_hits": 0.6829621195855529
+    },
+    {
+      "name": "top384 N\u226595",
+      "hits": 8,
+      "uniform_expected_hits": 6.112624635431018,
+      "excess_hits": 1.8873753645689817
+    },
+    {
+      "name": "fused_2pct \u00b10.5% N\u2265105",
+      "hits": 3,
+      "uniform_expected_hits": 0.9478011494661156,
+      "excess_hits": 2.0521988505338844
+    },
+    {
+      "name": "gap5_2pct \u00b10.5% N\u2265105",
+      "hits": 2,
+      "uniform_expected_hits": 0.7531765682675473,
+      "excess_hits": 1.2468234317324527
+    },
+    {
+      "name": "fused_2pct \u00b11% N\u2265105",
+      "hits": 4,
+      "uniform_expected_hits": 1.8993023591041982,
+      "excess_hits": 2.1006976408958016
+    },
+    {
+      "name": "gap5_2pct \u00b11% N\u2265105",
+      "hits": 2,
+      "uniform_expected_hits": 1.474072743515459,
+      "excess_hits": 0.525927256484541
+    },
+    {
+      "name": "fused_2pct \u00b12% N\u2265105",
+      "hits": 5,
+      "uniform_expected_hits": 3.806710722624869,
+      "excess_hits": 1.193289277375131
+    },
+    {
+      "name": "gap5_2pct \u00b12% N\u2265105",
+      "hits": 4,
+      "uniform_expected_hits": 3.0159812042517196,
+      "excess_hits": 0.9840187957482804
+    },
+    {
+      "name": "fused_2pct \u00b13% N\u2265105",
+      "hits": 7,
+      "uniform_expected_hits": 5.413064583201212,
+      "excess_hits": 1.586935416798788
+    },
+    {
+      "name": "gap5_2pct \u00b13% N\u2265105",
+      "hits": 5,
+      "uniform_expected_hits": 4.582913613663392,
+      "excess_hits": 0.41708638633660833
+    },
+    {
+      "name": "fused_2pct \u00b15% N\u2265105",
+      "hits": 7,
+      "uniform_expected_hits": 6.941555446374344,
+      "excess_hits": 0.05844455362565615
+    },
+    {
+      "name": "gap5_2pct \u00b15% N\u2265105",
+      "hits": 7,
+      "uniform_expected_hits": 6.284463917471501,
+      "excess_hits": 0.7155360825284989
+    },
+    {
+      "name": "top24 N\u2265105",
+      "hits": 1,
+      "uniform_expected_hits": 0.28772379901231165,
+      "excess_hits": 0.7122762009876884
+    },
+    {
+      "name": "top48 N\u2265105",
+      "hits": 2,
+      "uniform_expected_hits": 0.5755614644251834,
+      "excess_hits": 1.4244385355748166
+    },
+    {
+      "name": "top96 N\u2265105",
+      "hits": 3,
+      "uniform_expected_hits": 1.1520341026386247,
+      "excess_hits": 1.8479658973613753
+    },
+    {
+      "name": "top192 N\u2265105",
+      "hits": 3,
+      "uniform_expected_hits": 2.3170378804144476,
+      "excess_hits": 0.6829621195855524
+    },
+    {
+      "name": "top384 N\u2265105",
+      "hits": 6,
+      "uniform_expected_hits": 4.112624635431017,
+      "excess_hits": 1.8873753645689826
+    },
+    {
+      "name": "fused_2pct \u00b10.5% N\u2265115",
+      "hits": 3,
+      "uniform_expected_hits": 0.7085369667960733,
+      "excess_hits": 2.291463033203927
+    },
+    {
+      "name": "gap5_2pct \u00b10.5% N\u2265115",
+      "hits": 1,
+      "uniform_expected_hits": 0.48723692565276094,
+      "excess_hits": 0.5127630743472391
+    },
+    {
+      "name": "fused_2pct \u00b11% N\u2265115",
+      "hits": 3,
+      "uniform_expected_hits": 1.4139263044314778,
+      "excess_hits": 1.5860736955685222
+    },
+    {
+      "name": "gap5_2pct \u00b11% N\u2265115",
+      "hits": 1,
+      "uniform_expected_hits": 0.9405756712792628,
+      "excess_hits": 0.05942432872073722
+    },
+    {
+      "name": "fused_2pct \u00b12% N\u2265115",
+      "hits": 4,
+      "uniform_expected_hits": 2.8343493781874596,
+      "excess_hits": 1.1656506218125404
+    },
+    {
+      "name": "gap5_2pct \u00b12% N\u2265115",
+      "hits": 2,
+      "uniform_expected_hits": 1.9531238149083359,
+      "excess_hits": 0.046876185091664135
+    },
+    {
+      "name": "fused_2pct \u00b13% N\u2265115",
+      "hits": 5,
+      "uniform_expected_hits": 3.9512972376930637,
+      "excess_hits": 1.0487027623069363
+    },
+    {
+      "name": "gap5_2pct \u00b13% N\u2265115",
+      "hits": 3,
+      "uniform_expected_hits": 2.9763343348641995,
+      "excess_hits": 0.023665665135800484
+    },
+    {
+      "name": "fused_2pct \u00b15% N\u2265115",
+      "hits": 5,
+      "uniform_expected_hits": 4.941555446374343,
+      "excess_hits": 0.058444553625657036
+    },
+    {
+      "name": "gap5_2pct \u00b15% N\u2265115",
+      "hits": 5,
+      "uniform_expected_hits": 4.284463917471501,
+      "excess_hits": 0.7155360825284989
+    },
+    {
+      "name": "top24 N\u2265115",
+      "hits": 1,
+      "uniform_expected_hits": 0.13151323291437442,
+      "excess_hits": 0.8684867670856256
+    },
+    {
+      "name": "top48 N\u2265115",
+      "hits": 2,
+      "uniform_expected_hits": 0.26303882613272134,
+      "excess_hits": 1.7369611738672788
+    },
+    {
+      "name": "top96 N\u2265115",
+      "hits": 2,
+      "uniform_expected_hits": 0.5261765402298323,
+      "excess_hits": 1.4738234597701676
+    },
+    {
+      "name": "top192 N\u2265115",
+      "hits": 2,
+      "uniform_expected_hits": 1.0531443612273135,
+      "excess_hits": 0.9468556387726865
+    },
+    {
+      "name": "top384 N\u2265115",
+      "hits": 4,
+      "uniform_expected_hits": 2.1126246354310174,
+      "excess_hits": 1.8873753645689826
+    }
+  ],
+  "best_observed": {
+    "name": "fused_2pct \u00b11% N\u226595",
+    "hits": 6,
+    "uniform_expected_hits": 2.369181194394721,
+    "excess_hits": 3.630818805605279
+  },
+  "uniform_null_max_score_quantiles": {
+    "0.5": 1.6327722267192062,
+    "0.9": 2.7682377036768475,
+    "0.95": 3.157453367809662,
+    "0.99": 3.8822831348728766
+  },
+  "familywise_tail_count": 98,
+  "familywise_tail_fraction_plus_one": 0.01979604079184163,
+  "familywise_tail_wilson_95": [
+    0.016110299881331586,
+    0.023827308147479305
+  ],
+  "interpretation": "This retrospective Monte Carlo check asks whether the strongest score in this fixed 45-rule family is unusual under independent uniform scalar corpora. It does not model historical research selection outside this family or establish how puzzle keys were generated.",
+  "non_claims": [
+    "No prospective validation or guarantee for puzzle #140",
+    "No proof the puzzle creator sampled uniformly or independently",
+    "No private-key enumeration, elliptic-curve search, or recovery",
+    "The fixed family does not account for every model tried in the repository"
+  ]
+}
