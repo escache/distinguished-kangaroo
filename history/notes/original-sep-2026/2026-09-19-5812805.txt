@@ -1,0 +1,5 @@
+Tried: Fix Δ2 backtest calibration leak; add blind LOO and CPU banded D1 hunt.
+
+Happened: Self-leaking Δ2 '100% in top-16' dropped to 0/7 once the held-out key's own ratio was excluded.
+
+Thought: A quadruple must be known before a D1 kangaroo is cheaper than one full-interval kangaroo. Band hunts need a held-out Δ2 predictor.

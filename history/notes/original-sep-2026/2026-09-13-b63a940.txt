@@ -1,0 +1,5 @@
+Tried: Audit puzzle 140 artifact interpretations (coordinate, transcription, 32-byte window).
+
+Happened: No private-key relation recovered. Artifacts were interpretations, not a key.
+
+Thought: Early #140 closeout thread: treat published artifacts as claims to test, not as hidden key material.

@@ -1,0 +1,5 @@
+Tried: Correct band-hunt success probability to be quadruple-aware; record in playbook.
+
+Happened: P accounting no longer treated an R2 hit as a solve.
+
+Thought: Wrong Δ2 moves R1; D1 windows for adjacent Δ2 are disjoint.
