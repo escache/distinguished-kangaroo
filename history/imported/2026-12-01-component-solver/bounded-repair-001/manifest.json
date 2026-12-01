@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "claim_id": "BOUNDED_REPAIR_ALL_FORCED_PROPOSALS",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "test_bounded_candidate_repairs.py",
+    "bounded-repair-001"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.13.5"
+      },
+      {
+        "name": "Python",
+        "version": "3.13.5"
+      }
+    ],
+    "hardware": "Linux-6.6.147-09723-g76038b445ba2-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Exact address checks of the union of +/-256 integer windows around all 6391 forced proposals, plus deliberately perturbed recovery controls for all 83 known keys",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 6391 forced proposals",
+      "All 83 known keys"
+    ],
+    "bounds": {
+      "repair_radius": 256,
+      "unknown_indices": 77,
+      "positive_controls": 83
+    },
+    "non_claims": [
+      "No unbounded recovery",
+      "No claim of proximity of guesses",
+      "No established encoding bug"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-01T10:32:05.626145+00:00",
+    "runtime_seconds": 9.445517,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 40.0,
+    "max_output_bytes": 100000,
+    "resource_limits": {
+      "memory_bytes": null,
+      "cpu_seconds": null,
+      "max_cores": null,
+      "max_threads": null
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "test_bounded_candidate_repairs.py",
+    "forced-components-001/guesses.json",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "input_artifacts": [
+    {
+      "path": "test_bounded_candidate_repairs.py",
+      "sha256": "7920f94e97c9dc7d4512e21797b4f621255c3f40882b07251cab9e33c93d78fa",
+      "sha256_after": "7920f94e97c9dc7d4512e21797b4f621255c3f40882b07251cab9e33c93d78fa"
+    },
+    {
+      "path": "forced-components-001/guesses.json",
+      "sha256": "4a6fb8f2b8a845bf82221aeca47bca45814446799a7fe537c92cd34090b0cc38",
+      "sha256_after": "4a6fb8f2b8a845bf82221aeca47bca45814446799a7fe537c92cd34090b0cc38"
+    },
+    {
+      "path": "known_solved_keys.json",
+      "sha256": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de",
+      "sha256_after": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de"
+    },
+    {
+      "path": "component_decomposition.py",
+      "sha256": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a",
+      "sha256_after": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a"
+    },
+    {
+      "path": "root_domain_check.py",
+      "sha256": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51",
+      "sha256_after": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51"
+    },
+    {
+      "path": "check_puzzle71_candidates.py",
+      "sha256": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a",
+      "sha256_after": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a"
+    },
+    {
+      "path": "run_component_search_native.py",
+      "sha256": "8148676c2718c9f76c2a04a4b55365d319419ff1f2616f409906b1191070906b",
+      "sha256_after": "8148676c2718c9f76c2a04a4b55365d319419ff1f2616f409906b1191070906b"
+    },
+    {
+      "path": "component_scan_native.c",
+      "sha256": "b6b78b4d386a6988373148a33d8e748b2ff3de83622f179833126c68079ebf1a",
+      "sha256_after": "b6b78b4d386a6988373148a33d8e748b2ff3de83622f179833126c68079ebf1a"
+    },
+    {
+      "path": "component_scan_native.so",
+      "sha256": "b801cd3deb38a113e9dbaa21dedd9f925163651fba06f88c4a4fb8ea9ee474e0",
+      "sha256_after": "b801cd3deb38a113e9dbaa21dedd9f925163651fba06f88c4a4fb8ea9ee474e0"
+    }
+  ],
+  "output_directory": "bounded-repair-001",
+  "declared_results": [
+    "bounded-repair-001/results.json",
+    "bounded-repair-001/windows.json"
+  ],
+  "outputs": [
+    {
+      "path": "bounded-repair-001/stdout.txt",
+      "sha256": "0bf5d9ae653021bd7e2066d3e1e6dbb77bd43e04ed610ca82993de57ca6da2d0",
+      "kind": "log"
+    },
+    {
+      "path": "bounded-repair-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "bounded-repair-001/results.json",
+      "sha256": "0bf5d9ae653021bd7e2066d3e1e6dbb77bd43e04ed610ca82993de57ca6da2d0",
+      "kind": "result"
+    },
+    {
+      "path": "bounded-repair-001/windows.json",
+      "sha256": "2f2f637b5f0c6ca75ed5d61631f41e516e6fdc5fe66843d79d2f461ea12701ba",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions."
+  ]
+}
