@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "claim_id": "bitcoin-puzzle-fullwidth-algebraic-seed-constraints-v1",
+  "repository": {"commit": "unavailable (workspace copy has no Git metadata)", "dirty": true},
+  "command": "python3 fullwidth_constraint_test.py",
+  "environment": {"software": ["Python 3.13.5", "pytest 9.1.1"], "hardware": "x86_64"},
+  "mathematics": {
+    "assertion_tested": "Determine whether any 256-bit seed can reproduce all visible solved-key bits for the fixed xorshift256-13-7-17 and two fixed-constant LCG models; separately score the best prior 20-bit seeds at all 83 solved indices through 135.",
+    "coefficient_domain": "Xorshift equations over GF(2); LCG congruences over Z/2^w Z; exact integer sparse scoring",
+    "conventions": "Full 256-bit state advances before output. At puzzle n only the low n-1 raw bits are observed and bit n-1 is forced. Missing puzzle indices advance generator state but add no equations.",
+    "inputs": ["data/puzzle_targets.csv", "output/entropy_prefix_32byte_20bit_report.json"],
+    "bounds": {"seed_space_bits_algebraic": 256, "known_solved_indices": 83, "maximum_known_index": 135},
+    "non_claims": ["Rejection applies only to the exact constants, shifts, update order, and output timing tested.", "Sparse scores of previously selected seeds are descriptive rather than independent p-values.", "The result does not reject cryptographic hash or historical wallet generators generally."]
+  },
+  "randomness": {"used": false, "generator": "", "seed": null},
+  "run": {"started_at": "2026-09-04", "runtime_seconds": 0.001651763916015625, "exit_status": 0},
+  "outputs": [{"path": "output/fullwidth_constraint_report.json", "sha256": "428b3b19f21e4bcba4bf55727cecf33d105f04e28f9e03af8e94626b483dca18"}],
+  "checks": ["10 focused tests passed", "synthetic LCG congruences recover the expected seed residue", "synthetic xorshift outputs produce a consistent GF(2) system", "contradictory GF(2) equations are detected", "masked-bit and puzzle-range invariants pass"],
+  "result": "No 256-bit seed satisfies either fixed LCG beyond puzzle 2. No 256-bit seed satisfies xorshift256-13-7-17 through puzzle 11; inconsistency occurs at puzzle 11 bit 0 after 46 equations with rank 44. None of six prior selected seeds exactly matches any solved index above 70.",
+  "residual_risks": ["No independent implementation of the algebraic solvers was run.", "Other shifts, constants, output permutations, timing conventions, and endian transforms remain untested.", "Historical deterministic-wallet constructions are outside these linear models."]
+}

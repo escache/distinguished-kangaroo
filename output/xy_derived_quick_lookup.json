@@ -1,0 +1,125 @@
+{
+  "hits": [
+    {
+      "address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "n": 1,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 1475
+    },
+    {
+      "address": "1JPbzbsAx1HyaDQoLMapWGoqf9pD5uha5m",
+      "n": 1,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 35
+    },
+    {
+      "address": "18JVE1MSS7a2NEhtHJkxhwgvT4hLQYBw3w",
+      "n": 6,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 6
+    },
+    {
+      "address": "18yhGBghaycjg3UhR2fiquffntYQpUGDE7",
+      "n": 5,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "1MFyofP8SVtsEYDHQbZg7XJgfDeSP4ysPm",
+      "n": 4,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "19vxtDbLMNasSpbAEZd7va5Qge6d2zYWbp",
+      "n": 5,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 8
+    },
+    {
+      "address": "1BYbgHpSKQCtMrQfwN6b6n5S718EJkEJ41",
+      "n": 3,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 10
+    },
+    {
+      "address": "15K4QVHD5T1KvW4it56qNuGJoTGMpUaFMj",
+      "n": 2,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 8
+    },
+    {
+      "address": "1JMcEcKXQ7xA7JLAMPsBmHz68bzugYtdrv",
+      "n": 4,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 6
+    },
+    {
+      "address": "1NZUP3JAc9JkmbvmoTv7nVgZGtyJjirKV1",
+      "n": 2,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 80
+    },
+    {
+      "address": "1CaZUpjd7VmsyWDFrk9WG9nTYMLcLLvvCw",
+      "n": 6,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "1XunvtCGpmb7uw9qxWwaZFfHNFdUmuMVG",
+      "n": 3,
+      "form": "uncomp_negP",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "1GrLCmVQXoyJXaPJQdqssNqwxvha1eUo2E",
+      "n": 1,
+      "form": "comp_negP",
+      "sats": 0,
+      "n_tx": 12
+    },
+    {
+      "address": "1F1T1cdb6xkwCua6m3TKgASXUEq2PsECBn",
+      "n": 40,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "13TtJ15zW6WhtX8bs4bBM8qviZ5oAjZeSN",
+      "n": 36,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "138XxHZGcKM6WyWuYCijLsoCd8K3x4WYjs",
+      "n": 66,
+      "form": "uncomp_P",
+      "sats": 0,
+      "n_tx": 2
+    },
+    {
+      "address": "1H4KRLSebBjY7uXSvHZ7c9prWVBZLsMsv4",
+      "n": 64,
+      "form": "comp_negP",
+      "sats": 0,
+      "n_tx": 2
+    }
+  ],
+  "checked": 440,
+  "errors": []
+}

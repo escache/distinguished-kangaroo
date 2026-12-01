@@ -1,0 +1,26 @@
+{
+  "hypothesis": "Two consecutive 32-bit Mother outputs packed directly into each puzzle key's low 64 bits, with no skipped draws",
+  "tiers": [
+    49,
+    70
+  ],
+  "output_words_per_order": 44,
+  "low_word_first": {
+    "equations": 36,
+    "carry_pairs": 35,
+    "carry_matches_by_unsigned_long_bits": {
+      "32": 0,
+      "64": 0
+    }
+  },
+  "high_word_first": {
+    "equations": 36,
+    "carry_pairs": 35,
+    "carry_matches_by_unsigned_long_bits": {
+      "32": 0,
+      "64": 0
+    }
+  },
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "limit": "Does not test three or more draws per key, hashing, skipping, or a different mask."
+}

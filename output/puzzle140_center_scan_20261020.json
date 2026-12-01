@@ -1,0 +1,25 @@
+{
+  "target": 140,
+  "target_public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "half_width_each_center": 524288,
+  "ranges": [
+    {
+      "model": "forward_fused",
+      "r2": 47286,
+      "low_hex": "0xd91b8e3d00762c47f53c205482a10d5c9bb",
+      "high_hex": "0xd91b8e3d00762c47f53c205482a10e5c9bb",
+      "count": 1048577
+    },
+    {
+      "model": "gap_five",
+      "r2": 47621,
+      "low_hex": "0xe7596c7e2d1e269e4ab4776c3d8e4896eb2",
+      "high_hex": "0xe7596c7e2d1e269e4ab4776c3d8e4996eb2",
+      "count": 1048577
+    }
+  ],
+  "total_candidate_checks": 2097154,
+  "matches": [],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "note": "Exact local scans only. No evidence that either center is more likely than a uniform scalar."
+}

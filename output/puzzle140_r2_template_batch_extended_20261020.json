@@ -1,0 +1,58 @@
+{
+  "target": 140,
+  "target_public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "estimates": [
+    [
+      "forward_fused",
+      47286
+    ],
+    [
+      "gap_five",
+      47621
+    ]
+  ],
+  "root_radius": 96,
+  "template_names": [
+    "start",
+    "midpoint",
+    "end",
+    "solved_105_fiber_fraction",
+    "solved_110_fiber_fraction",
+    "solved_115_fiber_fraction",
+    "solved_120_fiber_fraction",
+    "solved_125_fiber_fraction",
+    "solved_130_fiber_fraction",
+    "solved_135_fiber_fraction",
+    "grid_1_of_16",
+    "grid_2_of_16",
+    "grid_3_of_16",
+    "grid_4_of_16",
+    "grid_5_of_16",
+    "grid_6_of_16",
+    "grid_7_of_16",
+    "grid_8_of_16",
+    "grid_9_of_16",
+    "grid_10_of_16",
+    "grid_11_of_16",
+    "grid_12_of_16",
+    "grid_13_of_16",
+    "grid_14_of_16",
+    "grid_15_of_16"
+  ],
+  "candidate_count": 8764,
+  "matches": [],
+  "first_candidates": [
+    "0xd527083c9fab3ddda95b9d3428ab74c9600",
+    "0xd52c3c6ffedd8401478956b68e54e34b40b",
+    "0xd53170a35e0fca24e5b71038f3fe51cd216",
+    "0xd5316eaf109b3e449fa11b0f3c1c2ec48bb",
+    "0xd52ad2c22ee3cc7699160b4296be6a23a8b",
+    "0xd52838af941695d3193033374b3a2e46cab",
+    "0xd53165720edae34f1e78dda5ebd49c2843a",
+    "0xd52a40a98d7cce3f3f5ceb2a19587758a35",
+    "0xd52955d92ed2a38d7a0a4e2d6c756a0e058",
+    "0xd527653a6bc1c715553233dadaf24a9935d"
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "scope": "Extended batch excludes the original 500 candidates; no validated probability gain over uniform search."
+}
