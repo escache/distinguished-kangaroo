@@ -1,5 +1,5 @@
 """
-C-Theory search priorities derived from distinguished-kangaroo backtest (82 keys).
+C-Theory search priorities derived from distinguished-kangaroo backtest (83 keys).
 
 Phase 0/1: S3 level-3 lattice  R2 = S3³ + γ3·S3² + δ3
 Phase 2:    Δ2 enumeration (see kangaroo_solver.phase2)
@@ -45,21 +45,26 @@ C2_ORDER_GLOBAL = (0, 1, 2)  # {0:32, 1:24, 2:19}
 # N≥105 tier (closest solved neighbors to #135)
 C1_ORDER_HIGH = (0, 1, 2)
 C2_ORDER_HIGH = (0, 2, 1)  # C2=0 in 3/6; C2=2 in 2/6
-C2_ORDER_130 = (0, 1, 2)  # #125, #130, TRAILING all use C2=0
-C1_ORDER_130 = (2, 0, 1)  # #130 C1=2, TRAILING C1=2
+C2_ORDER_130 = (0, 1, 2)  # #125, #130, #135 all use C2=0
+C1_ORDER_130 = (0, 1, 2)  # #135 had C1=0 (like #125); #130 had C1=2 — don't bias to 2
 
 # Empirical Δ2/R2² ratios from solved keys N=105–130 (high precision for blind hunt).
 _DELTA2_RATIO_OFFSETS = (0, -1, 1, -2, 2, -10, 10, -100, 100, -1000, 1000)
 
 
-def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
-    """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–130."""
+def _load_high_n_delta2_ratios(exclude_n: int | None = None) -> tuple[Decimal, ...]:
+    """Calibrate exact Δ2/R2² from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
     getcontext().prec = 50
     ratios: list[Decimal] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 130:
+        if (
+            not p.private_key
+            or p.number < 105
+            or p.number > 135
+            or p.number == exclude_n
+        ):
             continue
         k = int(p.private_key, 16)
         r1, _, _ = decompose_level1(k)
@@ -73,13 +78,24 @@ def _load_high_n_delta2_ratios() -> tuple[Decimal, ...]:
 HIGH_N_DELTA2_RATIOS: tuple[Decimal, ...] = _load_high_n_delta2_ratios()
 
 
-def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
-    """(N, D1/R1²) from solved pubkey puzzles N=105–130."""
+@functools.lru_cache(maxsize=None)
+def high_n_delta2_ratios(exclude_n: int | None = None) -> tuple[Decimal, ...]:
+    """Return high-N Δ2/R2² ratios, optionally leaving out puzzle ``exclude_n``."""
+    return _load_high_n_delta2_ratios(exclude_n)
+
+
+def _load_high_n_d1_ratios(exclude_n: int | None = None) -> tuple[tuple[int, float], ...]:
+    """(N, D1/R1²) from solved pubkey puzzles N=105–135."""
     from .puzzle_db import load_puzzles
 
     out: list[tuple[int, float]] = []
     for p in sorted(load_puzzles(), key=lambda x: x.number):
-        if not p.private_key or p.number < 105 or p.number > 130:
+        if (
+            not p.private_key
+            or p.number < 105
+            or p.number > 135
+            or p.number == exclude_n
+        ):
             continue
         k = int(p.private_key, 16)
         r1, _, d1 = decompose_level1(k)
@@ -92,12 +108,19 @@ def _load_high_n_d1_ratios() -> tuple[tuple[int, float], ...]:
 HIGH_N_D1_RATIOS: tuple[tuple[int, float], ...] = _load_high_n_d1_ratios()
 
 
-def d1_linreg_ratio(n: int) -> float | None:
+@functools.lru_cache(maxsize=None)
+def high_n_d1_ratios(exclude_n: int | None = None) -> tuple[tuple[int, float], ...]:
+    """Return high-N D1/R1² ratios, optionally leaving out puzzle ``exclude_n``."""
+    return _load_high_n_d1_ratios(exclude_n)
+
+
+def d1_linreg_ratio(n: int, exclude_n: int | None = None) -> float | None:
     """Linear regression of D1/R1² vs N from solved keys N=105–130."""
-    if not HIGH_N_D1_RATIOS:
+    ratios = high_n_d1_ratios(exclude_n)
+    if not ratios:
         return None
-    ns = [row[0] for row in HIGH_N_D1_RATIOS]
-    rs = [row[1] for row in HIGH_N_D1_RATIOS]
+    ns = [row[0] for row in ratios]
+    rs = [row[1] for row in ratios]
     n_mean = sum(ns) / len(ns)
     r_mean = sum(rs) / len(rs)
     den = sum((ns[i] - n_mean) ** 2 for i in range(len(ns)))
@@ -120,7 +143,11 @@ def sequence_d1_gap5_predict(n: int, r1: int) -> int | None:
     return int(d1_5 * (r1 / r1_5) ** 2)
 
 
-def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
+def strategic_d1_centers(
+    r1: int,
+    n: int,
+    exclude_n: int | None = None,
+) -> tuple[tuple[int, str], ...]:
     """
     Priority-ordered D1 centers for Phase-3 windowing (N≥105).
 
@@ -136,7 +163,7 @@ def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
             seen.add(center)
             out.append((center, label))
 
-    lr = d1_linreg_ratio(n)
+    lr = d1_linreg_ratio(n, exclude_n)
     if lr is not None:
         add(int(lr * r1_sq), "d1_linreg")
 
@@ -144,7 +171,7 @@ def strategic_d1_centers(r1: int, n: int) -> tuple[tuple[int, str], ...]:
     if g5 is not None:
         add(g5, "d1_gap5")
 
-    for _n, ratio in reversed(HIGH_N_D1_RATIOS):
+    for _n, ratio in reversed(high_n_d1_ratios(exclude_n)):
         if _n >= n - 10:
             add(int(ratio * r1_sq), f"d1_n{_n}")
 
@@ -200,6 +227,7 @@ def strategic_delta2_hints(
     k_lo: int,
     k_hi: int,
     n: int,
+    exclude_n: int | None = None,
 ) -> tuple[int, ...]:
     """
     Priority-ordered Δ2 candidates for Phase 2 before any full scan.
@@ -228,7 +256,7 @@ def strategic_delta2_hints(
 
     if n >= 105:
         lim_d = Decimal(limit)
-        centers = [int(lim_d * ratio) for ratio in HIGH_N_DELTA2_RATIOS]
+        centers = [int(lim_d * ratio) for ratio in high_n_delta2_ratios(exclude_n)]
         tiers.append(centers)
         ratio_offs: list[int] = []
         for center in centers:
@@ -590,6 +618,27 @@ def build_research_jobs(
     return jobs
 
 
+def build_research_jobs_csp(
+    n: int,
+    *,
+    narrowing: str = "two_phase",
+    max_slots: int = 96,
+    max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+) -> tuple[list[tuple[int, int, int, str]], dict]:
+    """CSP-backed job list with prune statistics (drop-in for ``build_research_jobs``)."""
+    from .csp import CSPConfig, build_hunt_jobs_csp
+
+    jobs, stats = build_hunt_jobs_csp(
+        CSPConfig(
+            puzzle=n,
+            narrowing=narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+    )
+    return jobs, stats.as_dict()
+
+
 def phase2_stride(n: int, r2: int, pct: float) -> int:
     return phase2_stride_for_tier(r2, pct)
 
@@ -638,13 +687,17 @@ def enumerate_feasible_r2_lattice(n: int) -> tuple[int, ...]:
     return tuple(sorted(feasible))
 
 
-def rank_feasible_r2_by_fused(n: int) -> list[dict[str, int | float]]:
+def rank_feasible_r2_by_fused(
+    n: int,
+    *,
+    fused_weights: dict[str, float] | None = None,
+) -> list[dict[str, int | float]]:
     """
     Order feasible R2 by |R2 − FUSED| ascending (Tier I search order).
 
     Returns one row per feasible R2 with rank, distance, and pct from FUSED.
     """
-    fused = fused_r2(n)
+    fused = fused_r2(n, weights=fused_weights)
     ranked = sorted(enumerate_feasible_r2_lattice(n), key=lambda r: (abs(r - fused), r))
     out: list[dict[str, int | float]] = []
     for i, r2 in enumerate(ranked, start=1):
@@ -711,6 +764,11 @@ NARROW_PRESETS: dict[str, SearchNarrowing] = {
         gamma3_exclude=(3,),
         label="FUSED±1% LOO quick window",
     ),
+    "fused_cov": SearchNarrowing(
+        fused_pct=0.02,
+        gamma3_exclude=(3,),
+        label="FUSED±2% (LOO-covered)",
+    ),
     "gamma3_1": SearchNarrowing(
         gamma3_allow=(1,),
         gamma3_exclude=(),
@@ -722,7 +780,11 @@ NARROW_PRESETS: dict[str, SearchNarrowing] = {
 NARROW_STRATEGIES: tuple[str, ...] = ("two_phase",)
 
 
-def two_phase_narrow_r2(n: int) -> tuple[int, ...]:
+def two_phase_narrow_r2(
+    n: int,
+    *,
+    fused_weights: dict[str, float] | None = None,
+) -> tuple[int, ...]:
     """
     Two-phase Tier I narrowing for #135-scale puzzles.
 
@@ -731,13 +793,19 @@ def two_phase_narrow_r2(n: int) -> tuple[int, ...]:
 
     LOO on N≥75: 6/12 vs fused_1pct 4/12; includes R2=32,003 at rank ~627.
     """
-    fused = fused_r2(n)
-    phase1 = narrow_feasible_r2_lattice(n, NARROW_PRESETS["fused_1pct"])
+    fused = fused_r2(n, weights=fused_weights)
+    phase1 = apply_r2_narrowing(
+        enumerate_feasible_r2_lattice(n),
+        n,
+        NARROW_PRESETS["fused_1pct"],
+        fused,
+    )
     phase2_pool = set(
         apply_r2_narrowing(
             enumerate_feasible_r2_lattice(n),
             n,
             SearchNarrowing(gamma3_allow=(2,), fused_pct=0.03, gamma3_exclude=()),
+            fused,
         )
     )
     phase2_only = tuple(
@@ -776,9 +844,11 @@ def apply_r2_narrowing(
     r2_values: tuple[int, ...] | list[int],
     n: int,
     narrowing: SearchNarrowing,
+    fused: float | None = None,
 ) -> tuple[int, ...]:
     """Filter R2 candidates; returns sorted tuple."""
-    fused = fused_r2(n)
+    if fused is None:
+        fused = fused_r2(n)
     out: list[int] = []
     for r2 in r2_values:
         _, g3, _ = decompose_level3(r2)

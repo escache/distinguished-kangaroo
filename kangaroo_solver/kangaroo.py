@@ -144,6 +144,8 @@ def pollard_kangaroo_fast(
 
     if tame_kangaroos <= 8:
         tame_kangaroos = _kangaroo_count(width)
+    if not native_available():
+        tame_kangaroos = min(tame_kangaroos, 32)
     sqrt_w = max(1, int(math.isqrt(width)))
     tame_steps = min(max_wild_steps // 2, max(100_000, sqrt_w * 24))
 

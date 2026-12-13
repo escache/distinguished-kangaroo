@@ -27,12 +27,15 @@ site/
 runs.db
 output/*.log
 output/ctheory_gpu_d1/
+output/ctheory_gpu_d1_*/
 output/ctheory_wrapped/
 output/solve135_checkpoint.json
 output/bitsavers_cache/
 output/bitsavers_ctheory_docs/
 output/bitsavers_ctheory_hits.json
 output/bitsavers_ctheory_hits.md
+output/fork_pubkey_leaks*.jsonl
+output/fork_pubkey_leaks_state*.json
 output/ctheory_structure_web_hits.json
 output/ctheory_structure_web_hits.md
 dashboard.html
@@ -48,9 +51,12 @@ data/
 # Rust (shor_fast)
 rust/target/
 
-# LaTeX build artifacts
+# LaTeX build artifacts (PDFs are committed)
 papers/*.aux
 papers/*.bbl
 papers/*.blg
 papers/*.out
-papers/*.pdf
+papers/series/*.aux
+papers/series/*.bbl
+papers/series/*.blg
+papers/series/*.out

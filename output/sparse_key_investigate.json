@@ -1,0 +1,172 @@
+{
+  "confirmed_sparse": {
+    "ORIG": "1000000000000000000000000000000380000000000000000000000000000031",
+    "closed_form": "2^252 + 0x38*2^124 + 0x31",
+    "slots": [
+      0,
+      4,
+      5,
+      127,
+      128,
+      129,
+      252
+    ],
+    "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2",
+    "peel_chain": [
+      {
+        "depth": 0,
+        "key_hex": "1000000000000000000000000000000380000000000000000000000000000031",
+        "puzzle_match": [],
+        "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2"
+      },
+      {
+        "depth": 1,
+        "key_hex": "31",
+        "puzzle_match": [
+          6
+        ],
+        "pubkey": "03f2dac991cc4ce4b9ea44887e5c7c0bce58c80074ab9d4dbaeb28531b7739f530"
+      },
+      {
+        "depth": 2,
+        "key_hex": "11",
+        "puzzle_match": [],
+        "pubkey": "03defdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34"
+      },
+      {
+        "depth": 3,
+        "key_hex": "1",
+        "puzzle_match": [
+          1
+        ],
+        "pubkey": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+      },
+      {
+        "depth": 4,
+        "key_hex": "0",
+        "puzzle_match": [],
+        "pubkey": null
+      }
+    ],
+    "note": "Peel hits BTC #6 then #1; this is the solid result."
+  },
+  "ruled_out_for_BTC_consecutive": {
+    "msb_plus_prev_exact": "2/69",
+    "low_bits_equal_prev": "2/69",
+    "prior_grid_search_max_exact": "2/69 (#2,#3 only)",
+    "bloom_loo_recall": "\u22646/69",
+    "unknown_address_hits_under_families_tested": 0
+  },
+  "chance_not_signal": {
+    "low6_eq_0x31_after_#6": {
+      "actual_puzzles": [
+        70
+      ],
+      "expected_count": 1.19,
+      "verdict": "\u2248chance (1 actual vs ~1.19 expected) \u2014 not a program fingerprint"
+    },
+    "range_position_uniformity": {
+      "mean": 0.5015,
+      "stdev": 0.2696,
+      "uniform_stdev": 0.2887,
+      "verdict": "consistent with uniform random in [2^(n-1), 2^n)"
+    },
+    "mean_consecutive_ratio": 2.084,
+    "ratio_note": "~2.0 expected for consecutive bit-length ranges; not structural",
+    "ORIG_bit_windows": {
+      "hits": [
+        {
+          "puzzle": 1,
+          "shifts": [
+            0,
+            4,
+            5,
+            127,
+            128,
+            129,
+            252
+          ]
+        },
+        {
+          "puzzle": 2,
+          "shifts": [
+            4,
+            127,
+            128
+          ]
+        },
+        {
+          "puzzle": 3,
+          "shifts": [
+            127
+          ]
+        },
+        {
+          "puzzle": 4,
+          "shifts": [
+            1,
+            124,
+            249
+          ]
+        },
+        {
+          "puzzle": 6,
+          "shifts": [
+            0
+          ]
+        },
+        {
+          "puzzle": 8,
+          "shifts": [
+            122
+          ]
+        }
+      ],
+      "verdict": "only tiny n; expected because ORIG is sparse"
+    },
+    "sha256_ORIG_window": {
+      "hits": [
+        {
+          "puzzle": 7,
+          "which": "low"
+        }
+      ],
+      "verdict": "weak curiosity (#7 low7); not replicated"
+    }
+  },
+  "gap_taxonomy": {
+    "unsolved_total": 78,
+    "with_prev_known": [
+      71,
+      76,
+      81,
+      86,
+      91,
+      96,
+      101,
+      106,
+      111,
+      116,
+      121,
+      126,
+      131
+    ],
+    "with_pubkey": [
+      135,
+      140,
+      145,
+      150,
+      155,
+      160
+    ],
+    "with_both_prev_and_pubkey": [],
+    "implication": "Prev-tail methods can only target address-only gaps (#71,#76,\u2026). Pubkeyed unsolved (#135,#140,\u2026) have no known previous key \u2014 different attack surface (kangaroo on published pub)."
+  },
+  "conclusion": [
+    "ORIG is a real sparse bit-program; peel\u2192#6 is verified.",
+    "BTC puzzle privkeys behave like uniform random n-bit range secrets.",
+    "#70 low6=0x31 is chance, not inheritance from #6/ORIG.",
+    "No tested prev\u2192next algebraic/XOR/frame family derives puzzle keys or addresses.",
+    "Next productive work: either (a) treat sparse chain as its own object, or (b) kangaroo/search on pubkeyed puzzles \u2014 not more mid/gap grids on consecutives."
+  ]
+}

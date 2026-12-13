@@ -1,0 +1,24 @@
+{
+  "checked": 3608,
+  "errors": [],
+  "hits": [
+    {
+      "address": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+      "n": 1,
+      "kind": "solved",
+      "form": "wsh_pk_comp",
+      "n_tx": 27,
+      "received": 104118,
+      "sats": 0
+    },
+    {
+      "address": "3GjSQp9PhXMAYvZiYYFWXgHbGrgfoxVXah",
+      "n": 66,
+      "kind": "solved",
+      "form": "sh_pkh_comp",
+      "n_tx": 2,
+      "received": 2000,
+      "sats": 0
+    }
+  ]
+}

@@ -24,10 +24,6 @@ from kangaroo_solver.ctheory import (
     decompose_level3,
     decompose_level4,
     fused_r2,
-    r2_gap5,
-    r2_gap15,
-    r2_linreg,
-    r2_pn_weighted,
     r2_search_window,
     s3_deterministic,
     s4_deterministic,
@@ -88,42 +84,18 @@ def decompose_puzzle(p: PuzzleTarget) -> KeyDecomp | None:
 
 
 def fused_loo(n: int, rows: list[KeyDecomp]) -> float:
-    """Leave-one-out FUSED R2 (exclude target N from training rows)."""
-    train = [r for r in VERIFIED if int(r["N"]) != n and int(r["N"]) < n]
-    if len(train) < 2:
-        preds = [r2_linreg(n), r2_pn_weighted(n)]
-    else:
-        preds = [r2_linreg(n), r2_pn_weighted(n)]
-        # gap models from VERIFIED table only
-        g5 = r2_gap5(n)
-        g15 = r2_gap15(n)
-        if g5 is not None:
-            preds.append(g5)
-        if g15 is not None:
-            preds.append(g15)
-    return sum(preds) / len(preds)
+    """Leave-one-out FUSED R2 (exclude target N from training rows).
+
+    `fused_r2` is already leave-one-out for solved targets: gap predictors only
+    reference puzzles N < n, and the local-regression anchor filters training
+    points to N < n.
+    """
+    return fused_r2(n)
 
 
 def fused_loo_from_decomps(n: int, decomps: list[KeyDecomp]) -> float:
-    """LOO FUSED using all solved keys with N < target (richer training)."""
-    train = [d for d in decomps if d.n < n]
-    if len(train) < 3:
-        return fused_loo(n, [])
-
-    preds: list[float] = [r2_linreg(n), r2_pn_weighted(n)]
-
-    # gap-5 from solved data
-    ref = next((d for d in train if d.n == n - 5), None)
-    base = next((d for d in train if d.n == n - 10), None)
-    if ref and base and base.r2:
-        preds.append(ref.r2 * (ref.r2 / base.r2))
-
-    ref15 = next((d for d in train if d.n == n - 15), None)
-    base30 = next((d for d in train if d.n == n - 30), None)
-    if ref15 and base30 and base30.r2:
-        preds.append(ref15.r2 * (ref15.r2 / base30.r2))
-
-    return sum(preds) / len(preds)
+    """LOO FUSED using all solved keys with N < target."""
+    return fused_r2(n)
 
 
 def linreg_r2(decomps: list[KeyDecomp]) -> tuple[float, float]:
@@ -434,7 +406,7 @@ def format_report(data: dict) -> str:
             "## Puzzle #71 — LOW71 metadata hint",
             "",
             f"- LOW71 = `{h['low71']}` (in puzzle range: **{h['in_puzzle71_range']}**)",
-            f"- If decomposed as key: R2≈**{h['decomp_r2']}** vs FUSED R2≈**224**",
+            f"- If decomposed as key: R2≈**{h['decomp_r2']:,}** vs FUSED R2≈**{fused_r2(71):,.0f}**",
             f"- {h['note']}",
         ]
 
@@ -444,9 +416,9 @@ def format_report(data: dict) -> str:
         "",
         "1. **Cubic identity holds 100%** on all 82 solved keys — exact, not approximate.",
         "2. **C1, C2 ∈ {0,1,2} for N≥67** (fails only on tiny puzzles with R1,R2 < ~20).",
-        "3. **FUSED R2**: mean |error| ~2.6%, but only 54% land in ±1% window — use **±2–5%** for phase 2.",
+        f"3. **FUSED R2**: mean |error| ~{loo['mean_abs_err_pct']:.2f}%, with {100*loo['in_1pct_window_rate']:.1f}% landing in ±1% window — use **±2–5%** for phase 2.",
         "4. **D1/R1² and Δ2/R2² are NOT stable** (range 0.02–1.0) — do not use ratio heuristics.",
-        "5. **TRAILING R2=32,003 vs FUSED R2=31,342** for #135 — include both in search window.",
+        f"5. **TRAILING R2={data['trailing']['r2']:,} vs FUSED R2={fused_r2(135):,.0f}** for #135 — include both in search window.",
         "6. **Puzzle #71**: no pubkey; only phases 0–2 + address verification apply.",
         "",
     ]

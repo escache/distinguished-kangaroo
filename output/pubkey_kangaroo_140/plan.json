@@ -1,0 +1,158 @@
+{
+  "puzzle": 140,
+  "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+  "public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "pct": 0.005,
+  "legal_r2": [
+    44590,
+    48160
+  ],
+  "fused_r2": 47273.95384558119,
+  "anchors": [
+    {
+      "r2": 47621,
+      "label": "gap5_predict",
+      "source": "R2(135)^2 / R2(130) from solved keys"
+    },
+    {
+      "r2": 47274,
+      "label": "fused",
+      "source": "mean(gap5, gap15, linreg, pn_weighted)"
+    },
+    {
+      "r2": 47792,
+      "label": "gap15",
+      "source": "R2(125)^2 / R2(110)"
+    },
+    {
+      "r2": 47085,
+      "label": "linreg",
+      "source": "log\u2082 R\u2082 \u2248 0.1115\u00b7N \u2212 0.0871"
+    }
+  ],
+  "full_width": "0x80000000000000000000000000000000000",
+  "full_ops": 1.7363930289083e+21,
+  "full_ops_bits": 70.55658352836637,
+  "probe_mass": 0.1530680578126792,
+  "jobs": [
+    {
+      "name": "probe",
+      "role": "fused_r2_band",
+      "r2_lo": 47037,
+      "r2_hi": 47511,
+      "k_lo": "0xcf0343ef03fd38a28ffad32c444f0d6c0dd",
+      "k_hi": "0xe29affde330dd5e7c69e163ef3c97ffffff",
+      "width": "0x1397bbef2f109d4536a34312af7a7293f23",
+      "ops": 6.793449001196095e+20,
+      "ops_vs_full": 0.3912391312390405
+    },
+    {
+      "name": "complement_low",
+      "role": "complement",
+      "r2_lo": null,
+      "r2_hi": null,
+      "k_lo": "0x80000000000000000000000000000000000",
+      "k_hi": "0xcf0343ef03fd38a28ffad32c444f0d6c0dc",
+      "width": "0x4f0343ef03fd38a28ffad32c444f0d6c0dd",
+      "ops": 1.3642427427517683e+21,
+      "ops_vs_full": 0.7856762380631596
+    },
+    {
+      "name": "complement_high",
+      "role": "complement",
+      "r2_lo": null,
+      "r2_hi": null,
+      "k_lo": "0xe29affde330dd5e7c69e163ef3c98000000",
+      "k_hi": "0xfffffffffffffffffffffffffffffffffff",
+      "width": "0x1d650021ccf22a183961e9c10c368000000",
+      "ops": 8.321015541218213e+20,
+      "ops_vs_full": 0.47921267839054715
+    }
+  ],
+  "exhaust_ops_vs_full": 1.6561280476927471,
+  "loo": {
+    "floor": 90,
+    "tested": 10,
+    "hits": 6,
+    "hit_rate": 0.6,
+    "rows": [
+      {
+        "n": 90,
+        "true_r2": 984,
+        "fused": 986.3360646170488,
+        "error": 0.0023684266456948395,
+        "hit": true
+      },
+      {
+        "n": 95,
+        "true_r2": 1433,
+        "fused": 1444.3958324813261,
+        "error": 0.007889688010072166,
+        "hit": false
+      },
+      {
+        "n": 100,
+        "true_r2": 2120,
+        "fused": 2120.3317308790292,
+        "error": 0.00015645234856326518,
+        "hit": true
+      },
+      {
+        "n": 105,
+        "true_r2": 3132,
+        "fused": 3124.986377656726,
+        "error": 0.002244368933388227,
+        "hit": true
+      },
+      {
+        "n": 110,
+        "true_r2": 4686,
+        "fused": 4607.049120203,
+        "error": 0.017136973741126812,
+        "hit": false
+      },
+      {
+        "n": 115,
+        "true_r2": 6809,
+        "fused": 6825.616514780814,
+        "error": 0.0024344342734214986,
+        "hit": true
+      },
+      {
+        "n": 120,
+        "true_r2": 9906,
+        "fused": 10045.41322338676,
+        "error": 0.013878296520663976,
+        "hit": false
+      },
+      {
+        "n": 125,
+        "true_r2": 14965,
+        "fused": 14736.37053317239,
+        "error": 0.01551463885309832,
+        "hit": false
+      },
+      {
+        "n": 130,
+        "true_r2": 21782,
+        "fused": 21801.857071110637,
+        "error": 0.0009107972337342356,
+        "hit": true
+      },
+      {
+        "n": 135,
+        "true_r2": 32207,
+        "fused": 32078.23767741492,
+        "error": 0.004014008621045194,
+        "hit": true
+      }
+    ]
+  },
+  "expected_ops_vs_full": 0.8971946978205233,
+  "notes": [
+    "Run jobs in listed order; stop on a verified kG = Q hit.",
+    "Do not expand a job into D1 slots: \u03a3\u221aw_i exceeds \u221aW.",
+    "C1/C2/\u03942/D1 do not shrink an R2^9 kangaroo interval.",
+    "Complements restore the full puzzle; a probe miss is not exclusion."
+  ]
+}

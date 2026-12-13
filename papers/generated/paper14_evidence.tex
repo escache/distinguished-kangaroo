@@ -4,39 +4,39 @@
 
 \subsection{Source excerpt 1}
 \begin{lstlisting}
-# C-Theory Backtest — All Known Puzzle Keys
+# C-Theory Backtest --- All Known Puzzle Keys
 
 **82** solved keys decomposed (N=1..130)
 
 ## Universal laws by tier
 
-| Tier | N | C1∈{{0,1,2}} | C2∈{{0,1,2}} | D1<R1² | Δ2<R2² |
+| Tier | N | C1 in {{0,1,2}} | C2 in {{0,1,2}} | D1<R1^2 | Delta2<R2^2 |
 |------|---|------------|------------|--------|---------|
 | all | 82 | NO (max 6) | NO (max 6) | YES | YES |
-| ≥20 | 63 | YES | NO (max 3) | YES | YES |
-| ≥67 | 16 | YES | YES | YES | YES |
+| >=20 | 63 | YES | NO (max 3) | YES | YES |
+| >=67 | 16 | YES | YES | YES | YES |
 
-> C1/C2 ∈ {0,1,2} fails only on **tiny N** (R1,R2 < ~20) where the cubic floor> decomposition collapses. For hunt tiers **N≥67**, the law holds 100%.
+> C1/C2  in  {0,1,2} fails only on **tiny N** (R1,R2 < ~20) where the cubic floor> decomposition collapses. For hunt tiers **N>=67**, the law holds 100%.
 
 ## S3 formula
 
 - S3 = floor(2^((N-1)/27)) exact: **81/82**
-- S3 within ±1: **82/82**
+- S3 within +/-1: **82/82**
 
-## log₂(R2) ≈ (N−1)/9
+## log₂(R2) ~ (N−1)/9
 
-- Mean error α: **0.0319**
+- Mean error alpha: **0.0319**
 - Range: [-0.2222, 0.1027]
-- Fitted: log₂(R2) = **0.1122·N + -0.1408**
+- Fitted: log₂(R2) = **0.1122*N + -0.1408**
 
-## Leave-one-out FUSED R2 prediction (N≥40)
+## Leave-one-out FUSED R2 prediction (N>=40)
 
 - Tested: **43** puzzles
-- True R2 in ±1% window: **53.5%**
+- True R2 in +/-1% window: **53.5%**
 - Mean |error|: **2.56%**
 - Max |error|: **9.79%**
 
-| N | R2 true | R2 pred | Error% | In ±1% window |
+| N | R2 true | R2 pred | Error% | In +/-1% window |
 |---|---------|---------|--------|---------------|
 | 40 | 21 | 19 | -9.79% | ✓ |
 | 41 | 22 | 23 | +3.59% | ✓ |
@@ -82,22 +82,22 @@
 | 125 | 14,965 | 14,638 | -2.19% | ✗ |
 | 130 | 21,782 | 21,714 | -0.31% | ✓ |
 
-## Ratio distributions (N≥20)
+## Ratio distributions (N>=20)
 
-- **D1/R1²**: mean=0.482, range=[0.002, 0.953] (high variance — weak predictor)
-- **Δ2/R2²**: mean=0.485, range=[0.019, 0.999] (high variance — weak predictor)
+- **D1/R1^2**: mean=0.482, range=[0.002, 0.953] (high variance --- weak predictor)
+- **Delta2/R2^2**: mean=0.485, range=[0.019, 0.999] (high variance --- weak predictor)
 
 ## Coefficient frequencies
 
 - C1: {0: 28, 1: 24, 2: 28}
 - C2: {0: 32, 1: 24, 2: 19}
-- γ3 values seen: [0, 1, 2, 3, 4, 5, 6]
+- gamma3 values seen: [0, 1, 2, 3, 4, 5, 6]
 
 ## TRAILING_138 metadata
 
 - TRAILING = `0x677c41c59a37363851bba21a2db1a8eb95`
 - LOW71 = `0x51bba21a2db1a8eb95`
-- Decomposes to R2=**32,003**, C2=0, Δ2=55,703,163
+- Decomposes to R2=**32,003**, C2=0, Delta2=55,703,163
 - In puzzle #135 range: **True**
 
 ## Unsolved target predictions
@@ -105,14 +105,14 @@
 ### Puzzle #71
 - Address: `1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU`
 - Pubkey: **NO (address-only)**
-- FUSED R2 ≈ **224**, window **221–225**
+- FUSED R2 ~ **224**, window **221--225**
 ### Puzzle #135
 - Address: `16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v`
 - Pubkey: **yes**
-- FUSED R2 ≈ **31,342**, window **31,028–31,654**
-- TRAILING R2 hint: **32,003** (outside ±1% FUSED window)
+- FUSED R2 ~ **31,342**, window **31,028--31,654**
+- TRAILING R2 hint: **32,003** (outside +/-1% FUSED window)
 
-## R2 growth every +5 puzzle tiers (N≥67)
+## R2 growth every +5 puzzle tiers (N>=67)
 
 | From N | To N | R2 ratio |
 |--------|------|----------|
@@ -129,25 +129,25 @@
 | 120 | 125 | 1.5107 |
 | 125 | 130 | 1.4555 |
 
-## Puzzle #71 — LOW71 metadata hint
+## Puzzle #71 --- LOW71 metadata hint
 
 - LOW71 = `0x51bba21a2db1a8eb95` (in puzzle range: **True**)
-- If decomposed as key: R2≈**225** vs FUSED R2≈**224**
+- If decomposed as key: R2~**225** vs FUSED R2~**224**
 - LOW71 is NOT the key; decomposition is metadata hint only
 
 ## Key takeaways
 
-1. **Cubic identity holds 100%** on all 82 solved keys — exact, not approximate.
-2. **C1, C2 ∈ {0,1,2} for N≥67** (fails only on tiny puzzles with R1,R2 < ~20).
-3. **FUSED R2**: mean |error| ~2.6%, but only 54% land in ±1% window — use **±2–5%** for phase 2.
-4. **D1/R1² and Δ2/R2² are NOT stable** (range 0.02–1.0) — do not use ratio heuristics.
-5. **TRAILING R2=32,003 vs FUSED R2=31,342** for #135 — include both in search window.
-6. **Puzzle #71**: no pubkey; only phases 0–2 + address verification apply.
+1. **Cubic identity holds 100%** on all 82 solved keys --- exact, not approximate.
+2. **C1, C2  in  {0,1,2} for N>=67** (fails only on tiny puzzles with R1,R2 < ~20).
+3. **FUSED R2**: mean |error| ~2.6%, but only 54% land in +/-1% window --- use **+/-2--5%** for phase 2.
+4. **D1/R1^2 and Delta2/R2^2 are NOT stable** (range 0.02--1.0) --- do not use ratio heuristics.
+5. **TRAILING R2=32,003 vs FUSED R2=31,342** for #135 --- include both in search window.
+6. **Puzzle #71**: no pubkey; only phases 0--2 + address verification apply.
 \end{lstlisting}
 
 \subsection{Source excerpt 2}
 \begin{lstlisting}
-### 5.1 Puzzle #135 — GPU Playbook (Unsolved)
+### 5.1 Puzzle #135 --- GPU Playbook (Unsolved)
 
 **Primary target:** ~13.5 BTC, pubkey known, C-Theory applicable.
 
@@ -177,51 +177,53 @@ python3 backtest_deeper_decomposition.py
 
 | Parameter | Value | Notes |
 |-----------|-------|-------|
-| GPU | 4× RTX 4090 | Vultr bare-metal catalog |
-| Rate | **$0.69/hr per GPU** | Check current Vultr pricing before budgeting |
-| Throughput | **~3×10⁹ ops/s per GPU** | Sustained secp256k1 kangaroo; varies ±30% by driver/build |
-| Completion factor | **2.5×** (playbook) | Raw √-law estimate × safety margin |
+| GPU | 4x RTX 4090 | External provider; not a Vultr plan |
+| Rate | **not modeled** | Vultr does not sell RTX 4090 |
+| Throughput | **8x10⁹ ops/s per GPU** | Published RTX 4090 RCKangaroo benchmark |
+| Completion factor | **2.5x** (playbook) | Raw sqrt-law estimate x safety margin |
 
-`export_ctheory_gpu_d1.py` reports **optimistic** wall time (raw ops only, e.g. ~$11 / ~4 hr for minimal). The playbook **~$44 / ~16 hr** uses the 2.5× factor. Always verify live `$ / hr` on the provider dashboard.
+`export_ctheory_gpu_d1.py` reports **raw** wall time (no completion factor:
+~1.3 hr for minimal). The conservative estimate is ~3.4 hr using the 2.5x
+factor. Cost is not modeled until an actual RTX 4090 provider is selected.
 
-| Tier | Slots | Wall time (conservative) | Cost (at $0.69/GPU-hr) |
+| Tier | Slots | Wall time (conservative) | Cost |
 |------|-------|--------------------------|-------------------------|
-| minimal (FUSED rank #1) | 1 | ~16 hr | ~$44 |
-| **narrow** (`two_phase` R₂, \textbackslash{}(C_1=2\textbackslash{}), optional narrowed D₁) | 96 | ~16 hr | ~$1k |
-| focus (96 strategic Δ₂) | 96 | ~16 days | ~$1,063 |
+| minimal (FUSED rank #1) | 1 | ~3.4 hr | provider price required |
+| **narrow** (`two_phase` R₂, \textbackslash{}(C_1=2\textbackslash{}), optional narrowed D₁) | 96 | ~14.1 days | provider price required |
+| focus (96 strategic Delta₂) | 96 | ~14.1 days | provider price required |
 | lattice (2,429 R₂ ranked) | cap | weeks | $5k+ |
-| normal (±3% \textbackslash{}(R_2\textbackslash{})) | 500+ | weeks | $5k+ |
+| normal (+/-3% \textbackslash{}(R_2\textbackslash{})) | 500+ | weeks | $5k+ |
 
-CPU parallel hunt is **smoke test only** — 500M-step cap covers <0.001% of one D1 slot at ~\textbackslash{}(2^{47}\textbackslash{}).
+CPU parallel hunt is **smoke test only** --- 500M-step cap covers <0.001% of one D1 slot at ~\textbackslash{}(2^{47}\textbackslash{}).
 
 #### Search priority within #135
 
-1. **FUSED-nearest** \textbackslash{}(R_2\textbackslash{}) (rank #1 ≈ 31,341), \textbackslash{}(C_1=2\textbackslash{}), strategic \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) hints
-2. **`narrow` tier:** `two_phase` R₂ preset (1,195 values → 96 GPU slots)
-3. Optional **`high_n_minmax`** D₁ band (~54% narrower interval; LOO 4/6 on #105–130)
-4. TRAILING \textbackslash{}(R_2 = 32{,}003\textbackslash{}) — Tier II metadata bet (FUSED rank ~1,324, not priority #1)
+1. **FUSED-nearest** \textbackslash{}(R_2\textbackslash{}) (rank #1 ~ 31,341), \textbackslash{}(C_1=2\textbackslash{}), strategic \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) hints
+2. **`narrow` tier:** `two_phase` R₂ preset (1,195 values -> 96 GPU slots)
+3. Optional **`high_n_minmax`** D₁ band (~54% narrower interval; LOO 4/6 on #105--130)
+4. TRAILING \textbackslash{}(R_2 = 32{,}003\textbackslash{}) --- Tier II metadata bet (FUSED rank ~1,324, not priority #1)
 5. Full ranked lattice (`export_p135_r2_ranked.py`) only if narrow tier misses
 6. Classical full-range kangaroo fallback (`output/puzzle135_kangaroo.txt`)
 
 **Status: UNSOLVED.**
 
-### 5.2 Puzzle #71 — Negative Result (Unsolved)
+### 5.2 Puzzle #71 --- Negative Result (Unsolved)
 
 | Constraint | Implication |
 |------------|-------------|
 | No on-chain pubkey | Pollard kangaroo on \textbackslash{}(Q\textbackslash{}) impossible |
 | Range \textbackslash{}([2^{70}, 2^{71})\textbackslash{}) | ~\textbackslash{}(2^{70}\textbackslash{}) address checks for full brute |
 
-#### CPU trials (all Tier III — falsified)
+#### CPU trials (all Tier III --- falsified)
 
 | Window | Keys | Rate | Time | Result |
 |--------|------|------|------|--------|
-| LOW71±22b | 4,194,304 | 45,028/s | 93.1s | **miss** |
-| LOW71±24b | 16,777,216 | 61,423/s | 273.1s | **miss** |
+| LOW71+/-22b | 4,194,304 | 45,028/s | 93.1s | **miss** |
+| LOW71+/-24b | 16,777,216 | 61,423/s | 273.1s | **miss** |
 
 **Stdout (`hunt_puzzle71_low71_24b.log`):**
 ```
-[LOW71±24b] keys=16,777,216 (~2^24)
+[LOW71+/-24b] keys=16,777,216 (~2^24)
   miss (273.1s, 61,423 keys/s)
 No key in searched window.
 ```
@@ -230,23 +232,23 @@ No key in searched window.
 
 1,800 user-provided candidates: **0/1,800 address hits**. Score 9 is byte-pattern novelty, not predictive (`output/orbit_candidates_report.md`).
 
-**Correct pipeline for #71:** FUSED \textbackslash{}(R_2\textbackslash{}) window → enumerate \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2) \textbackslash{}to R_1\textbackslash{}) → HASH160 address check per candidate \textbackslash{}(k\textbackslash{}), not kangaroo.
+**Correct pipeline for #71:** FUSED \textbackslash{}(R_2\textbackslash{}) window -> enumerate \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2) \textbackslash{}to R_1\textbackslash{}) -> HASH160 address check per candidate \textbackslash{}(k\textbackslash{}), not kangaroo.
 
 **Status: UNSOLVED; CPU heuristics exhausted at tested scales.**
 
-### 5.3 Block 1 / Aranyn — Algebraic Reduction (Unsolved)
+### 5.3 Block 1 / Aranyn --- Algebraic Reduction (Unsolved)
 
 #### Step-by-step reduction
 
 **Given:** single off-chain ECDSA signature with \textbackslash{}(k = w\textbackslash{}) (manual nonce).
 
-1. Verify \textbackslash{}(R = s^{-1}(zG + rP)\textbackslash{}) — **True** (`output/schnorr_ecdsa_aranyn_compare.md`)
+1. Verify \textbackslash{}(R = s^{-1}(zG + rP)\textbackslash{}) --- **True** (`output/schnorr_ecdsa_aranyn_compare.md`)
 2. Derive linear form \textbackslash{}(w \textbackslash{}equiv A + B \textbackslash{}cdot d \textbackslash{}pmod{n}\textbackslash{}) with:
    - \textbackslash{}(A = z/s = \textbackslash{}texttt{0x663b49f1…}\textbackslash{})
    - \textbackslash{}(B = r/s = \textbackslash{}texttt{0xc93e215e…}\textbackslash{})
 3. **One unknown:** knowing \textbackslash{}(w\textbackslash{}) gives \textbackslash{}(d = (sw - z) \textbackslash{}cdot r^{-1}\textbackslash{}); knowing \textbackslash{}(d\textbackslash{}) gives \textbackslash{}(w = A + Bd\textbackslash{}).
-4. **Failed closed form:** \textbackslash{}(d = (z - sA)/(sB - r)\textbackslash{}) — denominator \textbackslash{}((sB - r) \textbackslash{}equiv 0 \textbackslash{}pmod{n}\textbackslash{}).
-5. **Failed shortcut:** \textbackslash{}(w = z/(s-r)\textbackslash{}) — matches neither pubkey.
+4. **Failed closed form:** \textbackslash{}(d = (z - sA)/(sB - r)\textbackslash{}) --- denominator \textbackslash{}((sB - r) \textbackslash{}equiv 0 \textbackslash{}pmod{n}\textbackslash{}).
+5. **Failed shortcut:** \textbackslash{}(w = z/(s-r)\textbackslash{}) --- matches neither pubkey.
 
 #### Aranyn attack-class decision tree
 
@@ -262,7 +264,7 @@ No key in searched window.
 ├─ TRAILING as proven MSBs of w? ─ contingent ──► heuristic only
 └─ ECDLP search (w or d) ───────── YES ──────────► required
      ├─ Full 256-bit: ~2^128 kangaroo
-     └─ Trailing-66 window: ~1.79×10^10 ops (CPU miss)
+     └─ Trailing-66 window: ~1.79x10^10 ops (CPU miss)
 ```
 
 #### On-chain status
@@ -274,7 +276,7 @@ No key in searched window.
 
 **Status: UNSOLVED.**
 
-### 5.4 Block 1 — Extended Algebraic Walkthrough
+### 5.4 Block 1 --- Extended Algebraic Walkthrough
 
 For readers requiring full detail, the Aranyn puzzle reduces as follows.
 
@@ -282,7 +284,7 @@ For readers requiring full detail, the Aranyn puzzle reduces as follows.
 
 **Linearization:** \textbackslash{}(w \textbackslash{}equiv A + Bd\textbackslash{}) with \textbackslash{}(A = z/s\textbackslash{}), \textbackslash{}(B = r/s\textbackslash{}) (all mod \textbackslash{}(n\textbackslash{})). Demo linear verify: **True** (`output/ec_decompose_report.md`).
 
-**Closed-form attempts (all Tier III — falsified):**
+**Closed-form attempts (all Tier III --- falsified):**
 - \textbackslash{}(d = (z - sA)/(sB - r)\textbackslash{}): denominator \textbackslash{}(\textbackslash{}equiv 0 \textbackslash{}pmod{n}\textbackslash{})
 - \textbackslash{}(w = z/(s-r)\textbackslash{}): matches neither pubkey
 - Schnorr verify \textbackslash{}(sG = R + eP\textbackslash{}): **False** (published \textbackslash{}(s\textbackslash{}) is ECDSA)
@@ -297,16 +299,16 @@ def recover_signer_private_key(wallet_key: int) -> int:
 
 
 def recover_wallet_from_signer(signer_key: int) -> int:
-    """Given signer d, recover wallet nonce w = (z/s) + (r/s)·d. No ECDLP needed."""
+    """Given signer d, recover wallet nonce w = (z/s) + (r/s)*d. No ECDLP needed."""
     return (A + B * signer_key) % N
 ```
 
-### 5.5 Puzzle #71 — Extended Analysis
+### 5.5 Puzzle #71 --- Extended Analysis
 
 Without pubkey, Phase 3 kangaroo on \textbackslash{}(Q_{\textbackslash{}text{wrap}}\textbackslash{}) is impossible. The address-check pipeline from `output/ctheory_puzzle71.md`:
 
-1. FUSED \textbackslash{}(R_2 \textbackslash{}approx 224\textbackslash{}), window [221–225] → 15 slots \textbackslash{}((R_2, C_2)\textbackslash{})
-2. Per slot: enumerate feasible \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) → \textbackslash{}(R_1\textbackslash{})
+1. FUSED \textbackslash{}(R_2 \textbackslash{}approx 224\textbackslash{}), window [221--225] -> 15 slots \textbackslash{}((R_2, C_2)\textbackslash{})
+2. Per slot: enumerate feasible \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) -> \textbackslash{}(R_1\textbackslash{})
 3. For each \textbackslash{}((R_1, C_1)\textbackslash{}): \textbackslash{}(k = R_1^3 + C_1 R_1^2 + D_1\textbackslash{}) with \textbackslash{}(D_1\textbackslash{}) near LOW71 anchor
 4. HASH160 address check against `1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU`
 
@@ -323,14 +325,14 @@ No address match in 500k candidates.
 | Factor | #135 | #71 | Block 1 |
 |--------|------|-----|---------|
 | Pubkey | Yes | No | Yes |
-| C-Theory P2–3 | Yes | Addr only | Partial |
+| C-Theory P2--3 | Yes | Addr only | Partial |
 | TRAILING link | #135 range | LOW71 range | w heuristic |
 | Balance | ~13.5 BTC | ~7.1 BTC | 50 BTC |
 | Honest P3 ops | ~\textbackslash{}(2^{47}\textbackslash{})/slot | \textbackslash{}(2^{70}\textbackslash{}) addr | \textbackslash{}(2^{128}\textbackslash{}) or \textbackslash{}(2^{66}\textbackslash{}) win |
 
-Export commands and hunt logs: [§5.1](#51-puzzle-135--gpu-playbook-unsolved), [§15.3–15.4](#153-c-theory-hypotheses), [Appendix I](#appendix-i-worked-examples-full-traces).
+Export commands and hunt logs: [§5.1](#51-puzzle-135--gpu-playbook-unsolved), [§15.3--15.4](#153-c-theory-hypotheses), [Appendix I](#appendix-i-worked-examples-full-traces).
 
-### 5.7 Puzzles #140–#160
+### 5.7 Puzzles #140--#160
 
 | Bits | BTC | Kangaroo work |
 |-----:|----:|---------------|
@@ -375,6 +377,10 @@ break. As of this writing, no generator in the catalog does that -- which is
 itself evidence: "created quickly" is perfectly compatible with *independent*
 uniform draws in each range ``[2**(n-1), 2**n)``, which is still "fast"
 (160 calls to a CSPRNG) but gives *no shared chain* to recover.
+
+With ``--coinvault``, the catalog also tests Ciphrex CoinVault / mSIGNA-style
+BIP32 paths (``m/n``, Electrum ``m/0'/0/n``, BIP44, …) plus the creator's
+leading-bit mask --- the generation method named in saatoshi_rising's 2017 post.
 """
 
 from __future__ import annotations
@@ -387,6 +393,9 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from kangaroo_solver.bip32 import puzzle_mask
+from kangaroo_solver.secp256k1 import N, verify_private_key
 
 ROOT = Path(__file__).resolve().parent
 CSV_PATH = ROOT / "data" / "puzzle_targets.csv"
@@ -590,6 +599,76 @@ def hmac_sha256(key: bytes, msg: bytes) -> bytes:
 HASH_MODES = ("sha256", "sha256_n_seed", "double_sha256", "hmac_sha256", "sha256_sep")
 
 
+class MT19937_64:
+    """64-bit Mersenne Twister (std::mt19937_64) used by Profanity to expand a 32-bit seed."""
+
+    NN = 312
+    MM = 156
+    MATRIX_A = 0xB5026F5AA96619E9
+    UM = 0xFFFFFFFF80000000
+    LM = 0x7FFFFFFF
+
+    def __init__(self, seed: int) -> None:
+        self.mt = [0] * self.NN
+        self.mt[0] = seed & 0xFFFFFFFFFFFFFFFF
+        for i in range(1, self.NN):
+            self.mt[i] = (
+                6364136223846793005
+                * (self.mt[i - 1] ^ (self.mt[i - 1] >> 62))
+                + i
+            ) & 0xFFFFFFFFFFFFFFFF
+        self.mti = self.NN
+
+    def random(self) -> int:
+        if self.mti >= self.NN:
+            for i in range(self.NN):
+                x = (self.mt[i] & self.UM) + (self.mt[(i + 1) % self.NN] & self.LM)
+                xA = x >> 1
+                if x & 1:
+                    xA ^= self.MATRIX_A
+                self.mt[i] = self.mt[(i + self.MM) % self.NN] ^ xA
+            self.mti = 0
+        y = self.mt[self.mti]
+        y ^= (y >> 29) & 0x5555555555555555
+        y ^= (y << 17) & 0x71D67FFFEDA60000
+        y ^= (y << 37) & 0xFFF7EEE000000000
+        y ^= y >> 43
+        self.mti += 1
+        return y & 0xFFFFFFFFFFFFFFFF
+
+
+def _seed_int32(seed: bytes | int | str) -> int:
+    """Reduce a generic seed to the 32-bit value Profanity's std::random_device would supply."""
+    if isinstance(seed, int):
+        return seed & 0xFFFFFFFF
+    if isinstance(seed, str):
+        if seed.startswith("0x"):
+            return int(seed, 16) & 0xFFFFFFFF
+        try:
+            return int(seed) & 0xFFFFFFFF
+        except ValueError:
+            return int.from_bytes(seed.encode(), "big") & 0xFFFFFFFF
+    if isinstance(seed, bytes):
+        if not seed:
+            return 0
+        return int.from_bytes(seed[:4], "big") & 0xFFFFFFFF
+    return 0
+
+
+def _profanity_base(seed32: int) -> int:
+    """Profanity's vulnerable seed expansion: 32-bit seed -> four mt19937_64 outputs -> 256-bit key.
+
+    OpenCL kernel interprets the ``ulong4`` as ``seed.wzyx``:
+    ``k = (w3 << 192) | (w2 << 128) | (w1 << 64) | w0``.
+    """
+    mt = MT19937_64(seed32 & 0xFFFFFFFF)
+    w0 = mt.random()
+    w1 = mt.random()
+    w2 = mt.random()
+    w3 = mt.random()
+    return (w3 << 192) | (w2 << 128) | (w1 << 64) | w0
+
+
 def score_seed(
     puzzles_solved: list[Puzzle],
     seed: bytes | int | str,
@@ -676,8 +755,8 @@ def sweep_integer_seeds(
 ) -> list[FitResult]:
     """Brute integer seeds ``0 .. limit-1`` looking for significant (n>=16) hits.
 
-    A single n>=16 match is already suspicious (p ≈ 2**(1-n)); two or more for the
-    same seed would be a smoking gun. We keep every seed that gets ≥1 significant
+    A single n>=16 match is already suspicious (p ~ 2**(1-n)); two or more for the
+    same seed would be a smoking gun. We keep every seed that gets >=1 significant
     hit, plus the best overall by train_matched.
     """
     solved = [p for p in puzzles if p.solved]
@@ -821,6 +900,101 @@ def gen_counter_increment(puzzles: list[Puzzle]) -> FitResult:
     )
 
 
+def gen_bip32_mask(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    train_max: int = 70,
+    significant_n: int = 16,
+    path_templates: tuple[tuple[str, str], ...] | None = None,
+) -> list[FitResult]:
+    """CoinVault / BIP32 consecutive keys + creator bit-mask.
+
+    For each catalog seed and each path template, derive BIP32 children and
+    apply ``k = 2**(n-1) + (child & (2**(n-1)-1))``, then score against known
+    puzzle private keys (train <= train_max, hold-out later known keys).
+    """
+    from kangaroo_solver.bip32 import (
+        PATH_TEMPLATES,
+        master_from_seed,
+        masked_key_at,
+        seed_material_variants,
+    )
+
+    templates = path_templates if path_templates is not None else PATH_TEMPLATES
+    solved = [p for p in puzzles if p.solved]
+    results: list[FitResult] = []
+
+    for seed in seeds:
+        for mat_label, material in seed_material_variants(seed):
+            try:
+                master = master_from_seed(material)
+            except ValueError:
+                continue
+            seed_label = (
+                seed.hex()
+                if isinstance(seed, bytes)
+                else (seed if isinstance(seed, str) else hex(seed))
+            )
+            for path_name, template in templates:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                ok = True
+                for p in solved:
+                    try:
+                        cand = masked_key_at(master, template, p.bits)
+                    except (ValueError, KeyError):
+                        ok = False
+                        break
+                    predicted[p.bits] = cand
+                    hit = cand == p.private_key
+                    if p.bits <= train_max:
+                        (matched_train if hit else mismatched_train).append(p.bits)
+                    else:
+                        (matched_test if hit else mismatched_test).append(p.bits)
+                    if hit and p.bits >= significant_n:
+                        significant.append(p.bits)
+                if not ok:
+                    continue
+                results.append(
+                    FitResult(
+                        name=f"bip32/{path_name}/{mat_label}/{seed_label}",
+                        description=(
+                            f"CoinVault/BIP32 {template} then mask "
+                            f"k=2^(n-1)+(child&(2^(n-1)-1))"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "material": mat_label,
+                            "path": path_name,
+                            "template": template,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
 def gen_double_plus(puzzles: list[Puzzle]) -> FitResult:
     """k_n = 2*k_{n-1}  or  2*k_{n-1}+1  (bit-shift chain)."""
     by_n = {p.bits: p for p in puzzles}
@@ -837,12 +1011,287 @@ def gen_double_plus(puzzles: list[Puzzle]) -> FitResult:
         (matched if hit else mismatched).append(p.bits)
     return FitResult(
         name="double_prev",
-        description="k_n ∈ {2*k_{n-1}, 2*k_{n-1}+1} and in range",
+        description="k_n  in  {2*k_{n-1}, 2*k_{n-1}+1} and in range",
         params={},
         matched=matched,
         mismatched=mismatched,
         predicted=predicted,
     )
+
+
+def gen_profanity_offset(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    max_offset: int = 1 << 32,
+    encodings: tuple[str, ...] = ("int", "be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> list[FitResult]:
+    """Profanity-style generator: k_n = KDF(seed, n) + small_offset.
+
+    Models a weak-seed vanity grinder that derives base private keys from a
+    seed and adds a small search increment until the public key matches a
+    target.  If the puzzle creator used a Profanity/Profanity2-like tool,
+    many solved keys will share the same seed and have small offsets.
+
+    The offset is allowed to be positive or negative (mod N) so that base
+    keys above or below the target can still match.
+    """
+    solved = [p for p in puzzles if p.solved and p.public_key]
+    results: list[FitResult] = []
+    for seed in seeds:
+        sb = _seed_bytes(seed)
+        seed_label = (
+            seed.hex()
+            if isinstance(seed, bytes)
+            else (seed if isinstance(seed, str) else hex(seed))
+        )
+        for enc in encodings:
+            for mode in modes:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                for p in solved:
+                    base = _digest(sb, p.bits, enc, mode)
+                    delta = (p.private_key - base) % N
+                    if delta > N // 2:
+                        delta -= N
+                    if abs(delta) <= max_offset:
+                        cand = (base + delta) % N
+                        if verify_private_key(cand, p.public_key):
+                            predicted[p.bits] = cand
+                            if p.bits <= train_max:
+                                matched_train.append(p.bits)
+                            else:
+                                matched_test.append(p.bits)
+                            if p.bits >= significant_n:
+                                significant.append(p.bits)
+                            continue
+                    if p.bits <= train_max:
+                        mismatched_train.append(p.bits)
+                    else:
+                        mismatched_test.append(p.bits)
+
+                results.append(
+                    FitResult(
+                        name=f"profanity/{mode}/{enc}/{seed_label}",
+                        description=(
+                            f"k_n = {mode}(seed, n as {enc}) + small_offset "
+                            f"(|offset| <= {max_offset})"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "encoding": enc,
+                            "mode": mode,
+                            "max_offset": max_offset,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
+def gen_profanity_vuln(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    max_offset: int = 1 << 32,
+    train_max: int = 70,
+    significant_n: int = 16,
+    progress_every: int = 0,
+) -> list[FitResult]:
+    """Exact vulnerable Profanity seed expansion: 32-bit seed -> 256-bit base key W.
+
+    CVE-2022-40769: Profanity seeds ``std::mt19937_64`` with the 32-bit value from
+    ``std::random_device``, so only ~4 billion 256-bit private keys are ever
+    generated.  This function tests whether a single small offset ``delta``
+    applied to one of those base keys reproduces the puzzle keys through the
+    creator mask:
+
+        ``k_n = puzzle_mask(W + delta, n)``
+
+    If the puzzle creator ran Profanity (or a clone) and then forced each key
+    into the puzzle ranges with the ``000...0001`` mask, a single seed+offset
+    would reproduce every known key.
+    """
+    solved = sorted([p for p in puzzles if p.solved], key=lambda p: p.bits, reverse=True)
+    if not solved:
+        return []
+
+    results: list[FitResult] = []
+    for idx, seed in enumerate(seeds):
+        s32 = _seed_int32(seed)
+        if progress_every and idx and idx % progress_every == 0:
+            print(f"  ... profanity_vuln seed {idx}/{len(seeds)} (last {seeds[idx-1]})...")
+        base = _profanity_base(s32)
+        seed_label = f"0x{s32:08x}"
+
+        largest = solved[0]
+        M = 1 << (largest.bits - 1)
+        target_low = largest.private_key - (1 << (largest.bits - 1))
+        base_low = base & (M - 1)
+        delta = (target_low - base_low) % M
+        if delta > M // 2:
+            delta -= M
+
+        matched_train: list[int] = []
+        mismatched_train: list[int] = []
+        matched_test: list[int] = []
+        mismatched_test: list[int] = []
+        significant: list[int] = []
+        predicted: dict[int, int] = {}
+
+        if abs(delta) <= max_offset:
+            for p in solved:
+                cand = puzzle_mask((base + delta) & ((1 << 256) - 1), p.bits)
+                predicted[p.bits] = cand
+                hit = cand == p.private_key
+                if p.bits <= train_max:
+                    (matched_train if hit else mismatched_train).append(p.bits)
+                else:
+                    (matched_test if hit else mismatched_test).append(p.bits)
+                if hit and p.bits >= significant_n:
+                    significant.append(p.bits)
+        else:
+            # No small constant offset can even match the largest puzzle.
+            for p in solved:
+                if p.bits <= train_max:
+                    mismatched_train.append(p.bits)
+                else:
+                    mismatched_test.append(p.bits)
+
+        results.append(
+            FitResult(
+                name=f"profanity_vuln/{seed_label}",
+                description=(
+                    f"k_n = puzzle_mask(profanity_mt19937_64(0x{s32:08x}) + delta, n), "
+                    f"|delta| <= {max_offset}"
+                ),
+                params={
+                    "seed": s32,
+                    "delta": delta if abs(delta) <= max_offset else None,
+                    "max_offset": max_offset,
+                    "train_matched": len(matched_train),
+                    "train_total": len(matched_train) + len(mismatched_train),
+                    "test_matched": len(matched_test),
+                    "test_total": len(matched_test) + len(mismatched_test),
+                    "significant_matched": significant,
+                },
+                matched=matched_train + matched_test,
+                mismatched=mismatched_train + mismatched_test,
+                predicted=predicted,
+            )
+        )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
+
+
+def gen_masked_kdf(
+    puzzles: list[Puzzle],
+    seeds: list[bytes | int | str],
+    *,
+    encodings: tuple[str, ...] = ("int", "be4", "ascii"),
+    modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
+    train_max: int = 70,
+    significant_n: int = 16,
+) -> list[FitResult]:
+    """Creator mask applied to a seed-derived 256-bit wallet key.
+
+    ``k_n = puzzle_mask(KDF(seed, n), n) = 2**(n-1) + (wallet_key & (2**(n-1)-1))``
+
+    This models generating a normal 32-byte private key per puzzle index and
+    then manually forcing the leading ``000...0001`` bit pattern so that the
+    key falls in the published ``[2**(n-1), 2**n)`` range.  It is the direct
+    KDF cousin of the BIP32 path + mask test in ``gen_bip32_mask``.
+    """
+    solved = [p for p in puzzles if p.solved]
+    results: list[FitResult] = []
+    for seed in seeds:
+        sb = _seed_bytes(seed)
+        seed_label = (
+            seed.hex()
+            if isinstance(seed, bytes)
+            else (seed if isinstance(seed, str) else hex(seed))
+        )
+        for enc in encodings:
+            for mode in modes:
+                matched_train: list[int] = []
+                mismatched_train: list[int] = []
+                matched_test: list[int] = []
+                mismatched_test: list[int] = []
+                significant: list[int] = []
+                predicted: dict[int, int] = {}
+                for p in solved:
+                    wallet = _digest(sb, p.bits, enc, mode)
+                    cand = puzzle_mask(wallet, p.bits)
+                    predicted[p.bits] = cand
+                    hit = cand == p.private_key
+                    if p.bits <= train_max:
+                        (matched_train if hit else mismatched_train).append(p.bits)
+                    else:
+                        (matched_test if hit else mismatched_test).append(p.bits)
+                    if hit and p.bits >= significant_n:
+                        significant.append(p.bits)
+                results.append(
+                    FitResult(
+                        name=f"masked_kdf/{mode}/{enc}/{seed_label}",
+                        description=(
+                            f"k_n = puzzle_mask({mode}(seed, n as {enc}), n)"
+                        ),
+                        params={
+                            "seed": seed_label,
+                            "encoding": enc,
+                            "mode": mode,
+                            "train_matched": len(matched_train),
+                            "train_total": len(matched_train) + len(mismatched_train),
+                            "test_matched": len(matched_test),
+                            "test_total": len(matched_test) + len(mismatched_test),
+                            "significant_matched": significant,
+                        },
+                        matched=matched_train + matched_test,
+                        mismatched=mismatched_train + mismatched_test,
+                        predicted=predicted,
+                    )
+                )
+
+    results.sort(
+        key=lambda r: (
+            len(r.params["significant_matched"]),
+            r.params["train_matched"],
+            r.n_matched,
+        ),
+        reverse=True,
+    )
+    return results
 
 
 # --------------------------------------------------------------------------- #
@@ -924,7 +1373,7 @@ def info_content_report(puzzles: list[Puzzle]) -> str:
         "  Does NOT enable kangaroo, BSGS, or any sqrt(W) ECDLP algorithm,",
         "  because those algorithms need the group element P, not a hash of it.",
         "  Cost of address-only brute force: up to W = 2**(n-1) key->addr derivations.",
-        "  For puzzle #71 that is 2**70 ≈ 1e21 checks -- not 'quick' under any chain.",
+        "  For puzzle #71 that is 2**70 ~ 1e21 checks -- not 'quick' under any chain.",
         "",
         "Solved keys 1..70 as training data",
         "  HELP IF AND ONLY IF there is a shared generative model linking tiers.",
@@ -1029,7 +1478,7 @@ def _print_results(results: list[FitResult], *, title: str) -> bool:
             flag = "PERFECT FIT"
             any_perfect = True
         elif sig:
-            flag = "SIGNIFICANT"  # matched at least one n>=16 — investigate
+            flag = "SIGNIFICANT"  # matched at least one n>=16 --- investigate
         elif r.n_matched:
             flag = "partial"
         else:
@@ -1052,6 +1501,14 @@ def run_oracle(
     *,
     sweep: int = 0,
     lore: bool = False,
+    coinvault: bool = False,
+    profanity: bool = False,
+    profanity_max_offset: int = 1 << 32,
+    masked_kdf: bool = False,
+    profanity_vuln: bool = False,
+    profanity_vuln_max_offset: int = 1 << 32,
+    profanity_vuln_sweep: int = 0,
+    profanity_vuln_progress: int = 0,
     encodings: tuple[str, ...] = ("int", "be4", "ascii"),
     modes: tuple[str, ...] = ("sha256", "hmac_sha256", "double_sha256"),
 ) -> int:
@@ -1071,12 +1528,99 @@ def run_oracle(
     results.append(gen_counter_increment(puzzles))
     results.append(gen_double_plus(puzzles))
 
+    if profanity:
+        print(
+            f"\textbackslash{}nScoring Profanity-style weak-seed + small-offset: "
+            f"{len(lore_seeds() if lore else DEFAULT_SEEDS)} seeds x "
+            f"{len(encodings)} encodings x {len(modes)} modes "
+            f"(|offset| <= {profanity_max_offset})..."
+        )
+        profanity_results = gen_profanity_offset(
+            puzzles,
+            list(lore_seeds() if lore else DEFAULT_SEEDS),
+            max_offset=profanity_max_offset,
+            encodings=encodings,
+            modes=modes,
+        )
+        profanity_interesting = [
+            r for r in profanity_results if r.params.get("significant_matched")
+        ]
+        if not profanity_interesting:
+            profanity_interesting = profanity_results[:top_k]
+        else:
+            profanity_interesting = profanity_interesting + [
+                r for r in profanity_results[:top_k] if r not in profanity_interesting
+            ]
+        results.extend(profanity_interesting)
+        _print_results(
+            profanity_interesting,
+            title="Profanity-style KDF(seed, n) + small offset vs known keys",
+        )
+
+    if masked_kdf:
+        print(
+            f"\textbackslash{}nScoring masked KDF: "
+            f"{len(lore_seeds() if lore else DEFAULT_SEEDS)} seeds x "
+            f"{len(encodings)} encodings x {len(modes)} modes ..."
+        )
+        masked_results = gen_masked_kdf(
+            puzzles,
+            list(lore_seeds() if lore else DEFAULT_SEEDS),
+            encodings=encodings,
+            modes=modes,
+        )
+        masked_interesting = [
+            r for r in masked_results if r.params.get("significant_matched")
+        ]
+        if not masked_interesting:
+            masked_interesting = masked_results[:top_k]
+        else:
+            masked_interesting = masked_interesting + [
+                r for r in masked_results[:top_k] if r not in masked_interesting
+            ]
+        results.extend(masked_interesting)
+        _print_results(
+            masked_interesting,
+            title="Masked KDF: puzzle_mask(KDF(seed, n), n) vs known keys",
+        )
+
+    if profanity_vuln:
+        if profanity_vuln_sweep > 0:
+            vuln_seeds = list(range(profanity_vuln_sweep))
+            progress = profanity_vuln_progress or max(1, profanity_vuln_sweep // 20)
+        else:
+            vuln_seeds = list(lore_seeds() if lore else DEFAULT_SEEDS)
+            progress = profanity_vuln_progress
+        print(
+            f"\textbackslash{}nScoring vulnerable Profanity seed expansion: "
+            f"{len(vuln_seeds)} 32-bit seeds -> mt19937_64 -> 256-bit base + small offset, "
+            f"|offset| <= {profanity_vuln_max_offset} ..."
+        )
+        vuln_results = gen_profanity_vuln(
+            puzzles,
+            vuln_seeds,
+            max_offset=profanity_vuln_max_offset,
+            progress_every=progress,
+        )
+        vuln_interesting = [r for r in vuln_results if r.params.get("significant_matched")]
+        if not vuln_interesting:
+            vuln_interesting = vuln_results[:top_k]
+        else:
+            vuln_interesting = vuln_interesting + [
+                r for r in vuln_results[:top_k] if r not in vuln_interesting
+            ]
+        results.extend(vuln_interesting)
+        _print_results(
+            vuln_interesting,
+            title="Vulnerable Profanity: puzzle_mask(mt19937_64(seed) + delta, n) vs known keys",
+        )
+
     seeds: list[bytes | int | str] = list(lore_seeds() if lore else DEFAULT_SEEDS)
     if seed_extra:
         for s in seed_extra:
             seeds.append(int(s, 16) if s.startswith("0x") else s)
 
-    print(f"Scoring {len(seeds)} seeds × {len(encodings)} encodings × {len(modes)} hash modes...")
+    print(f"Scoring {len(seeds)} seeds x {len(encodings)} encodings x {len(modes)} hash modes...")
     seed_results = gen_hash_seed_n(
         puzzles, seeds, encodings=encodings, modes=modes
     )
@@ -1087,6 +1631,28 @@ def run_oracle(
     else:
         interesting = interesting + [r for r in seed_results[:top_k] if r not in interesting]
     results.extend(interesting)
+
+    if coinvault:
+        from kangaroo_solver.bip32 import PATH_TEMPLATES
+
+        n_mat = 4  # typical variants per seed (utf8/sha256/electrum/bip39 or int widths)
+        print(
+            f"\textbackslash{}nScoring CoinVault/BIP32+mask: ~{len(seeds)} seeds x "
+            f"~{n_mat} materials x {len(PATH_TEMPLATES)} paths..."
+        )
+        bip_results = gen_bip32_mask(puzzles, seeds)
+        bip_interesting = [r for r in bip_results if r.params.get("significant_matched")]
+        if not bip_interesting:
+            bip_interesting = bip_results[:top_k]
+        else:
+            bip_interesting = bip_interesting + [
+                r for r in bip_results[:top_k] if r not in bip_interesting
+            ]
+        results.extend(bip_interesting)
+        _print_results(
+            bip_interesting,
+            title="CoinVault / BIP32 + creator mask vs known keys",
+        )
 
     results.sort(
         key=lambda r: (
@@ -1102,13 +1668,13 @@ def run_oracle(
 
     if sweep > 0:
         print(f"=== Integer seed brute-force sweep (0 .. {sweep - 1:,}) ===")
-        print("Looking for ANY seed that matches a key with n>=16 (p ≈ 2^(1-n) by chance).")
+        print("Looking for ANY seed that matches a key with n>=16 (p ~ 2^(1-n) by chance).")
         print("A lone n>=16 hit is EXPECTED at large sweep sizes; two or more significant")
         print("hits for the SAME seed would be the smoking gun.\textbackslash{}n")
         # Expected chance for the configured sweep (be4+ascii, sha256)
         n_trials = sweep * 2  # encodings hardcoded in sweep_integer_seeds
         exp = sum(n_trials * (2 ** (1 - n)) for n in range(16, 71))
-        print(f"Chance model: {n_trials:,} (seed,enc) trials × keys n=16..70")
+        print(f"Chance model: {n_trials:,} (seed,enc) trials x keys n=16..70")
         print(f"  => expected ~{exp:.0f} single significant hits by pure chance.\textbackslash{}n")
         swept = sweep_integer_seeds(
             puzzles,
@@ -1118,7 +1684,7 @@ def run_oracle(
         )
         multi = [r for r in swept if len(r.params.get("significant_matched", [])) >= 2]
         if multi:
-            print(f"*** {len(multi)} seed(s) matched ≥2 significant keys — investigate ***\textbackslash{}n")
+            print(f"*** {len(multi)} seed(s) matched >=2 significant keys --- investigate ***\textbackslash{}n")
             any_perfect = _print_results(multi, title="MULTI-SIGNIFICANT sweep hits") or any_perfect
             sweep_significant = True
         if swept:
@@ -1138,20 +1704,20 @@ def run_oracle(
         r for r in results if len(r.params.get("significant_matched", [])) >= 2
     ]
     if multi_catalog:
-        print("No Perfect Fit, but catalog seeds with ≥2 significant matches exist:")
+        print("No Perfect Fit, but catalog seeds with >=2 significant matches exist:")
         for r in multi_catalog:
             print(f"  {r.name} -> {r.params['significant_matched']}")
         return 0
     if sweep_significant:
         print("Sweep produced single n>=16 hits at the rate chance predicts.")
-        print("No seed matched two or more significant keys — not a generator break.")
+        print("No seed matched two or more significant keys --- not a generator break.")
         print("No Perfect Fit.")
         return 1
     print("No generator in the catalog reproduces the known-key chain.")
     print("No multi-significant hash(seed||n) hits in the tested seed space.")
     print()
     print("Interpretation of 'the creator made this quickly':")
-    print("  Fast ≠ shared chain. Drawing 160 independent CSPRNG values in the")
+    print("  Fast != shared chain. Drawing 160 independent CSPRNG values in the")
     print("  published ranges takes milliseconds and leaves no recoverable")
     print("  parameters. The stats above match that null model.")
     print()
@@ -1165,6 +1731,10 @@ def run_oracle(
     print("Re-run examples:")
     print("  python3 analyze_creator_generator.py --lore")
     print("  python3 analyze_creator_generator.py --lore --sweep 1000000")
+    print("  python3 analyze_creator_generator.py --coinvault --lore")
+    print("  python3 analyze_creator_generator.py --profanity --lore")
+    print("  python3 analyze_creator_generator.py --masked-kdf --lore")
+    print("  python3 analyze_creator_generator.py --profanity-vuln --lore")
     print("  python3 analyze_creator_generator.py --seed 'your-hypothesis'")
     return 1
 
@@ -1174,8 +1744,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", action="append", default=[], help="extra seed string or 0xHEX (repeatable)")
     ap.add_argument("--top-k", type=int, default=12, help="how many seeded hash variants to print")
     ap.add_argument("--lore", action="store_true", help="use the large puzzle-lore / repo-constant seed catalog")
+    ap.add_argument(
+        "--coinvault",
+        action="store_true",
+        help="also test Ciphrex CoinVault/mSIGNA BIP32 paths + creator bit-mask",
+    )
     ap.add_argument("--sweep", type=int, default=0, metavar="N",
                     help="also brute integer seeds 0..N-1 (e.g. 1000000)")
+    ap.add_argument("--profanity", action="store_true",
+                    help="also test Profanity-style KDF(seed, n) + small-offset generator")
+    ap.add_argument("--profanity-max-offset", type=int, default=1 << 32, metavar="BITS",
+                    help="max |offset| for --profanity (default 2^32)")
+    ap.add_argument("--masked-kdf", action="store_true",
+                    help="also test puzzle_mask(KDF(seed, n), n) --- 32-byte key then creator mask")
+    ap.add_argument("--profanity-vuln", action="store_true",
+                    help="also test the original Profanity CVE-2022-40769 vulnerable seed expansion")
+    ap.add_argument("--profanity-vuln-max-offset", type=int, default=1 << 32, metavar="BITS",
+                    help="max |offset| for --profanity-vuln (default 2^32)")
+    ap.add_argument("--profanity-vuln-sweep", type=int, default=0, metavar="N",
+                    help="brute 32-bit integer seeds 0..N-1 with --profanity-vuln")
+    ap.add_argument("--profanity-vuln-progress", type=int, default=0, metavar="N",
+                    help="print progress every N seeds during --profanity-vuln-sweep")
     ap.add_argument("--encodings", default="int,be4,ascii",
                     help="comma-separated n encodings: int,be4,le4,be8,ascii,hex2")
     ap.add_argument("--modes", default="sha256,hmac_sha256,double_sha256",
@@ -1188,6 +1777,14 @@ def main(argv: list[str] | None = None) -> int:
         top_k=args.top_k,
         sweep=args.sweep,
         lore=args.lore,
+        coinvault=args.coinvault,
+        profanity=args.profanity,
+        profanity_max_offset=args.profanity_max_offset,
+        masked_kdf=args.masked_kdf,
+        profanity_vuln=args.profanity_vuln,
+        profanity_vuln_max_offset=args.profanity_vuln_max_offset,
+        profanity_vuln_sweep=args.profanity_vuln_sweep,
+        profanity_vuln_progress=args.profanity_vuln_progress,
         encodings=enc,
         modes=modes,
     )

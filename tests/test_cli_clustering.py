@@ -18,20 +18,20 @@ from kangaroo_solver.relation_bundle import build_relation_bundle
 
 def test_puzzle_clusters_unique_full_fingerprint():
     rows = list(iter_puzzle_cluster_rows(min_n=1))
-    assert len(rows) == 82
+    assert len(rows) == 83
     fps = {r.fingerprint for r in rows}
-    assert len(fps) == 82
+    assert len(fps) == 83
 
 
 def test_g3_c1_clusters_cover_corpus():
     rows = list(iter_puzzle_cluster_rows(min_n=1))
     clusters = cluster_puzzle_by_fields(rows, ("g3", "c1"))
-    assert sum(len(v) for v in clusters.values()) == 82
+    assert sum(len(v) for v in clusters.values()) == 83
 
 
 def test_extended_clustering_with_osint_files():
     data = summarize_extended_clustering(min_n=67, puzzle_proximity=50)
-    assert data["puzzle_corpus"]["count"] == 82
+    assert data["puzzle_corpus"]["count"] == 83
     assert data["verdicts"]["narrowing_from_osint"] == "falsified"
     if data["coinbase_osint"]["spent_with_pubkey"]:
         assert data["coinbase_osint"]["consolidation_tx_count"] >= 0
@@ -72,7 +72,7 @@ def test_analyze_cli_clustering_script():
             cwd=Path(__file__).resolve().parent.parent,
         )
         data = json.loads(js.read_text())
-        assert data["puzzle_corpus"]["count"] == 82
+        assert data["puzzle_corpus"]["count"] == 83
 
 
 def test_export_relation_bundle_script():

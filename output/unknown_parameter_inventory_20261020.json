@@ -1,0 +1,7267 @@
+{
+  "summary": {
+    "unknown_count": 77,
+    "known_public_key_count": 5,
+    "address_only_count": 72,
+    "known_public_key_tiers": [
+      140,
+      145,
+      150,
+      155,
+      160
+    ],
+    "lowest_generic_work_address_only": 71,
+    "lowest_generic_work_public_key": 140,
+    "fixed_g3_count": 7,
+    "fixed_g4_count": 69,
+    "fixed_g5_count": 76,
+    "all_fixed_s5_to_s9": true
+  },
+  "rows": [
+    {
+      "n": 71,
+      "address": "1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU",
+      "hash160": "f6f5431d25bbf7b12e8add9af5e3475c44a0a5b8",
+      "public_key": "",
+      "previous_solved_n": 70,
+      "keyspace_bits": 70,
+      "public_key_known": false,
+      "generic_work_exponent": 70,
+      "anchors": {
+        "r1": [
+          10568983,
+          13316085
+        ],
+        "r2": [
+          219,
+          237
+        ],
+        "s3": [
+          6,
+          6
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0
+        ],
+        "g4": [
+          5
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 19
+    },
+    {
+      "n": 72,
+      "address": "1JTK7s9YVYywfm5XUH7RNhHJH1LshCaRFR",
+      "hash160": "bf7413e8df4e7a34ce9dc13e2f2648783ec54adb",
+      "public_key": "",
+      "previous_solved_n": 70,
+      "keyspace_bits": 71,
+      "public_key_known": false,
+      "generic_work_exponent": 71,
+      "anchors": {
+        "r1": [
+          13316085,
+          16777215
+        ],
+        "r2": [
+          237,
+          255
+        ],
+        "s3": [
+          6,
+          6
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          5
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 19
+    },
+    {
+      "n": 73,
+      "address": "12VVRNPi4SJqUTsp6FmqDqY5sGosDtysn4",
+      "hash160": "105b7f253f0ebd7843adaebbd805c944bfb863e4",
+      "public_key": "",
+      "previous_solved_n": 70,
+      "keyspace_bits": 72,
+      "public_key_known": false,
+      "generic_work_exponent": 72,
+      "anchors": {
+        "r1": [
+          16777216,
+          21137967
+        ],
+        "r2": [
+          256,
+          276
+        ],
+        "s3": [
+          6,
+          6
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1
+        ],
+        "g4": [
+          5
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 21
+    },
+    {
+      "n": 74,
+      "address": "1FWGcVDK3JGzCC3WtkYetULPszMaK2Jksv",
+      "hash160": "9f1adb20baeacc38b3f49f3df6906a0e48f2df3d",
+      "public_key": "",
+      "previous_solved_n": 70,
+      "keyspace_bits": 73,
+      "public_key_known": false,
+      "generic_work_exponent": 73,
+      "anchors": {
+        "r1": [
+          21137967,
+          26632170
+        ],
+        "r2": [
+          276,
+          298
+        ],
+        "s3": [
+          6,
+          6
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          5
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 23
+    },
+    {
+      "n": 76,
+      "address": "1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF",
+      "hash160": "86f9fea5cdecf033161dd2f8f8560768ae0a6d14",
+      "public_key": "",
+      "previous_solved_n": 75,
+      "keyspace_bits": 75,
+      "public_key_known": false,
+      "generic_work_exponent": 75,
+      "anchors": {
+        "r1": [
+          33554432,
+          42275935
+        ],
+        "r2": [
+          322,
+          348
+        ],
+        "s3": [
+          6,
+          7
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          5,
+          6
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 27
+    },
+    {
+      "n": 77,
+      "address": "1Bxk4CQdqL9p22JEtDfdXMsng1XacifUtE",
+      "hash160": "783c138ac81f6a52398564bb17455576e8525b29",
+      "public_key": "",
+      "previous_solved_n": 75,
+      "keyspace_bits": 76,
+      "public_key_known": false,
+      "generic_work_exponent": 76,
+      "anchors": {
+        "r1": [
+          42275935,
+          53264340
+        ],
+        "r2": [
+          348,
+          376
+        ],
+        "s3": [
+          7,
+          7
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0
+        ],
+        "g4": [
+          6
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 29
+    },
+    {
+      "n": 78,
+      "address": "15qF6X51huDjqTmF9BJgxXdt1xcj46Jmhb",
+      "hash160": "35003c3ef8759c92092f8488fca59a042859018c",
+      "public_key": "",
+      "previous_solved_n": 75,
+      "keyspace_bits": 77,
+      "public_key_known": false,
+      "generic_work_exponent": 77,
+      "anchors": {
+        "r1": [
+          53264340,
+          67108863
+        ],
+        "r2": [
+          376,
+          406
+        ],
+        "s3": [
+          7,
+          7
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          6
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 31
+    },
+    {
+      "n": 79,
+      "address": "1ARk8HWJMn8js8tQmGUJeQHjSE7KRkn2t8",
+      "hash160": "67671d5490c272e3ab7ddd34030d587738df33da",
+      "public_key": "",
+      "previous_solved_n": 75,
+      "keyspace_bits": 78,
+      "public_key_known": false,
+      "generic_work_exponent": 78,
+      "anchors": {
+        "r1": [
+          67108864,
+          84551870
+        ],
+        "r2": [
+          406,
+          438
+        ],
+        "s3": [
+          7,
+          7
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1
+        ],
+        "g4": [
+          6
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 33
+    },
+    {
+      "n": 81,
+      "address": "15qsCm78whspNQFydGJQk5rexzxTQopnHZ",
+      "hash160": "351e605fac813965951ba433b7c2956bf8ad95ce",
+      "public_key": "",
+      "previous_solved_n": 80,
+      "keyspace_bits": 80,
+      "public_key_known": false,
+      "generic_work_exponent": 80,
+      "anchors": {
+        "r1": [
+          106528681,
+          134217727
+        ],
+        "r2": [
+          474,
+          511
+        ],
+        "s3": [
+          7,
+          7
+        ],
+        "s4": [
+          1,
+          1
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          2,
+          3
+        ],
+        "g4": [
+          6
+        ],
+        "g5": [
+          0
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 38
+    },
+    {
+      "n": 82,
+      "address": "13zYrYhhJxp6Ui1VV7pqa5WDhNWM45ARAC",
+      "hash160": "20d28d4e87543947c7e4913bcdceaa16e2f8f061",
+      "public_key": "",
+      "previous_solved_n": 80,
+      "keyspace_bits": 81,
+      "public_key_known": false,
+      "generic_work_exponent": 81,
+      "anchors": {
+        "r1": [
+          134217728,
+          169103740
+        ],
+        "r2": [
+          512,
+          552
+        ],
+        "s3": [
+          8,
+          8
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 41
+    },
+    {
+      "n": 83,
+      "address": "14MdEb4eFcT3MVG5sPFG4jGLuHJSnt1Dk2",
+      "hash160": "24cef184714bbd030833904f5265c9c3e12a95a2",
+      "public_key": "",
+      "previous_solved_n": 80,
+      "keyspace_bits": 82,
+      "public_key_known": false,
+      "generic_work_exponent": 82,
+      "anchors": {
+        "r1": [
+          169103740,
+          213057362
+        ],
+        "r2": [
+          552,
+          597
+        ],
+        "s3": [
+          8,
+          8
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 46
+    },
+    {
+      "n": 84,
+      "address": "1CMq3SvFcVEcpLMuuH8PUcNiqsK1oicG2D",
+      "hash160": "7c99ce73e19f9fbfcce4825ae88261e2b0b0b040",
+      "public_key": "",
+      "previous_solved_n": 80,
+      "keyspace_bits": 83,
+      "public_key_known": false,
+      "generic_work_exponent": 83,
+      "anchors": {
+        "r1": [
+          213057362,
+          268435455
+        ],
+        "r2": [
+          597,
+          645
+        ],
+        "s3": [
+          8,
+          8
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 49
+    },
+    {
+      "n": 86,
+      "address": "1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK",
+      "hash160": "c60111ed3d63b49665747b0e31eb382da5193535",
+      "public_key": "",
+      "previous_solved_n": 85,
+      "keyspace_bits": 85,
+      "public_key_known": false,
+      "generic_work_exponent": 85,
+      "anchors": {
+        "r1": [
+          338207481,
+          426114725
+        ],
+        "r2": [
+          696,
+          752
+        ],
+        "s3": [
+          8,
+          9
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 57
+    },
+    {
+      "n": 87,
+      "address": "1PxH3K1Shdjb7gSEoTX7UPDZ6SH4qGPrvq",
+      "hash160": "fbc708d671c03e26661b9c08f77598a529858b5e",
+      "public_key": "",
+      "previous_solved_n": 85,
+      "keyspace_bits": 86,
+      "public_key_known": false,
+      "generic_work_exponent": 86,
+      "anchors": {
+        "r1": [
+          426114725,
+          536870911
+        ],
+        "r2": [
+          752,
+          812
+        ],
+        "s3": [
+          9,
+          9
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 61
+    },
+    {
+      "n": 88,
+      "address": "16AbnZjZZipwHMkYKBSfswGWKDmXHjEpSf",
+      "hash160": "38a968fdfb457654c51bcfc4f9174d6ee487bb41",
+      "public_key": "",
+      "previous_solved_n": 85,
+      "keyspace_bits": 87,
+      "public_key_known": false,
+      "generic_work_exponent": 87,
+      "anchors": {
+        "r1": [
+          536870912,
+          676414963
+        ],
+        "r2": [
+          812,
+          877
+        ],
+        "s3": [
+          9,
+          9
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 66
+    },
+    {
+      "n": 89,
+      "address": "19QciEHbGVNY4hrhfKXmcBBCrJSBZ6TaVt",
+      "hash160": "5c3862203d1e44ab3af441503e22db97b1c5097e",
+      "public_key": "",
+      "previous_solved_n": 85,
+      "keyspace_bits": 88,
+      "public_key_known": false,
+      "generic_work_exponent": 88,
+      "anchors": {
+        "r1": [
+          676414963,
+          852229450
+        ],
+        "r2": [
+          877,
+          948
+        ],
+        "s3": [
+          9,
+          9
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 72
+    },
+    {
+      "n": 91,
+      "address": "1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74",
+      "hash160": "9978f61b92d16c5f1a463a0995df70da1f7a7d2a",
+      "public_key": "",
+      "previous_solved_n": 90,
+      "keyspace_bits": 90,
+      "public_key_known": false,
+      "generic_work_exponent": 90,
+      "anchors": {
+        "r1": [
+          1073741824,
+          1352829926
+        ],
+        "r2": [
+          1024,
+          1105
+        ],
+        "s3": [
+          10,
+          10
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 82
+    },
+    {
+      "n": 92,
+      "address": "1AE8NzzgKE7Yhz7BWtAcAAxiFMbPo82NB5",
+      "hash160": "6534b31208fe6e100d29f9c9c75aac8bf06fbb38",
+      "public_key": "",
+      "previous_solved_n": 90,
+      "keyspace_bits": 91,
+      "public_key_known": false,
+      "generic_work_exponent": 91,
+      "anchors": {
+        "r1": [
+          1352829926,
+          1704458900
+        ],
+        "r2": [
+          1105,
+          1194
+        ],
+        "s3": [
+          10,
+          10
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 90
+    },
+    {
+      "n": 93,
+      "address": "17Q7tuG2JwFFU9rXVj3uZqRtioH3mx2Jad",
+      "hash160": "463013cd41279f2fd0c31d0a16db3972bfffac8d",
+      "public_key": "",
+      "previous_solved_n": 90,
+      "keyspace_bits": 92,
+      "public_key_known": false,
+      "generic_work_exponent": 92,
+      "anchors": {
+        "r1": [
+          1704458900,
+          2147483647
+        ],
+        "r2": [
+          1194,
+          1290
+        ],
+        "s3": [
+          10,
+          10
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 97
+    },
+    {
+      "n": 94,
+      "address": "1K6xGMUbs6ZTXBnhw1pippqwK6wjBWtNpL",
+      "hash160": "c6927a00970d0165327d0a6db7950f05720c295c",
+      "public_key": "",
+      "previous_solved_n": 90,
+      "keyspace_bits": 93,
+      "public_key_known": false,
+      "generic_work_exponent": 93,
+      "anchors": {
+        "r1": [
+          2147483648,
+          2705659852
+        ],
+        "r2": [
+          1290,
+          1393
+        ],
+        "s3": [
+          10,
+          11
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 104
+    },
+    {
+      "n": 96,
+      "address": "15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b",
+      "hash160": "2da63cbd251d23c7b633cb287c09e6cf888b3fe4",
+      "public_key": "",
+      "previous_solved_n": 95,
+      "keyspace_bits": 95,
+      "public_key_known": false,
+      "generic_work_exponent": 95,
+      "anchors": {
+        "r1": [
+          3408917801,
+          4294967295
+        ],
+        "r2": [
+          1505,
+          1625
+        ],
+        "s3": [
+          11,
+          11
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 121
+    },
+    {
+      "n": 97,
+      "address": "18ywPwj39nGjqBrQJSzZVq2izR12MDpDr8",
+      "hash160": "578d94dc6f40fff35f91f6fba9b71c46b361dff2",
+      "public_key": "",
+      "previous_solved_n": 95,
+      "keyspace_bits": 96,
+      "public_key_known": false,
+      "generic_work_exponent": 96,
+      "anchors": {
+        "r1": [
+          4294967296,
+          5411319704
+        ],
+        "r2": [
+          1625,
+          1755
+        ],
+        "s3": [
+          11,
+          12
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          0,
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 131
+    },
+    {
+      "n": 98,
+      "address": "1CaBVPrwUxbQYYswu32w7Mj4HR4maNoJSX",
+      "hash160": "7eefddd979a1d6bb6f29757a1f463579770ba566",
+      "public_key": "",
+      "previous_solved_n": 95,
+      "keyspace_bits": 97,
+      "public_key_known": false,
+      "generic_work_exponent": 97,
+      "anchors": {
+        "r1": [
+          5411319704,
+          6817835603
+        ],
+        "r2": [
+          1755,
+          1896
+        ],
+        "s3": [
+          12,
+          12
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 142
+    },
+    {
+      "n": 99,
+      "address": "1JWnE6p6UN7ZJBN7TtcbNDoRcjFtuDWoNL",
+      "hash160": "c01bf430a97cbcdaedddba87ef4ea21c456cebdb",
+      "public_key": "",
+      "previous_solved_n": 95,
+      "keyspace_bits": 98,
+      "public_key_known": false,
+      "generic_work_exponent": 98,
+      "anchors": {
+        "r1": [
+          6817835603,
+          8589934591
+        ],
+        "r2": [
+          1896,
+          2047
+        ],
+        "s3": [
+          12,
+          12
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 152
+    },
+    {
+      "n": 101,
+      "address": "1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n",
+      "hash160": "7c1a77205c03b9909663b2034faa0b544e6bc96b",
+      "public_key": "",
+      "previous_solved_n": 100,
+      "keyspace_bits": 100,
+      "public_key_known": false,
+      "generic_work_exponent": 100,
+      "anchors": {
+        "r1": [
+          10822639409,
+          13635671207
+        ],
+        "r2": [
+          2211,
+          2389
+        ],
+        "s3": [
+          13,
+          13
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 179
+    },
+    {
+      "n": 102,
+      "address": "1PXv28YxmYMaB8zxrKeZBW8dt2HK7RkRPX",
+      "hash160": "f72b812932f6d7102233971d65cec0a22b89e136",
+      "public_key": "",
+      "previous_solved_n": 100,
+      "keyspace_bits": 101,
+      "public_key_known": false,
+      "generic_work_exponent": 101,
+      "anchors": {
+        "r1": [
+          13635671207,
+          17179869183
+        ],
+        "r2": [
+          2389,
+          2580
+        ],
+        "s3": [
+          13,
+          13
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 192
+    },
+    {
+      "n": 103,
+      "address": "1AcAmB6jmtU6AiEcXkmiNE9TNVPsj9DULf",
+      "hash160": "695fd6dcf33f47166b25de968b2932b351b0afc4",
+      "public_key": "",
+      "previous_solved_n": 100,
+      "keyspace_bits": 102,
+      "public_key_known": false,
+      "generic_work_exponent": 102,
+      "anchors": {
+        "r1": [
+          17179869184,
+          21645278819
+        ],
+        "r2": [
+          2580,
+          2786
+        ],
+        "s3": [
+          13,
+          14
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 207
+    },
+    {
+      "n": 104,
+      "address": "1EQJvpsmhazYCcKX5Au6AZmZKRnzarMVZu",
+      "hash160": "93022af9a38f3ebb0c3f15dd1c83f8fadaf64e74",
+      "public_key": "",
+      "previous_solved_n": 100,
+      "keyspace_bits": 103,
+      "public_key_known": false,
+      "generic_work_exponent": 103,
+      "anchors": {
+        "r1": [
+          21645278819,
+          27271342415
+        ],
+        "r2": [
+          2786,
+          3010
+        ],
+        "s3": [
+          14,
+          14
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 225
+    },
+    {
+      "n": 106,
+      "address": "18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB",
+      "hash160": "505aaa63a5e209dfb90cee683a8e227a8c278e47",
+      "public_key": "",
+      "previous_solved_n": 105,
+      "keyspace_bits": 105,
+      "public_key_known": false,
+      "generic_work_exponent": 105,
+      "anchors": {
+        "r1": [
+          34359738368,
+          43290557638
+        ],
+        "r2": [
+          3250,
+          3511
+        ],
+        "s3": [
+          14,
+          15
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 262
+    },
+    {
+      "n": 107,
+      "address": "15EJFC5ZTs9nhsdvSUeBXjLAuYq3SWaxTc",
+      "hash160": "2e644e46b042ffa86da35c54d7275f1abe6d4911",
+      "public_key": "",
+      "previous_solved_n": 105,
+      "keyspace_bits": 106,
+      "public_key_known": false,
+      "generic_work_exponent": 106,
+      "anchors": {
+        "r1": [
+          43290557638,
+          54542684830
+        ],
+        "r2": [
+          3511,
+          3792
+        ],
+        "s3": [
+          15,
+          15
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 282
+    },
+    {
+      "n": 108,
+      "address": "1HB1iKUqeffnVsvQsbpC6dNi1XKbyNuqao",
+      "hash160": "b166c44f12c7fc565f37ff6288ee64e0f0ec9a0b",
+      "public_key": "",
+      "previous_solved_n": 105,
+      "keyspace_bits": 107,
+      "public_key_known": false,
+      "generic_work_exponent": 107,
+      "anchors": {
+        "r1": [
+          54542684830,
+          68719476735
+        ],
+        "r2": [
+          3792,
+          4095
+        ],
+        "s3": [
+          15,
+          15
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 304
+    },
+    {
+      "n": 109,
+      "address": "1GvgAXVCbA8FBjXfWiAms4ytFeJcKsoyhL",
+      "hash160": "aeb0a0197442d4ade8ef41442d557b0e22b85ac0",
+      "public_key": "",
+      "previous_solved_n": 105,
+      "keyspace_bits": 108,
+      "public_key_known": false,
+      "generic_work_exponent": 108,
+      "anchors": {
+        "r1": [
+          68719476736,
+          86581115277
+        ],
+        "r2": [
+          4096,
+          4423
+        ],
+        "s3": [
+          16,
+          16
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 328
+    },
+    {
+      "n": 111,
+      "address": "1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3",
+      "hash160": "4cfc43fe12a330c8164251e38c0c0c3c84cf86f6",
+      "public_key": "",
+      "previous_solved_n": 110,
+      "keyspace_bits": 110,
+      "public_key_known": false,
+      "generic_work_exponent": 110,
+      "anchors": {
+        "r1": [
+          109085369661,
+          137438953471
+        ],
+        "r2": [
+          4778,
+          5160
+        ],
+        "s3": [
+          16,
+          17
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 383
+    },
+    {
+      "n": 112,
+      "address": "18A7NA9FTsnJxWgkoFfPAFbQzuQxpRtCos",
+      "hash160": "4e81efec43c5195aeca0e3877664330418b8e48e",
+      "public_key": "",
+      "previous_solved_n": 110,
+      "keyspace_bits": 111,
+      "public_key_known": false,
+      "generic_work_exponent": 111,
+      "anchors": {
+        "r1": [
+          137438953472,
+          173162230554
+        ],
+        "r2": [
+          5160,
+          5573
+        ],
+        "s3": [
+          17,
+          17
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 414
+    },
+    {
+      "n": 113,
+      "address": "1NeGn21dUDDeqFQ63xb2SpgUuXuBLA4WT4",
+      "hash160": "ed673389e4b12925316f9166d56d701829e53cf8",
+      "public_key": "",
+      "previous_solved_n": 110,
+      "keyspace_bits": 112,
+      "public_key_known": false,
+      "generic_work_exponent": 112,
+      "anchors": {
+        "r1": [
+          173162230554,
+          218170739322
+        ],
+        "r2": [
+          5573,
+          6020
+        ],
+        "s3": [
+          17,
+          18
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 448
+    },
+    {
+      "n": 114,
+      "address": "174SNxfqpdMGYy5YQcfLbSTK3MRNZEePoy",
+      "hash160": "42773005f9594cd16b10985d428418acb7f352ec",
+      "public_key": "",
+      "previous_solved_n": 110,
+      "keyspace_bits": 113,
+      "public_key_known": false,
+      "generic_work_exponent": 113,
+      "anchors": {
+        "r1": [
+          218170739322,
+          274877906943
+        ],
+        "r2": [
+          6020,
+          6501
+        ],
+        "s3": [
+          18,
+          18
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 482
+    },
+    {
+      "n": 116,
+      "address": "1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV",
+      "hash160": "e3f381c34a20da049779b44cae0417c7fb2898d0",
+      "public_key": "",
+      "previous_solved_n": 115,
+      "keyspace_bits": 115,
+      "public_key_known": false,
+      "generic_work_exponent": 115,
+      "anchors": {
+        "r1": [
+          346324461109,
+          436341478645
+        ],
+        "r2": [
+          7022,
+          7584
+        ],
+        "s3": [
+          19,
+          19
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 563
+    },
+    {
+      "n": 117,
+      "address": "1KNRfGWw7Q9Rmwsc6NT5zsdvEb9M2Wkj5Z",
+      "hash160": "c97f9591e28687be1c4d972e25be7c372a3221b4",
+      "public_key": "",
+      "previous_solved_n": 115,
+      "keyspace_bits": 116,
+      "public_key_known": false,
+      "generic_work_exponent": 116,
+      "anchors": {
+        "r1": [
+          436341478645,
+          549755813887
+        ],
+        "r2": [
+          7584,
+          8191
+        ],
+        "s3": [
+          19,
+          20
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          2,
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 608
+    },
+    {
+      "n": 118,
+      "address": "1PJZPzvGX19a7twf5HyD2VvNiPdHLzm9F6",
+      "hash160": "f4a4e1c11a5bbbd2fc139d221825407c66e0b8b4",
+      "public_key": "",
+      "previous_solved_n": 115,
+      "keyspace_bits": 117,
+      "public_key_known": false,
+      "generic_work_exponent": 117,
+      "anchors": {
+        "r1": [
+          549755813888,
+          692648922219
+        ],
+        "r2": [
+          8192,
+          8847
+        ],
+        "s3": [
+          20,
+          20
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 656
+    },
+    {
+      "n": 119,
+      "address": "1GuBBhf61rnvRe4K8zu8vdQB3kHzwFqSy7",
+      "hash160": "ae6804b35c82f47f8b0a42d8c5e514fe5ef0a883",
+      "public_key": "",
+      "previous_solved_n": 115,
+      "keyspace_bits": 118,
+      "public_key_known": false,
+      "generic_work_exponent": 118,
+      "anchors": {
+        "r1": [
+          692648922219,
+          872682957291
+        ],
+        "r2": [
+          8847,
+          9556
+        ],
+        "s3": [
+          20,
+          21
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 710
+    },
+    {
+      "n": 121,
+      "address": "1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh",
+      "hash160": "a6e4818537e42f7b3f021daa810367dad4dda16f",
+      "public_key": "",
+      "previous_solved_n": 120,
+      "keyspace_bits": 120,
+      "public_key_known": false,
+      "generic_work_exponent": 120,
+      "anchors": {
+        "r1": [
+          1099511627776,
+          1385297844439
+        ],
+        "r2": [
+          10321,
+          11147
+        ],
+        "s3": [
+          21,
+          22
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 827
+    },
+    {
+      "n": 122,
+      "address": "1Me3ASYt5JCTAK2XaC32RMeH34PdprrfDx",
+      "hash160": "e263b62ea294b9650615a13b926e75944c823990",
+      "public_key": "",
+      "previous_solved_n": 120,
+      "keyspace_bits": 121,
+      "public_key_known": false,
+      "generic_work_exponent": 121,
+      "anchors": {
+        "r1": [
+          1385297844439,
+          1745365914582
+        ],
+        "r2": [
+          11147,
+          12040
+        ],
+        "s3": [
+          22,
+          22
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          1,
+          2
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 894
+    },
+    {
+      "n": 123,
+      "address": "1CdufMQL892A69KXgv6UNBD17ywWqYpKut",
+      "hash160": "7fa4515066ba6905f894b2078f9af7b1379169cf",
+      "public_key": "",
+      "previous_solved_n": 120,
+      "keyspace_bits": 122,
+      "public_key_known": false,
+      "generic_work_exponent": 122,
+      "anchors": {
+        "r1": [
+          1745365914582,
+          2199023255551
+        ],
+        "r2": [
+          12040,
+          13003
+        ],
+        "s3": [
+          22,
+          23
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 964
+    },
+    {
+      "n": 124,
+      "address": "1BkkGsX9ZM6iwL3zbqs7HWBV7SvosR6m8N",
+      "hash160": "75f74467ce7214f1767406d5ed12012aa523c48e",
+      "public_key": "",
+      "previous_solved_n": 120,
+      "keyspace_bits": 123,
+      "public_key_known": false,
+      "generic_work_exponent": 123,
+      "anchors": {
+        "r1": [
+          2199023255552,
+          2770595688878
+        ],
+        "r2": [
+          13003,
+          14045
+        ],
+        "s3": [
+          23,
+          24
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3,
+          4
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1043
+    },
+    {
+      "n": 126,
+      "address": "1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz",
+      "hash160": "683ea8a1ef06eada90556017d44323b5c04e00f1",
+      "public_key": "",
+      "previous_solved_n": 125,
+      "keyspace_bits": 125,
+      "public_key_known": false,
+      "generic_work_exponent": 125,
+      "anchors": {
+        "r1": [
+          3490731829165,
+          4398046511103
+        ],
+        "r2": [
+          15169,
+          16383
+        ],
+        "s3": [
+          24,
+          25
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          4
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1215
+    },
+    {
+      "n": 127,
+      "address": "1G6EFyBRU86sThN3SSt3GrHu1sA7w7nzi4",
+      "hash160": "a58708aa98ad35c889bb36d8049bf9e9cacfd02a",
+      "public_key": "",
+      "previous_solved_n": 125,
+      "keyspace_bits": 126,
+      "public_key_known": false,
+      "generic_work_exponent": 126,
+      "anchors": {
+        "r1": [
+          4398046511104,
+          5541191377756
+        ],
+        "r2": [
+          16384,
+          17695
+        ],
+        "s3": [
+          25,
+          26
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          4
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1312
+    },
+    {
+      "n": 128,
+      "address": "1MZ2L1gFrCtkkn6DnTT2e4PFUTHw9gNwaj",
+      "hash160": "e170ef514689d7230da362a0c121a07723550512",
+      "public_key": "",
+      "previous_solved_n": 125,
+      "keyspace_bits": 127,
+      "public_key_known": false,
+      "generic_work_exponent": 127,
+      "anchors": {
+        "r1": [
+          5541191377756,
+          6981463658331
+        ],
+        "r2": [
+          17695,
+          19112
+        ],
+        "s3": [
+          26,
+          26
+        ],
+        "s4": [
+          2,
+          2
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          4
+        ],
+        "g5": [
+          1
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1418
+    },
+    {
+      "n": 129,
+      "address": "1Hz3uv3nNZzBVMXLGadCucgjiCs5W9vaGz",
+      "hash160": "ba4c2748360a6b66263e11d1dc8658463ca5ff18",
+      "public_key": "",
+      "previous_solved_n": 125,
+      "keyspace_bits": 128,
+      "public_key_known": false,
+      "generic_work_exponent": 128,
+      "anchors": {
+        "r1": [
+          6981463658331,
+          8796093022207
+        ],
+        "r2": [
+          19112,
+          20642
+        ],
+        "s3": [
+          26,
+          27
+        ],
+        "s4": [
+          2,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0,
+          4
+        ],
+        "g5": [
+          1,
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1531
+    },
+    {
+      "n": 131,
+      "address": "16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy",
+      "hash160": "41b4b36a6c036568972380177eca2916cacd71de",
+      "public_key": "",
+      "previous_solved_n": 130,
+      "keyspace_bits": 130,
+      "public_key_known": false,
+      "generic_work_exponent": 130,
+      "anchors": {
+        "r1": [
+          11082382755513,
+          13962927316663
+        ],
+        "r2": [
+          22295,
+          24080
+        ],
+        "s3": [
+          28,
+          28
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1786
+    },
+    {
+      "n": 132,
+      "address": "1KrU4dHE5WrW8rhWDsTRjR21r8t3dsrS3R",
+      "hash160": "cecd3ca4319651bd3afd1e23ab66e111ed38d16d",
+      "public_key": "",
+      "previous_solved_n": 130,
+      "keyspace_bits": 131,
+      "public_key_known": false,
+      "generic_work_exponent": 131,
+      "anchors": {
+        "r1": [
+          13962927316663,
+          17592186044415
+        ],
+        "r2": [
+          24080,
+          26007
+        ],
+        "s3": [
+          28,
+          29
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 1928
+    },
+    {
+      "n": 133,
+      "address": "17uDfp5r4n441xkgLFmhNoSW1KWp6xVLD",
+      "hash160": "014e15e4ea6da460cc7835e262676baa37988e4f",
+      "public_key": "",
+      "previous_solved_n": 130,
+      "keyspace_bits": 132,
+      "public_key_known": false,
+      "generic_work_exponent": 132,
+      "anchors": {
+        "r1": [
+          17592186044416,
+          22164765511026
+        ],
+        "r2": [
+          26007,
+          28090
+        ],
+        "s3": [
+          29,
+          30
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 2084
+    },
+    {
+      "n": 134,
+      "address": "13A3JrvXmvg5w9XGvyyR4JEJqiLz8ZySY3",
+      "hash160": "17a5ebfaf62e73f149e33ba674836801f13a80b9",
+      "public_key": "",
+      "previous_solved_n": 130,
+      "keyspace_bits": 133,
+      "public_key_known": false,
+      "generic_work_exponent": 133,
+      "anchors": {
+        "r1": [
+          22164765511026,
+          27925854633326
+        ],
+        "r2": [
+          28090,
+          30339
+        ],
+        "s3": [
+          30,
+          31
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 2250
+    },
+    {
+      "n": 136,
+      "address": "1UDHPdovvR985NrWSkdWQDEQ1xuRiTALq",
+      "hash160": "05257be4b57ee43fc09762d5d3a9ad4a6e1a0364",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 135,
+      "public_key_known": false,
+      "generic_work_exponent": 135,
+      "anchors": {
+        "r1": [
+          35184372088832,
+          44329531022053
+        ],
+        "r2": [
+          32768,
+          35391
+        ],
+        "s3": [
+          32,
+          32
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 2624
+    },
+    {
+      "n": 137,
+      "address": "15nf31J46iLuK1ZkTnqHo7WgN5cARFK3RA",
+      "hash160": "3482f8986e13c018692053a784481c63a3554c9c",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 136,
+      "public_key_known": false,
+      "generic_work_exponent": 136,
+      "anchors": {
+        "r1": [
+          44329531022053,
+          55851709266652
+        ],
+        "r2": [
+          35391,
+          38224
+        ],
+        "s3": [
+          32,
+          33
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 2834
+    },
+    {
+      "n": 138,
+      "address": "1Ab4vzG6wEQBDNQM1B2bvUz4fqXXdFk2WT",
+      "hash160": "692a8e583866fc9056f5c61a45969fb9d868a08c",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 137,
+      "public_key_known": false,
+      "generic_work_exponent": 137,
+      "anchors": {
+        "r1": [
+          55851709266652,
+          70368744177663
+        ],
+        "r2": [
+          38224,
+          41285
+        ],
+        "s3": [
+          33,
+          34
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 3062
+    },
+    {
+      "n": 139,
+      "address": "1Fz63c775VV9fNyj25d9Xfw3YHE6sKCxbt",
+      "hash160": "a45dae9cd5d3fde21e5aa9a95367d107267b3b8a",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 138,
+      "public_key_known": false,
+      "generic_work_exponent": 138,
+      "anchors": {
+        "r1": [
+          70368744177664,
+          88659062044106
+        ],
+        "r2": [
+          41285,
+          44590
+        ],
+        "s3": [
+          34,
+          35
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 3306
+    },
+    {
+      "n": 140,
+      "address": "1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo",
+      "hash160": "ffbb35a7bb9bbe16c1aa2534f7ff11d59c8e3d1a",
+      "public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+      "previous_solved_n": 135,
+      "keyspace_bits": 139,
+      "public_key_known": true,
+      "generic_work_exponent": 69.5,
+      "anchors": {
+        "r1": [
+          88659062044106,
+          111703418533304
+        ],
+        "r2": [
+          44590,
+          48160
+        ],
+        "s3": [
+          35,
+          36
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          0,
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 3571
+    },
+    {
+      "n": 141,
+      "address": "1CD91Vm97mLQvXhrnoMChhJx4TP9MaQkJo",
+      "hash160": "7af50f73fd580f1713af3a6f9c5de49643ec6fc6",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 140,
+      "public_key_known": false,
+      "generic_work_exponent": 140,
+      "anchors": {
+        "r1": [
+          111703418533304,
+          140737488355327
+        ],
+        "r2": [
+          48160,
+          52015
+        ],
+        "s3": [
+          36,
+          37
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 3856
+    },
+    {
+      "n": 142,
+      "address": "15MnK2jXPqTMURX4xC3h4mAZxyCcaWWEDD",
+      "hash160": "2fcea55e6d027a2ba7c7ebe95eedf47766730fe2",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 141,
+      "public_key_known": false,
+      "generic_work_exponent": 141,
+      "anchors": {
+        "r1": [
+          140737488355328,
+          177318124088212
+        ],
+        "r2": [
+          52015,
+          56180
+        ],
+        "s3": [
+          37,
+          38
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 4166
+    },
+    {
+      "n": 143,
+      "address": "13N66gCzWWHEZBxhVxG18P8wyjEWF9Yoi1",
+      "hash160": "19ed3e03d19ddcedd5fa86543be820b3a7951650",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 142,
+      "public_key_known": false,
+      "generic_work_exponent": 142,
+      "anchors": {
+        "r1": [
+          177318124088212,
+          223406837066609
+        ],
+        "r2": [
+          56180,
+          60678
+        ],
+        "s3": [
+          38,
+          39
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 4499
+    },
+    {
+      "n": 144,
+      "address": "1NevxKDYuDcCh1ZMMi6ftmWwGrZKC6j7Ux",
+      "hash160": "ed87120066e244ff5331d5f8625873d7a3acc39c",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 143,
+      "public_key_known": false,
+      "generic_work_exponent": 143,
+      "anchors": {
+        "r1": [
+          223406837066609,
+          281474976710655
+        ],
+        "r2": [
+          60678,
+          65535
+        ],
+        "s3": [
+          39,
+          40
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 4858
+    },
+    {
+      "n": 145,
+      "address": "19GpszRNUej5yYqxXoLnbZWKew3KdVLkXg",
+      "hash160": "5abf369388deb8072741b4eb43ef10fa9388a729",
+      "public_key": "03afdda497369e219a2c1c369954a930e4d3740968e5e4352475bcffce3140dae5",
+      "previous_solved_n": 135,
+      "keyspace_bits": 144,
+      "public_key_known": true,
+      "generic_work_exponent": 72.0,
+      "anchors": {
+        "r1": [
+          281474976710656,
+          354636248176424
+        ],
+        "r2": [
+          65536,
+          70782
+        ],
+        "s3": [
+          40,
+          41
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 5247
+    },
+    {
+      "n": 146,
+      "address": "1M7ipcdYHey2Y5RZM34MBbpugghmjaV89P",
+      "hash160": "dca7ebfb78ce21884300f133d89244bc4b1b756f",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 145,
+      "public_key_known": false,
+      "generic_work_exponent": 145,
+      "anchors": {
+        "r1": [
+          354636248176424,
+          446813674133219
+        ],
+        "r2": [
+          70782,
+          76449
+        ],
+        "s3": [
+          41,
+          42
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 5668
+    },
+    {
+      "n": 147,
+      "address": "18aNhurEAJsw6BAgtANpexk5ob1aGTwSeL",
+      "hash160": "5318b9d7fcc93873f768725eb68ba2c924bb07ee",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 146,
+      "public_key_known": false,
+      "generic_work_exponent": 146,
+      "anchors": {
+        "r1": [
+          446813674133219,
+          562949953421311
+        ],
+        "r2": [
+          76449,
+          82570
+        ],
+        "s3": [
+          42,
+          43
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 6122
+    },
+    {
+      "n": 148,
+      "address": "1FwZXt6EpRT7Fkndzv6K4b4DFoT4trbMrV",
+      "hash160": "a3e3612e586fd206efb8eee6ccd58318e182829a",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 147,
+      "public_key_known": false,
+      "generic_work_exponent": 147,
+      "anchors": {
+        "r1": [
+          562949953421312,
+          709272496352849
+        ],
+        "r2": [
+          82570,
+          89180
+        ],
+        "s3": [
+          43,
+          44
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 6611
+    },
+    {
+      "n": 149,
+      "address": "1CXvTzR6qv8wJ7eprzUKeWxyGcHwDYP1i2",
+      "hash160": "7e827e3b90da24c2a15f7b67e3bbece39955a5d0",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 148,
+      "public_key_known": false,
+      "generic_work_exponent": 148,
+      "anchors": {
+        "r1": [
+          709272496352849,
+          893627348266439
+        ],
+        "r2": [
+          89180,
+          96320
+        ],
+        "s3": [
+          44,
+          45
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          1,
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 7141
+    },
+    {
+      "n": 150,
+      "address": "1MUJSJYtGPVGkBCTqGspnxyHahpt5Te8jy",
+      "hash160": "e08c4d3bc9cf2b3e2cb88de2bfaa4fe8c7aa3f24",
+      "public_key": "03137807790ea7dc6e97901c2bc87411f45ed74a5629315c4e4b03a0a102250c49",
+      "previous_solved_n": 135,
+      "keyspace_bits": 149,
+      "public_key_known": true,
+      "generic_work_exponent": 74.5,
+      "anchors": {
+        "r1": [
+          893627348266439,
+          1125899906842623
+        ],
+        "r2": [
+          96320,
+          104031
+        ],
+        "s3": [
+          45,
+          47
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 7712
+    },
+    {
+      "n": 151,
+      "address": "13Q84TNNvgcL3HJiqQPvyBb9m4hxjS3jkV",
+      "hash160": "1a4fb632f0de0c53a0a31d57f840a19e56c645ee",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 150,
+      "public_key_known": false,
+      "generic_work_exponent": 150,
+      "anchors": {
+        "r1": [
+          1125899906842624,
+          1418544992705698
+        ],
+        "r2": [
+          104031,
+          112360
+        ],
+        "s3": [
+          47,
+          48
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 8330
+    },
+    {
+      "n": 152,
+      "address": "1LuUHyrQr8PKSvbcY1v1PiuGuqFjWpDumN",
+      "hash160": "da56cd815fa2f0d6a4ce6d25ed7b1a01d9f9bc6b",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 151,
+      "public_key_known": false,
+      "generic_work_exponent": 151,
+      "anchors": {
+        "r1": [
+          1418544992705698,
+          1787254696532879
+        ],
+        "r2": [
+          112360,
+          121356
+        ],
+        "s3": [
+          48,
+          49
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 8997
+    },
+    {
+      "n": 153,
+      "address": "18192XpzzdDi2K11QVHR7td2HcPS6Qs5vg",
+      "hash160": "4ccf94a1b0efd63cddeee0ef5eee5ebe720cfcbf",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 152,
+      "public_key_known": false,
+      "generic_work_exponent": 152,
+      "anchors": {
+        "r1": [
+          1787254696532879,
+          2251799813685247
+        ],
+        "r2": [
+          121356,
+          131071
+        ],
+        "s3": [
+          49,
+          50
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 9716
+    },
+    {
+      "n": 154,
+      "address": "1NgVmsCCJaKLzGyKLFJfVequnFW9ZvnMLN",
+      "hash160": "edd2e206825fa8949d1304cd82c08d64b222f2eb",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 153,
+      "public_key_known": false,
+      "generic_work_exponent": 153,
+      "anchors": {
+        "r1": [
+          2251799813685248,
+          2837089985411397
+        ],
+        "r2": [
+          131072,
+          141565
+        ],
+        "s3": [
+          50,
+          52
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 10494
+    },
+    {
+      "n": 155,
+      "address": "1AoeP37TmHdFh8uN72fu9AqgtLrUwcv2wJ",
+      "hash160": "6b8b7830f73c5bf9e8beb9f161ad82b3bde992e4",
+      "public_key": "035cd1854cae45391ca4ec428cc7e6c7d9984424b954209a8eea197b9e364c05f6",
+      "previous_solved_n": 135,
+      "keyspace_bits": 154,
+      "public_key_known": true,
+      "generic_work_exponent": 77.0,
+      "anchors": {
+        "r1": [
+          2837089985411397,
+          3574509393065758
+        ],
+        "r2": [
+          141565,
+          152899
+        ],
+        "s3": [
+          52,
+          53
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 11335
+    },
+    {
+      "n": 156,
+      "address": "1FTpAbQa4h8trvhQXjXnmNhqdiGBd1oraE",
+      "hash160": "9ea3f29aaedf7da10b1488934c50a39e271b0b64",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 155,
+      "public_key_known": false,
+      "generic_work_exponent": 155,
+      "anchors": {
+        "r1": [
+          3574509393065758,
+          4503599627370495
+        ],
+        "r2": [
+          152899,
+          165140
+        ],
+        "s3": [
+          53,
+          54
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          2,
+          3
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 12242
+    },
+    {
+      "n": 157,
+      "address": "14JHoRAdmJg3XR4RjMDh6Wed6ft6hzbQe9",
+      "hash160": "242d790e5a168043c76f0539fd894b73ee67b3b3",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 156,
+      "public_key_known": false,
+      "generic_work_exponent": 156,
+      "anchors": {
+        "r1": [
+          4503599627370496,
+          5674179970822794
+        ],
+        "r2": [
+          165140,
+          178361
+        ],
+        "s3": [
+          54,
+          56
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 13222
+    },
+    {
+      "n": 158,
+      "address": "19z6waranEf8CcP8FqNgdwUe1QRxvUNKBG",
+      "hash160": "628dacebb0faa7f81670e174ca4c8a95a7e37029",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 157,
+      "public_key_known": false,
+      "generic_work_exponent": 157,
+      "anchors": {
+        "r1": [
+          5674179970822794,
+          7149018786131516
+        ],
+        "r2": [
+          178361,
+          192641
+        ],
+        "s3": [
+          56,
+          57
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 14281
+    },
+    {
+      "n": 159,
+      "address": "14u4nA5sugaswb6SZgn5av2vuChdMnD9E5",
+      "hash160": "2ac1295b4e54b3f15bb0a99f84018d2082495645",
+      "public_key": "",
+      "previous_solved_n": 135,
+      "keyspace_bits": 158,
+      "public_key_known": false,
+      "generic_work_exponent": 158,
+      "anchors": {
+        "r1": [
+          7149018786131516,
+          9007199254740991
+        ],
+        "r2": [
+          192641,
+          208063
+        ],
+        "s3": [
+          57,
+          59
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 15423
+    },
+    {
+      "n": 160,
+      "address": "1NBC8uXJy1GiJ6drkiZa1WuKn51ps7EPTv",
+      "hash160": "e84818e1bf7f699aa6e28ef9edfb582099099292",
+      "public_key": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+      "previous_solved_n": 135,
+      "keyspace_bits": 159,
+      "public_key_known": true,
+      "generic_work_exponent": 79.5,
+      "anchors": {
+        "r1": [
+          9007199254740992,
+          11348359941645589
+        ],
+        "r2": [
+          208063,
+          224721
+        ],
+        "s3": [
+          59,
+          60
+        ],
+        "s4": [
+          3,
+          3
+        ],
+        "s5": [
+          1,
+          1
+        ],
+        "s6": [
+          1,
+          1
+        ],
+        "s7": [
+          1,
+          1
+        ],
+        "s8": [
+          1,
+          1
+        ],
+        "s9": [
+          1,
+          1
+        ]
+      },
+      "coefficients": {
+        "g1": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g2": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g3": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "g4": [
+          3
+        ],
+        "g5": [
+          2
+        ],
+        "g6": [
+          0
+        ],
+        "g7": [
+          0
+        ],
+        "g8": [
+          0
+        ],
+        "g9": [
+          0
+        ]
+      },
+      "fixed_coefficients": [
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9"
+      ],
+      "r2_possible_count": 16659
+    }
+  ]
+}
