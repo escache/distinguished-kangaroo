@@ -5,6 +5,9 @@ nested cubic tower, then uses that structure to drive a phased GPU hunt. See
 [`kangaroo_solver/ctheory.py`](../kangaroo_solver/ctheory.py) and the
 [wiki glossary](../wiki/Glossary.md).
 
+**Full step-by-step map (all layers, gates, side paths):**
+[`ctheory-complete-architecture.md`](ctheory-complete-architecture.md)
+
 **Related reports**
 
 - Undecomposed remainder analysis: run `python3 analyze_undecomposed_levels.py`

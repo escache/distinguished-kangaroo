@@ -1,0 +1,85 @@
+{
+  "assertion_tested": "Half-generator coordinates and shared hex suffix on four named k1 curves",
+  "method": "OpenSSL explicit domain parameters; independent affine scalar multiplication; double(H)=G and nG=O",
+  "rows": [
+    {
+      "curve": "secp160k1",
+      "field_bits": 160,
+      "order_bits": 161,
+      "half_generator_x": "48ce563f89a0ed9414f5aa28ad0d96d6795f9c62",
+      "half_generator_y": "bcda9d4acd74573f55010aef6c7b4b1ac4daa8ca",
+      "x_bits": 159,
+      "half_scalar": "80000000000000000000dc7d0b6fd5cd650b5b5a",
+      "x_cubic": {
+        "r1": 7462921002036421,
+        "c1": 0,
+        "r2": 195420,
+        "c2": 0,
+        "s3": 58,
+        "g3": 0,
+        "s4": 3,
+        "g4": 3
+      }
+    },
+    {
+      "curve": "secp192k1",
+      "field_bits": 192,
+      "order_bits": 192,
+      "half_generator_x": "554123b78ce563f89a0ed9414f5aa28ad0d96d6795f9c66",
+      "half_generator_y": "90755fc93ea4b13027fc6c8f337d92c6d00090fad0e8b2c6",
+      "x_bits": 187,
+      "half_scalar": "7fffffffffffffffffffffff13797e0b87b4a3353a6f7ec7",
+      "x_cubic": {
+        "r1": 5074252732821026903,
+        "c1": 0,
+        "r2": 1718399,
+        "c2": 0,
+        "s3": 119,
+        "g3": 2,
+        "s4": 4,
+        "g4": 3
+      }
+    },
+    {
+      "curve": "secp224k1",
+      "field_bits": 224,
+      "order_bits": 225,
+      "half_generator_x": "3b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63",
+      "half_generator_y": "f7d94781b93cd62422e8a24472ffda23418d7c0e25ca89ed909f9ce4",
+      "x_bits": 166,
+      "half_scalar": "8000000000000000000000000000ee74697630c2657854b8bb4fd8fc",
+      "x_cubic": {
+        "r1": 44296597591724214,
+        "c1": 0,
+        "r2": 353826,
+        "c2": 0,
+        "s3": 70,
+        "g3": 2,
+        "s4": 4,
+        "g4": 0
+      }
+    },
+    {
+      "curve": "secp256k1",
+      "field_bits": 256,
+      "order_bits": 256,
+      "half_generator_x": "3b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63",
+      "half_generator_y": "c0c686408d517dfd67c2367651380d00d126e4229631fd03f8ff35eef1a61e3c",
+      "x_bits": 166,
+      "half_scalar": "7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a1",
+      "x_cubic": {
+        "r1": 44296597591724214,
+        "c1": 0,
+        "r2": 353826,
+        "c2": 0,
+        "s3": 70,
+        "g3": 2,
+        "s4": 4,
+        "g4": 0
+      }
+    }
+  ],
+  "longest_common_hex_substring": "8ce563f89a0ed9414f5aa28ad0d96d6795f9c6",
+  "common_substring_bits": 152,
+  "nonclaim": "No relation to unknown Bitcoin puzzle scalars follows from generator coordinate similarity"
+}

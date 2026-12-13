@@ -1,0 +1,54 @@
+{
+  "date_utc": "2026-09-13",
+  "artifact": "data/original_binary_input.txt",
+  "filtered_bit_count": 4746,
+  "windows": {
+    "A": {
+      "hex": "b8b946a79fff07fcee7d6711118b146a36674953777eea32ae9",
+      "declared_width_bits": 207,
+      "bit_length": 204,
+      "ones": 114,
+      "zeros": 93,
+      "start_bit": 4346,
+      "end_bit_exclusive": 4553
+    },
+    "B": {
+      "hex": "10716d8ddcce6c677c41c59a37363851bba21a2db1a8eb95",
+      "declared_width_bits": 192,
+      "bit_length": 189,
+      "ones": 96,
+      "zeros": 96,
+      "start_bit": 4553,
+      "end_bit_exclusive": 4745
+    }
+  },
+  "relationship": {
+    "adjacent_windows": true,
+    "A_end_equals_B_start": true,
+    "hamming_distance_left_aligned_192": 100,
+    "hamming_distance_right_aligned_207": 94,
+    "common_prefix_bits": 5,
+    "common_suffix_bits": 1
+  },
+  "parser_boundaries": {
+    "DP11_x_start": 4352,
+    "DP11_x_end_exclusive": 4608,
+    "trailing_start": 4608,
+    "trailing_end_exclusive": 4746,
+    "A_overlap_with_DP11_x_bits": 201,
+    "B_overlap_with_DP11_x_bits": 55,
+    "B_overlap_with_trailing_bits": 137,
+    "B_last_138_equals_parser_trailing": false
+  },
+  "puzzle_140_check": {
+    "A_in_private_key_range": false,
+    "B_in_private_key_range": false,
+    "target_public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+    "A_derived_compressed_public_key": "0299855d8050ce6796c9b9276b8d12c1e333dd658db4f13b61bc36d2d88c2a8ca5",
+    "B_derived_compressed_public_key": "033a9c9f991d11ae385ed87439e914553608b5b15e522d9cd242c0bc3a9af90c1e",
+    "A_matches_target": false,
+    "B_matches_target": false
+  },
+  "verdict": "adjacent_raw_bit_windows_confirmed; no_validated_puzzle_140_reduction",
+  "interpretation": "The strings are real contiguous windows in the artifact, but neither window aligns with the parser's semantic boundaries. A crosses into DP11's x-coordinate, B crosses the x/trailing boundary, and B's final 138 bits differ from the parser's trailing field by one bit of alignment. This establishes provenance of the strings, not sequence semantics or a relationship to Puzzle 140."
+}

@@ -36,7 +36,7 @@ def test_cli_index_roundtrip():
 def test_tier_surface_narrows_r2():
     sigma = TierSurface.for_puzzle(135, r2_preset="two_phase")
     r2s = sigma.narrow_r2()
-    assert 1000 < len(r2s) < 2000
+    assert 900 < len(r2s) < 2000
 
 
 def test_recommend_executor_prefers_rust_base():

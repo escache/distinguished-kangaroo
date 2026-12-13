@@ -16,7 +16,16 @@
 
 ## Tier I — #135 deterministic anchors (no TRAILING)
 
-- Anchors: `{'S3': 31, 'S4': 3, 'S5': 1, 'S6': 1, 'S7': 1, 'S8': 1}`
+- Anchors:
+
+  ```
+  {'S3': 31,
+   'S4': 3,
+   'S5': 1,
+   'S6': 1,
+   'S7': 1,
+   'S8': 1}
+  ```
 - γ5 deterministic: **2**, δ5=0
 - γ4 bands: [0], γ3 bands: [2, 1, 3]
 - FUSED R₂: **31,341.48**
@@ -25,8 +34,31 @@
 
 - Keys: 16
 - D1 sub-C0: `{1: 6, 2: 8, 0: 2}` | Δ2 sub-C0: `{2: 4, 1: 9, 0: 3}`
-- δ3–δ5 sub-C0: `{'delta3': {3: 2, 6: 1, 1: 3, 2: 5, 0: 4, 4: 1}, 'delta4': {0: 13, 2: 1, 1: 2}, 'delta5': {0: 16}}`
-- ε/R0²: {'mean': 0.5199, 'min': 0.1267, 'max': 0.7898, 'std': 0.1784} | D1/R1²: {'mean': 0.4298, 'min': 0.0589, 'max': 0.7744, 'std': 0.1874}
+- δ3–δ5 sub-C0:
+
+  ```
+  {'delta3': {3: 2, 6: 1, 1: 3, 2: 5, 0: 4, 4: 1},
+   'delta4': {0: 13, 2: 1, 1: 2},
+   'delta5': {0: 16}}
+  ```
+
+- ε/R0²:
+
+  ```
+  {'mean': 0.5199,
+   'min': 0.1267,
+   'max': 0.7898,
+   'std': 0.1784}
+  ```
+
+- D1/R1²:
+
+  ```
+  {'mean': 0.4298,
+   'min': 0.0589,
+   'max': 0.7744,
+   'std': 0.1874}
+  ```
 - Inner ε bits: {'mean': 40.125, 'min': 28.0, 'max': 57.0, 'std': 9.3733}
 
 **Result:** ε/R0² variance ≈ D1/R1² — sub-kangaroo on R0 does not beat full D1 at high-N.
@@ -50,7 +82,22 @@
 - Distinct feasible R₂: **2,429**
 - R₂ range: [30339, 32767]
 - Within FUSED ±1% / ±3% / ±5%: 626 / 1880 / 2429
-- Top 12 FUSED-ranked: [{'rank': 1, 'r2': 31341, 'fused_distance': 0.4827624062927498, 'fused_distance_pct': 0.0015}, {'rank': 2, 'r2': 31342, 'fused_distance': 0.5172375937072502, 'fused_distance_pct': 0.0017}, {'rank': 3, 'r2': 31340, 'fused_distance': 1.4827624062927498, 'fused_distance_pct': 0.0047}, {'rank': 4, 'r2': 31343, 'fused_distance': 1.5172375937072502, 'fused_distance_pct': 0.0048}, {'rank': 5, 'r2': 31339, 'fused_distance': 2.48276240629275, 'fused_distance_pct': 0.0079}, {'rank': 6, 'r2': 31344, 'fused_distance': 2.51723759370725, 'fused_distance_pct': 0.008}, {'rank': 7, 'r2': 31338, 'fused_distance': 3.48276240629275, 'fused_distance_pct': 0.0111}, {'rank': 8, 'r2': 31345, 'fused_distance': 3.51723759370725, 'fused_distance_pct': 0.0112}, {'rank': 9, 'r2': 31337, 'fused_distance': 4.48276240629275, 'fused_distance_pct': 0.0143}, {'rank': 10, 'r2': 31346, 'fused_distance': 4.51723759370725, 'fused_distance_pct': 0.0144}, {'rank': 11, 'r2': 31336, 'fused_distance': 5.48276240629275, 'fused_distance_pct': 0.0175}, {'rank': 12, 'r2': 31347, 'fused_distance': 5.51723759370725, 'fused_distance_pct': 0.0176}]
+- Top 12 FUSED-ranked:
+
+  | Rank | R₂ | FUSED distance | % |
+  |------|----|----------------|---|
+  | 1 | 31341 | 0.4827624062927498 | 0.0015 |
+  | 2 | 31342 | 0.5172375937072502 | 0.0017 |
+  | 3 | 31340 | 1.4827624062927498 | 0.0047 |
+  | 4 | 31343 | 1.5172375937072502 | 0.0048 |
+  | 5 | 31339 | 2.48276240629275 | 0.0079 |
+  | 6 | 31344 | 2.51723759370725 | 0.008 |
+  | 7 | 31338 | 3.48276240629275 | 0.0111 |
+  | 8 | 31345 | 3.51723759370725 | 0.0112 |
+  | 9 | 31337 | 4.48276240629275 | 0.0143 |
+  | 10 | 31346 | 4.51723759370725 | 0.0144 |
+  | 11 | 31336 | 5.48276240629275 | 0.0175 |
+  | 12 | 31347 | 5.51723759370725 | 0.0176 |
 - TRAILING R₂=32,003 at rank **1324** (+2.11% from FUSED) — not search priority #1
 - Search order: FUSED distance ascending (see export_p135_r2_ranked.py)
 

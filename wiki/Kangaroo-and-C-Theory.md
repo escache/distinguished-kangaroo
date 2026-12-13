@@ -153,7 +153,7 @@ Writes `output/constraint_graph.json`, `puzzle_key_stats.json`,
 | `research/chain/` | On-chain tracing: relationship maps, fanout traces, an Esplora round-robin client |
 | `research/harvest/` | ECDSA signature harvesting from early 50-BTC coinbase spends |
 | `research/scans/` | Address, UTXO and message scanners against public APIs |
-| `research/analysis/` | ECDLP reduction research, GLV comparison, range applicability, Schnorr/ECDSA comparison |
+| `research/analysis/` | ECDLP reduction research, GLV comparison, range applicability, Schnorr/ECDSA comparison, `search_160_block1_relation.py` |
 | `research/frameworks/` | The unified keyspace reference implementation |
 
 Remember the [launcher pattern](Repository-Map.md#the-launcher-pattern): the root
@@ -190,6 +190,15 @@ python3 scripts/plot_ctheory_figures.py
 | #71 | unsolved, address only | No pubkey — kangaroo cannot run at all |
 | Block 1 `w` | unsolved | One signature gives `w ≡ A + B·d (mod n)`: one equation, two unknowns |
 | #160 / `solve_user_signature` | unsolved | The signature's nonce scalar *is* #160's private key, so recovering it is the same ECDLP |
+
+### #160 ↔ Block 1
+
+Both targets are manual-nonce signatures, so all four unknown scalars (`w`, `d_aranyn`,
+`k160`, `d_user`) are affine in `(w, k)` and every linear tie between the two puzzles
+collapses to `α·w + β·k + γ ≡ 0 (mod n)`, i.e. `α·W + β·K = −γ·G` on public data.
+`search_160_block1_relation.py` sweeps that space; a hit would make one ECDLP solve both.
+Current runs (`output/relation_160_block1*.md`) are null over the searched bounds — the
+two ECDLPs stay independent.
 
 ## Related pages
 

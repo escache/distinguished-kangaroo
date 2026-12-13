@@ -498,6 +498,7 @@ def build_focus_slots(
     max_delta2_per_job: int | None = None,
     window: int = 7,
     include_trailing: bool = True,
+    exclude_n: int | None = None,
 ) -> list[dict[str, Any]]:
     """
     Focus-tier GPU export with explicit budget:
@@ -582,7 +583,7 @@ def build_focus_slots(
         for c2 in c2_focus:
             if len(slots) >= max_slots or hints_added >= per_r2_cap:
                 break
-            hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+            hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
             for delta2, r1 in enumerate_feasible_delta2(
                 r2, c2, lo, hi, hints=hints, hints_only=True, max_results=hints_per_r2,
             ):
@@ -621,7 +622,7 @@ def build_focus_slots(
     for prio, r2, c2, label in window_jobs:
         if len(slots) >= max_slots:
             break
-        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
         for delta2, r1 in enumerate_feasible_delta2(
             r2, c2, lo, hi, hints=hints, hints_only=True, max_results=1,
         ):
@@ -645,6 +646,7 @@ def build_wrapped_slots(
     delta2_mode: Delta2Mode = "auto",
     phase2_full: bool = True,
     max_delta2_per_job: int | None = None,
+    exclude_n: int | None = None,
 ) -> list[dict[str, Any]]:
     """
     One slot = one Phase-3 job at validated (R2, C2, Δ2, R1, C1).
@@ -673,7 +675,7 @@ def build_wrapped_slots(
     raw: list[tuple[int, dict[str, Any]]] = []
 
     for prio, r2, c2, label in jobs:
-        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
         primary_job = _is_primary_r2(label, prio)
         if mode == "strategic":
             cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX

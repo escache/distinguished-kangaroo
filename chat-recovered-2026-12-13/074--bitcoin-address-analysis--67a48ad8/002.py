@@ -1,0 +1,159 @@
+# Recovered from OpenAI ChatGPT export (2026-09-01) -- unreviewed chat code block
+# Conversation: Bitcoin Address Analysis
+# Conversation ID: 67a48ad8-9a68-8004-b5ee-6a112392306a
+# Created: 2025-02-06T10:11:36.851555+00:00  Concepts: BIP39/32/44 derivation; Bitcoin puzzles; Kangaroo/BSGS/Pollard; secp256k1 arithmetic
+# Export path: scripts/1894--bitcoin-address-analysis--67a48ad8-9a68-8004-b5ee-6a112392306a/002.py  SHA256: 5e43eab9a5b007ec14f537192c36ee4cd4ac93783a9d871e1aae1796332cb805
+#!/usr/bin/env python3
+"""
+Example: Reverse‐engineer a deterministic derivation from solved private keys.
+
+Assumptions:
+  - The puzzle was constructed from a deterministic wallet whose 256-bit private keys
+    have been “masked” so that most of the bits are fixed (e.g. leading zeros).
+  - The only variable portion (the “reactive” bits) changes with a sequential index.
+  - We assume a simple model where each child key is given by:
+      child_key(index) = master + f(index)
+    and try to approximate f(index) with a linear or quadratic function.
+  - Puzzle #1 is assumed to correspond to index = 1, #2 to index = 2, etc.
+  
+This code takes the list of solved keys (as hex strings), converts them to integers,
+fits a linear and quadratic model, and then “synthesizes” (predicts) the private key
+for a target unsolved puzzle (here, index 67).
+
+WARNING: This is a toy example. Real HD wallet derivation uses HMAC-SHA512 and elliptic curve math.
+"""
+
+import numpy as np
+
+# List of solved keys from the puzzle (as 64-digit hexadecimal strings)
+solved_keys_hex = [
+    "0000000000000000000000000000000000000000000000000000000000000001",
+    "0000000000000000000000000000000000000000000000000000000000000003",
+    "0000000000000000000000000000000000000000000000000000000000000007",
+    "0000000000000000000000000000000000000000000000000000000000000008",
+    "0000000000000000000000000000000000000000000000000000000000000015",
+    "0000000000000000000000000000000000000000000000000000000000000031",
+    "000000000000000000000000000000000000000000000000000000000000004c",
+    "00000000000000000000000000000000000000000000000000000000000000e0",
+    "00000000000000000000000000000000000000000000000000000000000001d3",
+    "0000000000000000000000000000000000000000000000000000000000000202",
+    "0000000000000000000000000000000000000000000000000000000000000483",
+    "0000000000000000000000000000000000000000000000000000000000000a7b",
+    "0000000000000000000000000000000000000000000000000000000000001460",
+    "0000000000000000000000000000000000000000000000000000000000002930",
+    "00000000000000000000000000000000000000000000000000000000000068f3",
+    "000000000000000000000000000000000000000000000000000000000000c936",
+    "000000000000000000000000000000000000000000000000000000000001764f",
+    "000000000000000000000000000000000000000000000000000000000003080d",
+    "000000000000000000000000000000000000000000000000000000000005749f",
+    "00000000000000000000000000000000000000000000000000000000000d2c55",
+    "00000000000000000000000000000000000000000000000000000000001ba534",
+    "00000000000000000000000000000000000000000000000000000000002de40f",
+    "0000000000000000000000000000000000000000000000000000000000556e52",
+    "0000000000000000000000000000000000000000000000000000000000dc2a04",
+    "0000000000000000000000000000000000000000000000000000000001fa5ee5",
+    "000000000000000000000000000000000000000000000000000000000340326e",
+    "0000000000000000000000000000000000000000000000000000000006ac3875",
+    "000000000000000000000000000000000000000000000000000000000d916ce8",
+    "0000000000000000000000000000000000000000000000000000000017e2551e",
+    "000000000000000000000000000000000000000000000000000000003d94cd64",
+    "000000000000000000000000000000000000000000000000000000007d4fe747",
+    "00000000000000000000000000000000000000000000000000000000b862a62e",
+    "00000000000000000000000000000000000000000000000000000001a96ca8d8",
+    "000000000000000000000000000000000000000000000000000000034a65911d",
+    "00000000000000000000000000000000000000000000000000000004aed21170",
+    "00000000000000000000000000000000000000000000000000000009de820a7c",
+    "0000000000000000000000000000000000000000000000000000001757756a93",
+    "00000000000000000000000000000000000000000000000000000022382facd0",
+    "0000000000000000000000000000000000000000000000000000004b5f8303e9",
+    "000000000000000000000000000000000000000000000000000000e9ae4933d6",
+    "00000000000000000000000000000000000000000000000000000153869acc5b",
+    "000000000000000000000000000000000000000000000000000002a221c58d8f",
+    "000000000000000000000000000000000000000000000000000006bd3b27c591",
+    "00000000000000000000000000000000000000000000000000000e02b35a358f",
+    "0000000000000000000000000000000000000000000000000000122fca143c05",
+    "00000000000000000000000000000000000000000000000000002ec18388d544",
+    "00000000000000000000000000000000000000000000000000006cd610b53cba",
+    "0000000000000000000000000000000000000000000000000000ade6d7ce3b9b",
+    "000000000000000000000000000000000000000000000000000174176b015f4d",
+    "00000000000000000000000000000000000000000000000000022bd43c2e9354",
+    "00000000000000000000000000000000000000000000000000075070a1a009d4",
+    "000000000000000000000000000000000000000000000000000efae164cb9e3c",
+    "00000000000000000000000000000000000000000000000000180788e47e326c",
+    "00000000000000000000000000000000000000000000000000236fb6d5ad1f43",
+    "000000000000000000000000000000000000000000000000006abe1f9b67e114",
+    "000000000000000000000000000000000000000000000000009d18b63ac4ffdf",
+    "00000000000000000000000000000000000000000000000001eb25c90795d61c",
+    "00000000000000000000000000000000000000000000000002c675b852189a21",
+    "00000000000000000000000000000000000000000000000007496cbb87cab44f",
+    "0000000000000000000000000000000000000000000000000fc07a1825367bbe",
+    "00000000000000000000000000000000000000000000000013c96a3742f64906",
+    "000000000000000000000000000000000000000000000000363d541eb611abee",
+    "0000000000000000000000000000000000000000000000007cce5efdaccf6808",
+    "000000000000000000000000000000000000000000000000f7051f27b09112d4",
+    "000000000000000000000000000000000000000000000001a838b13505b26867",
+]
+
+# Convert solved keys from hex strings to integers.
+solved_keys = [int(x, 16) for x in solved_keys_hex]
+
+# Assume the puzzle keys are derived via a simple deterministic function of the index:
+# For example, a toy model: child_key(index) = master + (A * index + B)
+# where "master" is the fixed masked part and A, B are constants.
+# (This is an oversimplification; real BIP32 derivation uses HMAC and elliptic curve math.)
+
+indices = np.arange(1, len(solved_keys) + 1)  # puzzle #1 -> index 1, etc.
+solved_array = np.array(solved_keys, dtype=np.float64)
+
+# Attempt a linear fit: solved = master + A * index + B.
+# Note: A linear model may not perfectly capture the behavior, but it serves as a first approximation.
+X = np.vstack([indices, np.ones(len(indices))]).T
+A_lin, B_lin = np.linalg.lstsq(X, solved_array, rcond=None)[0]
+
+# In this model, we interpret the "master" as an offset that is common to all children.
+# For each solved key, we have: master = solved_key - (A_lin * index + B_lin)
+masters = solved_array - (A_lin * indices + B_lin)
+master_est = np.mean(masters)
+
+print("Linear model parameters:")
+print("  A =", A_lin)
+print("  B =", B_lin)
+print("Estimated master key (approx):", hex(int(round(master_est))))
+
+# Now define a function to predict the child key for any given index.
+def predict_child(index, master, A, B):
+    return int(round(master + A * index + B))
+
+# Predict the key for puzzle #67.
+target_index = 67
+child67_lin = predict_child(target_index, master_est, A_lin, B_lin)
+print("Linear model prediction for puzzle #67:", hex(child67_lin))
+
+# Try a quadratic fit for a potentially better model.
+coeffs = np.polyfit(indices, solved_array, 2)
+poly_quad = np.poly1d(coeffs)
+child67_quad = int(round(poly_quad(target_index)))
+print("Quadratic model coefficients:", coeffs)
+print("Quadratic model prediction for puzzle #67:", hex(child67_quad))
+
+"""
+Interpretation:
+
+This code is an example of using regression (a “chemical synthesis” of information)
+to reverse-engineer the underlying deterministic function from the solved keys.
+In a real scenario, the puzzle creator likely used a standard HD wallet derivation
+(with HMAC-SHA512, chain codes, etc.), but because nearly all bits are masked, the
+resulting child keys are very small. By fitting a model to the solved keys, one can
+approximate the function f(index) such that:
+
+    child_key(index) = master + f(index)
+
+Once master, A, and B (or the quadratic coefficients) are estimated, the unsolved key
+for puzzle #67 can be computed without brute forcing all 2^(n) possibilities.
+
+DISCLAIMER:
+This implementation is highly simplified and assumes a linear (or quadratic)
+relationship between the puzzle index and the solved key. The actual derivation
+algorithm may be more complex. This code is provided for educational and illustrative
+purposes only.
+"""

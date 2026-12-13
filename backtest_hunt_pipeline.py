@@ -48,6 +48,7 @@ def simulate_one(
     *,
     tier: str,
     max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+    exclude_n: int | None = None,
 ) -> HuntSimResult:
     r1, c1, _ = decompose_level1(k)
     r2, c2, delta2 = decompose_level2(r1)
@@ -60,7 +61,7 @@ def simulate_one(
     job_keys = {(j[1], j[2]) for j in jobs}
     r2_job_hit = (r2, c2) in job_keys
 
-    hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+    hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
     hint_rank = next((i for i, d in enumerate(hints) if d == delta2), None)
     delta2_hint_hit = hint_rank is not None and hint_rank < max_delta2
 
@@ -95,7 +96,9 @@ def run_oracle_delta2_test(*, min_n: int = 105) -> dict[str, float | int]:
         k = int(p.private_key, 16)
         r1, _, _ = decompose_level1(k)
         r2, c2, d2 = decompose_level2(r1)
-        hints = strategic_delta2_hints(r2, c2, p.range_min, p.range_max, p.number)
+        hints = strategic_delta2_hints(
+            r2, c2, p.range_min, p.range_max, p.number, exclude_n=p.number,
+        )
         total += 1
         if d2 in hints:
             hits += 1
@@ -113,10 +116,12 @@ def simulate_capped_slots(n: int, k: int, *, tier: str = "focus", max_slots: int
     from kangaroo_solver.wrapped_export import build_focus_slots, build_wrapped_slots, tier_r2_pct
 
     if tier == "focus":
-        slots = build_focus_slots(n, max_slots=max_slots)
+        slots = build_focus_slots(n, max_slots=max_slots, exclude_n=n)
     else:
         pct = tier_r2_pct(tier)  # type: ignore[arg-type]
-        slots = build_wrapped_slots(n, pct, delta2_mode="strategic", max_slots=max_slots)
+        slots = build_wrapped_slots(
+            n, pct, delta2_mode="strategic", max_slots=max_slots, exclude_n=n,
+        )
     r1, c1, _ = decompose_level1(k)
     r2, c2, delta2 = decompose_level2(r1)
     return any(
@@ -163,7 +168,15 @@ def run_backtest(
                     )
                 )
                 continue
-            rows.append(simulate_one(p.number, k, tier=tier, max_delta2=max_delta2))
+            rows.append(
+                simulate_one(
+                    p.number,
+                    k,
+                    tier=tier,
+                    max_delta2=max_delta2,
+                    exclude_n=p.number,
+                )
+            )
 
     by_tier: dict[str, dict[str, float | int]] = {}
     for tier in tiers:
