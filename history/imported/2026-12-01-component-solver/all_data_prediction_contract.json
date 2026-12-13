@@ -1,0 +1,40 @@
+{
+  "claim_id": "ALL_83_LEAVE_ONE_OUT_COMPONENT_PREDICTION",
+  "mathematics": {
+    "assertion_tested": "18 fixed classifiers evaluated on all 83 records using leave-one-out, 999 within-training-fold label permutations, and final target predictions trained on all 83",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 pinned verified solved records"
+    ],
+    "bounds": {
+      "folds": 83,
+      "train_per_fold": 82,
+      "rules": 18,
+      "permutations": 999
+    },
+    "non_claims": [
+      "No safe candidate pruning",
+      "No blinded validation",
+      "No exhaustive search of all prediction rules"
+    ]
+  },
+  "execution_artifacts": [
+    "test_all_data_prediction.py",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": true,
+    "generator": "Python random.Random MT19937",
+    "seed": 20261202
+  }
+}

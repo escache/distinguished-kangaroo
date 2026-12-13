@@ -1,0 +1,17 @@
+{
+  "tiers": [
+    2,
+    70
+  ],
+  "bit_count": 69,
+  "bits": "110110010110010111101001010001001001010111110011000010101100000100101",
+  "berlekamp_massey_degree": 33,
+  "fixed_order_32_feasible": false,
+  "first_order_32_contradiction_tier": 66,
+  "rank_before_contradiction": 32,
+  "control_seed": 20261019,
+  "control_repetitions": 2000,
+  "control_mean_degree": 34.73,
+  "control_fraction_degree_at_least_observed": 0.9775,
+  "interpretation": "Excludes consecutive <=32-bit GF(2)-linear state with linear output bit, conditional on puzzle low bits being direct outputs; does not exclude nonlinear or wider generators."
+}

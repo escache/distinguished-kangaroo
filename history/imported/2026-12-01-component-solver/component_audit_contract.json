@@ -1,0 +1,47 @@
+{
+  "claim_id": "COMPONENT_DECOMPOSITION_FINITE_AUDIT",
+  "mathematics": {
+    "assertion_tested": "Exact decomposition reconstruction, interval coverage on three small domains, sampled large transitions, and five known address vectors",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "k=1..10000",
+      "cube and remainder boundaries for indices 71..75",
+      "five solved puzzle key/address pairs"
+    ],
+    "bounds": {
+      "small_max": 10000,
+      "indices": [
+        71,
+        72,
+        73,
+        74,
+        75
+      ]
+    },
+    "non_claims": [
+      "No universal implementation proof",
+      "No pruning or prediction rule established"
+    ]
+  },
+  "execution_artifacts": [
+    "audit_component_steps.py",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

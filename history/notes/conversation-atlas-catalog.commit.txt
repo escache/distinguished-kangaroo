@@ -1,0 +1,8 @@
+ChatGPT/Grok conversation catalog
+
+Tried: Keep a dated index of 4217 atlas rows so later commits can point at conversation ids.
+
+Happened: Catalog copied into history/. Individual chats are not one commit each.
+
+Event-Id: conversation-atlas-catalog
+Sources: conversation-atlas/public/data/conversations.tsv
