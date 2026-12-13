@@ -66,4 +66,4 @@ Three copies of `kangaroo_solver` exist and drift independently:
 | --- | --- |
 | `kangaroo_solver/` | The live library. |
 | `packages/cloud-gpu-solver/kangaroo_solver/` | Vendored snapshot for GPU boxes, rebuilt by script. |
-| `packages/ctheory-kangaroo/kangaroo_solver/` | Only on the [unified hunt runbook branch](Branch-cursor-ctheory-unified-hunt-runbook-99c6.md); a proposed restructuring, not on `main`. |
+| `packages/ctheory-kangaroo/kangaroo_solver/` | Modular hunt stack (merged via [PR #79](https://github.com/escache/distinguished-kangaroo/pull/79)); mirrors `kangaroo_solver/` for packaging. |

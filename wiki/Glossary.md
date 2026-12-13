@@ -32,7 +32,7 @@ and `kangaroo_solver/phase.py`.
 
 **√W law** — the expected work to solve an interval of width `W` is proportional
 to `√W`. This repo's herd measures about `2.08√W`; the literature survey on the
-[unified hunt branch](Branch-cursor-ctheory-unified-hunt-runbook-99c6.md) puts
+[unified hunt PR #79](https://github.com/escache/distinguished-kangaroo/pull/79) puts
 the best published constants near `1.71√W` (multi-kangaroo) and `1.36√W`
 (Gaudry–Schost with negation). No classical `o(√W)` method is known.
 
