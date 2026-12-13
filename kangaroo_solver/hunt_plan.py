@@ -62,7 +62,7 @@ def anchor_r2_targets(n: int) -> list[R2Anchor]:
     gap5 = sequence_r2_gap5_predict(n)
     if gap5 is not None:
         add(gap5, "gap5_predict", f"R2({n-5})^2 / R2({n-10}) from solved keys")
-    add(int(round(fused_r2(n))), "fused", "mean(gap5, gap15, linreg, pn_weighted)")
+    add(int(round(fused_r2(n))), "fused", "weighted blend of FUSED R2 predictors")
     g15 = r2_gap15(n)
     if g15 is not None:
         add(int(round(g15)), "gap15", f"R2({n-15})^2 / R2({n-30})")

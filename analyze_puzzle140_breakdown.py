@@ -30,10 +30,16 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
-from kangaroo_solver.ctheory import decompose_level3, fused_r2
+from kangaroo_solver.ctheory import (
+    decompose_level3,
+    d1_kangaroo_required_ops,
+    fused_r2,
+    kangaroo_ops,
+)
 from kangaroo_solver.d1_narrowing import d1_kangaroo_ops_bits, narrowed_d1_interval
 from kangaroo_solver.phase2 import enumerate_feasible_delta2
 from kangaroo_solver.puzzle_db import get_puzzle
+from research.ctheory.predict_puzzle import predict_r2_center
 from kangaroo_solver.research import (
     c1_search_order,
     enumerate_feasible_r2_lattice,
@@ -94,6 +100,26 @@ def decomp_groups(lattice: tuple[int, ...]) -> dict[tuple[int, int], list[int]]:
     return dict(groups)
 
 
+def representative_d1_ops_bits(
+    n: int,
+    r2: int,
+    k_lo: int,
+    k_hi: int,
+) -> float:
+    """D1 ops bits for the first feasible strategic slot at a representative R2."""
+    hints = strategic_delta2_hints(r2, 0, k_lo, k_hi, n)
+    pair = next(
+        enumerate_feasible_delta2(
+            r2, 0, k_lo, k_hi, hints=hints, hints_only=True, max_results=1,
+        ),
+        None,
+    )
+    if pair is None:
+        return 0.0
+    _, r1 = pair
+    return round(math.log2(d1_kangaroo_required_ops(r1)), 2)
+
+
 def wave_definitions(n: int, lattice: tuple[int, ...], fused: float) -> list[tuple[str, list[int]]]:
     groups = decomp_groups(lattice)
     fused_r = int(round(fused))
@@ -131,11 +157,13 @@ def render_md(
     ladder: list[dict],
     k_lo: int,
     k_hi: int,
+    blend_center: int,
 ) -> str:
     center = int(round(fused))
     s3_c, g3_c, d3_c = decompose_level3(center)
     ranked = rank_feasible_r2_by_fused(n)
-    gap5_center = next((r for r in ranked if r["r2"] == 47220), None)
+    blend_rank = next((r for r in ranked if r["r2"] == blend_center), None)
+    s3_b, g3_b, d3_b = decompose_level3(blend_center)
 
     lines = [
         f"# Puzzle #{n} — hierarchical search breakdown",
@@ -153,17 +181,19 @@ def render_md(
         "| 2 | S3 anchor | floor(2^((N-1)/27)) | anchor=35; **decomp may be 36** |",
         "| 3 | R2 | feasible lattice | **3,571** values |",
         "| 4 | C2 | {0,1,2} | **0 only** (N≥130) |",
-        "| 5 | Δ2 | [0, R2²) per R2 | ~2^32; **~85 strategic hints/R2** |",
+        f"| 5 | Δ2 | [0, R2²) per R2 | ~2^{math.log2(max(1, round(fused) ** 2)):.1f}; "
+        f"**empirically uniform**; strategic hints cover "
+        f"~{85 / max(1, round(fused) ** 2):.1e} — not a narrowing |",
         "| 6 | C1 | {0,1,2} | try **0 first** (#135 lesson) |",
         "| 7 | D1 | [0, R1²) kangaroo | **~2^47** ops/slot (narrow preset: ~2^46) |",
         "",
         "## Critical #140 correction",
         "",
         f"- **FUSED R2** = {fused:,.1f} → decomposes as **S3={s3_c}, γ3={g3_c}, δ3={d3_c}**",
-        f"- Blend center R2≈47,220 is **rank {gap5_center['rank'] if gap5_center else '?'}** "
-        f"({gap5_center['fused_distance_pct'] if gap5_center else '?'}% from FUSED) "
-        f"and decomposes as **S3=36, γ3=0** — not γ3=3.",
-        "- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps R2=47,220 but that is the",
+        f"- Blend center R2≈{blend_center:,} is **rank {blend_rank['rank'] if blend_rank else '?'}** "
+        f"({blend_rank['fused_distance_pct'] if blend_rank else '?'}% from FUSED) "
+        f"and decomposes as **S3={s3_b}, γ3={g3_b}, δ3={d3_b}** — not γ3=3.",
+        "- Anchor-band `iter_r2_from_g3_band(S3=35, γ3=3)` overlaps this blend center but that is the",
         "  **wrong** γ3 for the integer decomposition. Filter by `decompose_level3`, not anchor bands.",
         "",
         "## Decomposed (S3, γ3) groups in feasible lattice",
@@ -224,12 +254,53 @@ def render_md(
 
     lines += [
         "",
+        "## Δ2 coverage & honest odds",
+        "",
+        "With Δ2 empirically uniform conditional on R2, discrete hints cover only "
+        "their literal fraction of the Δ2 domain. Probabilities below use the "
+        "wave's representative R2² and the full lattice size.",
+        "",
+        "| Wave | R2 count | Hints/slots | Δ2 coverage per R2 | P(true (R2,Δ2) in wave \\| Δ2 uniform) |",
+        "|------|---------:|------------:|-------------------:|-----------------------------------------:|",
+    ]
+    for name, r2s in waves:
+        slots, _ = count_strategic_slots(r2s, n, k_lo, k_hi, c1_values=(0,))
+        representative_wave_r2 = max(1, round(sum(r2s) / len(r2s))) if r2s else 1
+        wave_domain = len(r2s) * representative_wave_r2 ** 2
+        coverage = slots / wave_domain if wave_domain else 0.0
+        probability = (
+            slots / (len(lattice) * representative_wave_r2 ** 2)
+            if lattice else 0.0
+        )
+        lines.append(
+            f"| {name} | {len(r2s):,} | {slots:,} | {coverage:.2e} | {probability:.2e} |"
+        )
+
+    representative_r2 = max(1, round(fused))
+    d1_bits = representative_d1_ops_bits(n, representative_r2, k_lo, k_hi)
+    plain_ops = kangaroo_ops(n - 1)
+    plain_hours = plain_ops / (GH_PER_GPU * 3600)
+    naive_bits = math.log2(max(1, len(lattice) * representative_r2 ** 2)) + d1_bits
+    lines += [
+        "",
+        f"**Baseline:** plain interval kangaroo = **2^{math.log2(plain_ops):.2f} ops** "
+        f"and **{plain_hours:,.0f} GPU-hours** at {GH_PER_GPU / 1e9:.0f}e9 ops/GPU-s "
+        "(honest floor).",
+        f"Naive C-Theory Δ2 enumeration ≈ **2^{naive_bits:.2f} ops** "
+        f"(lattice size × representative R2² × 2^{d1_bits:.2f} D1 ops).",
+        "",
         "## Recommended execution order",
         "",
-        "1. **W1** — single FUSED R2, all strategic Δ2 hints, C1=0 only (~85 slots, ~$120 on 96 GPUs).",
-        "2. If miss: **W2** with 5-hint cap (~2,340 slots, ~3 days on 96 GPUs).",
-        "3. If miss: expand to **W3** (FUSED±1%) or **W4** (S3=36 γ3=0 band).",
-        "4. Only run **W7** full lattice if waves 1–6 exhaust — ~$4,400 at 96 GPUs.",
+        "1. **W1** — single FUSED R2 and strategic Δ2 hints are a long-shot bet, "
+        "not a reduction; for #140, 85 hints imply roughly 1-in-26.5M odds "
+        "conditional on the correct R2.",
+        "2. If pursuing the bet, use W2/W3 or the 5-hint cap only as explicitly "
+        "budgeted additional long-shot slots; their Δ2 coverage remains tiny.",
+        "3. Do not interpret W6/W7 slot totals as exhaustive coverage unless Δ2 is "
+        "actually enumerated across each R2.",
+        "4. The plain-kangaroo baseline is ~2^70.5 ops for #140; C-Theory only wins "
+        "if the key has predicted low-complexity Δ2 structure, which solved keys "
+        "do not show.",
         "",
         "Stack **D1 two-phase** (`high_n_minmax` then complement) per slot for ~54% width cut;",
         "LOO 6/6 on N=105–130 calibration tier.",
@@ -237,7 +308,8 @@ def render_md(
         "## What cannot be narrowed further (honest floor)",
         "",
         "- **D1 kangaroo** ~2^47 ops/slot is the hard floor; wrapped CT is falsified at N≥105.",
-        "- **Δ2** has no Tier-I ratio band with LOO proof at N=140; strategic hints are best-effort.",
+        "- **Δ2** is empirically uniform on [0, R2²); strategic hints are long-shot "
+        "bets, not a search-space reduction.",
         "- **Pubkey** does not eliminate wrong (R2, Δ2) before D1 solve — Q = P − (R1³+C1·R1²)·G still needs kangaroo.",
         "",
         "## Budget reality ($27 RunPod balance)",
@@ -267,6 +339,7 @@ def main() -> int:
     waves = wave_definitions(n, lattice, fused)
     ladder = summarize_narrowing_ladder(n)
 
+    blend_center = int(round(predict_r2_center(n)["center"]))
     report = render_md(
         n,
         lattice=lattice,
@@ -276,6 +349,7 @@ def main() -> int:
         ladder=ladder,
         k_lo=p.range_min,
         k_hi=p.range_max,
+        blend_center=blend_center,
     )
     args.o.parent.mkdir(parents=True, exist_ok=True)
     args.o.write_text(report)

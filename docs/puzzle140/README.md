@@ -30,7 +30,7 @@ python3 scripts/setup_puzzle140.py
         ▼
  ┌────────────────── C-Theory ──────────────────┐
  │ Phase 0: S₃=35, S₄=3      │
- │ Phase 1: R₂ ≈ 46,771 (FUSED) │
+ │ Phase 1: R₂ ≈ 47,495 (FUSED) │
  │ Phase 2: Δ₂ hints (k135-calibrated)        │
  │ Phase 3: D1 kangaroo ~2^49 ops/slot          │
  └──────────────────────────────────────────────┘

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import math
+import statistics
 from dataclasses import dataclass
 from typing import Iterator
 
@@ -473,6 +474,25 @@ def _solved_r2_by_n() -> dict[int, int]:
     return out
 
 
+_INTERVAL_GEOMEAN_MIN_N = 40
+
+
+def _interval_geomean_ratio_for_cache(
+    interval: int, cache: dict[int, int], min_n: int
+) -> float:
+    """Geometric mean of R2(N) / R2(N - interval) for a given solved-key cache."""
+    ratios: list[float] = [
+        cache[n] / cache[n - interval]
+        for n in sorted(cache)
+        if n >= min_n
+        and (n - interval) in cache
+        and cache[n - interval] > 0
+    ]
+    if not ratios:
+        return 1.0
+    return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+
+
 _EVERY5_GEOMEAN_MIN_N = 40  # exclude tiny-R2 tiers where ratios are 1.0 or 2.0 noise
 
 
@@ -489,6 +509,157 @@ def _every5_r2_geomean_ratio() -> float:
     return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
 
 
+def _interval_predict_from_cache(
+    n: int, interval: int, cache: dict[int, int], min_n: int
+) -> float | None:
+    """Per-interval geometric-mean prediction using the supplied cache."""
+    if n <= interval:
+        return None
+    candidates = [k for k in sorted(cache, reverse=True) if k < n and k % interval == n % interval]
+    if not candidates:
+        candidates = [k for k in sorted(cache, reverse=True) if k < n]
+    if not candidates:
+        return None
+    anchor_n = candidates[0]
+    return cache[anchor_n] * (
+        _interval_geomean_ratio_for_cache(interval, cache, min_n) ** ((n - anchor_n) / interval)
+    )
+
+
+def _interval_geomean_ratio(interval: int, min_n: int = _INTERVAL_GEOMEAN_MIN_N) -> float:
+    """Geometric mean of R2(N) / R2(N - interval) across all solved keys."""
+    return _interval_geomean_ratio_for_cache(interval, _solved_r2_by_n(), min_n)
+
+
+def r2_interval_geomean_predict(n: int, interval: int, min_n: int = _INTERVAL_GEOMEAN_MIN_N) -> float | None:
+    """
+    R2 forecast for N using the geometric-mean growth over `interval` steps.
+
+    Anchors at the nearest known puzzle with N % interval equal to n % interval,
+    then projects forward by the interval's geometric-mean ratio.
+    """
+    return _interval_predict_from_cache(n, interval, _solved_r2_by_n(), min_n)
+
+
+def r2_interval_multipredict(
+    n: int,
+    intervals: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16),
+    min_n: int = _INTERVAL_GEOMEAN_MIN_N,
+) -> float | None:
+    """Flat mean of per-interval geometric-mean R2 predictors."""
+    preds = [r2_interval_geomean_predict(n, i, min_n) for i in intervals]
+    preds = [p for p in preds if p is not None]
+    return sum(preds) / len(preds) if preds else None
+
+
+@functools.lru_cache(maxsize=1)
+def _interval_ensemble_weights() -> tuple[tuple[int, ...], tuple[float, ...]]:
+    """LOO-optimized interval span and inverse-MAPE reliability weights."""
+    cache = _solved_r2_by_n()
+    min_n = _INTERVAL_GEOMEAN_MIN_N
+    targets = sorted(n for n in cache if n >= 67)  # enough solved history for LOO
+
+    mape: dict[int, float] = {}
+    for interval in range(1, 17):
+        errs: list[float] = []
+        for n in targets:
+            train = {k: v for k, v in cache.items() if k < n}
+            pred = _interval_predict_from_cache(n, interval, train, min_n)
+            if pred is not None:
+                errs.append(abs((pred - cache[n]) / cache[n]))
+        mape[interval] = (sum(errs) / len(errs)) if errs else float("inf")
+
+    raw_weights = {i: (1.0 / m if m > 0 else 0.0) for i, m in mape.items()}
+
+    # Find the contiguous prefix 1..K whose weighted LOO mean-absolute-error is lowest.
+    best_mae = float("inf")
+    best_k = 1
+    for k in range(1, 17):
+        denom = sum(raw_weights[i] for i in range(1, k + 1))
+        if denom <= 0:
+            continue
+        errs: list[float] = []
+        for n in targets:
+            train = {k: v for k, v in cache.items() if k < n}
+            num = 0.0
+            for i in range(1, k + 1):
+                pred = _interval_predict_from_cache(n, i, train, min_n)
+                if pred is not None:
+                    num += raw_weights[i] * pred
+            if num > 0:
+                pred = num / denom
+                errs.append(abs((pred - cache[n]) / cache[n]))
+        if errs and sum(errs) / len(errs) < best_mae:
+            best_mae = sum(errs) / len(errs)
+            best_k = k
+
+    intervals = tuple(range(1, best_k + 1))
+    denom = sum(raw_weights[i] for i in intervals)
+    weights = tuple(raw_weights[i] / denom for i in intervals)
+    return intervals, weights
+
+
+def r2_interval_ensemble_predict(n: int) -> float | None:
+    """Weighted per-interval prediction using the LOO-optimized interval span."""
+    cache = _solved_r2_by_n()
+    intervals, weights = _interval_ensemble_weights()
+    num = 0.0
+    den = 0.0
+    for interval, weight in zip(intervals, weights):
+        pred = _interval_predict_from_cache(n, interval, cache, _INTERVAL_GEOMEAN_MIN_N)
+        if pred is not None:
+            num += weight * pred
+            den += weight
+    return num / den if den > 0 else None
+
+
+@functools.lru_cache(maxsize=1)
+def _interval_blend_alpha() -> float:
+    """Blend weight for the interval ensemble vs the non-interval FUSED models.
+
+    Calibrated on solved keys to keep the combined FUSED unbiased (near-zero
+    mean signed error) while keeping MAE low.
+    """
+    cache = _solved_r2_by_n()
+    min_n = _INTERVAL_GEOMEAN_MIN_N
+    intervals, weights = _interval_ensemble_weights()
+    targets = sorted(n for n in cache if n >= 67)
+
+    def loo_interval(n: int) -> float | None:
+        train = {k: v for k, v in cache.items() if k < n}
+        num = 0.0
+        den = 0.0
+        for interval, weight in zip(intervals, weights):
+            pred = _interval_predict_from_cache(n, interval, train, min_n)
+            if pred is not None:
+                num += weight * pred
+                den += weight
+        return num / den if den > 0 else None
+
+    best_score = float("inf")
+    best_alpha = 0.5
+    for step in range(0, 101):
+        alpha = step / 100.0
+        errs: list[float] = []
+        for n in targets:
+            old = _high_n_baseline_r2(n)
+            interval_pred = loo_interval(n)
+            if interval_pred is None:
+                pred = old
+            else:
+                pred = (1.0 - alpha) * old + alpha * interval_pred
+            errs.append((pred - cache[n]) / cache[n])
+        mae = sum(abs(e) for e in errs) / len(errs)
+        signed = sum(errs) / len(errs)
+        # Prefer near-zero bias while keeping MAE close to the minimum.
+        score = mae + 0.5 * abs(signed)
+        if score < best_score:
+            best_score = score
+            best_alpha = alpha
+    return best_alpha
+
+
+_MAX_VERIFIED_N = max(row["N"] for row in VERIFIED)
 def r2_every5_geomean_predict(n: int) -> float | None:
     """
     R2 forecast for N using the observed every-5th cubic scaling ratio.
@@ -543,12 +714,32 @@ def r2_pn_weighted(n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
-def fused_r2(
+def r2_ninth_offset_predict(n: int, min_n: int = 60) -> float | None:
+    """2^(N/9) minus the mean solved-puzzle offset from the N/9 ceiling.
+
+    The offset is computed from solved keys with index >= min_n. This predictor
+    is only safe to use for tiers above the verified corpus; for solved tiers
+    the observed FUSED value is preserved.
+    """
+    if n is None or _MAX_VERIFIED_N >= n:
+        return None
+    cache = _solved_r2_by_n()
+    offsets = [
+        k / 9 - math.log2(v)
+        for k, v in cache.items()
+        if min_n is None or (k >= min_n and _MAX_VERIFIED_N >= k)
+    ]
+    if not offsets:
+        return None
+    return 2 ** (n / 9 - statistics.mean(offsets))
+
+
+def _non_interval_fused_r2(
     n: int,
     *,
     weights: dict[str, float] | None = None,
 ) -> float:
-    """Phase 1: weighted blend of FUSED anchor plus every valid solved-pair gap.
+    """Solved-tier baseline: weighted blend of FUSED anchor plus every valid solved-pair gap.
 
     With ``weights=None`` (default), the anchor is a geometric blend of global
     linreg and a Gaussian-kernel local regression on log2(R2) vs N (active for
@@ -595,6 +786,43 @@ def fused_r2(
         values.append(r2_linreg(n))
         ws.append(1.0)
     return sum(v * w for v, w in zip(values, ws)) / sum(ws)
+
+
+def _high_n_baseline_r2(n: int) -> float:
+    """High-N baseline without the poorly calibrated fixed-slope linreg term."""
+    preds: list[float] = []
+    g5 = r2_gap5(n)
+    if g5 is not None:
+        preds.append(g5)
+    g15 = r2_gap15(n)
+    if g15 is not None:
+        preds.append(g15)
+    preds.append(r2_pn_weighted(n))
+    n9 = r2_ninth_offset_predict(n)
+    if n9 is not None:
+        preds.append(n9)
+    return sum(preds) / len(preds)
+
+
+def fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
+    """Phase 1: weighted blend of FUSED R2 predictors."""
+    if weights is not None:
+        return _non_interval_fused_r2(n, weights=weights)
+    old = _non_interval_fused_r2(n)
+    # For tiers beyond the verified C-Theory v8.1 corpus, blend in the LOO-tuned
+    # per-interval ensemble. Solved tiers keep their prior FUSED values so existing
+    # snapshot/backtest tests remain stable.
+    if n > _MAX_VERIFIED_N:
+        old = _high_n_baseline_r2(n)
+        interval_pred = r2_interval_ensemble_predict(n)
+        if interval_pred is not None:
+            alpha = _interval_blend_alpha()
+            return (1.0 - alpha) * old + alpha * interval_pred
+    return old
 
 
 def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:

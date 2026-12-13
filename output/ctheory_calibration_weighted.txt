@@ -1,0 +1,60 @@
+Per-interval LOO MAPE and signed error (N>=67):
+interval  1: MAPE=2.517% signed=+0.273% n=17
+interval  2: MAPE=1.636% signed=+0.483% n=17
+interval  3: MAPE=1.751% signed=+1.043% n=17
+interval  4: MAPE=2.294% signed=+1.837% n=17
+interval  5: MAPE=2.386% signed=+1.206% n=17
+interval  6: MAPE=3.514% signed=+2.989% n=17
+interval  7: MAPE=3.664% signed=+3.146% n=17
+interval  8: MAPE=3.683% signed=+3.622% n=17
+interval  9: MAPE=4.939% signed=+4.543% n=17
+interval 10: MAPE=2.110% signed=+1.552% n=17
+interval 11: MAPE=5.455% signed=+4.400% n=17
+interval 12: MAPE=4.696% signed=+4.322% n=17
+interval 13: MAPE=5.259% signed=+4.692% n=17
+interval 14: MAPE=6.230% signed=+5.329% n=17
+interval 15: MAPE=2.191% signed=+1.797% n=17
+interval 16: MAPE=5.278% signed=+4.878% n=17
+
+LOO MAE for weighted span 1..K:
+K= 1: MAE=2.517% signed=+0.273%
+K= 2: MAE=1.533% signed=+0.400%
+K= 3: MAE=1.285% signed=+0.633%
+K= 4: MAE=1.446% signed=+0.893%
+K= 5: MAE=1.532% signed=+0.947%
+K= 6: MAE=1.622% signed=+1.161%
+K= 7: MAE=1.713% signed=+1.342%
+K= 8: MAE=1.787% signed=+1.531%
+K= 9: MAE=1.916% signed=+1.707%
+K=10: MAE=1.842% signed=+1.689%
+K=11: MAE=1.994% signed=+1.809%
+K=12: MAE=2.114% signed=+1.933%
+K=13: MAE=2.239% signed=+2.049%
+K=14: MAE=2.356% signed=+2.161%
+K=15: MAE=2.276% signed=+2.129%
+K=16: MAE=2.350% signed=+2.226%
+
+Best weighted span: K=3 (MAE 1.285%)
+
+Blend calibration (alpha = weight on interval predictor; rest = old FUSED):
+alpha=0.00: MAE=2.103% signed=-1.650%
+alpha=0.05: MAE=2.037% signed=-1.536%
+alpha=0.10: MAE=1.971% signed=-1.422%
+alpha=0.15: MAE=1.905% signed=-1.308%
+alpha=0.20: MAE=1.852% signed=-1.193%
+alpha=0.25: MAE=1.802% signed=-1.079%
+alpha=0.30: MAE=1.752% signed=-0.965%
+alpha=0.35: MAE=1.702% signed=-0.851%
+alpha=0.40: MAE=1.651% signed=-0.737%
+alpha=0.45: MAE=1.601% signed=-0.623%
+alpha=0.50: MAE=1.551% signed=-0.509%
+alpha=0.55: MAE=1.502% signed=-0.395%
+alpha=0.60: MAE=1.456% signed=-0.280%
+alpha=0.65: MAE=1.409% signed=-0.166%
+alpha=0.70: MAE=1.362% signed=-0.052%
+alpha=0.75: MAE=1.315% signed=+0.062%
+alpha=0.80: MAE=1.274% signed=+0.176%
+alpha=0.85: MAE=1.248% signed=+0.290%
+alpha=0.90: MAE=1.254% signed=+0.404%
+alpha=0.95: MAE=1.261% signed=+0.518%
+alpha=1.00: MAE=1.285% signed=+0.633%

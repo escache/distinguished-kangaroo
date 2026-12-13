@@ -1,7 +1,7 @@
 {
   "puzzle": 140,
   "lattice_r2_count": 3571,
-  "fused_r2": 46771.4457404498,
+  "fused_r2": 47495.194815804505,
   "decomp_groups": {
     "S35_g1": 735,
     "S35_g2": 1225,
@@ -13,44 +13,44 @@
     {
       "name": "W1 \u2014 FUSED exact (1 R2)",
       "r2_count": 1,
-      "slots_c1_0": 85,
-      "gpu_hours": 242.34222188394904
+      "slots_c1_0": 87,
+      "gpu_hours": 260.3763363627555
     },
     {
       "name": "W2 \u2014 FUSED\u00b10.5%",
-      "r2_count": 468,
-      "slots_c1_0": 39784,
-      "gpu_hours": 113643.18791378822
+      "r2_count": 475,
+      "slots_c1_0": 41325,
+      "gpu_hours": 123632.78611412535
     },
     {
       "name": "W3 \u2014 FUSED\u00b11%",
-      "r2_count": 936,
-      "slots_c1_0": 79564,
-      "gpu_hours": 227313.15282678424
+      "r2_count": 950,
+      "slots_c1_0": 82650,
+      "gpu_hours": 247292.07577356536
     },
     {
       "name": "W4 \u2014 decomp S3=36 \u03b33=0 (FUSED neighborhood)",
       "r2_count": 1296,
-      "slots_c1_0": 110160,
-      "gpu_hours": 325642.1139860151
+      "slots_c1_0": 112752,
+      "gpu_hours": 333304.1297381898
     },
     {
       "name": "W5 \u2014 decomp \u03b33=2 (sequence prior)",
       "r2_count": 1225,
-      "slots_c1_0": 104125,
-      "gpu_hours": 281885.9506038686
+      "slots_c1_0": 106575,
+      "gpu_hours": 288518.49449419824
     },
     {
       "name": "W6 \u2014 narrow two_phase preset",
-      "r2_count": 1765,
-      "slots_c1_0": 150025,
-      "gpu_hours": 415559.56160216173
+      "r2_count": 1429,
+      "slots_c1_0": 124323,
+      "gpu_hours": 362861.2877699957
     },
     {
       "name": "W7 \u2014 full feasible lattice",
       "r2_count": 3571,
-      "slots_c1_0": 303421,
-      "gpu_hours": 846260.5683450247
+      "slots_c1_0": 310561,
+      "gpu_hours": 866174.4811179063
     }
   ],
   "narrowing_ladder": [
@@ -59,8 +59,8 @@
       "label": "full lattice",
       "r2_count": 3571,
       "reduction_pct": 0.0,
-      "loo_hits": 12,
-      "loo_total": 12,
+      "loo_hits": 13,
+      "loo_total": 13,
       "loo_pct": 100.0,
       "includes_trailing_32003": null,
       "filters": "none"
@@ -70,9 +70,9 @@
       "label": "exclude \u03b33=3 band",
       "r2_count": 3465,
       "reduction_pct": 3.0,
-      "loo_hits": 10,
-      "loo_total": 12,
-      "loo_pct": 83.3,
+      "loo_hits": 11,
+      "loo_total": 13,
+      "loo_pct": 84.6,
       "includes_trailing_32003": null,
       "filters": "exclude \u03b33\u2208(3,)"
     },
@@ -81,31 +81,31 @@
       "label": "\u03b33\u2208{1,2} sequence bands",
       "r2_count": 2169,
       "reduction_pct": 39.3,
-      "loo_hits": 9,
-      "loo_total": 12,
-      "loo_pct": 75.0,
+      "loo_hits": 10,
+      "loo_total": 13,
+      "loo_pct": 76.9,
       "includes_trailing_32003": null,
       "filters": "\u03b33\u2208(1, 2)"
     },
     {
       "preset": "fused_3pct",
       "label": "FUSED\u00b13%",
-      "r2_count": 2686,
-      "reduction_pct": 24.8,
-      "loo_hits": 8,
-      "loo_total": 12,
-      "loo_pct": 66.7,
+      "r2_count": 1984,
+      "reduction_pct": 44.4,
+      "loo_hits": 9,
+      "loo_total": 13,
+      "loo_pct": 69.2,
       "includes_trailing_32003": null,
       "filters": "exclude \u03b33\u2208(3,), FUSED\u00b13%"
     },
     {
       "preset": "fused_1pct",
       "label": "FUSED\u00b11% LOO quick window",
-      "r2_count": 830,
-      "reduction_pct": 76.8,
+      "r2_count": 950,
+      "reduction_pct": 73.4,
       "loo_hits": 4,
-      "loo_total": 12,
-      "loo_pct": 33.3,
+      "loo_total": 13,
+      "loo_pct": 30.8,
       "includes_trailing_32003": null,
       "filters": "exclude \u03b33\u2208(3,), FUSED\u00b11%"
     },
@@ -115,19 +115,19 @@
       "r2_count": 944,
       "reduction_pct": 73.6,
       "loo_hits": 3,
-      "loo_total": 12,
-      "loo_pct": 25.0,
+      "loo_total": 13,
+      "loo_pct": 23.1,
       "includes_trailing_32003": null,
       "filters": "\u03b33\u2208(1,)"
     },
     {
       "preset": "two_phase",
       "label": "\u03b33=1 FUSED\u00b11% then \u03b33=2 FUSED\u00b13%",
-      "r2_count": 1765,
-      "reduction_pct": 50.6,
-      "loo_hits": 6,
-      "loo_total": 12,
-      "loo_pct": 50.0,
+      "r2_count": 1429,
+      "reduction_pct": 60.0,
+      "loo_hits": 7,
+      "loo_total": 13,
+      "loo_pct": 53.8,
       "includes_trailing_32003": null,
       "filters": "two-phase"
     }
