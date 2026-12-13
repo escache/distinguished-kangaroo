@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass
 from typing import Iterator
@@ -456,13 +457,64 @@ def f_r1(r: int, c1: int) -> int:
     return r**3 + c1 * r**2
 
 
+@functools.lru_cache(maxsize=1)
+def _solved_r2_by_n() -> dict[int, int]:
+    """Map puzzle number to true R2 for every solved key in the database."""
+    from .puzzle_db import load_puzzles
+
+    out: dict[int, int] = {}
+    for p in load_puzzles():
+        if not p.private_key:
+            continue
+        r1, _, _ = decompose_level1(int(p.private_key, 16))
+        r2, _, _ = decompose_level2(r1)
+        if r2 > 0:
+            out[p.number] = r2
+    return out
+
+
+_EVERY5_GEOMEAN_MIN_N = 40  # exclude tiny-R2 tiers where ratios are 1.0 or 2.0 noise
+
+
+def _every5_r2_geomean_ratio() -> float:
+    """Geometric mean of R2(N)/R2(N-5) over every-5th solved key steps."""
+    cache = _solved_r2_by_n()
+    ratios: list[float] = [
+        cache[n] / cache[n - 5]
+        for n in sorted(cache)
+        if (n - 5) in cache and n >= _EVERY5_GEOMEAN_MIN_N and cache[n - 5] > 0
+    ]
+    if not ratios:
+        return 1.0
+    return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+
+
+def r2_every5_geomean_predict(n: int) -> float | None:
+    """
+    R2 forecast for N using the observed every-5th cubic scaling ratio.
+
+    Anchors at the nearest known puzzle with the same bit position modulo 5,
+    then projects forward by the geometric-mean 5-step growth factor.
+    """
+    if 5 >= n:
+        return None
+    cache = _solved_r2_by_n()
+    candidates = [k for k in sorted(cache, reverse=True) if n > k and k % 5 == n % 5]
+    if not candidates:
+        candidates = [k for k in sorted(cache, reverse=True) if n > k]
+    if not candidates:
+        return None
+    anchor_n = candidates[0]
+    return cache[anchor_n] * (_every5_r2_geomean_ratio() ** ((n - anchor_n) / 5))
+
+
 def r2_gap(n: int, gap: int) -> float | None:
     """Geometric R2 extrapolation over a solved-pair interval `gap`.
 
     Uses the actual decomposed R2 from puzzles `n-gap` and `n-2*gap`.
     Returns None when either reference puzzle is unsolved.
     """
-    if gap <= 0:
+    if not gap >= 1:
         return None
     ref = _actual_r2_for_n(n - gap)
     base = _actual_r2_for_n(n - 2 * gap)
@@ -505,6 +557,8 @@ def fused_r2(
     ``linreg``, ``gap5``, ``gap15``).
 
     `pn_weighted` is excluded: it was systematically below the true R2 at high N.
+    The every-5th geometric-mean predictor is blended in the default path at
+    unsolved focus tiers (N>=140) only, so solved-tier values stay stable.
     """
     if weights is None:
         values: list[float] = [_r2_anchor(n)]
@@ -515,6 +569,11 @@ def fused_r2(
             if g is not None:
                 values.append(g)
                 ws.append(1.0 / (gap * gap))
+        if n >= 140:
+            e5 = r2_every5_geomean_predict(n)
+            if e5 is not None:
+                values.append(e5)
+                ws.append(1.0)
         return sum(v * w for v, w in zip(values, ws)) / sum(ws)
 
     values = []
