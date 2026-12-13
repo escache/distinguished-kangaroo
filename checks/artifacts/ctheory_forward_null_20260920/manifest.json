@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "claim_id": "CTHEORY_FORWARD_NULL_20260920",
+  "repository": {
+    "commit": "50b2df77f813b1a4cbd6dcaa4186ca1fa7451d15",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "checks/ctheory_forward_null_20260920.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.13.5"
+      },
+      {
+        "name": "Python",
+        "version": "3.13.5"
+      }
+    ],
+    "hardware": "Linux-6.6.141-09476-g954adab60416-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Compare strictly earlier-index R2 predictions with exact scalar coverage and the same procedure on 2000 independent uniform synthetic corpora",
+    "coefficient_domain": "Integer scalar endpoints and roots; floating point regression, coverage fractions and statistics",
+    "conventions": "Primary method forward-refitted FUSED with +/-2 percent R2; diagnostics top96 R2 and gap5 +/-2 percent; statistic sum(hit-uniform_mass)",
+    "inputs": [
+      "checks/ctheory_forward_null_20260920.py",
+      "data/puzzle_targets.csv"
+    ],
+    "bounds": {
+      "replicates": 2000,
+      "target_indices": [
+        95,
+        100,
+        105,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135
+      ],
+      "forecast_index": 140
+    },
+    "non_claims": [
+      "Not prospective validation",
+      "Not a guaranteed interval",
+      "Not a proof of uniform puzzle generation",
+      "No private key recovery"
+    ]
+  },
+  "randomness": {
+    "used": true,
+    "generator": "Python random.Random MT19937 with getrandbits",
+    "seed": 20260920
+  },
+  "run": {
+    "started_at": "2026-09-20T19:14:51.105397+00:00",
+    "runtime_seconds": 1.118934,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 50.0,
+    "max_output_bytes": 1000000,
+    "resource_limits": {
+      "memory_bytes": 268435456,
+      "cpu_seconds": 45,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "checks/ctheory_forward_null_20260920.py",
+    "data/puzzle_targets.csv"
+  ],
+  "input_artifacts": [
+    {
+      "path": "checks/ctheory_forward_null_20260920.py",
+      "sha256": "fc3b9101a35406706d730018dee8c99cc50025db848cfada15e4874a2901833a",
+      "sha256_after": "fc3b9101a35406706d730018dee8c99cc50025db848cfada15e4874a2901833a"
+    },
+    {
+      "path": "data/puzzle_targets.csv",
+      "sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+      "sha256_after": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4"
+    }
+  ],
+  "output_directory": "checks/artifacts/ctheory_forward_null_20260920",
+  "declared_results": [],
+  "outputs": [
+    {
+      "path": "checks/artifacts/ctheory_forward_null_20260920/stdout.txt",
+      "sha256": "d34ab76e6460a889f0fa65510c0db0bcc7a36d07cb055530a09f9579d72f7081",
+      "kind": "log"
+    },
+    {
+      "path": "checks/artifacts/ctheory_forward_null_20260920/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

@@ -146,6 +146,55 @@ This repo already stores DPs by \(x\)-coordinate (`use_negation=True`) — a
 - Shor / quantum ECDLP challenges: classical plateau ~114-bit interval on secp256k1 cited in [arxiv:2508.14011](https://arxiv.org/abs/2508.14011) — engineering progress, not asymptotic.
 - Removable weak keys / Cheon-style auxiliary input: [arxiv:2011.07483](https://arxiv.org/abs/2011.07483) — irrelevant unless auxiliary structure exists (puzzle keys are not that).
 
+### New since July 2026 literature pass
+
+Still no \(o(\sqrt{W})\) break. Three **new** constant-factor levers surfaced; none change
+asymptotics or C-Theory tier discipline.
+
+#### Step-set variance (engineering wall-clock, not ops count)
+
+| Finding | Effect | Source |
+|---------|--------|--------|
+| Clustered step sets \(S=\{s,s{+}1\}\) | +12–15% time-to-collision (coupling latency) | Pollard–Potapov–Guminov, “The Lethargic Kangaroo” (Dec 2025), [DOI:10.33774/coe-2025-8f4r9](https://doi.org/10.33774/coe-2025-8f4r9) |
+| High-variance distributed sets | baseline coupling rate | same |
+| RCKangaroo `spread` tuning (fork) | claims ~38% K drop from spread 1→6 | [consigcody94/Kangaroo](https://github.com/consigcody94/Kangaroo) (unverified) |
+
+**Repo status:** Python `pollard_kangaroo_fast` uses distinct power-of-two jumps
+(`1,2,4,…`) — good variance, not “lethargic.” GPU bridges (RCKangaroo / PSC) should
+be audited: low-variance clustered jump tables silently inflate wall time without
+changing the `2.08√W` ops model.
+
+#### Multi-dimensional Gaudry–Schost: tag-tracing
+
+| Finding | Effect | Source |
+|---------|--------|--------|
+| Tag-tracing in multi-dim GS walks | ~12× lower per-iteration cost at 2076 bits (experiments) | Mukhopadhyay, [ePrint 2023/160](https://eprint.iacr.org/2023/160); journal version *Information & Computation* (2025), [DOI:10.1080/01611194.2025.2595938](https://doi.org/10.1080/01611194.2025.2595938) |
+
+Relevant when implementing **GLV 2D interval walks** (decompose scalar into
+\((n_1,n_2)\) with \(|n_i|\approx\sqrt{W}\)). Still \(O(\sqrt{W})\); reduces
+constant on the 2D collision path, not puzzle \(W\) itself.
+
+#### Simulation-only GS variants (not peer-reviewed)
+
+[lleoha/kangaroo-lab](https://github.com/lleoha/kangaroo-lab) benchmarks Gaudry–Schost
+geometry variants (simulation, Aug 2025 codebase):
+
+| Variant | Simulated constant | Notes |
+|---------|-------------------|-------|
+| Six-set GS | ~\(1.557\sqrt{W}\) | between 4-kangaroo and negation GS |
+| Improved negation GS | ~\(1.253\sqrt{W}\) | parameterized wild-set narrowing |
+| SotaV2 (wild–wild collisions) | ~\(1.107\)–\(1.128\sqrt{W}\) | best simulated; needs independent validation |
+
+Treat as **research direction**, not production constants. If replicated, the gap
+vs this repo’s `2.08√W` could widen from ~1.5× to ~1.9× — still <1 bit, but worth
+implementing in Rust before dismissing.
+
+#### Multi-instance amortization (tangential)
+
+[ePrint 2024/564](https://eprint.iacr.org/2024/564) solves \(m\) group-action DLP
+instances in \(O(\sqrt{mN})\) total with precomputation. Not a single-interval
+shortcut; only relevant when hunting **many independent targets** with shared structure.
+
 ### Not found in literature
 
 No peer-reviewed classical algorithm claims \(o(\sqrt{W})\) for generic elliptic-curve
@@ -158,15 +207,18 @@ variants (is 4-kangaroo best?), not whether \(\sqrt{\,\cdot\,}\) can be removed.
 |---------------------|----------|
 | `2.08√W` estimate + DP kangaroo | yes |
 | DP \(x\)-key negation | yes (partial) |
+| High-variance step sets (Lethargic Kangaroo) | partial (Python yes; GPU bridges unaudited) |
 | 3/4-kangaroo / Gaudry–Schost | **no** |
 | Full \(\{P,-P\}\) equivalence walks (~1.36) | **no** |
+| GS six-set / SotaV2 (~1.1–1.6√W) | **no** (simulation only) |
+| Tag-tracing multi-dim GS ([2023/160](https://eprint.iacr.org/2023/160)) | **no** |
 | GLV 2D interval walks | **no** (and not a Tier-I #135 plan) |
 | Interleaved BSGS for tiny windows | maybe for \(W\lesssim 2^{40}\) only |
 | C-Theory / PWSK / Rust–CUDA | yes (repo-specific; shrink \(W\) or wall time) |
 
 Highest-value **algorithmic** follow-ups (still \(O(\sqrt{W})\)): implement 4-kangaroo
-or Gaudry–Schost+negation on the Rust herd; keep C-Theory narrowing as the
-dominant \(W\) lever.
+or Gaudry–Schost+negation on the Rust herd; audit GPU jump-table variance per
+Lethargic Kangaroo; keep C-Theory narrowing as the dominant \(W\) lever.
 
 ## Practical doctrine
 
@@ -174,8 +226,9 @@ dominant \(W\) lever.
 2. Allocate with PWSK (\(\pi\cdot\sqrt{w}\)).
 3. Execute with Rust base → CUDA modules when ready.
 4. Optionally cut the leading constant (4-kangaroo / negation GS) — <1 bit.
-5. Enforce with agentflow gates; block Tier III.
-6. On miss: widen (ladder), do not “try a cleverer √W break.”
+5. Audit step-set variance on GPU bridges (clustered jumps cost 12–15% wall time).
+6. Enforce with agentflow gates; block Tier III.
+7. On miss: widen (ladder), do not “try a cleverer √W break.”
 
 ## Key code
 

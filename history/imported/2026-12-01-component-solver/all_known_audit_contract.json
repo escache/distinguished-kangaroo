@@ -1,0 +1,42 @@
+{
+  "claim_id": "ALL_CATALOG_COMPONENT_AUDIT",
+  "mathematics": {
+    "assertion_tested": "All pinned catalog records: bit-width, exact recursive decomposition, independent Newton roots, address equality, native hit search; retrospective component rules and exact domain-count growth",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "Every row in known_solved_keys.json"
+    ],
+    "bounds": {
+      "catalog_rows": 83,
+      "max_index": 135,
+      "native_scan_per_vector": 600
+    },
+    "non_claims": [
+      "No complete independent blockchain inventory",
+      "No polynomial-time inference established",
+      "Retrospective rule tests are not blinded predictions"
+    ]
+  },
+  "execution_artifacts": [
+    "audit_all_known_components.py",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

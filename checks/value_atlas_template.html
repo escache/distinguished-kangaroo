@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puzzle value explorer</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font: 15px/1.5 system-ui, sans-serif; background: #f4f7fa; color: #172c3e; margin: 24px auto; max-width: 1180px; padding: 0 18px 48px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    p { margin: 0 0 12px; }
+    a { color: #0b5f8a; }
+    section { background: #fff; padding: 16px 18px; border: 1px solid #d8e2ea; border-radius: 10px; margin: 16px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; align-items: end; }
+    label { display: block; font-size: 12px; color: #516579; }
+    select, input[type="number"] { width: 100%; margin-top: 4px; padding: 7px 8px; border: 1px solid #b8c8d6; border-radius: 4px; background: #fff; }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 12px; font-size: 13px; }
+    canvas { width: 100%; height: 520px; border: 1px solid #e2e8ef; background: #fbfcfe; cursor: crosshair; }
+    #status { color: #516579; font-size: 13px; margin: 10px 0 0; }
+    #detail { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.45 ui-monospace, monospace; min-height: 4.5em; background: #f7fafc; border: 1px solid #e2e8ef; border-radius: 6px; padding: 10px; }
+    #defs { color: #33485c; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6eef4; vertical-align: top; }
+    th { font-size: 12px; color: #516579; font-weight: 600; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: #eef6fb; }
+    small, .muted { color: #516579; }
+    .warn { color: #8a3b12; }
+  </style>
+</head>
+<body>
+  <h1>Puzzle value explorer</h1>
+  <p>Live page: <a href="http://127.0.0.1:8765/explorer.html">http://127.0.0.1:8765/explorer.html</a>. This template file has no data until that URL is opened.</p>
+  <p>Each value keeps its type, exact string, puzzle (or set member), and source. Plot coordinates may be normalized so puzzle-size growth does not hide relationships. A visible pattern is a hypothesis, not a private-key recovery.</p>
+
+  <section>
+    <div class="grid">
+      <label>Dataset
+        <select id="mode">
+          <option value="typed">Known values, one point per puzzle</option>
+          <option value="archive">Saved experiment values and sets</option>
+        </select>
+      </label>
+      <label id="srcLabel">Source
+        <select id="source"></select>
+      </label>
+      <label>X type
+        <select id="x"></select>
+      </label>
+      <label>Y type
+        <select id="y"></select>
+      </label>
+      <label id="subsetLabel">Puzzle subset
+        <select id="subset">
+          <option value="known67">Known keys, N ≥ 67</option>
+          <option value="known">All known keys</option>
+          <option value="known105">Known keys, N ≥ 105</option>
+          <option value="all">All puzzles that have both types</option>
+        </select>
+      </label>
+      <label>Display transform
+        <select id="transform">
+          <option value="linear">Linear</option>
+          <option value="log">Signed log2(1 + |value|), both axes</option>
+          <option value="rank">Empirical ranks, both axes</option>
+        </select>
+      </label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="fit" checked> Least-squares line</label>
+      <label><input type="checkbox" id="colorN" checked> Color by puzzle N</label>
+      <label>Highlight N <input type="number" id="highlight" min="1" max="160" placeholder="none" style="width:88px;display:inline-block"></label>
+    </div>
+    <p id="status"></p>
+    <canvas id="plot" width="1100" height="520"></canvas>
+    <p id="detail">Hover a point for exact values. Click to pin.</p>
+    <div id="defs"></div>
+    <small>Missing and non-finite values are omitted from the plot, not from the CSV archive. JavaScript numbers are display-only; hover text keeps the exact exported string.</small>
+  </section>
+
+  <section>
+    <h2>Selected types</h2>
+    <div id="typeHelp" class="muted">Choose X and Y to see their definitions.</div>
+  </section>
+
+  <section>
+    <h2>Ranked relationships among known keys (N ≥ 67)</h2>
+    <p class="muted">Spearman rank correlation on normalized fields. Algebraic pairs are expected from the cube-root identities. Click a row to plot it. P-values are exploratory and Bonferroni-adjusted across this table only.</p>
+    <div style="overflow:auto">
+      <table id="rels">
+        <thead>
+          <tr><th>X</th><th>Y</th><th>ρ</th><th>Adjusted p</th><th>Note</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Value-type catalog</h2>
+    <p class="muted">Canonical types derived from the puzzle table. Experiment sets stay in the archive dataset and the CSV files.</p>
+    <div style="overflow:auto;max-height:360px">
+      <table id="catalog">
+        <thead>
+          <tr><th>Type</th><th>Puzzles</th><th>Meaning</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p>Downloads beside this page:
+    <a href="http://127.0.0.1:8765/puzzle_values_exact.csv">typed puzzle values</a> ·
+    <a href="http://127.0.0.1:8765/known_puzzles_wide.csv">one row per known puzzle</a> ·
+    <a href="http://127.0.0.1:8765/saved_values_exact.csv">saved typed values</a> ·
+    <a href="http://127.0.0.1:8765/set_summaries.csv">set summaries</a> ·
+    <a href="http://127.0.0.1:8765/relationships.csv">relationship statistics</a> ·
+    <a href="http://127.0.0.1:8765/source_inventory.csv">source inventory</a>
+  </p>
+  <p class="muted" id="generated"></p>
+
+  <script>
+    const DATA = (() => {
+      try { return __DATA__; } catch (error) {
+        location.replace("http://127.0.0.1:8765/explorer.html");
+        return {typed: {}, archive: {}, definitions: {}, relationships: [], catalog: []};
+      }
+    })();
+    const $ = (id) => document.getElementById(id);
+    let points = [];
+    let hover = [];
+    let pinned = null;
+    const knownPuzzles = new Set((DATA.typed && DATA.typed.k || []).map((row) => Number(row[0])));
+
+    function options(id, values, selected) {
+      const node = $(id);
+      node.replaceChildren(...values.map((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        return option;
+      }));
+      if (values.includes(selected)) node.value = selected;
+    }
+
+    function definition(name) {
+      return (DATA.definitions && DATA.definitions[name]) || "";
+    }
+
+    function preferred(list, fallbacks) {
+      for (const name of fallbacks) if (list.includes(name)) return name;
+      return list[0] || "";
+    }
+
+    function setup() {
+      const archive = $("mode").value === "archive";
+      $("srcLabel").hidden = !archive;
+      $("subsetLabel").hidden = archive;
+      if (archive) {
+        const sources = Object.keys(DATA.archive || {}).sort();
+        options("source", sources, $("source").value);
+        sourceChange();
+        return;
+      }
+      const types = Object.keys(DATA.typed || {}).sort();
+      const xTypes = ["puzzle", ...types];
+      options("x", xTypes, preferred(xTypes, [$("x").value, "Delta2_ratio", "key_position", "puzzle"]));
+      options("y", types, preferred(types, [$("y").value, "D1_ratio", "R2_normalized", types[0]]));
+      draw();
+    }
+
+    function sourceChange() {
+      const source = $("source").value;
+      const fields = Object.keys((DATA.archive || {})[source] || {}).sort();
+      const xTypes = ["puzzle_or_member", ...fields];
+      options("x", xTypes, preferred(xTypes, [$("x").value, "puzzle_or_member"]));
+      options("y", fields, preferred(fields, [$("y").value, fields[0]]));
+      draw();
+    }
+
+    function ranks(values) {
+      const sorted = [...values].sort((a, b) => a - b);
+      const positions = new Map();
+      for (let i = 0; i < sorted.length;) {
+        let j = i + 1;
+        while (j < sorted.length && sorted[j] === sorted[i]) j += 1;
+        positions.set(sorted[i], (i + j - 1) / 2);
+        i = j;
+      }
+      return values.map((value) => positions.get(value));
+    }
+
+    function pearson(xs, ys) {
+      const n = xs.length;
+      if (n < 3) return null;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < n; i += 1) {
+        const x = xs[i] - mx, y = ys[i] - my;
+        num += x * y; dx += x * x; dy += y * y;
+      }
+      if (dx === 0 || dy === 0) return null;
+      return num / Math.sqrt(dx * dy);
+    }
+
+    function ols(xs, ys) {
+      const n = xs.length;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i += 1) {
+        num += (xs[i] - mx) * (ys[i] - my);
+        den += (xs[i] - mx) ** 2;
+      }
+      const slope = den === 0 ? 0 : num / den;
+      return { intercept: my - slope * mx, slope };
+    }
+
+    function colorForN(n, lo, hi) {
+      if (!$("colorN").checked || !Number.isFinite(n)) return "rgba(20,111,159,0.72)";
+      const t = hi === lo ? 0.5 : (n - lo) / (hi - lo);
+      const r = Math.round(68 + 140 * t);
+      const g = Math.round(31 + 90 * (1 - t));
+      const b = Math.round(140 - 80 * t);
+      return `rgba(${r},${g},${b},0.82)`;
+    }
+
+    function allowPuzzle(n) {
+      const subset = $("subset").value;
+      if (subset === "all") return true;
+      if (!knownPuzzles.has(n)) return false;
+      if (subset === "known") return true;
+      if (subset === "known67") return n >= 67;
+      if (subset === "known105") return n >= 105;
+      return true;
+    }
+
+    function typedSeries(name) {
+      if (name === "puzzle") {
+        const puzzles = new Set();
+        for (const rows of Object.values(DATA.typed || {})) {
+          for (const row of rows) puzzles.add(Number(row[0]));
+        }
+        return [...puzzles].sort((a, b) => a - b).map((n) => ({ n, plot: n, exact: String(n) }));
+      }
+      return (DATA.typed[name] || []).map((row) => ({
+        n: Number(row[0]),
+        exact: String(row[1]),
+        plot: Number(row[2]),
+      }));
+    }
+
+    function joinTyped(xName, yName) {
+      const ys = new Map();
+      for (const row of typedSeries(yName)) {
+        if (!allowPuzzle(row.n) || !Number.isFinite(row.plot)) continue;
+        ys.set(row.n, row);
+      }
+      const out = [];
+      for (const row of typedSeries(xName)) {
+        if (!allowPuzzle(row.n) || !Number.isFinite(row.plot)) continue;
+        const other = ys.get(row.n);
+        if (!other) continue;
+        out.push({
+          n: row.n,
+          x: row.plot,
+          y: other.plot,
+          rawx: row.exact,
+          rawy: other.exact,
+          label: "puzzle " + row.n,
+        });
+      }
+      return out;
+    }
+
+    function archiveRows(source, name) {
+      return ((DATA.archive || {})[source] || {})[name] || [];
+    }
+
+    function joinArchive(source, xName, yName) {
+      const yrows = archiveRows(source, yName);
+      if (xName === "puzzle_or_member") {
+        return yrows.map((row, i) => {
+          const context = row[0];
+          const x = context === "" || context === null || context === undefined ? i : Number(context);
+          return {
+            n: Number(context),
+            x,
+            y: Number(row[2]),
+            rawx: context === "" || context === null || context === undefined ? "member " + i : String(context),
+            rawy: String(row[1]),
+            label: (context === "" || context === null || context === undefined) ? "member " + i : "puzzle " + context,
+          };
+        }).filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
+      }
+      const xrows = archiveRows(source, xName);
+      const index = new Map();
+      xrows.forEach((row, i) => {
+        const context = row[0];
+        const key = (context === "" || context === null || context === undefined) ? "m:" + (row[3] ?? i) : "p:" + context;
+        index.set(key, row);
+      });
+      const out = [];
+      yrows.forEach((row, i) => {
+        const context = row[0];
+        const key = (context === "" || context === null || context === undefined) ? "m:" + (row[3] ?? i) : "p:" + context;
+        const other = index.get(key);
+        if (!other) return;
+        const n = Number(context);
+        out.push({
+          n,
+          x: Number(other[2]),
+          y: Number(row[2]),
+          rawx: String(other[1]),
+          rawy: String(row[1]),
+          label: Number.isFinite(n) ? "puzzle " + n : key,
+        });
+      });
+      return out.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
+    }
+
+    function transformPoints(rows) {
+      const mode = $("transform").value;
+      if (mode === "log") {
+        return rows.map((row) => ({
+          ...row,
+          x: Math.sign(row.x) * Math.log2(1 + Math.abs(row.x)),
+          y: Math.sign(row.y) * Math.log2(1 + Math.abs(row.y)),
+        })).filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
+      }
+      if (mode === "rank") {
+        const xs = ranks(rows.map((row) => row.x));
+        const ys = ranks(rows.map((row) => row.y));
+        return rows.map((row, i) => ({ ...row, x: xs[i], y: ys[i] }));
+      }
+      return rows;
+    }
+
+    function describeSelection() {
+      const x = $("x").value, y = $("y").value;
+      const xd = definition(x), yd = definition(y);
+      $("typeHelp").innerHTML =
+        "<p><strong>X · " + x + "</strong><br>" + (xd || "Puzzle number, set member, or archived field.") + "</p>" +
+        "<p><strong>Y · " + y + "</strong><br>" + (yd || "Archived field or derived quantity.") + "</p>";
+    }
+
+    function draw() {
+      const archive = $("mode").value === "archive";
+      points = transformPoints(archive
+        ? joinArchive($("source").value, $("x").value, $("y").value)
+        : joinTyped($("x").value, $("y").value));
+      describeSelection();
+
+      const canvas = $("plot");
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth || 1100;
+      const height = 520;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      hover = [];
+
+      const rho = pearson(ranks(points.map((p) => p.x)), ranks(points.map((p) => p.y)));
+      const skipped = DATA.skipped_archive_groups || 0;
+      $("status").textContent = points.length + " plotted values"
+        + (rho === null ? "" : " · Spearman ρ = " + rho.toFixed(3))
+        + (archive ? " · archive members remain distinct points" : " · one observation per puzzle")
+        + (archive && skipped ? " · " + skipped + " large archive groups kept in CSV only" : "");
+      if (!points.length) return;
+
+      let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+      let nmin = Infinity, nmax = -Infinity;
+      for (const row of points) {
+        xmin = Math.min(xmin, row.x); xmax = Math.max(xmax, row.x);
+        ymin = Math.min(ymin, row.y); ymax = Math.max(ymax, row.y);
+        if (Number.isFinite(row.n)) { nmin = Math.min(nmin, row.n); nmax = Math.max(nmax, row.n); }
+      }
+      if (xmax === xmin) { xmin -= 0.5; xmax += 0.5; }
+      if (ymax === ymin) { ymin -= 0.5; ymax += 0.5; }
+
+      const left = 72, right = 58, top = 28, bottom = 56;
+      const px = (v) => left + (v - xmin) / (xmax - xmin) * (width - left - right);
+      const py = (v) => height - bottom - (v - ymin) / (ymax - ymin) * (height - top - bottom);
+
+      ctx.font = "12px system-ui";
+      ctx.fillStyle = "#fbfcfe";
+      ctx.fillRect(0, 0, width, height);
+      for (let i = 0; i <= 5; i += 1) {
+        const x = xmin + (xmax - xmin) * i / 5;
+        const y = ymin + (ymax - ymin) * i / 5;
+        ctx.strokeStyle = "#e4ebf1";
+        ctx.beginPath();
+        ctx.moveTo(px(x), top);
+        ctx.lineTo(px(x), height - bottom);
+        ctx.moveTo(left, py(y));
+        ctx.lineTo(width - right, py(y));
+        ctx.stroke();
+        ctx.fillStyle = "#526b80";
+        ctx.fillText(x.toPrecision(4), px(x) - 18, height - 34);
+        ctx.fillText(y.toPrecision(4), 8, py(y) + 4);
+      }
+
+      if ($("fit").checked && points.length >= 2) {
+        const fit = ols(points.map((p) => p.x), points.map((p) => p.y));
+        ctx.strokeStyle = "rgba(180, 90, 40, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(px(xmin), py(fit.intercept + fit.slope * xmin));
+        ctx.lineTo(px(xmax), py(fit.intercept + fit.slope * xmax));
+        ctx.stroke();
+      }
+
+      const highlight = Number($("highlight").value);
+      const radius = points.length > 2000 ? 2 : 4.5;
+      for (const row of points) {
+        const x = px(row.x), y = py(row.y);
+        ctx.fillStyle = colorForN(row.n, nmin, nmax);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (row.n === highlight) {
+          ctx.strokeStyle = "#111";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x, y, radius + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 1;
+        }
+        hover.push({ x, y, row });
+      }
+
+      ctx.fillStyle = "#172c3e";
+      ctx.fillText($("x").value, width / 2 - 20, height - 12);
+      ctx.fillText($("y").value, left, 16);
+      if ($("colorN").checked && Number.isFinite(nmin) && Number.isFinite(nmax)) {
+        ctx.fillText("N " + nmin + "–" + nmax, width - right - 70, 16);
+      }
+    }
+
+    function nearest(event) {
+      const box = event.target.getBoundingClientRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      let best = null, dist = 144;
+      for (const item of hover) {
+        const d = (item.x - x) ** 2 + (item.y - y) ** 2;
+        if (d < dist) { best = item.row; dist = d; }
+      }
+      return best;
+    }
+
+    function showDetail(row, prefix) {
+      if (!row) {
+        $("detail").textContent = pinned
+          ? "Pinned " + pinned.label + "\nX exact: " + pinned.rawx + "\nY exact: " + pinned.rawy
+          : "Hover a point for exact values. Click to pin.";
+        return;
+      }
+      $("detail").textContent = (prefix || "") + row.label
+        + "\nX " + $("x").value + " exact: " + row.rawx
+        + "\nY " + $("y").value + " exact: " + row.rawy
+        + (Number.isFinite(row.n) ? "\nPuzzle N: " + row.n : "");
+    }
+
+    function fillRelationships() {
+      const body = $("rels").querySelector("tbody");
+      body.replaceChildren();
+      const rows = DATA.relationships || [];
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        const note = row.known_algebraic_link ? "Expected from cube-root identities" : "Exploratory";
+        tr.innerHTML = "<td>" + row.type_x + "</td><td>" + row.type_y + "</td><td>"
+          + (row.spearman_rho == null ? "—" : Number(row.spearman_rho).toFixed(3))
+          + "</td><td>" + (row.bonferroni_p == null ? "—" : Number(row.bonferroni_p).toExponential(2))
+          + "</td><td>" + note + "</td>";
+        tr.addEventListener("click", () => {
+          $("mode").value = "typed";
+          setup();
+          if ([...$("x").options].some((o) => o.value === row.type_x)) $("x").value = row.type_x;
+          if ([...$("y").options].some((o) => o.value === row.type_y)) $("y").value = row.type_y;
+          draw();
+        });
+        body.appendChild(tr);
+      }
+    }
+
+    function fillCatalog() {
+      const body = $("catalog").querySelector("tbody");
+      body.replaceChildren();
+      for (const row of (DATA.catalog || [])) {
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        tr.innerHTML = "<td>" + row.value_type + "</td><td>" + row.puzzle_count + "</td><td>" + (row.meaning || "") + "</td>";
+        tr.addEventListener("click", () => {
+          $("mode").value = "typed";
+          setup();
+          if ([...$("y").options].some((o) => o.value === row.value_type)) $("y").value = row.value_type;
+          draw();
+        });
+        body.appendChild(tr);
+      }
+    }
+
+    $("plot").addEventListener("mousemove", (event) => showDetail(nearest(event)));
+    $("plot").addEventListener("click", (event) => {
+      pinned = nearest(event) || pinned;
+      showDetail(pinned, "Pinned ");
+    });
+    $("mode").onchange = setup;
+    $("source").onchange = sourceChange;
+    for (const id of ["x", "y", "subset", "transform", "fit", "colorN", "highlight"]) {
+      $(id).addEventListener("change", draw);
+    }
+    window.addEventListener("resize", draw);
+    $("generated").textContent = DATA.generated_at ? ("Generated " + DATA.generated_at) : "";
+    fillRelationships();
+    fillCatalog();
+    setup();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Tried: Document abandoned session findings from OMP/agent reviews.
+
+Happened: Findings recorded; no hunt launched from them.
+
+Thought: Session debris is evidence of what was tried. It is not a remaining search reduction.

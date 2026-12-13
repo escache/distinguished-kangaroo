@@ -12,7 +12,11 @@ from kangaroo_solver.ctheory_stack import (
     TierSurface,
     compose_hunt_stack,
 )
-from kangaroo_solver.ctheory_stack.shortcuts import apply_shortcuts
+from kangaroo_solver.ctheory_stack.shortcuts import (
+    apply_pwsk_to_plan,
+    apply_shortcuts,
+    stack_ops_accounting,
+)
 from kangaroo_solver.executors import (
     build_gpu_command,
     prefer_gpu_solver,
@@ -97,6 +101,51 @@ def test_shortcut_skips_when_solved(tmp_path):
     plan2, notes = apply_shortcuts(stack.plan, solved_path=solved)
     assert plan2.count == 0
     assert any(n.code == "solved_exists" for n in notes)
+
+
+def test_shortcut_dedupes_and_accounts():
+    stack = compose_hunt_stack(135, tier="minimal", d1_preset="high_n_minmax")
+    dup = stack.plan.slots[0]
+    plan = stack.plan
+    plan.slots = [dup, dup]
+    plan2, notes = apply_shortcuts(plan, solved_path=None)
+    assert plan2.count == 1
+    assert any(n.code == "dedupe" for n in notes)
+    assert any(n.code == "stack_accounting" for n in notes)
+
+
+def test_pwsk_integrated_in_compose():
+    stack = compose_hunt_stack(
+        135,
+        tier="minimal",
+        d1_preset="high_n_minmax",
+        pwsk_total_budget=5000,
+    )
+    assert stack.plan.count >= 1
+    assert all(s.pwsk_budget is not None for s in stack.plan.slots)
+    assert sum(s.pwsk_budget for s in stack.plan.slots) == 5000
+    assert any(s.code == "pwsk_allocate" for s in stack.shortcuts)
+
+
+def test_apply_pwsk_to_plan_reorders_by_weight():
+    stack = compose_hunt_stack(
+        135,
+        tier="narrow",
+        d1_preset="high_n_minmax",
+        max_slots=4,
+        pwsk_total_budget=10_000,
+        use_d1_histogram=False,
+    )
+    assert stack.plan.count >= 2
+    assert any(s.code == "pwsk_allocate" for s in stack.shortcuts)
+    acct = stack_ops_accounting(stack.plan)
+    assert acct["ops_bits_sum_est"] >= acct["ops_bits_mean"]
+
+
+def test_compose_anchor_tier_140():
+    stack = compose_hunt_stack(140, tier="anchor", d1_preset="two_phase_high_n")
+    assert 1 <= stack.plan.count <= 3
+    assert any(s.code == "stack_accounting" for s in stack.shortcuts)
 
 
 def test_compose_cli():

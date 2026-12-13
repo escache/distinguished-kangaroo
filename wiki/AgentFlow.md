@@ -210,5 +210,5 @@ Two C-Theory branches use AgentFlow as the driver for research pipelines rather
 than as a product:
 [the bitsavers research agent](Branch-cursor-bitsavers-ctheory-agent-bbc6.md)
 registers literature-hunt runbooks, and
-[the self-improvement branch](Branch-cursor-ctheory-self-improve-agents-ac93.md)
+[the self-improvement work](https://github.com/escache/distinguished-kangaroo/pull/80)
 chains backtest → validation → hunt simulation → export behind a pytest gate.

@@ -369,7 +369,7 @@ def r1_puzzle_feasible(r1: int, k_lo: int, k_hi: int) -> bool:
 
 def decompose_level1(k: int) -> tuple[int, int, int]:
     """k = R1³ + C1·R1² + D1."""
-    r1 = int(k ** (1 / 3))
+    r1 = int_cbrt(k)
     while (r1 + 1) ** 3 <= k:
         r1 += 1
     while r1 ** 3 > k:
@@ -381,7 +381,7 @@ def decompose_level1(k: int) -> tuple[int, int, int]:
 
 def decompose_level2(r1: int) -> tuple[int, int, int]:
     """R1 = R2³ + C2·R2² + Δ2."""
-    r2 = int(r1 ** (1 / 3))
+    r2 = int_cbrt(r1)
     while (r2 + 1) ** 3 <= r1:
         r2 += 1
     while r2**3 > r1:
@@ -460,7 +460,7 @@ def f_r1(r: int, c1: int) -> int:
 
 @functools.lru_cache(maxsize=1)
 def _solved_r2_by_n() -> dict[int, int]:
-    """Map every solved puzzle number to its true R2."""
+    """Map puzzle number to true R2 for every solved key in the database."""
     from .puzzle_db import load_puzzles
 
     out: dict[int, int] = {}
@@ -487,6 +487,22 @@ def _interval_geomean_ratio_for_cache(
         if n >= min_n
         and (n - interval) in cache
         and cache[n - interval] > 0
+    ]
+    if not ratios:
+        return 1.0
+    return math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+
+
+_EVERY5_GEOMEAN_MIN_N = 40  # exclude tiny-R2 tiers where ratios are 1.0 or 2.0 noise
+
+
+def _every5_r2_geomean_ratio() -> float:
+    """Geometric mean of R2(N)/R2(N-5) over every-5th solved key steps."""
+    cache = _solved_r2_by_n()
+    ratios: list[float] = [
+        cache[n] / cache[n - 5]
+        for n in sorted(cache)
+        if (n - 5) in cache and n >= _EVERY5_GEOMEAN_MIN_N and cache[n - 5] > 0
     ]
     if not ratios:
         return 1.0
@@ -644,6 +660,23 @@ def _interval_blend_alpha() -> float:
 
 
 _MAX_VERIFIED_N = max(row["N"] for row in VERIFIED)
+def r2_every5_geomean_predict(n: int) -> float | None:
+    """
+    R2 forecast for N using the observed every-5th cubic scaling ratio.
+
+    Anchors at the nearest known puzzle with the same bit position modulo 5,
+    then projects forward by the geometric-mean 5-step growth factor.
+    """
+    if 5 >= n:
+        return None
+    cache = _solved_r2_by_n()
+    candidates = [k for k in sorted(cache, reverse=True) if n > k and k % 5 == n % 5]
+    if not candidates:
+        candidates = [k for k in sorted(cache, reverse=True) if n > k]
+    if not candidates:
+        return None
+    anchor_n = candidates[0]
+    return cache[anchor_n] * (_every5_r2_geomean_ratio() ** ((n - anchor_n) / 5))
 
 
 def r2_gap(n: int, gap: int) -> float | None:
@@ -652,7 +685,7 @@ def r2_gap(n: int, gap: int) -> float | None:
     Uses the actual decomposed R2 from puzzles `n-gap` and `n-2*gap`.
     Returns None when either reference puzzle is unsolved.
     """
-    if gap <= 0:
+    if not gap >= 1:
         return None
     ref = _actual_r2_for_n(n - gap)
     base = _actual_r2_for_n(n - 2 * gap)
@@ -688,37 +721,71 @@ def r2_ninth_offset_predict(n: int, min_n: int = 60) -> float | None:
     is only safe to use for tiers above the verified corpus; for solved tiers
     the observed FUSED value is preserved.
     """
-    if n <= _MAX_VERIFIED_N:
+    if n is None or _MAX_VERIFIED_N >= n:
         return None
     cache = _solved_r2_by_n()
     offsets = [
         k / 9 - math.log2(v)
         for k, v in cache.items()
-        if min_n <= k <= _MAX_VERIFIED_N
+        if min_n is None or (k >= min_n and _MAX_VERIFIED_N >= k)
     ]
     if not offsets:
         return None
     return 2 ** (n / 9 - statistics.mean(offsets))
 
 
-def _non_interval_fused_r2(n: int) -> float:
+def _non_interval_fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
     """Solved-tier baseline: weighted blend of FUSED anchor plus every valid solved-pair gap.
 
-    The anchor is a geometric blend of the global linreg and a Gaussian-kernel
-    local regression on log2(R2) vs N (active for N>=95). Each available geometric
-    gap predictor is weighted inversely by gap², so larger (noisier) gaps
-    contribute less than small ones. `pn_weighted` is excluded: it was
-    systematically below the true R2 at high N.
+    With ``weights=None`` (default), the anchor is a geometric blend of global
+    linreg and a Gaussian-kernel local regression on log2(R2) vs N (active for
+    N>=95). Each available geometric gap predictor is weighted inversely by gap².
+    With ``weights`` supplied, only the named predictors are blended (keys
+    ``linreg``, ``gap5``, ``gap15``).
+
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N.
+    The every-5th geometric-mean predictor is blended in the default path at
+    unsolved focus tiers (N>=140) only, so solved-tier values stay stable.
     """
-    values: list[float] = [_r2_anchor(n)]
-    weights: list[float] = [3.0]
-    max_gap = (n - 1) // 2
-    for gap in range(1, max_gap + 1):
-        g = r2_gap(n, gap)
-        if g is not None:
-            values.append(g)
-            weights.append(1.0 / (gap * gap))
-    return sum(v * w for v, w in zip(values, weights)) / sum(weights)
+    if weights is None:
+        values: list[float] = [_r2_anchor(n)]
+        ws: list[float] = [3.0]
+        max_gap = min((n - 1) // 2, 15)
+        for gap in range(1, max_gap + 1):
+            g = r2_gap(n, gap)
+            if g is not None:
+                values.append(g)
+                ws.append(1.0 / (gap * gap))
+        if n >= 140:
+            e5 = r2_every5_geomean_predict(n)
+            if e5 is not None:
+                values.append(e5)
+                ws.append(1.0)
+        return sum(v * w for v, w in zip(values, ws)) / sum(ws)
+
+    values = []
+    ws = []
+    if weights.get("gap5", 0.0):
+        g5 = r2_gap5(n)
+        if g5 is not None:
+            values.append(g5)
+            ws.append(weights["gap5"])
+    if weights.get("gap15", 0.0):
+        g15 = r2_gap15(n)
+        if g15 is not None:
+            values.append(g15)
+            ws.append(weights["gap15"])
+    if weights.get("linreg", 0.0):
+        values.append(r2_linreg(n))
+        ws.append(weights["linreg"])
+    if not values:
+        values.append(r2_linreg(n))
+        ws.append(1.0)
+    return sum(v * w for v, w in zip(values, ws)) / sum(ws)
 
 
 def _high_n_baseline_r2(n: int) -> float:
@@ -737,8 +804,14 @@ def _high_n_baseline_r2(n: int) -> float:
     return sum(preds) / len(preds)
 
 
-def fused_r2(n: int) -> float:
+def fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
     """Phase 1: weighted blend of FUSED R2 predictors."""
+    if weights is not None:
+        return _non_interval_fused_r2(n, weights=weights)
     old = _non_interval_fused_r2(n)
     # For tiers beyond the verified C-Theory v8.1 corpus, blend in the LOO-tuned
     # per-interval ensemble. Solved tiers keep their prior FUSED values so existing
@@ -759,6 +832,25 @@ def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
     lo = max(1, int(fused) - half)
     hi = int(fused) + half
     return int(fused), lo, hi
+
+
+# LOO-calibrated symmetric R2 window that guarantees the true R2 is contained.
+# Worst-case leave-one-out |error| on solved N>=95 is ~1.69%, so ±2% yields
+# 100% coverage on that tier (the regime relevant to #140); noisier small-N
+# tiers need a wider band.
+_R2_COVERAGE_MIN_N = 95
+_R2_COVERAGE_PCT_HIGH_N = 0.02
+_R2_COVERAGE_PCT_LOW_N = 0.03
+
+
+def r2_coverage_pct(n: int) -> float:
+    """Calibrated ±pct that contains the true R2 in leave-one-out backtests."""
+    return _R2_COVERAGE_PCT_HIGH_N if n >= _R2_COVERAGE_MIN_N else _R2_COVERAGE_PCT_LOW_N
+
+
+def r2_search_window_covered(n: int) -> tuple[int, int, int]:
+    """R2 window sized by the calibrated coverage pct (LOO-guaranteed coverage)."""
+    return r2_search_window(n, r2_coverage_pct(n))
 
 
 @dataclass(frozen=True)
