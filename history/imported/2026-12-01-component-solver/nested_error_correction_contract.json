@@ -1,0 +1,39 @@
+{
+  "claim_id": "NESTED_ALL_RECORD_ERROR_CORRECTION",
+  "mathematics": {
+    "assertion_tested": "83 outer leave-one-out folds; each correction learned from inner leave-one-out residuals on only the other 82 records; compare exact component/key hits and calibrated root intervals",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 verified solved records"
+    ],
+    "bounds": {
+      "outer_folds": 83,
+      "outer_training": 82,
+      "inner_training": 81
+    },
+    "non_claims": [
+      "No guaranteed interval coverage",
+      "No prospective validation",
+      "No established correction relation or pruning"
+    ]
+  },
+  "execution_artifacts": [
+    "test_nested_error_correction.py",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

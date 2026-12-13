@@ -1,0 +1,179 @@
+{
+  "schema_version": 2,
+  "claim_id": "ALL_RECORD_MATCHED_STAGE_DIAGNOSTICS",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "/home/arialmohan/constraint-solver-venv/bin/python",
+    "diagnose_constraint_stages.py",
+    "stage-diagnostics-001"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.13.5"
+      },
+      {
+        "name": "Python",
+        "version": "3.13.5"
+      },
+      {
+        "name": "Z3",
+        "version": "5.4.1"
+      },
+      {
+        "name": "coincurve",
+        "version": "21.0.0"
+      }
+    ],
+    "hardware": "Linux-6.6.147-09723-g76038b445ba2-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "All 83 known records in four matched zero/one-bit stages: curve only, hash only, combined without decomposition and combined with decomposition; fixed 1000ms solver limit and native comparison",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 verified solved records"
+    ],
+    "bounds": {
+      "records": 83,
+      "cases": 332,
+      "unknown_bits_max": 1,
+      "solver_timeout_ms": 1000
+    },
+    "non_claims": [
+      "No full-range recovery",
+      "No target public key inferred",
+      "Timeout not UNSAT",
+      "Single-run timing diagnostics"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-01T10:40:18.186782+00:00",
+    "runtime_seconds": 290.012093,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 600.0,
+    "max_output_bytes": 1000000,
+    "resource_limits": {
+      "memory_bytes": null,
+      "cpu_seconds": null,
+      "max_cores": null,
+      "max_threads": null
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "diagnose_constraint_stages.py",
+    "symbolic_bitcoin_verifier.py",
+    "known_solved_keys.json",
+    "root_domain_check.py",
+    "component_decomposition.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "input_artifacts": [
+    {
+      "path": "diagnose_constraint_stages.py",
+      "sha256": "17bcd98df707eaa671af518c2e561e0247acac648c14d01cec1f162ef20db73a",
+      "sha256_after": "17bcd98df707eaa671af518c2e561e0247acac648c14d01cec1f162ef20db73a"
+    },
+    {
+      "path": "symbolic_bitcoin_verifier.py",
+      "sha256": "825aaea4b538bd18c7d5955b94fc3931c42c97388491a714a13666c6fee08fcf",
+      "sha256_after": "825aaea4b538bd18c7d5955b94fc3931c42c97388491a714a13666c6fee08fcf"
+    },
+    {
+      "path": "known_solved_keys.json",
+      "sha256": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de",
+      "sha256_after": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de"
+    },
+    {
+      "path": "root_domain_check.py",
+      "sha256": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51",
+      "sha256_after": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51"
+    },
+    {
+      "path": "component_decomposition.py",
+      "sha256": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a",
+      "sha256_after": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a"
+    },
+    {
+      "path": "check_puzzle71_candidates.py",
+      "sha256": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a",
+      "sha256_after": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a"
+    },
+    {
+      "path": "run_component_search_native.py",
+      "sha256": "8148676c2718c9f76c2a04a4b55365d319419ff1f2616f409906b1191070906b",
+      "sha256_after": "8148676c2718c9f76c2a04a4b55365d319419ff1f2616f409906b1191070906b"
+    },
+    {
+      "path": "component_scan_native.c",
+      "sha256": "b6b78b4d386a6988373148a33d8e748b2ff3de83622f179833126c68079ebf1a",
+      "sha256_after": "b6b78b4d386a6988373148a33d8e748b2ff3de83622f179833126c68079ebf1a"
+    },
+    {
+      "path": "component_scan_native.so",
+      "sha256": "b801cd3deb38a113e9dbaa21dedd9f925163651fba06f88c4a4fb8ea9ee474e0",
+      "sha256_after": "b801cd3deb38a113e9dbaa21dedd9f925163651fba06f88c4a4fb8ea9ee474e0"
+    }
+  ],
+  "output_directory": "stage-diagnostics-001",
+  "declared_results": [
+    "stage-diagnostics-001/results.json",
+    "stage-diagnostics-001/progress.jsonl"
+  ],
+  "outputs": [
+    {
+      "path": "stage-diagnostics-001/stdout.txt",
+      "sha256": "f0db865f50fa6e4e3fc29d119a76b0f626095a2fbfcdba80273c0f82154845cc",
+      "kind": "log"
+    },
+    {
+      "path": "stage-diagnostics-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "stage-diagnostics-001/results.json",
+      "sha256": "495911bdcee734f36b07cd427ba17dd52c350a2651e69a93d42481ec2991d98b",
+      "kind": "result"
+    },
+    {
+      "path": "stage-diagnostics-001/progress.jsonl",
+      "sha256": "40e2c1b6d8ea2f401aa1ef17e0952e4a38d1ddb0e7a8942dd2999d31937f7f99",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions."
+  ]
+}

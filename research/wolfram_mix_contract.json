@@ -1,0 +1,14 @@
+{
+  "claim_id": "WOLFRAM_KEY_INJECTION_V1",
+  "mathematics": {
+    "assertion_tested": "Describe CA outcomes with repeated key injection and compare same-bit-length random controls",
+    "coefficient_domain": "Exact 256-bit binary integers; addition modulo 2^256",
+    "conventions": "MSB-first periodic ring; initial state is key; CA then plain, XOR key, add key, or rotate left one then XOR key; three control corpora with matching bit lengths",
+    "inputs": ["data/puzzle_targets.csv"],
+    "bounds": {"rules": [0, 255], "steps": 16, "checkpoints": [1, 4, 16], "operations": 4, "random_corpora": 3},
+    "non_claims": ["Not a reconstruction of the lost experiment", "No unknown-key recovery", "Exploratory comparisons without statistical significance or held-out validation", "Finite dynamics do not establish a generator or quantum speedup"]
+  },
+  "execution_artifacts": ["shor_sim/wolfram_mix.py", "shor_sim/wolfram.py", "shor_sim/__init__.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": true, "generator": "Python random.Random", "seed": 20260909}
+}

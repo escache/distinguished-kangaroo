@@ -1,0 +1,17 @@
+{
+  "status": "completed",
+  "repair_hypothesis": "integer offset within +/-256 of a forced guess",
+  "radius": 256,
+  "positive_controls": 83,
+  "all_proposals_used": 6391,
+  "unknown_indices_tested": 77,
+  "merged_windows": 6197,
+  "distinct_index_key_pairs_checked": 3159349,
+  "exact_matches": [],
+  "comparisons": "compressed secp256k1 public key HASH160 against checksum-validated full target",
+  "limitations": [
+    "Only the declared neighborhoods were searched",
+    "No evidence that the true keys are near the forced guesses",
+    "No conversion defect was established; this tests numerical repairs"
+  ]
+}
