@@ -86,6 +86,9 @@ def _d1_bounds_for_slot(
     if preset == "high_n_minmax":
         iv = narrowed_d1_interval(r1, c1, k_lo, k_hi, preset)
         return [(iv.d1_lo, iv.d1_hi, 1)]
+    if preset == "calibrated_high_n":
+        iv = narrowed_d1_interval(r1, c1, k_lo, k_hi, preset)
+        return [(iv.d1_lo, iv.d1_hi, 1)]
     if preset == "two_phase_high_n":
         p1, low, high = two_phase_d1_intervals(r1, c1, k_lo, k_hi)
         if phase == 1:
@@ -109,7 +112,7 @@ def _default_max_slots(tier: ExportTier) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--puzzle", type=int, default=135, help="Puzzle number (default: 135)")
+    ap.add_argument("--puzzle", type=int, default=140, help="Puzzle number (default: 140)")
     ap.add_argument(
         "--tier",
         default="focus",
@@ -152,7 +155,7 @@ def main() -> int:
             q = phase3_q_from_r1(s["pubkey"], s["r1"], s["c1"])
             phase_tag = f"_p{d1_phase}" if args.d1_preset == "two_phase_high_n" else ""
             name = (
-                f"p{puzzle}_d1_{cfg_idx:04d}_r{s['r2']}_c{s['c1']}{phase_tag}.txt"
+                f"p{puzzle}_d1_{cfg_idx:04d}_r{s['r2']}_c{s['c1']}_d{s['delta2']}{phase_tag}.txt"
             )
             path = out_dir / name
             path.write_text(f"{d1_lo:x}\n{d1_hi:x}\n{q}\n")

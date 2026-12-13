@@ -1,0 +1,8 @@
+Working-tree files dated 2026-08-28
+
+Tried: Commit files whose current mtime falls on this day, as the next recoverable version after the Aug 16 snapshot.
+
+Happened: Filesystem mtime used as commit date. Conversation notes overlay this when present.
+
+Event-Id: mtime-2026-08-28
+Sources: filesystem-mtime

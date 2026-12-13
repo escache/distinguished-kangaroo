@@ -1,0 +1,104 @@
+{
+  "targets": {
+    "block1_pubkey": "0296b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52",
+    "block1_signer_pubkey": "03fb92f331409229835e8b30574e5da41cdb5a5f6340f36568d64d0415d67f5733",
+    "puzzle160_pubkey": "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673",
+    "puzzle160_signer_pubkey": "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493",
+    "puzzle160_range": [
+      "0x8000000000000000000000000000000000000000",
+      "0xffffffffffffffffffffffffffffffffffffffff"
+    ]
+  },
+  "model": {
+    "unknowns": [
+      "w (block1)",
+      "d_aranyn",
+      "k (puzzle #160)",
+      "d_user"
+    ],
+    "signature_bindings": [
+      "w \u2261 A_aranyn + B_aranyn\u00b7d_aranyn (mod n)",
+      "k \u2261 A_user + B_user\u00b7d_user (mod n)"
+    ],
+    "searched_form": "\u03b1\u00b7w + \u03b2\u00b7k + \u03b3 \u2261 0 (mod n)  \u21d4  \u03b1\u00b7W + \u03b2\u00b7K = \u2212\u03b3\u00b7G"
+  },
+  "search_space": {
+    "grid": 64,
+    "multipliers": 777,
+    "pairs_tested": 603728,
+    "gamma_bits": 20,
+    "deep_gamma_bits": 0,
+    "gamma_table_size": 1049058,
+    "elapsed_s": 48.6
+  },
+  "named_checks": [
+    {
+      "hypothesis": "w == d_aranyn",
+      "holds": false
+    },
+    {
+      "hypothesis": "w == k160",
+      "holds": false
+    },
+    {
+      "hypothesis": "w == d_user",
+      "holds": false
+    },
+    {
+      "hypothesis": "d_aranyn == k160",
+      "holds": false
+    },
+    {
+      "hypothesis": "d_aranyn == d_user",
+      "holds": false
+    },
+    {
+      "hypothesis": "k160 == d_user",
+      "holds": false
+    }
+  ],
+  "structural": [
+    {
+      "check": "x160 == xblock1",
+      "result": false
+    },
+    {
+      "check": "popcount(x160 ^ xblock1)",
+      "result": 123
+    },
+    {
+      "check": "x160 ^ xblock1",
+      "result": "0x761d88d17b7e331d8ad1e77ae505a0b46194c83b524072cab985d52d66399a21"
+    },
+    {
+      "check": "(x160 - xblock1) mod p",
+      "result": "0x49f37750d4de12fd76d0e4b6dd03a0b42173c8392dbf924546824b24a1f96a21"
+    },
+    {
+      "check": "(x160 / xblock1) mod p",
+      "result": "0xfe8aa026bd0eb816900cd6ee32a94a444381eb87a07318f02f12ac1d7402c125"
+    },
+    {
+      "check": "x160 == beta\u00b7xblock1 (GLV image)",
+      "result": false
+    },
+    {
+      "check": "xblock1 == beta\u00b7x160 (GLV image)",
+      "result": false
+    },
+    {
+      "check": "sha256(xblock1) == x160",
+      "result": false
+    },
+    {
+      "check": "sha256(x160) == xblock1",
+      "result": false
+    },
+    {
+      "check": "byte-reverse(xblock1) == x160",
+      "result": false
+    }
+  ],
+  "hits": [],
+  "conclusion": "No linear relation \u03b1\u00b7w + \u03b2\u00b7k + \u03b3 \u2261 0 exists within the searched space. The two ECDLPs remain independent; #160 and Block 1 must be solved separately."
+}

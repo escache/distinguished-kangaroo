@@ -6,18 +6,23 @@
   "range_max_hex": "0xfffffffffffffffffffffffffffffffffff",
   "s3": 35,
   "s4": 3,
-  "fused_r2": 46488.1,
+  "fused_r2": 46771.4,
   "linreg_r2": 47082.4,
   "pn_weighted_r2": 44590.4,
-  "gap5_r2": null,
+  "gap5_r2": 47621.46951611422,
   "gap15_r2": 47791.55463081519,
-  "gap5_seq": null,
+  "gap5_seq": 47621,
   "lattice_count": 3571,
   "lattice_min": 44590,
   "lattice_max": 48160,
   "anchors": [
     {
-      "r2": 46488,
+      "r2": 47621,
+      "label": "gap5_predict",
+      "source": "R2(135)^2 / R2(130) from solved keys"
+    },
+    {
+      "r2": 46771,
       "label": "fused",
       "source": "mean(gap5, gap15, linreg, pn_weighted)"
     },
@@ -32,7 +37,7 @@
       "source": "log\u2082 R\u2082 \u2248 0.1115\u00b7N \u2212 0.0871"
     }
   ],
-  "puzzle135_key_loaded": false,
+  "puzzle135_key_loaded": true,
   "classical_ops_bits": 70.56,
   "default_r2_pct_focus": 0.05,
   "default_r2_pct_normal": 0.05

@@ -1,0 +1,1583 @@
+{
+  "min_n": 105,
+  "tier": "focus",
+  "d1_preset": "high_n_minmax",
+  "r2_pct": 0.01,
+  "keys_tested": 7,
+  "by_band": {
+    "all": {
+      "keys": 7,
+      "methods": {
+        "interval_dlog": {
+          "tested": 7,
+          "hits": 5,
+          "hit_pct": 71.4
+        },
+        "csp_slot": {
+          "tested": 7,
+          "hits": 4,
+          "hit_pct": 57.1
+        },
+        "hunt_pipeline": {
+          "tested": 7,
+          "hits": 0,
+          "hit_pct": 0.0
+        }
+      },
+      "tier_i_roundtrip_pct": 100.0
+    },
+    "N_ge_67": {
+      "keys": 7,
+      "methods": {
+        "interval_dlog": {
+          "tested": 7,
+          "hits": 5,
+          "hit_pct": 71.4
+        },
+        "csp_slot": {
+          "tested": 7,
+          "hits": 4,
+          "hit_pct": 57.1
+        },
+        "hunt_pipeline": {
+          "tested": 7,
+          "hits": 0,
+          "hit_pct": 0.0
+        }
+      },
+      "tier_i_roundtrip_pct": 100.0
+    },
+    "N_ge_75": {
+      "keys": 7,
+      "methods": {
+        "interval_dlog": {
+          "tested": 7,
+          "hits": 5,
+          "hit_pct": 71.4
+        },
+        "csp_slot": {
+          "tested": 7,
+          "hits": 4,
+          "hit_pct": 57.1
+        },
+        "hunt_pipeline": {
+          "tested": 7,
+          "hits": 0,
+          "hit_pct": 0.0
+        }
+      },
+      "tier_i_roundtrip_pct": 100.0
+    },
+    "N_ge_105": {
+      "keys": 7,
+      "methods": {
+        "interval_dlog": {
+          "tested": 7,
+          "hits": 5,
+          "hit_pct": 71.4
+        },
+        "csp_slot": {
+          "tested": 7,
+          "hits": 4,
+          "hit_pct": 57.1
+        },
+        "hunt_pipeline": {
+          "tested": 7,
+          "hits": 0,
+          "hit_pct": 0.0
+        }
+      },
+      "tier_i_roundtrip_pct": 100.0
+    },
+    "N_105_130": {
+      "keys": 6,
+      "methods": {
+        "interval_dlog": {
+          "tested": 6,
+          "hits": 5,
+          "hit_pct": 83.3
+        },
+        "csp_slot": {
+          "tested": 6,
+          "hits": 3,
+          "hit_pct": 50.0
+        },
+        "hunt_pipeline": {
+          "tested": 6,
+          "hits": 0,
+          "hit_pct": 0.0
+        }
+      },
+      "tier_i_roundtrip_pct": 100.0
+    }
+  },
+  "methods": [
+    "interval_dlog",
+    "csp_slot",
+    "hunt_pipeline",
+    "ddl_bounds",
+    "ec_hnp_synthetic",
+    "cover_attack",
+    "extension_field_ic",
+    "genus_isogeny"
+  ],
+  "registry": [
+    {
+      "id": "interval_dlog",
+      "name": "Bounded-interval Pollard kangaroo",
+      "tier": "I",
+      "joc_ref": "Pollard, J. Cryptol. 13(4), 2000; Galbraith\u2013Pollard\u2013Ruprai, Math. Comp. 2013",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Phase-3 D\u2081 kangaroo on narrowed interval vs full puzzle range. Measures ops savings from C-Theory decomposition."
+    },
+    {
+      "id": "csp_slot",
+      "name": "C-Theory CSP interval feasibility",
+      "tier": "I",
+      "joc_ref": "CSP layer (ctheory_csp.py); interval DLog via phase2/d1_narrowing",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Tier I propagators admit true (R\u2082,C\u2082,\u0394\u2082,C\u2081) and yield a non-empty D\u2081 leaf."
+    },
+    {
+      "id": "hunt_pipeline",
+      "name": "Blind hunt planner hit test",
+      "tier": "II",
+      "joc_ref": "research.py planner; FUSED R\u2082 / \u0394\u2082 hints",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Would build_research_jobs + strategic_delta2_hints include the true slot?"
+    },
+    {
+      "id": "ddl_bounds",
+      "name": "Distributed discrete log error bounds",
+      "tier": "III",
+      "joc_ref": "Dinur\u2013Keller\u2013Klein, J. Cryptol. 33(3), 2020 (ePrint 2018/731)",
+      "requires_oracle": true,
+      "pubkey_only": false,
+      "description": "DDL needs two non-communicating oracles on g^x and g^{x+b}. Models error \u03b4 = O(M/T\u00b2) for small offset b \u2208 [\u2212M, M]."
+    },
+    {
+      "id": "ec_hnp_synthetic",
+      "name": "EC-HNP synthetic bit-leak oracle",
+      "tier": "III",
+      "joc_ref": "Xu\u2013Sarkar\u2013Wang\u2013Hu, J. Cryptol. 39(2), 2026 (ePrint 2022/1239)",
+      "requires_oracle": true,
+      "pubkey_only": false,
+      "description": "Simulates partial x-coordinate leakage on synthetic known keys. Reports MSB bits required to narrow interval below kangaroo tractability."
+    },
+    {
+      "id": "reencoding_audit",
+      "name": "Remainder re-encoding entropy audit",
+      "tier": "I",
+      "joc_ref": "analyze_deeper_decomposition_limits.py; ctheory_csp.reencode_remainder",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Bijective re-encoding never shrinks parent search range at hunt scale."
+    },
+    {
+      "id": "cover_attack",
+      "name": "Cover attack on EC over cubic extensions",
+      "tier": "II",
+      "joc_ref": "Song Tian, J. Cryptol. 36(4), 2023; genus-3 isogeny, J. Cryptol. 34(3), 2021",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Requires E(F_q\u00b3); secp256k1 is prime-field E(F_p) \u2014 not applicable."
+    },
+    {
+      "id": "extension_field_ic",
+      "name": "Index calculus on extension-field EC",
+      "tier": "II",
+      "joc_ref": "Gaudry\u2013Diem; Vitse\u2013Vitse, J. Cryptol. (extension fields)",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Subexponential only for E(F_{p^n}), n small \u2014 not secp256k1."
+    },
+    {
+      "id": "genus_isogeny",
+      "name": "Genus \u22652 / isogeny DLP transfer",
+      "tier": "II",
+      "joc_ref": "Galbraith\u2013Petit\u2013Silva, J. Cryptol. 33(1), 2020; Song Tian 34(3)",
+      "requires_oracle": false,
+      "pubkey_only": true,
+      "description": "Requires higher-genus Jacobian or supersingular isogeny structure."
+    }
+  ],
+  "summary": {
+    "interval_dlog": {
+      "applicable_count": 7,
+      "success_count": 5,
+      "tested": 7,
+      "tier": "I",
+      "joc_ref": "Pollard, J. Cryptol. 13(4), 2000; Galbraith\u2013Pollard\u2013Ruprai, Math. Comp. 2013",
+      "applicability": {
+        "method": "interval_dlog",
+        "applicable": true,
+        "tier": "I",
+        "pubkey_only": true,
+        "reason": "Phase-3 D\u2081 kangaroo on narrowed interval vs full puzzle range. Measures ops savings from C-Theory decomposition."
+      },
+      "success_pct": 71.4
+    },
+    "csp_slot": {
+      "applicable_count": 7,
+      "success_count": 4,
+      "tested": 7,
+      "tier": "I",
+      "joc_ref": "CSP layer (ctheory_csp.py); interval DLog via phase2/d1_narrowing",
+      "applicability": {
+        "method": "csp_slot",
+        "applicable": true,
+        "tier": "I",
+        "pubkey_only": true,
+        "reason": "Tier I propagators admit true (R\u2082,C\u2082,\u0394\u2082,C\u2081) and yield a non-empty D\u2081 leaf."
+      },
+      "success_pct": 57.1
+    },
+    "hunt_pipeline": {
+      "applicable_count": 7,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "II",
+      "joc_ref": "research.py planner; FUSED R\u2082 / \u0394\u2082 hints",
+      "applicability": {
+        "method": "hunt_pipeline",
+        "applicable": true,
+        "tier": "II",
+        "pubkey_only": true,
+        "reason": "Would build_research_jobs + strategic_delta2_hints include the true slot?"
+      },
+      "success_pct": 0.0
+    },
+    "ddl_bounds": {
+      "applicable_count": 0,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "III",
+      "joc_ref": "Dinur\u2013Keller\u2013Klein, J. Cryptol. 33(3), 2020 (ePrint 2018/731)",
+      "applicability": {
+        "method": "ddl_bounds",
+        "applicable": false,
+        "tier": "III",
+        "pubkey_only": false,
+        "reason": "Needs paired oracles on g^x and g^{x+b}; blind hunt has one pubkey."
+      },
+      "success_pct": null
+    },
+    "ec_hnp_synthetic": {
+      "applicable_count": 0,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "III",
+      "joc_ref": "Xu\u2013Sarkar\u2013Wang\u2013Hu, J. Cryptol. 39(2), 2026 (ePrint 2022/1239)",
+      "applicability": {
+        "method": "ec_hnp_synthetic",
+        "applicable": false,
+        "tier": "III",
+        "pubkey_only": false,
+        "reason": "Puzzle addresses are pubkey-only; HNP needs partial scalar/x leaks. Synthetic backtest measures hypothetical oracle benefit only."
+      },
+      "success_pct": null
+    },
+    "cover_attack": {
+      "applicable_count": 0,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "II",
+      "joc_ref": "Song Tian, J. Cryptol. 36(4), 2023; genus-3 isogeny, J. Cryptol. 34(3), 2021",
+      "applicability": {
+        "method": "cover_attack",
+        "applicable": false,
+        "tier": "II",
+        "pubkey_only": true,
+        "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+      },
+      "success_pct": null
+    },
+    "extension_field_ic": {
+      "applicable_count": 0,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "II",
+      "joc_ref": "Gaudry\u2013Diem; Vitse\u2013Vitse, J. Cryptol. (extension fields)",
+      "applicability": {
+        "method": "extension_field_ic",
+        "applicable": false,
+        "tier": "II",
+        "pubkey_only": true,
+        "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+      },
+      "success_pct": null
+    },
+    "genus_isogeny": {
+      "applicable_count": 0,
+      "success_count": 0,
+      "tested": 7,
+      "tier": "II",
+      "joc_ref": "Galbraith\u2013Petit\u2013Silva, J. Cryptol. 33(1), 2020; Song Tian 34(3)",
+      "applicability": {
+        "method": "genus_isogeny",
+        "applicable": false,
+        "tier": "II",
+        "pubkey_only": true,
+        "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+      },
+      "success_pct": null
+    }
+  },
+  "reencoding_audit": {
+    "min_n": 105,
+    "keys": 7,
+    "delta2_entropy_grows_pct": 71.4,
+    "d1_entropy_grows_pct": 71.4,
+    "conclusion": "Re-encoding is bijective on every key; sub-digit blind fanout \u2265 parent remainder range (strictly larger for hunt-scale remainders).",
+    "rows": [
+      {
+        "n": 105,
+        "k_bits": 105,
+        "delta2": {
+          "rem": 9797249,
+          "parent_anchor": 3132,
+          "r0": 213,
+          "c0": 2,
+          "eps": 42914,
+          "orig_range_bits": 23.23,
+          "sub_product_bits": 24.8,
+          "entropy_grows": true,
+          "fill_ratio": 0.998759
+        },
+        "d1": {
+          "rem": 374076615673652653585,
+          "parent_anchor": 30752532065,
+          "r0": 7205324,
+          "c0": 0,
+          "eps": 14791262401361,
+          "orig_range_bits": 69.68,
+          "sub_product_bits": 69.93,
+          "entropy_grows": true,
+          "fill_ratio": 0.395548
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 3132,
+          "orig_range": 9809424,
+          "orig_range_bits": 23.23,
+          "blind_sub_product": 1597559220,
+          "blind_sub_product_bits": 30.57,
+          "overhead_bits": 7.35,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 30752532065,
+          "orig_range": 945718228408853164225,
+          "orig_range_bits": 69.68,
+          "blind_sub_product": 6962154954783842218814821830,
+          "blind_sub_product_bits": 92.49,
+          "overhead_bits": 22.81,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": true
+      },
+      {
+        "n": 110,
+        "k_bits": 110,
+        "delta2": {
+          "rem": 2051884,
+          "parent_anchor": 4686,
+          "r0": 127,
+          "c0": 0,
+          "eps": 3501,
+          "orig_range_bits": 24.39,
+          "sub_product_bits": 22.56,
+          "entropy_grows": false,
+          "fill_ratio": 0.093443
+        },
+        "d1": {
+          "rem": 4162674388712485210692,
+          "parent_anchor": 102921991336,
+          "r0": 16086348,
+          "c0": 2,
+          "eps": 76461598280292,
+          "orig_range_bits": 73.17,
+          "sub_product_bits": 73.4,
+          "entropy_grows": true,
+          "fill_ratio": 0.392967
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 4686,
+          "orig_range": 21958596,
+          "orig_range_bits": 24.39,
+          "blind_sub_product": 4664976540,
+          "blind_sub_product_bits": 32.12,
+          "overhead_bits": 7.73,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 102921991336,
+          "orig_range": 10592936300567659064896,
+          "orig_range_bits": 73.17,
+          "blind_sub_product": 174481645460948701955359895586,
+          "blind_sub_product_bits": 97.14,
+          "overhead_bits": 23.97,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": false
+      },
+      {
+        "n": 115,
+        "k_bits": 115,
+        "delta2": {
+          "rem": 15901429,
+          "parent_anchor": 6809,
+          "r0": 251,
+          "c0": 1,
+          "eps": 25177,
+          "orig_range_bits": 25.47,
+          "sub_product_bits": 25.51,
+          "entropy_grows": true,
+          "fill_ratio": 0.342981
+        },
+        "d1": {
+          "rem": 31563944646691071557838,
+          "parent_anchor": 315698034558,
+          "r0": 31603153,
+          "c0": 2,
+          "eps": 327655594012443,
+          "orig_range_bits": 76.4,
+          "sub_product_bits": 76.33,
+          "entropy_grows": false,
+          "fill_ratio": 0.3167
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 6809,
+          "orig_range": 46362481,
+          "orig_range_bits": 25.47,
+          "blind_sub_product": 12573694980,
+          "blind_sub_product_bits": 33.55,
+          "overhead_bits": 8.08,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 315698034558,
+          "orig_range": 99665249023784162255364,
+          "orig_range_bits": 76.4,
+          "blind_sub_product": 3465662519609339400672577769352,
+          "blind_sub_product_bits": 101.45,
+          "overhead_bits": 25.05,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": false
+      },
+      {
+        "n": 120,
+        "k_bits": 120,
+        "delta2": {
+          "rem": 96922144,
+          "parent_anchor": 9906,
+          "r0": 459,
+          "c0": 1,
+          "eps": 8884,
+          "orig_range_bits": 26.55,
+          "sub_product_bits": 28.12,
+          "entropy_grows": true,
+          "fill_ratio": 0.987703
+        },
+        "d1": {
+          "rem": 301014874338230406679331,
+          "parent_anchor": 972357429232,
+          "r0": 67018697,
+          "c0": 2,
+          "eps": 2584543246228840,
+          "orig_range_bits": 79.65,
+          "sub_product_bits": 79.58,
+          "entropy_grows": false,
+          "fill_ratio": 0.318373
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 9906,
+          "orig_range": 98128836,
+          "orig_range_bits": 26.55,
+          "blind_sub_product": 34119290436,
+          "blind_sub_product_bits": 34.99,
+          "overhead_bits": 8.44,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 972357429232,
+          "orig_range": 945478970182663888109824,
+          "orig_range_bits": 79.65,
+          "blind_sub_product": 69598053785193332464282002688320,
+          "blind_sub_product_bits": 105.78,
+          "overhead_bits": 26.13,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": false
+      },
+      {
+        "n": 125,
+        "k_bits": 125,
+        "delta2": {
+          "rem": 207929262,
+          "parent_anchor": 14965,
+          "r0": 592,
+          "c0": 1,
+          "eps": 104110,
+          "orig_range_bits": 27.74,
+          "sub_product_bits": 29.22,
+          "entropy_grows": true,
+          "fill_ratio": 0.928458
+        },
+        "d1": {
+          "rem": 8699663949878189967883817,
+          "parent_anchor": 3351638011387,
+          "r0": 205668363,
+          "c0": 1,
+          "eps": 17693522444875901,
+          "orig_range_bits": 83.22,
+          "sub_product_bits": 84.43,
+          "entropy_grows": true,
+          "fill_ratio": 0.774441
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 14965,
+          "orig_range": 223951225,
+          "orig_range_bits": 27.74,
+          "blind_sub_product": 102375949872,
+          "blind_sub_product_bits": 36.58,
+          "overhead_bits": 8.84,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 3351638011387,
+          "orig_range": 11233477359374203941663769,
+          "orig_range_bits": 83.22,
+          "blind_sub_product": 1886891302484597394034106025398052,
+          "blind_sub_product_bits": 110.54,
+          "overhead_bits": 27.32,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": true
+      },
+      {
+        "n": 130,
+        "k_bits": 130,
+        "delta2": {
+          "rem": 315028338,
+          "parent_anchor": 21782,
+          "r0": 680,
+          "c0": 1,
+          "eps": 133938,
+          "orig_range_bits": 28.82,
+          "sub_product_bits": 29.82,
+          "entropy_grows": true,
+          "fill_ratio": 0.663979
+        },
+        "d1": {
+          "rem": 74330354553738428663352089,
+          "parent_anchor": 10334905252106,
+          "r0": 420457465,
+          "c0": 1,
+          "eps": 117693271389106239,
+          "orig_range_bits": 86.47,
+          "sub_product_bits": 87.53,
+          "entropy_grows": true,
+          "fill_ratio": 0.69591
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 21782,
+          "orig_range": 474455524,
+          "orig_range_bits": 28.82,
+          "blind_sub_product": 277375188090,
+          "blind_sub_product_bits": 38.01,
+          "overhead_bits": 9.19,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 10334905252106,
+          "orig_range": 106810266570008183417435236,
+          "orig_range_bits": 86.47,
+          "blind_sub_product": 38008313137125740200282163937499620,
+          "blind_sub_product_bits": 114.87,
+          "overhead_bits": 28.41,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": true
+      },
+      {
+        "n": 135,
+        "k_bits": 135,
+        "delta2": {
+          "rem": 108621913,
+          "parent_anchor": 32207,
+          "r0": 477,
+          "c0": 0,
+          "eps": 90580,
+          "orig_range_bits": 29.95,
+          "sub_product_bits": 28.28,
+          "entropy_grows": false,
+          "fill_ratio": 0.104717
+        },
+        "d1": {
+          "rem": 1095669992983440262514076850,
+          "parent_anchor": 33408134995656,
+          "r0": 1030923855,
+          "c0": 1,
+          "eps": 483710010737764450,
+          "orig_range_bits": 89.85,
+          "sub_product_bits": 91.41,
+          "entropy_grows": true,
+          "fill_ratio": 0.981692
+        },
+        "blind_fanout_delta2": {
+          "parent_anchor": 32207,
+          "orig_range": 1037290849,
+          "orig_range_bits": 29.95,
+          "blind_sub_product": 789246588702,
+          "blind_sub_product_bits": 39.52,
+          "overhead_bits": 9.57,
+          "entropy_grows": true
+        },
+        "blind_fanout_d1": {
+          "parent_anchor": 33408134995656,
+          "orig_range": 1116103483887975123138870336,
+          "orig_range_bits": 89.85,
+          "blind_sub_product": 868294831289412206933674158374335362,
+          "blind_sub_product_bits": 119.39,
+          "overhead_bits": 29.54,
+          "entropy_grows": true
+        },
+        "both_entropy_grow": false
+      }
+    ]
+  },
+  "ec_hnp_synthetic": {
+    "mean_msb_bits_needed": 43.0,
+    "min_msb_bits": 28,
+    "max_msb_bits": 58,
+    "note": "Synthetic oracle on known keys; not available pubkey-only."
+  },
+  "per_key": [
+    {
+      "n": 105,
+      "methods": {
+        "interval_dlog": {
+          "n": 105,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "full_puzzle_ops": 9367487224930632.0,
+            "full_d1_ops": 159913166737,
+            "narrow_d1_ops": 108191777714,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 432894259060986675201,
+            "d1_in_interval": true,
+            "ops_speedup_vs_full_puzzle": 86582.25,
+            "true_d1": 374076615673652653585,
+            "d1_lo": 299508586044271296512,
+            "d1_hi": 732402845105257971712
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 105,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "slot_reachable": true,
+            "slot_yielded": true,
+            "d1_width": 432894259060986675201
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 105,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 105,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 432894259060986675201,
+            "interval_bits": 68.55,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 20806111098.9,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 105,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 105,
+            "full_range_ops": 9367487224930632.0,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 28,
+            "msb_fraction_needed": 0.2667,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 105,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 105,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 105,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 110,
+      "methods": {
+        "interval_dlog": {
+          "n": 110,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "full_puzzle_ops": 5.299050991541443e+16,
+            "full_d1_ops": 535194354947,
+            "narrow_d1_ops": 362094190651,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 4848824071869332193281,
+            "d1_in_interval": true,
+            "ops_speedup_vs_full_puzzle": 146344.55,
+            "true_d1": 4162674388712485210692,
+            "d1_lo": 3354778704834736422912,
+            "d1_hi": 8203602776704068616192
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 110,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "slot_reachable": false,
+            "slot_yielded": true,
+            "d1_width": 4848824071869332193281
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 110,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 110,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 4848824071869332193281,
+            "interval_bits": 72.04,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 69633498202.2,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 110,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 110,
+            "full_range_ops": 5.299050991541443e+16,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 33,
+            "msb_fraction_needed": 0.3,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 110,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 110,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 110,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 115,
+      "methods": {
+        "interval_dlog": {
+          "n": 115,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "full_puzzle_ops": 2.997595911977802e+17,
+            "full_d1_ops": 1641629779701,
+            "narrow_d1_ops": 1110670546008,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 45620897254850749792257,
+            "d1_in_interval": true,
+            "ops_speedup_vs_full_puzzle": 269890.65,
+            "true_d1": 31563944646691071557838,
+            "d1_lo": 31563944646691069624320,
+            "d1_hi": 77184841901541819416576
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 115,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "slot_reachable": true,
+            "slot_yielded": true,
+            "d1_width": 45620897254850749792257
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 115,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 115,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 45620897254850749792257,
+            "interval_bits": 75.27,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 213590489617.0,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 115,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 115,
+            "full_range_ops": 2.997595911977802e+17,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 38,
+            "msb_fraction_needed": 0.3304,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 115,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 115,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 115,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 120,
+      "methods": {
+        "interval_dlog": {
+          "n": 120,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "full_puzzle_ops": 1.6956963172932618e+18,
+            "full_d1_ops": 5056258632006,
+            "narrow_d1_ops": 3420891607237,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 432784740697652743634945,
+            "d1_in_interval": true,
+            "ops_speedup_vs_full_puzzle": 495688.41,
+            "true_d1": 301014874338230406679331,
+            "d1_lo": 299432813059387619803136,
+            "d1_hi": 732217553757040363438080
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 120,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "slot_reachable": false,
+            "slot_yielded": true,
+            "d1_width": 432784740697652743634945
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 120,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 120,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 432784740697652743634945,
+            "interval_bits": 78.52,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 657863770622.5,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 120,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 120,
+            "full_range_ops": 1.6956963172932618e+18,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 43,
+            "msb_fraction_needed": 0.3583,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 120,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 120,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 120,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 125,
+      "methods": {
+        "interval_dlog": {
+          "n": 125,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "full_puzzle_ops": 9.592306918328967e+18,
+            "full_d1_ops": 17428517659212,
+            "narrow_d1_ops": 11791538789091,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 5142026146991354232700929,
+            "d1_in_interval": false,
+            "ops_speedup_vs_full_puzzle": 813490.68,
+            "true_d1": 8699663949878189967883817,
+            "d1_lo": 3557637802886834530811904,
+            "d1_hi": 8699663949878188763512832
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 125,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "slot_reachable": false,
+            "slot_yielded": true,
+            "d1_width": 5142026146991354232700929
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 125,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 125,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 5142026146991354232700929,
+            "interval_bits": 82.09,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 2267603613286.8,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 125,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 125,
+            "full_range_ops": 9.592306918328967e+18,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 48,
+            "msb_fraction_needed": 0.384,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 125,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 125,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 125,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 130,
+      "methods": {
+        "interval_dlog": {
+          "n": 130,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "full_puzzle_ops": 5.426228215338438e+19,
+            "full_d1_ops": 53741507310951,
+            "narrow_d1_ops": 36359665258528,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 48891466631370394218528769,
+            "d1_in_interval": true,
+            "ops_speedup_vs_full_puzzle": 1492375.73,
+            "true_d1": 74330354553738428663352089,
+            "d1_lo": 33826768856108657488691200,
+            "d1_hi": 82718235487479051707219968
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 130,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "slot_reachable": true,
+            "slot_yielded": true,
+            "d1_width": 48891466631370394218528769
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 130,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 130,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 48891466631370394218528769,
+            "interval_bits": 85.34,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 6992243318947.8,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 130,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 130,
+            "full_range_ops": 5.426228215338438e+19,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 53,
+            "msb_fraction_needed": 0.4077,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 130,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 130,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 130,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    },
+    {
+      "n": 135,
+      "methods": {
+        "interval_dlog": {
+          "n": 135,
+          "method": "interval_dlog",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "full_puzzle_ops": 3.0695382138652695e+20,
+            "full_d1_ops": 173722301977411,
+            "narrow_d1_ops": 117534566183493,
+            "d1_preset": "high_n_minmax",
+            "d1_width": 510886621595489981635231745,
+            "d1_in_interval": false,
+            "ops_speedup_vs_full_puzzle": 2611604.67,
+            "true_d1": 1095669992983440262514076850,
+            "d1_lo": 353469528551643172399218688,
+            "d1_hi": 864356150147133154034450432
+          },
+          "note": "Interval DLog via C-Theory D\u2081 leaf; Tier I arithmetic."
+        },
+        "csp_slot": {
+          "n": 135,
+          "method": "csp_slot",
+          "applicable": true,
+          "success": true,
+          "metrics": {
+            "slot_reachable": true,
+            "slot_yielded": true,
+            "d1_width": 510886621595489981635231745
+          },
+          "note": ""
+        },
+        "hunt_pipeline": {
+          "n": 135,
+          "method": "hunt_pipeline",
+          "applicable": true,
+          "success": false,
+          "metrics": {
+            "tier": "focus",
+            "r2_job_hit": true,
+            "delta2_hint_hit": false,
+            "delta2_hint_rank": null,
+            "c1_hit": true
+          },
+          "note": ""
+        },
+        "ddl_bounds": {
+          "n": 135,
+          "method": "ddl_bounds",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "interval_len": 510886621595489981635231745,
+            "interval_bits": 88.72,
+            "time_budget": 1073741824,
+            "error_estimate": 1.0,
+            "sqrt_interval": 22602801189133.4,
+            "beats_sqrt_at_target_error": false,
+            "note": "DDL needs two oracles; this models error only. Generic interval DLog remains O(\u221aR) kangaroo."
+          },
+          "note": "Not applicable pubkey-only; metrics are theoretical DDL model."
+        },
+        "ec_hnp_synthetic": {
+          "n": 135,
+          "method": "ec_hnp_synthetic",
+          "applicable": false,
+          "success": null,
+          "metrics": {
+            "n_bits": 135,
+            "full_range_ops": 3.0695382138652695e+20,
+            "tractable_ops": 1099511627776,
+            "msb_bits_needed": 58,
+            "msb_fraction_needed": 0.4296,
+            "pubkey_only": false,
+            "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+          },
+          "note": "Synthetic leak on known k; puzzle hunt has no such oracle."
+        },
+        "cover_attack": {
+          "n": 135,
+          "method": "cover_attack",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "cover_attack",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+            }
+          },
+          "note": "Curve is E(F_p), not E(F_{q\u00b3}); no cubic extension cover."
+        },
+        "extension_field_ic": {
+          "n": 135,
+          "method": "extension_field_ic",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "extension_field_ic",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+            }
+          },
+          "note": "secp256k1 is defined over prime field F_p, not F_{p^n}."
+        },
+        "genus_isogeny": {
+          "n": 135,
+          "method": "genus_isogeny",
+          "applicable": false,
+          "success": false,
+          "metrics": {
+            "applicability": {
+              "method": "genus_isogeny",
+              "applicable": false,
+              "tier": "II",
+              "pubkey_only": true,
+              "reason": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+            }
+          },
+          "note": "secp256k1 is genus-1; no usable (\u2113,\u2113,\u2113) Jacobian quotient."
+        }
+      },
+      "tier_i_roundtrip": true
+    }
+  ],
+  "pipeline_integration": {
+    "evaluate_hunt_slot": "kangaroo_solver.joc_methods.evaluate_hunt_slot",
+    "csp_module": "kangaroo_solver.ctheory_csp",
+    "gpu_export": "kangaroo_solver.wrapped_export (unchanged)"
+  }
+}

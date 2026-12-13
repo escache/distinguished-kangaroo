@@ -1,14 +1,17 @@
 # distinguished-kangaroo
 
-**Status (July 2026):** Puzzle **#135** is **solved** (key verified 2026-07-30). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). Tier I C-Theory (cubic exact on 83 keys) + Tier II heuristics (TRAILING / FUSED ±3–5%).
+**Status (August 2026):** Puzzle **#135** is **solved** (key in `data/puzzle_targets.csv`; R2=32,207, gap5 calibrated). Active hunt target is **#140** (14 BTC, pubkey exposed). Puzzles **#71** and Block 1 **w** remain **unsolved** ([btcpuzzle.info](https://btcpuzzle.info)). The headline C-Theory speedup was **retracted**; see [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md). Tier I cubic identity holds on the 83-key corpus; focus-tier D1 hunts are the operational path for #140.
 
 | Resource | Link |
 |----------|------|
 | **Knowledge base (start here)** | [`wiki/Home.md`](wiki/Home.md) — every workstream, plus the 14 unmerged branches |
+| **C-Theory architecture** | [`docs/ctheory-diagram.md`](docs/ctheory-diagram.md) — tower, hunt pipeline, remainder analysis |
+| **C-Theory complete map** | [`docs/ctheory-complete-architecture.md`](docs/ctheory-complete-architecture.md) — full step-by-step workflow (L0–L8, gates, runbook) |
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
 | **Feasibility calculator** | `python3 scripts/feasibility_report.py` — honest ETAs/costs per target |
+| **Honest per-target status** | [`output/PUZZLE_STATUS_NOTE.md`](output/PUZZLE_STATUS_NOTE.md) — supersedes older cost claims |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Backtest snapshot** | [`papers/snapshots/ctheory_backtest.md`](papers/snapshots/ctheory_backtest.md) · [`output/ctheory_backtest.md`](output/ctheory_backtest.md) |
 | **C-Theory arithmetic** | [`papers/ctheory_arithmetic.tex`](papers/ctheory_arithmetic.tex) · [`snapshot`](papers/snapshots/ctheory_arithmetic.md) via `python3 scripts/verify_ctheory_theorems.py` |
@@ -17,7 +20,7 @@
 
 This repository contains two major workstreams:
 
-1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #135 GPU hunt
+1. **Distinguished Kangaroo / Bitcoin puzzle pipeline** — Pollard kangaroo, C-Theory hierarchy, puzzle #140 GPU hunt
 2. **agentflow** — governance-first agentic framework (canonical copy: [github.com/escache/agentflow](https://github.com/escache/agentflow))
 
 ---
@@ -34,19 +37,19 @@ Proper Pollard's kangaroo workflow for the Bitcoin puzzle distinguished points.
 4. **Detect collisions** (same x, opposite herds) and recover `d = k1 + tame_dist - wild_dist`
 5. **Export** JeanLucPons/Kangaroo configs for GPU search when no collision exists yet
 
-### Quick start — puzzle #135
+### Quick start — puzzle #140
 
 ```bash
 # Parse binary input
 python solve.py parse data/original_binary_input.txt
 
-# Export classical kangaroo config
-python solve.py export-kangaroo --puzzle 135 -o output/puzzle135_kangaroo.txt
+# Export classical kangaroo config (not recommended — use C-Theory focus tier)
+python solve.py export-kangaroo --puzzle 140 -o output/puzzle140_kangaroo.txt
 
 # C-Theory pipeline (hierarchy + strategic Δ2 + GPU D1 export)
-python3 run_ctheory.py --tier focus
-python3 export_ctheory_gpu_d1.py --tier focus
-python3 hunt_ctheory_puzzle135.py --tier focus
+python3 scripts/setup_puzzle140.py
+python3 export_ctheory_gpu_d1.py --tier anchor
+PUZZLE=140 NUM_GPUS=50 bash vultr/run_puzzle140_hunt.sh
 
 # Contract-driven unified hunt (GPU PSC/RC; modular Σ→HuntSlot→BEC stack)
 python3 scripts/compose_gpu_hunt_stack.py --tier narrow --d1-preset two_phase_high_n
@@ -146,6 +149,42 @@ python -m agentflow runbook --name production --goal "SEV1 payment-api"
 ```
 
 See [`docs/CLI.md`](docs/CLI.md) for the full command book.
+
+### Model endpoint (OpenAI-compatible)
+
+`agentflow.llm` talks to any OpenAI-compatible chat endpoint; the default target is the
+Hugging Face Inference Endpoint serving the `huihui-agents-a1-abliterated-wcl` deployment
+of `huihui-ai/Huihui-Agents-A1-abliterated`.
+
+```bash
+export AGENTFLOW_LLM_API_KEY=hf_...   # or HF_TOKEN
+python -m agentflow llm --list-models
+python -m agentflow llm --check "Summarise C-Theory in one sentence"
+python -m agentflow llm - --system "You are a cryptography expert." < prompt.txt
+python -m agentflow agent specs/life_framework.txt --goal "deploy safely" --planner llm
+```
+
+| Variable | Default |
+|----------|---------|
+| `AGENTFLOW_LLM_BASE_URL` | `https://khty6mbudeanpyim.us-east-2.aws.endpoints.huggingface.cloud` |
+| `AGENTFLOW_LLM_MODEL` | `huihui-ai/Huihui-Agents-A1-abliterated` (a wrong name is auto-corrected from `/v1/models`) |
+| `AGENTFLOW_LLM_API_KEY` | falls back to `HF_TOKEN` / `HUGGINGFACEHUB_API_TOKEN` / `OPENAI_API_KEY` |
+| `AGENTFLOW_LLM_TIMEOUT` / `_TEMPERATURE` / `_MAX_RETRIES` | `600` / `0.2` / `4` |
+| `AGENTFLOW_LLM_MAX_TOKENS` | `0` — no client-side output cap is sent |
+| `AGENTFLOW_LLM_KEEP_REASONING` | unset — `<think>...</think>` blocks are stripped from replies |
+| `AGENTFLOW_LLM_TRANSPORT` | `openai` SDK when installed; set to `stdlib` to force urllib |
+
+In Python:
+
+```python
+from agentflow import ChatClient, LLMConfig, chat_completer
+from agentflow.agent import LLMPlanner
+
+print(ChatClient().complete("hello"))
+planner = LLMPlanner(chat_completer(LLMConfig.from_env()))
+```
+
+Scale-to-zero endpoints return 503 while a replica boots; requests retry with backoff.
 
 ### Layout
 

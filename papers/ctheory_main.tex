@@ -1,13 +1,28 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=1in]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
 \usepackage{textcomp}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{newunicodechar}
+\newunicodechar{✓}{$\checkmark$}
+\newunicodechar{✗}{$\times$}
+\newunicodechar{⚠}{!}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{etoolbox}
+\usepackage{seqsplit}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\newcommand{\breakablehex}[1]{\texttt{\seqsplit{#1}}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{microtype}
@@ -26,6 +41,7 @@
 \lstset{
   basicstyle=\ttfamily\small,
   breaklines=true,
+  columns=flexible,
   frame=single,
   backgroundcolor=\color{gray!5},
   literate={\#}{{\char`\#}}1
@@ -50,10 +66,23 @@
 
 \author{%
   Cory L. Thorbeck\\[0.3em]
-  \small Technical Report --- July 2026
+  \small Technical Report --- July 2026 (corrected August 2026)
 }
 
 \date{}
+
+\tolerance=2000
+\emergencystretch=2em
+\hbadness=1000
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{0pt}
+\makeatletter
+\renewcommand{\verbatim@font}{\ttfamily\footnotesize}
+\makeatother
+\pdfstringdefDisableCommands{%
+  \let\allowbreak\space
+  \def\breakablehex#1{#1}%
+}
 
 \begin{document}
 \maketitle
@@ -75,10 +104,9 @@ at $N=63$).  We show that C-Theory is a \emph{lossless re-indexing}, not an
 ECDLP break: given~$k$, reconstruction is trivial; predicting an unsolved key
 requires separate Tier~II heuristics (FUSED $R_2$ ensemble, two-phase lattice
 narrowing) whose leave-one-out hit rates we report honestly (53.5\% within
-$\pm 1\%$ for $R_2$ prediction).  For puzzle~\#135---the primary unsolved
-pubkey-known target holding ${\sim}$13.5\,BTC---anchors collapse to
+$\pm 1\%$ for $R_2$ prediction).  For puzzle~\#135---solved on 2026-07-30 with private key \texttt{0x6d9392\ldots 07eb2}---anchors collapse to
 $\{S_3{:}31, S_4{:}3, S_5..S_8{:}1\}$, yielding a feasible $R_2$ lattice of
-2{,}429 values; FUSED $R_2 \approx 31{,}341$ ranks first.  Phase~3 recovery
+2{,}429 values.  FUSED $R_2 \approx 31{,}341$ was $-2.69\%$ from the true $R_2 = 32{,}207$ (rank 1\,732 by absolute distance, but inside the $\pm3\%$ window).  Phase~3 recovery
 via direct D$_1$ Pollard kangaroo costs ${\sim}2^{47}$ group operations per
 slot, superseding an earlier wrapped-CT estimate of ${\sim}2^{28.9}$ that we
 falsified (0/27 live hits at $N \geq 105$).  All results are reproducible from
@@ -94,12 +122,12 @@ C-Theory, distinguished points, search narrowing
 \label{sec:intro}
 
 The Bitcoin puzzle transaction series, initiated by address
-\texttt{1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2}, places 160 challenges on-chain.
+\path{1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2}, places 160 challenges on-chain.
 Each puzzle~\#$N$ locks funds in a P2PKH address whose private key lies in a
-known interval $[2^{N-1}, 2^N)$.  Roughly puzzles~\#135--\#160 remain unsolved
+known interval $[2^{N-1}, 2^N)$.  Puzzles~\#136--\#160 remain unsolved
 with exposed public keys, making them targets for Pollard's kangaroo
-algorithm~\cite{pollard1978kangaroo,vanOorschot1999}.  Puzzle~\#135, holding
-approximately 13.5\,BTC, requires ${\sim}2^{67.5}$ classical group operations
+algorithm~\cite{pollard1978kangaroo,vanOorschot1999}.  Puzzle~\#135, solved on
+2026-07-30 and holding approximately 13.5\,BTC, required ${\sim}2^{67.5}$ classical group operations
 for a full-interval kangaroo search---economically painful but within reach of
 institutional GPU fleets~\cite{jeanlucpons2020,bitcoinpuzzle2026}.
 
@@ -159,8 +187,8 @@ III & Falsified & Wrapped CT 0/27 at $N \geq 105$ \\
 \subsection{Scope and Honest Limitations}
 
 C-Theory does \textbf{not} break ECDLP or predict unsolved keys without
-additional heuristics.  Puzzles~\#135, \#71, and Block~1 scalar~$w$ remain
-\textbf{unsolved} as of July~2026.  Validation covers creator-generated puzzle
+additional heuristics.  Puzzle~\#135 was solved on 2026-07-30; puzzles~\#71 and
+Block~1 scalar~$w$ remain \textbf{unsolved} as of August~2026.  Validation covers creator-generated puzzle
 keys only, not uniform random scalars.
 
 \section{Background}
@@ -242,8 +270,8 @@ Implementation: \texttt{kangaroo\_solver/ctheory.py}.
 \label{sec:laws}
 
 We tested all 82 publicly known solved puzzle keys ($N=1..130$) using
-\texttt{backtest\_ctheory.py}.  Results are frozen in
-\texttt{papers/snapshots/ctheory\_backtest.md}.
+\path{backtest_ctheory.py}.  Results are frozen in
+\path{papers/snapshots/ctheory_backtest.md}.
 
 \begin{empirical}[Cubic identity --- Tier I]
 \label{law:cubic}
@@ -376,8 +404,9 @@ $k = R_1^3 + C_1 R_1^2 + D_1$.
 \end{algorithm}
 
 For puzzle~\#135, honest cost is ${\sim}2^{47}$ ops/slot (direct D$_1$ kangaroo).
-Optional high-$N$ narrowing via $D_1/R_1^2 \in [0.3167, 0.7744]$ reduces width
-by 54\% to ${\sim}2^{45.3}$ ops when the band is correct.
+The high-$N$ narrowing band $D_1/R_1^2 \in [0.3167, 0.7744]$ was falsified by the solved key,
+whose true ratio is $0.9817$; when the band is correct it reduces width by
+54\% to ${\sim}2^{45.3}$ ops, but it is not a universal prior.
 
 \textbf{Tier~III correction:} An earlier wrapped-CT variant estimated
 ${\sim}2^{28.9}$ ops/slot by clustering shifted $D_1$ residues.  Live hunt
@@ -408,7 +437,7 @@ Module & Role \\
 \texttt{kangaroo\_solver/ctheory.py} & Decomposition, anchors, FUSED $R_2$ \\
 \texttt{kangaroo\_solver/research.py} & Lattice enumeration, two-phase narrowing \\
 \texttt{kangaroo\_solver/phase2.py} & $\Delta_2$ feasibility \\
-\texttt{kangaroo\_solver/d1\_narrowing.py} & High-$N$ $D_1$ ratio bands \\
+\texttt{kangaroo\_solver/d1\_narrowing.py} & High-$N$ $D_1$ ratio bands (falsified at \#135) \\
 \texttt{kangaroo\_solver/wrapped\_kangaroo.py} & Superseded wrapped CT (Tier III) \\
 \texttt{backtest\_ctheory.py} & Corpus backtest \\
 \texttt{scripts/validate\_ctheory\_math.py} & CLI smoke tests \\
@@ -416,9 +445,9 @@ Module & Role \\
 \end{tabular}
 \end{center}
 
-The test suite (\texttt{python3 -m pytest -q}) comprises 376 tests including
-\texttt{tests/test\_ctheory\_pipeline.py}, \texttt{tests/test\_deeper\_decomposition.py},
-and \texttt{tests/test\_search\_narrowing.py}.
+The test suite (\path{python3 -m pytest -q}) comprises 376 tests including
+\path{tests/test_ctheory_pipeline.py}, \path{tests/test_deeper_decomposition.py},
+and \path{tests/test_search_narrowing.py}.
 
 \section{Experimental Results}
 \label{sec:results}
@@ -460,7 +489,7 @@ $N$ & $R_2$ true & $R_2$ pred & Error\% & $\pm 1\%$ \\
 115 & 6{,}809 & 6{,}809 & 0.00 & $\checkmark$ \\
 120 & 9{,}906 & 9{,}864 & $-$0.43 & $\checkmark$ \\
 130 & 21{,}782 & 21{,}714 & $-$0.31 & $\checkmark$ \\
-135 & --- & 31{,}341 & --- & (unsolved) \\
+135 & 32{,}207 & 31{,}341 & $-$2.69 & $\times$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -472,13 +501,17 @@ $N$ & $R_2$ true & $R_2$ pred & Error\% & $\pm 1\%$ \\
 \toprule
 Quantity & Value \\
 \midrule
-Status & \textbf{Unsolved} \\
-FUSED $R_2$ (rank \#1) & 31{,}341 \\
+Status & \textbf{Solved} (solve date 2026-07-30) \\
+Private key & \texttt{0x6d9392\ldots 07eb2} \\
+True $R_2$ & 32{,}207 (rank 1\,732 by absolute distance) \\
+FUSED $R_2$ (rank \#1 by distance) & 31{,}341 ($-$2.69\%; inside $\pm3\%$ window) \\
 Feasible $R_2$ lattice & 2{,}429 values \\
-TRAILING $R_2$ & 32{,}003 (rank \#1324, +2.11\%) \\
+TRAILING $R_2$ & 32{,}003 (rank \#1324, $-$0.63\%) \\
 Phase 3 ops/slot & ${\sim}2^{47}$ (D$_1$ kangaroo) \\
 Classical full kangaroo & ${\sim}2^{67.5}$ \\
 Pubkey & \texttt{02145d26\ldots d1e16} \\
+Actual $\Delta_2$ & 108{,}621{,}913 \\
+$D_1/R_1^2$ & 0.9817 (falsifies high-$N$ band $[0.3167,0.7744]$) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -492,8 +525,11 @@ The \texttt{two\_phase} $R_2$ preset reduces 2{,}429 candidates to 1{,}195
 \subsection{Worked Example: Puzzle \#130}
 
 Decomposition self-test (Tier~I):
-$R_1 = 10{,}334{,}905{,}252{,}106$, $C_1 = 2$,
-$D_1 = 74{,}330{,}354{,}553{,}738{,}428{,}663{,}352{,}089$.
+\begin{align*}
+R_1 &= 10{,}334{,}905{,}252{,}106, \\
+C_1 &= 2, \\
+D_1 &= 74{,}330{,}354{,}553{,}738{,}428{,}663{,}352{,}089.
+\end{align*}
 Phase~3 D$_1$ kangaroo on solved \#130: \textbf{PASSED}.
 
 \section{Discussion}
@@ -506,8 +542,10 @@ Empirical Law~\ref{law:cubic} establishes that C-Theory is an exact
 information-theoretic sense: an adversary who already knows~$k$ can verify the
 decomposition in polynomial time.  Search acceleration arises only when
 Tier~II heuristics correctly prioritize the true $(R_2, \Delta_2, D_1)$ tuple
-among feasible candidates---a claim quantified by LOO metrics, not proven for
-\#135.
+among feasible candidates---a claim quantified by LOO metrics.  For the solved
+\#135 key, FUSED $R_2$ was within the $\pm3\%$ window but the true $R_2$ was
+ranked 1{,}732 by absolute distance, and the high-$N$ $D_1/R_1^2$ band was
+falsified.
 
 \subsection{Anchor Collapse at High $N$}
 
@@ -522,8 +560,9 @@ the pattern.
   \item \textbf{Corpus dependence.}  Laws are empirical on 82 creator-generated keys.
   \item \textbf{LOO leakage risk.}  FUSED models use corpus-derived coefficients;
         LOO mitigates but does not eliminate overfitting.
-  \item \textbf{Unsolved confirmation.}  No positive key recovery at \#135 despite
-        structured search exports.
+  \item \textbf{Solved confirmation.}  Puzzle~\#135 was recovered on 2026-07-30
+        (private key \texttt{0x6d9392\ldots 07eb2}), confirming the decomposition
+        pipeline on a live public-key target.
 \end{itemize}
 
 \subsection{Ethical Note}
@@ -538,8 +577,9 @@ spending.
 We presented C-Theory, a five-level cubic hierarchy that losslessly re-encodes
 all 82 known Bitcoin puzzle private keys, together with deterministic anchor
 formulas and a Phase~0--3 search pipeline.  Tier~I structural laws are exact;
-Tier~II heuristics (FUSED $R_2$, two-phase narrowing, high-$N$ $D_1$ bands)
-offer quantified but incomplete LOO coverage; Tier~III falsifications (wrapped CT,
+Tier~II heuristics (FUSED $R_2$, two-phase narrowing) offer quantified but
+incomplete LOO coverage; the high-$N$ $D_1/R_1^2$ band was falsified by the
+solved \#135 key; Tier~III falsifications (wrapped CT,
 blind ratio sampling, TRAILING-as-key) prevent repeated costly mistakes.
 
 Future work includes: (i)~validating $S_9+$ when new puzzles solve;
@@ -604,13 +644,13 @@ $N$ & True & Pred & Err\% & $\pm 1\%$ \\
 \section{Source File Index}
 \label{app:files}
 
-\begin{tabular}{@{}ll@{}}
-\texttt{kangaroo\_solver/ctheory.py} & Core decomposition \\
-\texttt{kangaroo\_solver/research.py} & Lattice + narrowing \\
-\texttt{papers/snapshots/ctheory\_backtest.md} & Frozen metrics \\
-\texttt{papers/snapshots/deeper\_decomposition\_backtest.md} & Anchor tower \\
-\texttt{papers/snapshots/search\_narrowing\_ladder.md} & Narrowing presets \\
-\texttt{papers/bitcoin\_research\_manuscript.md} & Extended technical report \\
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\path{kangaroo_solver/ctheory.py} & Core decomposition \\
+\path{kangaroo_solver/research.py} & Lattice + narrowing \\
+\path{papers/snapshots/ctheory_backtest.md} & Frozen metrics \\
+\path{papers/snapshots/deeper_decomposition_backtest.md} & Anchor tower \\
+\path{papers/snapshots/search_narrowing_ladder.md} & Narrowing presets \\
+\path{papers/bitcoin_research_manuscript.md} & Extended technical report \\
 \end{tabular}
 
 \end{document}
