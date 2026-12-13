@@ -20,8 +20,8 @@ def test_hamming_identical_zero():
 
 def test_cli_fingerprint_unique_full_corpus():
     cl = fingerprint_clusters(min_n=1)
-    assert cl["keys"] == 82
-    assert cl["unique_fingerprints"] == 82
+    assert cl["keys"] == 83
+    assert cl["unique_fingerprints"] == 83
 
 
 def test_cli_fingerprint_unique_on_high_n():
@@ -32,7 +32,7 @@ def test_cli_fingerprint_unique_on_high_n():
 
 def test_popcount_not_all_equal_n():
     pop = summarize_popcount(min_n=1)
-    assert pop["count"] == 82
+    assert pop["count"] == 83
     assert pop["pop_k_max"] < 130  # not all keys have all bits set
 
 
@@ -44,7 +44,7 @@ def test_trailing_not_equal_any_solved_key():
 
 def test_run_audit_verdicts():
     data = run_audit(min_n=67)
-    assert data["popcount_all"]["count"] == 82
+    assert data["popcount_all"]["count"] == 83
     assert data["verdicts"]["cli_fingerprint_unique"] is True
     assert data["loo_cli_fingerprint"]["hits"] == 0
 

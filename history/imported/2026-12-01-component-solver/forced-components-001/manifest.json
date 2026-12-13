@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "claim_id": "FORCED_UNKNOWN_INDEX_COMPONENT_PROPOSALS",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "generate_missing_component_guesses.py",
+    "forced-components-001"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.13.5"
+      },
+      {
+        "name": "Python",
+        "version": "3.13.5"
+      }
+    ],
+    "hardware": "Linux-6.6.147-09723-g76038b445ba2-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "All 83 verified donors generate explicit component-transfer guesses for all 77 unknown catalog indices, clipped to valid bounds and checked against full target addresses",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "83 pinned solved records",
+      "160 pinned puzzle addresses"
+    ],
+    "bounds": {
+      "donors": 83,
+      "unknown_indices": 77,
+      "proposals": 6391
+    },
+    "non_claims": [
+      "Forced heuristic guesses, not established inference",
+      "No exhaustive interval search",
+      "No pruning"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-01T10:27:53.589362+00:00",
+    "runtime_seconds": 0.717389,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 30.0,
+    "max_output_bytes": 100000,
+    "resource_limits": {
+      "memory_bytes": null,
+      "cpu_seconds": null,
+      "max_cores": null,
+      "max_threads": null
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "generate_missing_component_guesses.py",
+    "known_solved_keys.json",
+    "puzzle_address_catalog.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "input_artifacts": [
+    {
+      "path": "generate_missing_component_guesses.py",
+      "sha256": "9074c9e2c9b9a38518dd7e68809b72a3461bcd9fdc1bbd72a7f7e9f3ba495913",
+      "sha256_after": "9074c9e2c9b9a38518dd7e68809b72a3461bcd9fdc1bbd72a7f7e9f3ba495913"
+    },
+    {
+      "path": "known_solved_keys.json",
+      "sha256": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de",
+      "sha256_after": "5e7a61859be1373dcfb963cd9a2ff47603ae36b6fa4ba06234268818652b37de"
+    },
+    {
+      "path": "puzzle_address_catalog.json",
+      "sha256": "0e19671ad1d9cf868f9abd53eb2f5184c735097e171b027f5eff0d0d2d9cf6d6",
+      "sha256_after": "0e19671ad1d9cf868f9abd53eb2f5184c735097e171b027f5eff0d0d2d9cf6d6"
+    },
+    {
+      "path": "component_decomposition.py",
+      "sha256": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a",
+      "sha256_after": "c57e7f85172edf21c50c307f7b605aa3833f0e4d5c6f2dce6e2631a443dcd71a"
+    },
+    {
+      "path": "root_domain_check.py",
+      "sha256": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51",
+      "sha256_after": "23f571ef9dc748c58a55eb2c1ce7549758ec258dc5f9d74602be5664059fea51"
+    },
+    {
+      "path": "check_puzzle71_candidates.py",
+      "sha256": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a",
+      "sha256_after": "379d9c8d84c7ee0bfba1de1f8062cfa1b2307ba326bbaea27f8dfe3846017b1a"
+    }
+  ],
+  "output_directory": "forced-components-001",
+  "declared_results": [
+    "forced-components-001/summary.json",
+    "forced-components-001/guesses.csv",
+    "forced-components-001/guesses.json"
+  ],
+  "outputs": [
+    {
+      "path": "forced-components-001/stdout.txt",
+      "sha256": "3a343bac75ef3de00272a6520c2a19fdade872b68fa03954e142234ceb90d769",
+      "kind": "log"
+    },
+    {
+      "path": "forced-components-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "forced-components-001/summary.json",
+      "sha256": "c64e23f7fb120b9d3c0883013cbce4ac430d109934369db6fee07427d38e2fe0",
+      "kind": "result"
+    },
+    {
+      "path": "forced-components-001/guesses.csv",
+      "sha256": "26397db9e7d8d54f24dc14be78854360ae49bfca0faa7948468bad8a37bec502",
+      "kind": "result"
+    },
+    {
+      "path": "forced-components-001/guesses.json",
+      "sha256": "4a6fb8f2b8a845bf82221aeca47bca45814446799a7fe537c92cd34090b0cc38",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions."
+  ]
+}

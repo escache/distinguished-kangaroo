@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from shor_sim.analysis import analyse, optimal_trial_count
+from shor_sim.analysis import analyse, ewma, optimal_trial_count
 from shor_sim.empirical import EmpiricalRecord
 
 
@@ -69,6 +69,38 @@ def test_analyse_excludes_shortcuts_for_p_hat():
     assert result.success_rate == pytest.approx(0.5)
     # ...but p_hat is estimated only from the genuine (failing) runs.
     assert result.p_hat == pytest.approx(1e-6)
+
+
+def test_ewma_weights_recent_samples():
+    assert ewma([]) is None
+    assert ewma([0.4]) == pytest.approx(0.4)
+    assert ewma([0.0, 1.0], alpha=0.5) == pytest.approx(0.5)
+    assert ewma([0.0, 1.0], alpha=1.0) == pytest.approx(1.0)
+    # A noisy spike moves the average only partway.
+    assert ewma([0.5, 0.5, 0.1], alpha=0.2) == pytest.approx(0.42)
+
+
+def test_ewma_rejects_invalid_alpha():
+    with pytest.raises(ValueError):
+        ewma([0.5], alpha=0.0)
+
+
+def test_analyse_smooths_p_hat_toward_prior():
+    recs = _records(2, 8)  # noisy low batch
+    plain = analyse(recs, conservative=False)
+    smoothed = analyse(recs, conservative=False, prior_p_hat=0.8, alpha=0.5)
+    assert plain.p_hat == pytest.approx(0.2)
+    assert smoothed.raw_p_hat == pytest.approx(0.2)
+    assert smoothed.p_hat == pytest.approx(0.5)
+    # A higher smoothed p_hat implies fewer trials are demanded.
+    assert smoothed.optimal_trials < plain.optimal_trials
+    assert smoothed.optimal_trials == optimal_trial_count(0.5, smoothed.p_target)
+
+
+def test_analyse_alpha_one_ignores_prior():
+    recs = _records(2, 8)
+    result = analyse(recs, conservative=False, prior_p_hat=0.9, alpha=1.0)
+    assert result.p_hat == pytest.approx(result.raw_p_hat)
 
 
 def test_analyse_empty():

@@ -1,0 +1,189 @@
+{
+  "rule": "next(prev,msb)=2^msb+mid(msb)+prev; peel reverses that",
+  "mid": "0x38<<(msb-128) if msb>=128 else 0",
+  "root": {
+    "ORIG": "1000000000000000000000000000000380000000000000000000000000000031",
+    "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2",
+    "closed_form": "2^252 + 0x38*2^124 + 0x31"
+  },
+  "reverse_peel_ORIG_to_zero": [
+    {
+      "label": "ORIG",
+      "direction": "reverse",
+      "depth": 0,
+      "key_hex": "1000000000000000000000000000000380000000000000000000000000000031",
+      "key_hex_compact": "1000000000000000000000000000000380000000000000000000000000000031",
+      "bit_length": 253,
+      "popcount": 7,
+      "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2",
+      "valid_scalar": true,
+      "msb_pos": 252,
+      "mid_hex": "0x380000000000000000000000000000000",
+      "prev_hex": "31",
+      "rebuild_ok": true,
+      "puzzle_matches": []
+    },
+    {
+      "label": "peel[1]",
+      "direction": "reverse",
+      "depth": 1,
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000031",
+      "key_hex_compact": "31",
+      "bit_length": 6,
+      "popcount": 3,
+      "pubkey": "03f2dac991cc4ce4b9ea44887e5c7c0bce58c80074ab9d4dbaeb28531b7739f530",
+      "valid_scalar": true,
+      "msb_pos": 5,
+      "mid_hex": "0x0",
+      "prev_hex": "11",
+      "rebuild_ok": true,
+      "puzzle_matches": [
+        6
+      ]
+    },
+    {
+      "label": "peel[2]",
+      "direction": "reverse",
+      "depth": 2,
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000011",
+      "key_hex_compact": "11",
+      "bit_length": 5,
+      "popcount": 2,
+      "pubkey": "03defdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34",
+      "valid_scalar": true,
+      "msb_pos": 4,
+      "mid_hex": "0x0",
+      "prev_hex": "1",
+      "rebuild_ok": true,
+      "puzzle_matches": []
+    },
+    {
+      "label": "peel[3]",
+      "direction": "reverse",
+      "depth": 3,
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000001",
+      "key_hex_compact": "1",
+      "bit_length": 1,
+      "popcount": 1,
+      "pubkey": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "valid_scalar": true,
+      "msb_pos": 0,
+      "mid_hex": "0x0",
+      "prev_hex": "0",
+      "rebuild_ok": true,
+      "puzzle_matches": [
+        1
+      ]
+    },
+    {
+      "label": "zero",
+      "direction": "reverse",
+      "depth": 4,
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "key_hex_compact": "0",
+      "bit_length": 0,
+      "popcount": 0,
+      "pubkey": null,
+      "valid_scalar": false,
+      "puzzle_matches": []
+    }
+  ],
+  "forward_grow_ORIG_to_256": [
+    {
+      "label": "ORIG",
+      "direction": "forward",
+      "depth": 0,
+      "key_hex": "1000000000000000000000000000000380000000000000000000000000000031",
+      "key_hex_compact": "1000000000000000000000000000000380000000000000000000000000000031",
+      "bit_length": 253,
+      "popcount": 7,
+      "pubkey": "024a6ee6cc85feb307288ee45a9a8727c44b50b05d054b3553b4ed2438e87f4ec2",
+      "valid_scalar": true,
+      "puzzle_matches": [],
+      "note": "seed of forward chain"
+    },
+    {
+      "label": "forward[1]",
+      "direction": "forward",
+      "depth": 1,
+      "key_hex": "3000000000000000000000000000000a80000000000000000000000000000031",
+      "key_hex_compact": "3000000000000000000000000000000a80000000000000000000000000000031",
+      "bit_length": 254,
+      "popcount": 8,
+      "pubkey": "02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d",
+      "valid_scalar": true,
+      "msb_pos": 253,
+      "mid_hex": "0x700000000000000000000000000000000",
+      "prev_tail": "full previous key",
+      "peel_recovers_prev": true,
+      "puzzle_matches": []
+    },
+    {
+      "label": "forward[2]",
+      "direction": "forward",
+      "depth": 2,
+      "key_hex": "7000000000000000000000000000001880000000000000000000000000000031",
+      "key_hex_compact": "7000000000000000000000000000001880000000000000000000000000000031",
+      "bit_length": 255,
+      "popcount": 9,
+      "pubkey": "025ec8f639d183796617499a126e25fd9050eda80a00366bc8c13708a27f637297",
+      "valid_scalar": true,
+      "msb_pos": 254,
+      "mid_hex": "0xe00000000000000000000000000000000",
+      "prev_tail": "full previous key",
+      "peel_recovers_prev": true,
+      "puzzle_matches": []
+    },
+    {
+      "label": "forward[3]",
+      "direction": "forward",
+      "depth": 3,
+      "key_hex": "f000000000000000000000000000003480000000000000000000000000000031",
+      "key_hex_compact": "f000000000000000000000000000003480000000000000000000000000000031",
+      "bit_length": 256,
+      "popcount": 11,
+      "pubkey": "03fca25d55dd793170430af8e42e1683c68827c7689b19d16429f94186a16416a3",
+      "valid_scalar": true,
+      "msb_pos": 255,
+      "mid_hex": "0x1c00000000000000000000000000000000",
+      "prev_tail": "full previous key",
+      "peel_recovers_prev": true,
+      "puzzle_matches": []
+    },
+    {
+      "label": "forward[4]_overflow",
+      "direction": "forward",
+      "depth": 4,
+      "key_hex": "1f000000000000000000000000000006c80000000000000000000000000000031",
+      "key_hex_compact": "1f000000000000000000000000000006c80000000000000000000000000000031",
+      "bit_length": 257,
+      "popcount": 13,
+      "pubkey": null,
+      "valid_scalar": false,
+      "msb_pos": 256,
+      "mid_hex": "0x3800000000000000000000000000000000",
+      "prev_tail": "full previous key",
+      "puzzle_matches": [],
+      "note": "bit_length 257 > 256; stop"
+    }
+  ],
+  "puzzle_keys_appearing_in_sparse_tree": [
+    1,
+    6
+  ],
+  "btc_single_peel_summary": {
+    "keys_peeled": 82,
+    "exact_prev_equals_puzzle_n_minus_1": 2,
+    "exact_pairs": [
+      {
+        "n": 2,
+        "prev_puzzle": 1
+      },
+      {
+        "n": 3,
+        "prev_puzzle": 2
+      }
+    ],
+    "note": "Sparse peel on arbitrary BTC keys rarely recovers key(n-1); ORIG tree only hits #6 among known puzzles."
+  }
+}

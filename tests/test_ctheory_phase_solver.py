@@ -32,7 +32,8 @@ def test_puzzle135_has_pubkey():
     p = get_puzzle(135)
     assert p is not None
     assert p.public_key
-    assert not p.solved
+    assert p.solved
+    assert verify_private_key(int(p.private_key, 16), p.public_key)
 
 
 def test_tame_table_roundtrip(tmp_path):

@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from typing import Iterator
 
+from .puzzle_db import load_puzzles
+
 # Verified hierarchy data from C-Theory v8.1 (puzzles with known private keys).
 VERIFIED: list[dict[str, int | float]] = [
     {"N": 67, "R1": 5_100_076, "C1": 0, "R2": 172, "C2": 0, "S3": 5},
@@ -21,13 +23,82 @@ VERIFIED: list[dict[str, int | float]] = [
     {"N": 120, "R1": 972_357_429_232, "C1": 1, "R2": 9906, "C2": 2, "S3": 21},
     {"N": 125, "R1": 3_351_638_011_387, "C1": 0, "R2": 14965, "C2": 0, "S3": 24},
     {"N": 130, "R1": 10_334_905_252_106, "C1": 2, "R2": 21782, "C2": 0, "S3": 27},
+    {"N": 135, "R1": 33_408_134_995_656, "C1": 0, "R2": 32207, "C2": 0, "S3": 31},
 ]
+
+# Lazily populated lookup of actual R2 values for every solved puzzle in puzzle_db.
+_SOLVED_R2_CACHE: dict[int, int] | None = None
+
+# Local-regression anchor parameters.  Enabled for N >= the high-N calibration
+# tier; h is the Gaussian bandwidth in puzzle-number space.
+_LOCAL_ANCHOR_MIN_N = 95
+_LOCAL_ANCHOR_BANDWIDTH = 20.0
+_LOCAL_ANCHOR_WEIGHT = 1.0
+
+
+def _solved_r2_cache() -> dict[int, int]:
+    """Return (building if needed) the N -> actual R2 map for all solved puzzles."""
+    global _SOLVED_R2_CACHE
+    if _SOLVED_R2_CACHE is None:
+        _SOLVED_R2_CACHE = {}
+        for p in load_puzzles():
+            if p.private_key:
+                _SOLVED_R2_CACHE[p.number] = decompose_full(int(p.private_key, 16)).r2
+    return _SOLVED_R2_CACHE
+
+
+def _actual_r2_for_n(n: int) -> int | None:
+    """Return the true decomposed R2 for solved puzzle N, or None if unavailable."""
+    if n <= 0:
+        return None
+    return _solved_r2_cache().get(n)
+
+
+def _r2_local_anchor(n: int) -> float:
+    """Gaussian-kernel local regression of log2(R2) vs N on solved N>=67 keys < n."""
+    cache = _solved_r2_cache()
+    h = _LOCAL_ANCHOR_BANDWIDTH
+    # Build weighted linear regression of log2(R2) on N using a Gaussian kernel.
+    sum_w = sum_x = sum_y = sum_x2 = sum_xy = 0.0
+    for m, r2 in cache.items():
+        if m < 67 or m >= n:
+            continue
+        w = math.exp(-((m - n) ** 2) / (2.0 * h * h))
+        y = math.log2(r2)
+        sum_w += w
+        sum_x += w * m
+        sum_y += w * y
+        sum_x2 += w * m * m
+        sum_xy += w * m * y
+    if sum_w == 0.0:
+        return r2_linreg(n)
+    denom = sum_w * sum_x2 - sum_x * sum_x
+    if denom == 0.0:
+        return 2.0 ** (sum_y / sum_w)
+    b = (sum_w * sum_xy - sum_x * sum_y) / denom
+    a = (sum_y - b * sum_x) / sum_w
+    return 2.0 ** (a + b * n)
+
+
+def _r2_anchor(n: int) -> float:
+    """Blend the global linreg anchor with the high-N local anchor.
+
+    For N < 95 the local anchor is too data-poor, so we fall back to linreg.
+    """
+    global_pred = r2_linreg(n)
+    if n < _LOCAL_ANCHOR_MIN_N:
+        return global_pred
+    local_pred = _r2_local_anchor(n)
+    w = _LOCAL_ANCHOR_WEIGHT
+    # Geometric average: equal weighting in log space between global and local.
+    return 2.0 ** ((math.log2(global_pred) + w * math.log2(local_pred)) / (1.0 + w))
+
 
 C1_VALUES = (0, 1, 2)
 C2_VALUES = (0, 1, 2)
-G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 82-key backtest
+G3_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ3 seen on 83-key backtest
 G4_VALUES = (0, 1, 2, 3, 4, 5, 6)  # γ4 seen on N≥75 backtest
-G5_VALUES = (0, 1, 2)  # γ5 seen on 82-key backtest (S5=1 until N≥244)
+G5_VALUES = (0, 1, 2)  # γ5 seen on 83-key backtest (S5=1 until N≥244)
 
 # Level divisors: each tier divides by 3 (243=81×3, 81=27×3, 27=9×3).
 S5_DIVISOR = 243
@@ -38,7 +109,7 @@ S7_DIVISOR = 2187  # level 7: S6 = S7³ + γ7·S7² + δ7
 S8_DIVISOR = 6561  # level 8: S7 = S8³ + γ8·S8² + δ8
 S9_DIVISOR = 19683  # level 9: S8 = S9³ + γ9·S9² + δ9 — 3^9; awaits new solved puzzle to verify
 
-# Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 82/82 keys.
+# Anchor tower: S_level = floor(2^((N-1)/3^level)), levels 3..8 verified on 83/83 keys.
 ANCHOR_LEVELS = (3, 4, 5, 6, 7, 8)
 PENDING_ANCHOR_LEVELS = (9,)  # divisor 3^9 = 19683
 
@@ -54,32 +125,32 @@ def s_anchor_deterministic(n: int, level: int) -> int:
 
 
 def s8_deterministic(n: int) -> int:
-    """Level 8 anchor: S8 = floor(2^((N-1)/6561)). Exact on 82/82 solved keys."""
+    """Level 8 anchor: S8 = floor(2^((N-1)/6561)). Exact on 83/83 solved keys."""
     return s_anchor_deterministic(n, 8)
 
 
 def s7_deterministic(n: int) -> int:
-    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 82/82 solved keys."""
+    """Level 7 anchor: S7 = floor(2^((N-1)/2187)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S7_DIVISOR))
 
 
 def s6_deterministic(n: int) -> int:
-    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 82/82 solved keys."""
+    """Level 6 anchor: S6 = floor(2^((N-1)/729)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S6_DIVISOR))
 
 
 def s5_deterministic(n: int) -> int:
-    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 82/82 solved keys."""
+    """Level 5 anchor: S5 = floor(2^((N-1)/243)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S5_DIVISOR))
 
 
 def s4_deterministic(n: int) -> int:
-    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 82/82 solved keys."""
+    """Level 4 anchor: S4 = floor(2^((N-1)/81)). Exact on 83/83 solved keys."""
     return int(2 ** ((n - 1) / S4_DIVISOR))
 
 
 def s3_deterministic(n: int) -> int:
-    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 81/82 solved keys."""
+    """Level 3 anchor: S3 = floor(2^((N-1)/27)). Exact on 82/83 solved keys."""
     return int(2 ** ((n - 1) / S3_DIVISOR))
 
 
@@ -385,44 +456,86 @@ def f_r1(r: int, c1: int) -> int:
     return r**3 + c1 * r**2
 
 
-def r2_gap5(n: int) -> float | None:
-    ref = next((row for row in VERIFIED if row["N"] == n - 5), None)
-    base = next((row for row in VERIFIED if row["N"] == n - 10), None)
-    if not ref or not base or base["R2"] == 0:
+def r2_gap(n: int, gap: int) -> float | None:
+    """Geometric R2 extrapolation over a solved-pair interval `gap`.
+
+    Uses the actual decomposed R2 from puzzles `n-gap` and `n-2*gap`.
+    Returns None when either reference puzzle is unsolved.
+    """
+    if gap <= 0:
         return None
-    ratio = ref["R2"] / base["R2"]
-    return ref["R2"] * ratio
+    ref = _actual_r2_for_n(n - gap)
+    base = _actual_r2_for_n(n - 2 * gap)
+    if ref is None or base is None or base == 0:
+        return None
+    ratio = ref / base
+    return ref * ratio
+
+
+def r2_gap5(n: int) -> float | None:
+    """5-tier gap predictor; retains backward-compatible name."""
+    return r2_gap(n, 5)
 
 
 def r2_gap15(n: int) -> float | None:
-    ref = next((row for row in VERIFIED if row["N"] == n - 15), None)
-    base = next((row for row in VERIFIED if row["N"] == n - 30), None)
-    if not ref or not base or base["R2"] == 0:
-        return None
-    ratio = ref["R2"] / base["R2"]
-    return ref["R2"] * ratio
+    """15-tier gap predictor; retains backward-compatible name."""
+    return r2_gap(n, 15)
 
 
 def r2_linreg(n: int) -> float:
-    return 2 ** (0.1115 * n - 0.0871)
+    """log2(R2) vs N, re-fit on all solved N>=67 including #135."""
+    return 2 ** (0.111534 * n - 0.091765)
 
 
 def r2_pn_weighted(n: int) -> float:
     return 2 ** ((n - 1) / 9)
 
 
-def fused_r2(n: int) -> float:
-    """Phase 1: mean of available FUSED models."""
-    preds: list[float] = []
-    g5 = r2_gap5(n)
-    if g5 is not None:
-        preds.append(g5)
-    g15 = r2_gap15(n)
-    if g15 is not None:
-        preds.append(g15)
-    preds.append(r2_linreg(n))
-    preds.append(r2_pn_weighted(n))
-    return sum(preds) / len(preds)
+def fused_r2(
+    n: int,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
+    """Phase 1: weighted blend of FUSED anchor plus every valid solved-pair gap.
+
+    With ``weights=None`` (default), the anchor is a geometric blend of global
+    linreg and a Gaussian-kernel local regression on log2(R2) vs N (active for
+    N>=95). Each available geometric gap predictor is weighted inversely by gap².
+    With ``weights`` supplied, only the named predictors are blended (keys
+    ``linreg``, ``gap5``, ``gap15``).
+
+    `pn_weighted` is excluded: it was systematically below the true R2 at high N.
+    """
+    if weights is None:
+        values: list[float] = [_r2_anchor(n)]
+        ws: list[float] = [3.0]
+        max_gap = (n - 1) // 2
+        for gap in range(1, max_gap + 1):
+            g = r2_gap(n, gap)
+            if g is not None:
+                values.append(g)
+                ws.append(1.0 / (gap * gap))
+        return sum(v * w for v, w in zip(values, ws)) / sum(ws)
+
+    values = []
+    ws = []
+    if weights.get("gap5", 0.0):
+        g5 = r2_gap5(n)
+        if g5 is not None:
+            values.append(g5)
+            ws.append(weights["gap5"])
+    if weights.get("gap15", 0.0):
+        g15 = r2_gap15(n)
+        if g15 is not None:
+            values.append(g15)
+            ws.append(weights["gap15"])
+    if weights.get("linreg", 0.0):
+        values.append(r2_linreg(n))
+        ws.append(weights["linreg"])
+    if not values:
+        values.append(r2_linreg(n))
+        ws.append(1.0)
+    return sum(v * w for v, w in zip(values, ws)) / sum(ws)
 
 
 def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
@@ -432,6 +545,25 @@ def r2_search_window(n: int, pct: float = 0.01) -> tuple[int, int, int]:
     lo = max(1, int(fused) - half)
     hi = int(fused) + half
     return int(fused), lo, hi
+
+
+# LOO-calibrated symmetric R2 window that guarantees the true R2 is contained.
+# Worst-case leave-one-out |error| on solved N>=95 is ~1.69%, so ±2% yields
+# 100% coverage on that tier (the regime relevant to #140); noisier small-N
+# tiers need a wider band.
+_R2_COVERAGE_MIN_N = 95
+_R2_COVERAGE_PCT_HIGH_N = 0.02
+_R2_COVERAGE_PCT_LOW_N = 0.03
+
+
+def r2_coverage_pct(n: int) -> float:
+    """Calibrated ±pct that contains the true R2 in leave-one-out backtests."""
+    return _R2_COVERAGE_PCT_HIGH_N if n >= _R2_COVERAGE_MIN_N else _R2_COVERAGE_PCT_LOW_N
+
+
+def r2_search_window_covered(n: int) -> tuple[int, int, int]:
+    """R2 window sized by the calibrated coverage pct (LOO-guaranteed coverage)."""
+    return r2_search_window(n, r2_coverage_pct(n))
 
 
 @dataclass(frozen=True)

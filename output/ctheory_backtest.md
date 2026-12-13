@@ -1,32 +1,32 @@
 # C-Theory Backtest — All Known Puzzle Keys
 
-**82** solved keys decomposed (N=1..130)
+**83** solved keys decomposed (N=1..135)
 
 ## Universal laws by tier
 
 | Tier | N | C1∈{{0,1,2}} | C2∈{{0,1,2}} | D1<R1² | Δ2<R2² |
 |------|---|------------|------------|--------|---------|
-| all | 82 | NO (max 6) | NO (max 6) | YES | YES |
-| ≥20 | 63 | YES | NO (max 3) | YES | YES |
-| ≥67 | 16 | YES | YES | YES | YES |
+| all | 83 | NO (max 6) | NO (max 6) | YES | YES |
+| ≥20 | 64 | YES | NO (max 3) | YES | YES |
+| ≥67 | 17 | YES | YES | YES | YES |
 
 > C1/C2 ∈ {0,1,2} fails only on **tiny N** (R1,R2 < ~20) where the cubic floor> decomposition collapses. For hunt tiers **N≥67**, the law holds 100%.
 
 ## S3 formula
 
-- S3 = floor(2^((N-1)/27)) exact: **81/82**
-- S3 within ±1: **82/82**
+- S3 = floor(2^((N-1)/27)) exact: **82/83**
+- S3 within ±1: **83/83**
 
 ## log₂(R2) ≈ (N−1)/9
 
-- Mean error α: **0.0319**
+- Mean error α: **0.0328**
 - Range: [-0.2222, 0.1027]
-- Fitted: log₂(R2) = **0.1122·N + -0.1408**
+- Fitted: log₂(R2) = **0.1122·N + -0.1386**
 
 ## Leave-one-out FUSED R2 prediction (N≥40)
 
-- Tested: **43** puzzles
-- True R2 in ±1% window: **53.5%**
+- Tested: **44** puzzles
+- True R2 in ±1% window: **52.3%**
 - Mean |error|: **2.56%**
 - Max |error|: **9.79%**
 
@@ -75,16 +75,17 @@
 | 120 | 9,906 | 9,864 | -0.43% | ✓ |
 | 125 | 14,965 | 14,638 | -2.19% | ✗ |
 | 130 | 21,782 | 21,714 | -0.31% | ✓ |
+| 135 | 32,207 | 31,342 | -2.69% | ✗ |
 
 ## Ratio distributions (N≥20)
 
-- **D1/R1²**: mean=0.482, range=[0.002, 0.953] (high variance — weak predictor)
-- **Δ2/R2²**: mean=0.485, range=[0.019, 0.999] (high variance — weak predictor)
+- **D1/R1²**: mean=0.490, range=[0.002, 0.982] (high variance — weak predictor)
+- **Δ2/R2²**: mean=0.479, range=[0.019, 0.999] (high variance — weak predictor)
 
 ## Coefficient frequencies
 
-- C1: {0: 28, 1: 24, 2: 28}
-- C2: {0: 32, 1: 24, 2: 19}
+- C1: {0: 29, 1: 24, 2: 28}
+- C2: {0: 33, 1: 24, 2: 19}
 - γ3 values seen: [0, 1, 2, 3, 4, 5, 6]
 
 ## TRAILING_138 metadata
@@ -100,11 +101,6 @@
 - Address: `1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU`
 - Pubkey: **NO (address-only)**
 - FUSED R2 ≈ **224**, window **221–225**
-### Puzzle #135
-- Address: `16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v`
-- Pubkey: **yes**
-- FUSED R2 ≈ **31,342**, window **31,028–31,654**
-- TRAILING R2 hint: **32,003** (outside ±1% FUSED window)
 
 ## R2 growth every +5 puzzle tiers (N≥67)
 
@@ -122,6 +118,7 @@
 | 115 | 120 | 1.4548 |
 | 120 | 125 | 1.5107 |
 | 125 | 130 | 1.4555 |
+| 130 | 135 | 1.4786 |
 
 ## Puzzle #71 — LOW71 metadata hint
 

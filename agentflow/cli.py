@@ -363,6 +363,22 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_characterize(args: argparse.Namespace) -> int:
+    from .characterization import run_characterization_cli
+
+    if args.dry_run and args.write:
+        print("Use only one of --dry-run or --write", file=sys.stderr)
+        return 1
+    write = bool(args.write)
+    return run_characterization_cli(
+        args.paths,
+        write=write,
+        json_output=args.json,
+        policy_path=args.policy,
+        registry_path=args.registry,
+        transcript_path=args.transcript,
+    )
+
 
 def _load_policy(cfg: Config | None):
     if cfg is None or not cfg.policy_path:
@@ -1356,6 +1372,44 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     )
     p_scaffold.add_argument("--package", default="processes", help="Package name (default: processes).")
     p_scaffold.set_defaults(func=_cmd_scaffold)
+
+    p_characterize = sub.add_parser(
+        "characterize",
+        help="Assign SPEC-IDs, gather evidence, inject file semantics headers.",
+    )
+    p_characterize.add_argument(
+        "paths",
+        nargs="+",
+        help="File paths or globs relative to project root (e.g. analyze_*.py).",
+    )
+    p_characterize.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Classify without writing headers (default unless --write).",
+    )
+    p_characterize.add_argument(
+        "--write",
+        action="store_true",
+        help="Write governed header blocks to allowed paths.",
+    )
+    p_characterize.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit full characterization report as JSON.",
+    )
+    p_characterize.add_argument(
+        "--policy",
+        help="Path to characterization policy TOML (default: examples/policies/characterization.toml).",
+    )
+    p_characterize.add_argument(
+        "--registry",
+        help="Path to file semantics registry TOML (default: specs/file_semantics_registry.toml).",
+    )
+    p_characterize.add_argument(
+        "--transcript",
+        help="Optional conversation transcript path for supplemental evidence.",
+    )
+    p_characterize.set_defaults(func=_cmd_characterize)
 
     p_harness = sub.add_parser(
         "harness", parents=[vflags], help="Execute process functions over a flow or the dependency DAG."

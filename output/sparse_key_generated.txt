@@ -1,0 +1,79 @@
+TAIL = PREVIOUS KEY (not fixed 0x31)
+
+next(prev, n) = 2^(n-1) + mid(n) + prev
+
+Known consecutive exact matches: 2/69 → [2, 3]
+
+ADDRESS CHECK: 0/13 generated keys match target address
+  (in_range=True is NOT a solve — only address/pubkey match is)
+
+=== GENERATED UNKNOWN PUZZLES (13) from previous key ===
+  # 71 ← #70  mid=0x0  in_range=True  addr_match=False
+       key=0000000000000000000000000000000000000000000000749b84b6431a6c4ef1
+       pub=024aea4519b69af52e89d0b1d3e2bbabf23b88682ad89767b6fd5e5befc07d2114
+       derived_addr=1Dnj8Ks3iWwggpp1YKmZBV1ArmsM5TPL1M
+       target_addr =1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU
+  # 76 ← #75  mid=0x0  in_range=True  addr_match=False
+       key=000000000000000000000000000000000000000000000cc5ce114686a1336e07
+       pub=02cf4915b42b802b7639c5a30cc4f69ce848bb2ed57e13d5a124435667db6ef1c6
+       derived_addr=19mduQbv324zWtKWJFHggrMwicdy8QcvCr
+       target_addr =1DJh2eHFYQfACPmrvpyWc8MSTYKh7w9eRF
+  # 81 ← #80  mid=0x0  in_range=True  addr_match=False
+       key=00000000000000000000000000000000000000000001ea1a5c66dcc11b5ad180
+       pub=027fcd486877e567a4f20de057c95aec476b8a6640a6f7d9dbfb848db794b920a1
+       derived_addr=1Lnrt4c9RVsLKiYjbm2yM814iVSrAbXqKP
+       target_addr =15qsCm78whspNQFydGJQk5rexzxTQopnHZ
+  # 86 ← #85  mid=0x0  in_range=True  addr_match=False
+       key=00000000000000000000000000000000000000000031720c4f018d51b8cebba8
+       pub=02095ccc2dc26f49b32160db1224449dae05f5153a5219ec046458afee5645eae7
+       derived_addr=1EoR2MtB91WPY56M4RvBk2f7gkzsyxx6BV
+       target_addr =1K3x5L6G57Y494fDqBfrojD28UJv4s5JcK
+  # 91 ← #90  mid=0x0  in_range=True  addr_match=False
+       key=000000000000000000000000000000000000000006ce00bb2136a445c71e85bf
+       pub=03ceecbe5bf436b680ecdf287403a9fb5bd4eace0f6a14877a664a6c9ee3413f16
+       derived_addr=1DJEmzbFigagNoUkDmEvLEZnU4rdZpnuTp
+       target_addr =1EzVHtmbN4fs4MiNk3ppEnKKhsmXYJ4s74
+  # 96 ← #95  mid=0x0  in_range=True  addr_match=False
+       key=0000000000000000000000000000000000000000d27a792b183c7f64a0e8b1f4
+       pub=02392c4f0f5a2d21581a0ec09c5ff252c0dc3ac344ce6fbc7134949b023681a4d6
+       derived_addr=12rWdd4gGHqsp5KMsywPRDiyk2xMvDRB7d
+       target_addr =15ANYzzCp5BFHcCnVFzXqyibpzgPLWaD8b
+  #101 ← #100  mid=0x0  in_range=True  addr_match=False
+       key=000000000000000000000000000000000000001af55fc59c335c8ec67ed24826
+       pub=0385d3a5c2c5dc334908b43411299471324b6d873ba4a54547fbe2ecd3d37d8dc4
+       derived_addr=1MaiwT4varJErs3BY8ynndwKtPdPqAXKDt
+       target_addr =1CKCVdbDJasYmhswB6HKZHEAnNaDpK7W4n
+  #106 ← #105  mid=0x0  in_range=True  addr_match=False
+       key=000000000000000000000000000000000000036f14fc2054cd87ee6396b33df3
+       pub=030d72b0844d68fb4714aea8a723505faeb8eb24eb8faf154534c998b4d812c70f
+       derived_addr=1GFufzUFUGwnbYZdCZAigUAaU83LUjuFu2
+       target_addr =18KsfuHuzQaBTNLASyj15hy4LuqPUo1FNB
+  #111 ← #110  mid=0x0  in_range=True  addr_match=False
+       key=00000000000000000000000000000000000075c0d7234df7deb0f20cf7062444
+       pub=03c42f0d36af4a511c62a4c29d4eaab75cace5cc81f4b506f32b4b22965732a497
+       derived_addr=12e1Jj4F4x3VF8ySAWMVsYGLn9qPCx4KMS
+       target_addr =1824ZJQ7nKJ9QFTRBqn7z7dHV5EGpzUpH3
+  #116 ← #115  mid=0x0  in_range=True  addr_match=False
+       key=00000000000000000000000000000000000e0f4d11574f5deee49961d9609ac6
+       pub=022df933bce3db391bb725d11a803a9c2103d7dfbc1708de2be8a6822b0d7aa6bd
+       derived_addr=1NTegQ1bWJnDwuKAfyQvein3md9Zvov53H
+       target_addr =1MnJ6hdhvK37VLmqcdEwqC3iFxyWH2PHUV
+  #121 ← #120  mid=0x0  in_range=True  addr_match=False
+       key=0000000000000000000000000000000001b10f22572c497a836ea187f2e1fc23
+       pub=02fe4c8bd298ee3046166b1e653757c0d3ce40843604183c0a20b173c625cd2caf
+       derived_addr=1NmFW2AZLMVbVgJqNVZdDXsCtW9bghgYP2
+       target_addr =1GDSuiThEV64c166LUFC9uDcVdGjqkxKyh
+  #126 ← #125  mid=0x0  in_range=True  addr_match=False
+       key=000000000000000000000000000000003c533b6bb7f0804e09960225e44877ac
+       pub=0234dcb6b47cef2c4f9ff70aa6ca02b21133f4b4b78ef824a1154416f2dec7a7d4
+       derived_addr=19TxEc3z98io885tupCHzsbaZ1SbydwCR
+       target_addr =1AWCLZAjKbV1P7AHvaPNCKiB7ZWVDMxFiz
+  #131 ← #130  mid=0xe0  in_range=True  addr_match=False
+       key=000000000000000000000000000000073e7665705359f04f28b88cf897c604a9
+       pub=0336f7a829b26ed1488e9d3404183e9490ddb70071d04c0ec283abfebcb6e9b514
+       derived_addr=1FrrtTQJr9xpUbhCdhMMUxczavVbG1uiHV
+       target_addr =16zRPnT8znwq42q7XeMkZUhb1bKqgRogyy
+
+=== SPARSE after ORIG (prev=ORIG) ===
+  3000000000000000000000000000000a80000000000000000000000000000031
+  pub=02aaa129145dcb9a616136a7577c8227a2e4bbc9bcac198398c838a077f72a8c2d

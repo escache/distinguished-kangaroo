@@ -16,34 +16,34 @@ Immutable state tuple \textbackslash{}(S_i = (H_i, B_i, X_i, M_i)\textbackslash{
 
 ### 8.3 Trial Result
 
-Synthesis walker (`synthesis71_run.log`): 500k+ candidates at ~14,300/s — **no #71 hit**. Framework is a **search tool**, not a proven shortcut (Tier II/III).
+Synthesis walker (`synthesis71_run.log`): 500k+ candidates at ~14,300/s --- **no #71 hit**. Framework is a **search tool**, not a proven shortcut (Tier II/III).
 
-Orbit candidate batch (`verify_orbit_candidates.py`): 1,800 JSON candidates tested — **0/1,800** address hits; 841/1,800 fell in 71-bit range; highest heuristic score (9) was not predictive.
+Orbit candidate batch (`verify_orbit_candidates.py`): 1,800 JSON candidates tested --- **0/1,800** address hits; 841/1,800 fell in 71-bit range; highest heuristic score (9) was not predictive.
 
 ### 8.4 Tier Ladder from Binary Artifact
 
 The "any relation?" binary encodes a **narrative tier ladder** linking DP distances to puzzle numbers:
 
 ```
-DP11 (dist 29) → #29 solved
-DP10 (dist 30) → #30 solved
-DP06/08 (dist 31) → #31 solved
-rest106 suffix → #105 solved
-LOW71 suffix → #71 OPEN
-TRAILING_138 → #135 OPEN
-OP_RETURN relay → #110 solved (bookend)
+DP11 (dist 29) -> #29 solved
+DP10 (dist 30) -> #30 solved
+DP06/08 (dist 31) -> #31 solved
+rest106 suffix -> #105 solved
+LOW71 suffix -> #71 OPEN
+TRAILING_138 -> #135 OPEN
+OP_RETURN relay -> #110 solved (bookend)
 ```
 
-**Tested numeric relations (Tier II — heuristic):**
+**Tested numeric relations (Tier II --- heuristic):**
 - #71 + 64 = #135 (bit-tier arithmetic)
 - #110 + 25 = #135 (relay block offset)
-- sum(DP distance bits) + 14 = 135 → 121 + 14 = 135
+- sum(DP distance bits) + 14 = 135 -> 121 + 14 = 135
 - trailing width 138 − 3 = 135
 
 **Falsified (Tier III):**
-- DP distances are not keys for #29–#31
-- rest106 ≠ k₁₀₅; TRAILING ≠ k₁₃₅; LOW71 ≠ k₇₁
-- XOR/sum of solved keys ≠ w or d
+- DP distances are not keys for #29--#31
+- rest106 != k₁₀₅; TRAILING != k₁₃₅; LOW71 != k₇₁
+- XOR/sum of solved keys != w or d
 - No puzzle private key equals w or d (160 tested)
 
 ### 8.5 Transformation Method Catalog
@@ -52,13 +52,13 @@ The 18 transformation methods \textbackslash{}(F_1 \textbackslash{}ldots F_{18}\
 
 | Category | Methods | Description |
 |----------|---------|-------------|
-| Incremental | F₁–F₄ | Add/subtract constants, bit-shift accumulators |
-| Mask/bitwise | F₅–F₈ | AND/OR/XOR with puzzle-tier masks |
-| Differential | F₉–F₁₂ | Delta encoding from prior state |
-| Cryptographic | F₁₃–F₁₆ | SHA-256, RIPEMD-160 pipelines |
-| Meta-scheduler | F₁₇–F₁₈ | Compose prior methods in sequence |
+| Incremental | F₁--F₄ | Add/subtract constants, bit-shift accumulators |
+| Mask/bitwise | F₅--F₈ | AND/OR/XOR with puzzle-tier masks |
+| Differential | F₉--F₁₂ | Delta encoding from prior state |
+| Cryptographic | F₁₃--F₁₆ | SHA-256, RIPEMD-160 pipelines |
+| Meta-scheduler | F₁₇--F₁₈ | Compose prior methods in sequence |
 
-Each method maps \textbackslash{}(S_i \textbackslash{}to S_{i+1}\textbackslash{}). The synthesis walker explores paths up to depth \textbackslash{}(D\textbackslash{}) with branching factor \textbackslash{}(B\textbackslash{}), generating candidates at ~14,300/s on CPU. Without a verified path from initial state (TRAILING bits) to target address, this remains **exhaustive structured search**—useful for falsification, not proof of key structure.
+Each method maps \textbackslash{}(S_i \textbackslash{}to S_{i+1}\textbackslash{}). The synthesis walker explores paths up to depth \textbackslash{}(D\textbackslash{}) with branching factor \textbackslash{}(B\textbackslash{}), generating candidates at ~14,300/s on CPU. Without a verified path from initial state (TRAILING bits) to target address, this remains **exhaustive structured search**---useful for falsification, not proof of key structure.
 
 ### 8.6 Framework Limitations
 
