@@ -285,6 +285,39 @@ def unescape_redirect(redirect_url: str) -> str:
     return redirect_url
 
 
+def fetch_github_issue_text(url: str) -> str | None:
+    """Return body + comments for a GitHub issue/PR, or None if not applicable."""
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/(?:issues|pull)/(\d+)", url)
+    if not m:
+        return None
+    owner, repo, number = m.groups()
+    parts: list[str] = []
+
+    def api_json(path: str):
+        out = subprocess.run(
+            ["gh", "api", path],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=True,
+        ).stdout
+        return json.loads(out or "null")
+
+    try:
+        body = api_json(f"repos/{owner}/{repo}/issues/{number}").get("body")
+        if body:
+            parts.append(body)
+    except Exception:
+        pass
+    try:
+        for comment in api_json(f"repos/{owner}/{repo}/issues/{number}/comments"):
+            if isinstance(comment, dict) and comment.get("body"):
+                parts.append(comment["body"])
+    except Exception:
+        pass
+    return "\n\n".join(parts) if parts else None
+
+
 # --------------------------------------------------------------------------- #
 # Search backends
 # --------------------------------------------------------------------------- #
@@ -429,6 +462,83 @@ class GHCliCodeSearch(SearchBackend):
         return results[:max_results]
 
 
+class GHCliAllSearch(SearchBackend):
+    """ gh code/issues/prs combined search via the authenticated `gh` CLI. """
+
+    _FIELDS = {"code": "url,path", "issues": "url,title", "prs": "url,title"}
+
+    def __init__(
+        self,
+        max_results: int = 50,
+        scopes: tuple[str, ...] = ("code", "issues", "prs"),
+    ):
+        self.max_results = max_results
+        self.scopes = scopes
+
+    @staticmethod
+    def available() -> bool:
+        return shutil.which("gh") is not None
+
+    def _search_scope(self, scope: str, query: str, limit: int) -> list[tuple[str, str]]:
+        if not self.available():
+            raise RuntimeError("gh CLI not found on PATH")
+        fields = self._FIELDS.get(scope, "url")
+        cmd = ["gh", "search", scope, query, "--limit", str(limit), "--json", fields]
+        try:
+            completed = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(
+                f"gh {scope} search failed: {exc.stderr.strip() or exc.returncode}"
+            ) from exc
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            raise RuntimeError(f"gh {scope} search failed: {exc}") from exc
+
+        data = json.loads(completed.stdout or "[]")
+        results: list[tuple[str, str]] = []
+        for item in data:
+            url = item.get("url")
+            title = item.get("path") if scope == "code" else item.get("title", "")
+            if url:
+                results.append((title, url))
+        return results
+
+    def search(self, query: str, max_results: int = 50) -> list[tuple[str, str]]:
+        if not self.available():
+            raise RuntimeError("gh CLI not found on PATH")
+        limit = max(1, max_results)
+        by_scope: list[list[tuple[str, str]]] = []
+        for scope in self.scopes:
+            try:
+                by_scope.append(self._search_scope(scope, query, limit))
+            except Exception as exc:
+                print(f"[gh search {scope}] {exc}", file=sys.stderr)
+                by_scope.append([])
+
+        merged: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        pointers = [0] * len(by_scope)
+        while len(merged) < max_results:
+            added = False
+            for i, scope_list in enumerate(by_scope):
+                while pointers[i] < len(scope_list):
+                    title, url = scope_list[pointers[i]]
+                    pointers[i] += 1
+                    if url not in seen:
+                        seen.add(url)
+                        merged.append((title, url))
+                        added = True
+                        break
+            if not added:
+                break
+        return merged[:max_results]
+
+
 class CompositeSearch(SearchBackend):
     def __init__(self, backends: list[SearchBackend]):
         self.backends = backends
@@ -456,9 +566,9 @@ class CompositeSearch(SearchBackend):
 SIGNED_MESSAGE_RE = re.compile(
     r"-{3,}\s*BEGIN\s+BITCOIN\s+SIGNED\s+MESSAGE\s*-{3,}\s*"
     r"(?P<message>.*?)"
-    r"-{3,}\s*BEGIN\s+BITCOIN\s+SIGNATURE\s*-{3,}\s*"
+    r"-{3,}\s*BEGIN\s+(?:BITCOIN\s+)?SIGNATURE\s*-{3,}\s*"
     r"(?P<meta>.*?)"
-    r"-{3,}\s*END\s+BITCOIN\s+SIGNATURE\s*-{3,}",
+    r"-{3,}\s*END\s+(?:BITCOIN\s+)?(?:SIGNED\s+MESSAGE|SIGNATURE)\s*-{3,}",
     re.S | re.I,
 )
 
@@ -528,11 +638,17 @@ MAX_PAGE_BYTES = 2_000_000  # 2 MiB
 
 
 def fetch_and_extract(url: str) -> list[dict]:
-    try:
-        data = fetch_bytes(url, max_bytes=MAX_PAGE_BYTES, timeout=DEFAULT_TIMEOUT)
-    except Exception as exc:
-        return [{"source": url, "error": str(exc)}]
-    text = data.decode("utf-8", errors="replace")
+    if re.search(r"github\.com/[^/]+/[^/]+/(?:issues|pull)/\d+", url):
+        issue_text = fetch_github_issue_text(url)
+        if issue_text is None:
+            return [{"source": url, "error": "could not fetch issue/PR body"}]
+        text = issue_text
+    else:
+        try:
+            data = fetch_bytes(url, max_bytes=MAX_PAGE_BYTES, timeout=DEFAULT_TIMEOUT)
+        except Exception as exc:
+            return [{"source": url, "error": str(exc)}]
+        text = data.decode("utf-8", errors="replace")
     blocks = parse_signed_message_blocks(text, url)
     if not blocks:
         blocks = extract_loose_candidates(text, url)
@@ -648,6 +764,17 @@ def save_checkpoint(path: Path, seen: set[str], hits: list[Hit], cycle: int, que
     print(f"Wrote checkpoint {path}")
 
 
+def dedup_hits(hits: list[Hit]) -> list[Hit]:
+    seen: set[tuple[str, str, str, str]] = set()
+    uniq: list[Hit] = []
+    for h in hits:
+        key = (h.source, h.address, h.message, h.signature)
+        if key not in seen:
+            seen.add(key)
+            uniq.append(h)
+    return uniq
+
+
 # --------------------------------------------------------------------------- #
 # Self-test: generate and verify a known signed message locally
 # --------------------------------------------------------------------------- #
@@ -693,7 +820,10 @@ DEFAULT_QUERIES_DDG = [
 DEFAULT_QUERIES_GH = [
     "BEGIN BITCOIN SIGNED MESSAGE",
     "BEGIN BITCOIN SIGNATURE",
+    "BEGIN SIGNATURE",
     "Bitcoin Signed Message",
+    "Bitcoin signmessage",
+    "bitcoin-cli signmessage",
     "BEGIN BITCOIN SIGNED MESSAGE extension:txt",
     "BEGIN BITCOIN SIGNED MESSAGE extension:md",
     "BEGIN BITCOIN SIGNED MESSAGE extension:sig",
@@ -711,7 +841,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--backend",
         choices=["gh", "github", "ddg", "composite", "none"],
         default="gh",
-        help="search backend (default: gh; uses the authenticated gh CLI)",
+        help="search backend (default: gh; authenticated gh CLI: code/issues/prs)",
+    )
+    p.add_argument(
+        "--gh-scope",
+        nargs="+",
+        default=["code", "issues", "prs"],
+        choices=["code", "issues", "prs", "all"],
+        help="gh search scopes to use (default: code issues prs)",
     )
     p.add_argument(
         "--github-token",
@@ -751,7 +888,10 @@ def create_backend(args: argparse.Namespace) -> SearchBackend | None:
     if args.backend == "github":
         return GitHubCodeSearch(token=args.github_token, max_pages=args.max_search_pages)
     if args.backend == "gh":
-        return GHCliCodeSearch(max_results=args.max_search_results)
+        scopes = [s for s in args.gh_scope if s != "all"]
+        if not scopes:
+            scopes = ["code", "issues", "prs"]
+        return GHCliAllSearch(max_results=args.max_search_results, scopes=tuple(scopes))
     if args.backend == "composite":
         return CompositeSearch(
             [
@@ -847,6 +987,7 @@ def main() -> int:
                     time.sleep(args.delay)
                     handle_blocks_for_url(url, fetch_and_extract(url), hits, cycle_errors)
 
+        hits = dedup_hits(hits)
         write_outputs(hits, cycle_errors, out_dir, args)
         save_checkpoint(checkpoint_path, seen, hits, cycle, args.queries)
 
