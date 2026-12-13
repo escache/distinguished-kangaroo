@@ -1,0 +1,7 @@
+Index file versions to commits
+
+Tried: Attach path/blob/commit notes for reconstructed history.
+
+Happened: history/file-versions.jsonl updated.
+
+Event-Id: file-versions-index

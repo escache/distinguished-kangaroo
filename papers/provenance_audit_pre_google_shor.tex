@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,tabularx,enumitem,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\title{A Provenance Audit of Pre-March-2026 Quantum-Algorithm Claims\\
+\large ChatGPT Export and Distinguished-Kangaroo Repository}
+\author{Research note prepared from locally supplied records}
+\date{3 September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper audits a downloaded ChatGPT export and the local \texttt{distinguished-kangaroo} repository for evidence of an earlier fast, low-qubit Shor-type algorithm relevant to Bitcoin. The records contain a phased quantum-state model, a proposed networked-qubit error-correction idea, a four-qubit stabilizer snippet, and a classical 5$\times$3 sequence/movement map with binary, ASCII, XOR, and hexadecimal transformations. They do not contain a pre-March-2026 gate-level Shor circuit for the secp256k1 discrete-log problem, a reproducible low-qubit resource estimate, or a validated attack on Bitcoin keys. The result is a provenance finding, not a priority claim or proof of a faster algorithm.
+\end{abstract}
+
+\section{Research question and scope}
+The question is whether the supplied records show that, before the relevant Google publication, the author specified or demonstrated a substantially faster Shor-style algorithm with unusually low qubit requirements for Bitcoin's elliptic-curve cryptography. A secondary question is whether a remembered ``circuit mapping'' appears. The audit distinguishes a concept, a mathematical specification, executable code, a benchmark, and an independently reproducible cryptanalytic result.
+
+\section{Materials and chronology}
+The audit used a locally downloaded ChatGPT export and repository archive. Exact filenames, hashes, and internal conversation identifiers are retained in a private evidence manifest and omitted from this public version. The chronology boundary is the Google preprint submitted 30 March 2026 at 17:59 UTC, which reports fewer than 1,200--1,450 logical qubits and tens of millions of Toffoli gates under stated assumptions \cite{google2026}.
+
+Repository PR metadata inspected here dates the autonomous Shor simulation and circuit resource-report work to June--July 2026; the 256-bit circuit-builder PR was created in July 2026.
+
+\section{Method}
+Every conversation was searched for \texttt{circuit}, \texttt{mapping}, Qiskit/OpenQASM, register and gate names, stabilizers, Shor, modular multiplication, oracle, ancilla, and ECDLP. Candidate conversations were then read in context using individual message timestamps rather than conversation creation dates. Repository source, wiki material, pull-request metadata, and tests were inspected independently. Assistant-generated prose is treated as part of the record, not as independent evidence of authorship or validation.
+
+\section{Pre-boundary findings}
+\subsection{Phased quantum-state model}
+The 1 February 2025 ``Quantum State Transition Model'' contains equations such as
+\[
+ Q_1(n)=2^n+\Phi(n)+\Psi(n),
+\]
+phase ranges, and illustrative bit-string transitions. Functions including \texttt{coherence(n)}, \texttt{entanglement(n)}, and \texttt{quantum\_matrix(n)} are undefined. Reported noise improvements have no code, raw data, noise parameters, baseline, or reproducible run. References to Shor in this material include explanatory discussion and Shor error-correcting code, not a factoring or ECDLP circuit.
+
+\subsection{The remembered mapping}
+The 22 February 2025 ``Elliptic Curve Signatures'' record contains the strongest match:
+\begin{verbatim}
+-> down -> -> down -> down ->
+01 -> 03 -> 07 -> 08 -> 15
+down
+31 -> 4c -> e0 -> 1d3
+down
+202 -> 483 -> a7b
+\end{verbatim}
+It also discusses binary/ASCII layers, XOR keys, hexadecimal transformations, and terms described as roughly 66 bits. This is a classical sequence/navigation and encoding hypothesis. It defines no qubit registers, gates, unitary, modular point-addition oracle, uncomputation, measurement rule, or error-correction schedule.
+
+\subsection{Stabilizer and network concepts}
+The 10 February 2025 record gives
+\[
+ S=\langle X_1X_2X_3X_4, Z_1Z_2Z_3Z_4\rangle
+\]
+and labels the code as protecting one logical qubit with ``33.5 qubits'' of security. Two independent stabilizers on four physical qubits ordinarily give $k=4-2=2$ logical qubits unless another constraint is supplied. The 33.5 figure is more naturally a square-root search exponent than a hardware-qubit count. The 1 June 2025 Bitcoin discussion proposes interconnected qubits for error correction, but gives no topology, syndrome protocol, noise model, threshold, point-addition circuit, or benchmark.
+
+\subsection{Classical factoring control}
+The July 2025 even-factorization benchmark concerns small classical inputs. Removing powers of two makes even-integer factoring trivial; the benchmark does not bear on Shor or secp256k1 ECDLP.
+
+\section{Repository findings}
+The repository's \texttt{shor\_sim/core.py} contains classical BSGS, Brent, and kangaroo-style routines for toy problems. \texttt{bitcoin.py} derives a semiprime from an already-known private key, so factoring that semiprime cannot recover the key. \texttt{circuit.py} emits CNOT-style placeholders rather than a verified reversible modular multiplier with work-register control, arithmetic, and uncomputation. Tests check nonempty gates/QASM rather than the intended unitary. The circuit builder's approximately $3b$ allocation (768 qubits for $b=256$) is inconsistent with the estimator's $2b+\lceil\log_2 b\rceil=520$ logical-qubit model; routing and factory overhead are also not consistently accounted for.
+
+\section{Prior-art context}
+Explicit reversible elliptic-curve point-addition circuits and resource estimates were published in 2017 \cite{roetteler2017}. Further exact logical and physical estimates for binary-field ECDLP appeared in March 2025 \cite{garn2025}. Therefore generic claims about reversible arithmetic, error correction, network connectivity, or low-qubit Shor are not novel by themselves. Any novelty would require a precisely specified construction that improves a relevant baseline under comparable assumptions.
+
+\section{Claim classification}
+\subsection{Newly reviewed \texttt{Curve\_34.pdf}}
+The PDF \emph{Breaking Toy-Size Elliptic Curves with a Hybrid Quantum--Classical Simulator} is dated 3 September 2026. It reports a Python hybrid simulator recovering discrete logarithms on randomly generated prime-field curves up to 34 bits, with a mean 34-bit runtime of 1,166 ms and approximately 0.72 million simulated quantum gates. The workflow uses iterative semiclassical phase estimation, classical BSGS fallback, and a Pollard-$\lambda$ fallback disabled by default. It reports 21 successful breaks out of 25 attempts; failures occurred when the BSGS memory cap and phase-estimation rounds were insufficient.
+
+This is stronger evidence of a reproducible toy-scale implementation than the earlier chat snippets, but it is not evidence of a pre-boundary result. The PDF explicitly limits the demonstration to toy parameters and says that beyond roughly 48 bits the quantum simulation becomes illustrative. Its implementation description allocates $q=2m$ logical work qubits plus $m$ control qubits, approximately $3m$ total. It therefore does not establish a cryptographically small qubit count or a complete secp256k1 point-addition circuit.
+
+\begin{tabularx}{\textwidth}{@{}p{0.31\textwidth}X@{}}
+\toprule
+Claim & Evidence status \\
+\midrule
+Earlier conceptual quantum/error-correction work existed & Supported as provenance \\
+The 5$\times$3 sequence map was posted & Supported as provenance \\
+The map is a Shor circuit & Not supported; no registers, gates, oracle, or measurement \\
+The stabilizer snippet has the stated qubit interpretation & Internally inconsistent as written \\
+A faster, lower-qubit secp256k1 Shor algorithm was demonstrated pre-boundary & Not established \\
+\bottomrule
+\end{tabularx}
+
+\section{Release recommendation}
+This paper may be shared as a provenance audit or research note, not as proof that a faster Shor algorithm was invented. Before release, label assistant-generated material, remove secrets and personal identifiers, keep the raw export and identifier crosswalk private, use a version/date, and obtain review from a quantum-cryptography researcher. A technical priority claim should wait for a complete circuit or formal circuit family, correctness proof, comparable resource accounting, and independent reproduction.
+
+\section{Conclusion}
+The records document pre-boundary conceptual exploration and classical encoding hypotheses, including the likely remembered sequence map. They do not presently document a reproducible pre-boundary quantum algorithm that beats established ECDLP resource estimates. This is a bounded audit of supplied files, not a global claim that no other copy or contemporaneous disclosure exists.
+
+\begin{thebibliography}{9}
+\bibitem{roetteler2017} M. Roetteler et al., ``Quantum resource estimates for computing elliptic curve discrete logarithms,'' arXiv:1706.06752 (2017). \url{https://arxiv.org/abs/1706.06752}
+\bibitem{garn2025} M. Garn and A. Kan, ``Quantum resource estimates for computing binary elliptic curve discrete logarithms,'' arXiv:2503.02984 (2025). \url{https://arxiv.org/abs/2503.02984}
+\bibitem{google2026} R. Babbush et al., ``Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities,'' arXiv:2603.28846 (2026). \url{https://arxiv.org/abs/2603.28846}
+\end{thebibliography}
+
+\end{document}

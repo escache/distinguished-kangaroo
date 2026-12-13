@@ -1,0 +1,870 @@
+{
+  "status": "passed",
+  "records_checked": 83,
+  "checks": [
+    {
+      "index": 1,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 5,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 6,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 7,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 8,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 9,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 10,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 11,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 12,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 13,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        5,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 14,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 15,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        7,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 16,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        9,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 17,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        11,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 18,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        14,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 19,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        17,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 20,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        22,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 21,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        27,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 22,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        34,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 23,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        43,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 24,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        53,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 25,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        67,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 26,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        85,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 27,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        106,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 28,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        134,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 29,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        168,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 30,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        212,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 31,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        267,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 32,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        336,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 33,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        423,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 34,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        533,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 35,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        671,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 36,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        846,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 37,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1065,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 38,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1342,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 39,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1691,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 40,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2130,
+        2,
+        1
+      ]
+    },
+    {
+      "index": 41,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2683,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 42,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        3381,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 43,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        4259,
+        3,
+        2
+      ]
+    },
+    {
+      "index": 44,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        5366,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 45,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        6761,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 46,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        8518,
+        3,
+        1
+      ]
+    },
+    {
+      "index": 47,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        10731,
+        4,
+        1
+      ]
+    },
+    {
+      "index": 48,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        13521,
+        4,
+        1
+      ]
+    },
+    {
+      "index": 49,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        17035,
+        4,
+        1
+      ]
+    },
+    {
+      "index": 50,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        21462,
+        5,
+        1
+      ]
+    },
+    {
+      "index": 51,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        27041,
+        4,
+        1
+      ]
+    },
+    {
+      "index": 52,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        34069,
+        5,
+        1
+      ]
+    },
+    {
+      "index": 53,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        42924,
+        6,
+        1
+      ]
+    },
+    {
+      "index": 54,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        54081,
+        5,
+        1
+      ]
+    },
+    {
+      "index": 55,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        68137,
+        6,
+        1
+      ]
+    },
+    {
+      "index": 56,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        85848,
+        6,
+        1
+      ]
+    },
+    {
+      "index": 57,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        108161,
+        7,
+        1
+      ]
+    },
+    {
+      "index": 58,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        136274,
+        8,
+        1
+      ]
+    },
+    {
+      "index": 59,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        171695,
+        8,
+        1
+      ]
+    },
+    {
+      "index": 60,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        216321,
+        8,
+        1
+      ]
+    },
+    {
+      "index": 61,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        272547,
+        9,
+        1
+      ]
+    },
+    {
+      "index": 62,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        343389,
+        10,
+        1
+      ]
+    },
+    {
+      "index": 63,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        432642,
+        10,
+        2
+      ]
+    },
+    {
+      "index": 64,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        545094,
+        11,
+        1
+      ]
+    },
+    {
+      "index": 65,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        686777,
+        12,
+        1
+      ]
+    },
+    {
+      "index": 66,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        865283,
+        13,
+        1
+      ]
+    },
+    {
+      "index": 67,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1090188,
+        14,
+        1
+      ]
+    },
+    {
+      "index": 68,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1373552,
+        15,
+        1
+      ]
+    },
+    {
+      "index": 69,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        1730566,
+        16,
+        1
+      ]
+    },
+    {
+      "index": 70,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2180376,
+        17,
+        2
+      ]
+    },
+    {
+      "index": 75,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        6922262,
+        25,
+        1
+      ]
+    },
+    {
+      "index": 80,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        21976812,
+        37,
+        1
+      ]
+    },
+    {
+      "index": 85,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        69772026,
+        52,
+        1
+      ]
+    },
+    {
+      "index": 90,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        221512374,
+        76,
+        2
+      ]
+    },
+    {
+      "index": 95,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        703257950,
+        113,
+        1
+      ]
+    },
+    {
+      "index": 100,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2232704818,
+        164,
+        2
+      ]
+    },
+    {
+      "index": 105,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        7088395953,
+        241,
+        1
+      ]
+    },
+    {
+      "index": 110,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        22504254385,
+        356,
+        1
+      ]
+    },
+    {
+      "index": 115,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        71446554166,
+        522,
+        2
+      ]
+    },
+    {
+      "index": 120,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        226828670485,
+        766,
+        1
+      ]
+    },
+    {
+      "index": 125,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        720136140288,
+        1125,
+        1
+      ]
+    },
+    {
+      "index": 130,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        2286289733306,
+        1654,
+        2
+      ]
+    },
+    {
+      "index": 135,
+      "component_point_sum_verified": true,
+      "address_verified": true,
+      "root_counts": [
+        7258517455506,
+        2429,
+        1
+      ]
+    }
+  ],
+  "target_constraints": {
+    "key_low": 1180591620717411303424,
+    "key_high": 2361183241434822606847,
+    "roots": [
+      {
+        "low": 10568983,
+        "high": 13316085,
+        "count": 2747103
+      },
+      {
+        "low": 219,
+        "high": 237,
+        "count": 19
+      },
+      {
+        "low": 6,
+        "high": 6,
+        "count": 1
+      }
+    ],
+    "target_hash160": "f6f5431d25bbf7b12e8add9af5e3475c44a0a5b8"
+  },
+  "hash_additivity_counterexample": {
+    "k1": 1,
+    "k2": 1,
+    "hash1": "751e76e8199196d454941c45d1b3a323f1433bd6",
+    "hash2": "06afd46bcdfd22ef94ac122aa11f241244a37ecc",
+    "sum_hashes_mod_2_160": "ea3cedd033232da8a928388ba3674647e28677ac"
+  },
+  "non_claims": [
+    "No independent component inference obtained",
+    "Counterexample rejects additive-hash shortcut only",
+    "No cryptographic complexity lower bound proved"
+  ]
+}

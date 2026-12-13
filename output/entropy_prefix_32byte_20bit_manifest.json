@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "claim_id": "bitcoin-puzzle-full-32byte-visible-bits-prefix-20bit-v1",
+  "repository": {"commit": "unavailable (workspace copy has no Git metadata)", "dirty": true},
+  "command": "python3 entropy_prefix_test.py --max-entropy-bits 20 --models sha256-counter lcg256-pcg-constants lcg256-nr-constants xorshift256-13-7-17 pcg-style256-xorshift rotate5-xor256 --json output/entropy_prefix_32byte_20bit_report.json",
+  "environment": {"software": ["Python 3.13.5", "pytest 9.1.1"], "hardware": "x86_64"},
+  "mathematics": {
+    "assertion_tested": "Exhaust exact seed widths 0..20 for six full-32-byte generators and find the longest exact visible-bit prefix against solved Bitcoin Puzzle keys 1..70.",
+    "coefficient_domain": "Exact integers modulo 2^256; observations reduced modulo 2^(n-1)",
+    "conventions": "Candidate k_n = 2^(n-1) + (raw_n mod 2^(n-1)); masked upper bits ignored; strict first-mismatch scoring.",
+    "inputs": ["data/puzzle_targets.csv solved contiguous prefix 1..70"],
+    "bounds": {"entropy_bits_min": 0, "entropy_bits_max": 20, "seeds_per_model": 1048576, "models": 6, "seed_model_combinations": 6291456, "raw_word_bits": 256},
+    "non_claims": ["The named catalog and seed range are not exhaustive over all possible generators.", "A bounded failure does not establish random independent key generation.", "Masked upper bits remain unobservable."]
+  },
+  "randomness": {"used": false, "generator": "", "seed": null},
+  "run": {"started_at": "2026-09-04", "runtime_seconds": 16.105233430862427, "exit_status": 0},
+  "outputs": [{"path": "output/entropy_prefix_32byte_20bit_report.json", "sha256": "3671250b59c12d0dd319c0eb3614668948be65ab8ec3f1e1f8b2d1caab03d690"}],
+  "checks": ["6 focused pytest checks passed", "all 2^20 seeds were partitioned into disjoint exact-width shells", "visible-range and masked-upper-bit invariants passed"],
+  "result": "Implementation and finite assertion verified in the stated range. Best candidate: xorshift256-13-7-17 seed 0x578ab (19 bits), matching puzzles 1..7 and failing puzzle 8; expected 0xe0, predicted 0xef.",
+  "residual_risks": ["Only named parameterizations and one seed serialization per model were tested.", "Seven early matches are compatible with search-size effects because they impose 21 variable-bit constraints.", "No independent full-sweep implementation was run."]
+}

@@ -1,0 +1,42 @@
+{
+  "assertion_tested": "Archived 32-bit LCG output (state>>16)&0x7fff packed as 17 or 18 consecutive 15-bit words per key; all 2^17 states compatible with #65 low 15 bits tested",
+  "mask_assumption": "P_N=2^(N-1)+(K_N mod 2^(N-1))",
+  "cases": [
+    {
+      "draws_per_key": 17,
+      "low_word_position": "first_or_last_same_stride",
+      "candidate_states_after_each_tier": {
+        "65": 131072,
+        "66": 4,
+        "67": 0
+      },
+      "survivors": 0
+    },
+    {
+      "draws_per_key": 18,
+      "low_word_position": "first_or_last_same_stride",
+      "candidate_states_after_each_tier": {
+        "65": 131072,
+        "66": 6,
+        "67": 0
+      },
+      "survivors": 0
+    }
+  ],
+  "direct_32bit_output_cases": [
+    {
+      "draws_per_key": 1,
+      "predicted_66_low32": "af700614",
+      "observed_66_low32": "2b5e35ee",
+      "match": false
+    },
+    {
+      "draws_per_key": 8,
+      "predicted_66_low32": "5bf9fd5f",
+      "observed_66_low32": "2b5e35ee",
+      "match": false
+    }
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "script_sha256": "67aedcc09344f3d37d14624687a74f7bedc87bd98691242fd2d4adae83a7ee4c"
+}

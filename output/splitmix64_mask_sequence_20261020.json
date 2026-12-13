@@ -1,0 +1,98 @@
+{
+  "assertion_tested": "A single SplitMix64 stream supplies each puzzle key's low 64 bits directly, with one or four draws per key; tier 65 alone determines the stream state",
+  "mask_assumption": "P_N=2^(N-1)+(K_N mod 2^(N-1))",
+  "known_key_count": 83,
+  "anchor_output_hex": "a838b13505b26867",
+  "cases": [
+    {
+      "output_stride_per_key": 1,
+      "anchor_tier": 65,
+      "keys_checked": 81,
+      "matches": 1,
+      "first_mismatches": [
+        {
+          "tier": 3,
+          "visible_bits": 2,
+          "predicted_low": "1",
+          "observed_low": "3"
+        },
+        {
+          "tier": 4,
+          "visible_bits": 3,
+          "predicted_low": "3",
+          "observed_low": "0"
+        },
+        {
+          "tier": 5,
+          "visible_bits": 4,
+          "predicted_low": "1",
+          "observed_low": "5"
+        },
+        {
+          "tier": 6,
+          "visible_bits": 5,
+          "predicted_low": "5",
+          "observed_low": "11"
+        },
+        {
+          "tier": 7,
+          "visible_bits": 6,
+          "predicted_low": "3a",
+          "observed_low": "c"
+        }
+      ],
+      "first_fullwidth_holdout": {
+        "tier": 66,
+        "visible_bits": 64,
+        "predicted_low": "ca0beb289b6567b",
+        "observed_low": "832ed74f2b5e35ee"
+      }
+    },
+    {
+      "output_stride_per_key": 4,
+      "anchor_tier": 65,
+      "keys_checked": 81,
+      "matches": 0,
+      "first_mismatches": [
+        {
+          "tier": 2,
+          "visible_bits": 1,
+          "predicted_low": "0",
+          "observed_low": "1"
+        },
+        {
+          "tier": 3,
+          "visible_bits": 2,
+          "predicted_low": "0",
+          "observed_low": "3"
+        },
+        {
+          "tier": 4,
+          "visible_bits": 3,
+          "predicted_low": "4",
+          "observed_low": "0"
+        },
+        {
+          "tier": 5,
+          "visible_bits": 4,
+          "predicted_low": "4",
+          "observed_low": "5"
+        },
+        {
+          "tier": 6,
+          "visible_bits": 5,
+          "predicted_low": "9",
+          "observed_low": "11"
+        }
+      ],
+      "first_fullwidth_holdout": {
+        "tier": 66,
+        "visible_bits": 64,
+        "predicted_low": "5a18477cf9634759",
+        "observed_low": "832ed74f2b5e35ee"
+      }
+    }
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "script_sha256": "70b349b3033c98bb81757d85a508f26f1ba6e696b14fb6f4f8f919f39541e795"
+}
