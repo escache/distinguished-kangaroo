@@ -1,0 +1,482 @@
+{
+  "status": "completed",
+  "method": "Transfer each solved key normalized root position, C1 and normalized E1,F1 to each unknown index; project to exact valid bounds",
+  "ranking": "Hamming distance between donor and target address hashes; unvalidated ordering only",
+  "source": "https://keyspace.emrahsayin.com/puzzle/",
+  "training_records": 83,
+  "unknown_indices": 77,
+  "proposals_checked": 6391,
+  "distinct_index_key_pairs": 6197,
+  "exact_matches": [],
+  "positive_controls": 83,
+  "per_index": [
+    {
+      "index": 71,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 72,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 73,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 74,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 76,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 77,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 78,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 79,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 81,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 82,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 83,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 84,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 86,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 87,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 88,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 89,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 91,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 92,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 93,
+      "proposals": 83,
+      "distinct_candidates": 77,
+      "matches": 0
+    },
+    {
+      "index": 94,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 96,
+      "proposals": 83,
+      "distinct_candidates": 77,
+      "matches": 0
+    },
+    {
+      "index": 97,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 98,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 99,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 101,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 102,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 103,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 104,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 106,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 107,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 108,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 109,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 111,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 112,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 113,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 114,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 116,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 117,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 118,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 119,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 121,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 122,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 123,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 124,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 126,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 127,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 128,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 129,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 131,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 132,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 133,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 134,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 136,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 137,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 138,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 139,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 140,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 141,
+      "proposals": 83,
+      "distinct_candidates": 77,
+      "matches": 0
+    },
+    {
+      "index": 142,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 143,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 144,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 145,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 146,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 147,
+      "proposals": 83,
+      "distinct_candidates": 79,
+      "matches": 0
+    },
+    {
+      "index": 148,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 149,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 150,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 151,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 152,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 153,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 154,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 155,
+      "proposals": 83,
+      "distinct_candidates": 81,
+      "matches": 0
+    },
+    {
+      "index": 156,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 157,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    },
+    {
+      "index": 158,
+      "proposals": 83,
+      "distinct_candidates": 78,
+      "matches": 0
+    },
+    {
+      "index": 159,
+      "proposals": 83,
+      "distinct_candidates": 80,
+      "matches": 0
+    },
+    {
+      "index": 160,
+      "proposals": 83,
+      "distinct_candidates": 82,
+      "matches": 0
+    }
+  ],
+  "limitations": [
+    "Forced guesses; not inferred or recovered keys",
+    "No validated predictive accuracy or candidate exclusion",
+    "Self-transfer controls verify implementation only, not prediction",
+    "Only these explicit proposals tested; no interval sweep"
+  ]
+}

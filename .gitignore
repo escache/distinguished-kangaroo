@@ -34,6 +34,8 @@ output/bitsavers_cache/
 output/bitsavers_ctheory_docs/
 output/bitsavers_ctheory_hits.json
 output/bitsavers_ctheory_hits.md
+output/fork_pubkey_leaks*.jsonl
+output/fork_pubkey_leaks_state*.json
 output/ctheory_structure_web_hits.json
 output/ctheory_structure_web_hits.md
 dashboard.html

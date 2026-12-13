@@ -1,0 +1,14 @@
+{
+  "claim_id": "CTHEORY_FORWARD_NULL_20260920",
+  "mathematics": {
+    "assertion_tested": "Compare strictly earlier-index R2 predictions with exact scalar coverage and the same procedure on 2000 independent uniform synthetic corpora",
+    "coefficient_domain": "Integer scalar endpoints and roots; floating point regression, coverage fractions and statistics",
+    "conventions": "Primary method forward-refitted FUSED with +/-2 percent R2; diagnostics top96 R2 and gap5 +/-2 percent; statistic sum(hit-uniform_mass)",
+    "inputs": ["checks/ctheory_forward_null_20260920.py", "data/puzzle_targets.csv"],
+    "bounds": {"replicates": 2000, "target_indices": [95,100,105,110,115,120,125,130,135], "forecast_index": 140},
+    "non_claims": ["Not prospective validation", "Not a guaranteed interval", "Not a proof of uniform puzzle generation", "No private key recovery"]
+  },
+  "execution_artifacts": ["checks/ctheory_forward_null_20260920.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": true, "generator": "Python random.Random MT19937 with getrandbits", "seed": 20260920}
+}

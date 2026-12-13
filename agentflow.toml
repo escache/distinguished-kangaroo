@@ -22,6 +22,7 @@ deploy = "examples/deploy_runbook.json"
 incident = "examples/incident_runbook.json"
 production = "examples/production_incident_runbook.json"
 characterize = "examples/file_characterization_runbook.json"
+search_signed_bitcoin = "examples/search_signed_bitcoin_messages_runbook.json"
 
 [spec]
 path = "specs/life_framework.txt"

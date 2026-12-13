@@ -1,0 +1,68 @@
+{
+  "training_tiers": [
+    67,
+    68,
+    69,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "holdout_tiers": [
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135
+  ],
+  "candidate_models": [
+    "mean",
+    "linear",
+    "quadratic",
+    "reciprocal"
+  ],
+  "selection": "training-only leave-one-out squared error",
+  "control": "uniform random key in each same tier; entire model-selection pipeline replayed",
+  "seed": 20261019,
+  "control_repetitions": 3000,
+  "result": {
+    "model": "mean",
+    "training_cv_sse": {
+      "mean": 0.8825769790041835,
+      "linear": 0.9661361735602445,
+      "quadratic": 1.221300525323291,
+      "reciprocal": 0.9768542402370468
+    },
+    "holdout_actual": [
+      0.43391395367944174,
+      0.6797900857488876,
+      0.5149424275913058,
+      0.38327435738080934,
+      0.7703203399424013,
+      0.6219970416656685,
+      0.7121321274044586
+    ],
+    "holdout_predictions": [
+      0.4112443000233834,
+      0.4112443000233834,
+      0.4112443000233834,
+      0.4112443000233834,
+      0.4112443000233834,
+      0.4112443000233834,
+      0.4112443000233834
+    ],
+    "holdout_mae": 0.18480001693349105,
+    "midpoint_mae": 0.14028481589892441,
+    "gain_over_midpoint_mae": -0.04451520103456663,
+    "within_five_percent_hits": 2,
+    "control_p_gain_ge_actual": 0.6464511829390204,
+    "control_p_hits_ge_actual": 0.11996001332889036,
+    "control_mean_gain": -0.0704502912174289,
+    "control_mean_hits": 0.6113333333333333
+  }
+}

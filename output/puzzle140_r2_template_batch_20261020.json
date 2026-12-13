@@ -1,0 +1,43 @@
+{
+  "target": 140,
+  "target_public_key": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "estimates": [
+    [
+      "forward_fused",
+      47286
+    ],
+    [
+      "gap_five",
+      47621
+    ]
+  ],
+  "root_radius": 12,
+  "template_names": [
+    "start",
+    "midpoint",
+    "end",
+    "solved_105_fiber_fraction",
+    "solved_110_fiber_fraction",
+    "solved_115_fiber_fraction",
+    "solved_120_fiber_fraction",
+    "solved_125_fiber_fraction",
+    "solved_130_fiber_fraction",
+    "solved_135_fiber_fraction"
+  ],
+  "candidate_count": 500,
+  "matches": [],
+  "first_candidates": [
+    "0xd897770a1756a817835495536803b0c6a00",
+    "0xd89cbe54566c872c98ac0a84fdaccc2c065",
+    "0xd8a2059e95826641ae037fb69355e7916ca",
+    "0xd8a203a31ccee5665dd600e1db855e54d71",
+    "0xd89b4f77c9d270e3e8a82ed50c8a8c6e32c",
+    "0xd898abd9d90d428c05cfe668c87dc6c8d47",
+    "0xd8a1fa443791734bb42498f786edfd41970",
+    "0xd89abb473cbae5b0a49c33a4afe4d5378e8",
+    "0xd899cd1981892d9443bd4a6a5889a626d48",
+    "0xd897d55d019189ed4021d1754ae66ea8e44"
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "scope": "Two R2 estimates times 25 roots times 10 within-fiber positions; no validated probability gain over uniform search."
+}
