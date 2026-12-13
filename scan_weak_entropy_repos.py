@@ -508,7 +508,7 @@ def scan_live_search(limit: int) -> list[RepoResult]:
         for item in items:
             if "error" in item:
                 continue
-            full = item["repository"]["fullName"]
+            full = item["repository"].get("nameWithOwner") or item["repository"].get("fullName")
             if full not in by_repo:
                 by_repo[full] = RepoResult(
                     repo=full,
