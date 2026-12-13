@@ -155,7 +155,7 @@ def main() -> int:
             q = phase3_q_from_r1(s["pubkey"], s["r1"], s["c1"])
             phase_tag = f"_p{d1_phase}" if args.d1_preset == "two_phase_high_n" else ""
             name = (
-                f"p{puzzle}_d1_{cfg_idx:04d}_r{s['r2']}_c{s['c1']}{phase_tag}.txt"
+                f"p{puzzle}_d1_{cfg_idx:04d}_r{s['r2']}_c{s['c1']}_d{s['delta2']}{phase_tag}.txt"
             )
             path = out_dir / name
             path.write_text(f"{d1_lo:x}\n{d1_hi:x}\n{q}\n")
