@@ -1,0 +1,195 @@
+{
+  "assertion_tested": "Ten fixed generator/packing models derived from solved #65 checked against every unsolved tier <=160",
+  "known_compressed_hash_checks": 83,
+  "unknown_count": 77,
+  "unknown_tiers": [
+    71,
+    72,
+    73,
+    74,
+    76,
+    77,
+    78,
+    79,
+    81,
+    82,
+    83,
+    84,
+    86,
+    87,
+    88,
+    89,
+    91,
+    92,
+    93,
+    94,
+    96,
+    97,
+    98,
+    99,
+    101,
+    102,
+    103,
+    104,
+    106,
+    107,
+    108,
+    109,
+    111,
+    112,
+    113,
+    114,
+    116,
+    117,
+    118,
+    119,
+    121,
+    122,
+    123,
+    124,
+    126,
+    127,
+    128,
+    129,
+    131,
+    132,
+    133,
+    134,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160
+  ],
+  "model_results": [
+    {
+      "model": "splitmix64_lowword_0",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "splitmix64_lowword_3",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_16807_8_0",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_16807_8_1",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_16807_9_0",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_16807_9_1",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_48271_8_0",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_48271_8_1",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_48271_9_0",
+      "targets_checked": 77,
+      "matches": []
+    },
+    {
+      "model": "lehmer_48271_9_1",
+      "targets_checked": 77,
+      "matches": []
+    }
+  ],
+  "one_draw_low64_partial_enumeration": [
+    {
+      "tier": 71,
+      "extra_bits_enumerated": 6,
+      "candidates_checked": 64,
+      "matching_keys": []
+    },
+    {
+      "tier": 72,
+      "extra_bits_enumerated": 7,
+      "candidates_checked": 128,
+      "matching_keys": []
+    },
+    {
+      "tier": 73,
+      "extra_bits_enumerated": 8,
+      "candidates_checked": 256,
+      "matching_keys": []
+    },
+    {
+      "tier": 74,
+      "extra_bits_enumerated": 9,
+      "candidates_checked": 512,
+      "matching_keys": []
+    },
+    {
+      "tier": 76,
+      "extra_bits_enumerated": 11,
+      "candidates_checked": 2048,
+      "matching_keys": []
+    },
+    {
+      "tier": 77,
+      "extra_bits_enumerated": 12,
+      "candidates_checked": 4096,
+      "matching_keys": []
+    },
+    {
+      "tier": 78,
+      "extra_bits_enumerated": 13,
+      "candidates_checked": 8192,
+      "matching_keys": []
+    },
+    {
+      "tier": 79,
+      "extra_bits_enumerated": 14,
+      "candidates_checked": 16384,
+      "matching_keys": []
+    },
+    {
+      "tier": 81,
+      "extra_bits_enumerated": 16,
+      "candidates_checked": 65536,
+      "matching_keys": []
+    }
+  ],
+  "nonclaim": "No result for generator states, seeds, or output mappings outside these ten fixed models",
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "script_sha256": "c780728843becbbe5a9a6cedd8129bafc773c7653af238436a0e5d69f77a754d"
+}

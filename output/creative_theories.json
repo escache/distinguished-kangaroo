@@ -1,0 +1,218 @@
+{
+  "corpus_size": 83,
+  "theories_run": 13,
+  "results": [
+    {
+      "theory_id": "low_discrepancy",
+      "name": "Low-discrepancy tier placement",
+      "hypothesis": "Creator placed keys on a van der Corput / Halton-style lattice in each tier.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "star discrepancy 0.0747; random mean 0.0928",
+      "metrics": {
+        "real": 0.07468498564643555,
+        "random_mean": 0.09275862677881137
+      },
+      "next_experiment": "Try Hammersley 2D (tier index, position) joint discrepancy."
+    },
+    {
+      "theory_id": "benford_r1",
+      "name": "Benford law on R1",
+      "hypothesis": "C-Theory anchors R1 were typed or chosen with human digit bias.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "\u03c7\u00b2 p=0.902 on R1 first digits; random min p=0.012",
+      "metrics": {
+        "p": 0.9020712127716358,
+        "counts": [
+          26,
+          15,
+          14,
+          5,
+          6,
+          5,
+          4,
+          3,
+          5
+        ]
+      },
+      "next_experiment": "Extend to R2, S3; compare to uniform-on-log scale."
+    },
+    {
+      "theory_id": "taxicab",
+      "name": "Taxicab cube sum k = a\u00b3 + b\u00b3",
+      "hypothesis": "Keys are sums of two cubes with small components (aesthetic number choice).",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "0 high-N taxicab reps; random max 1",
+      "metrics": {
+        "hits": 0,
+        "witnesses": [],
+        "random_max": 1
+      },
+      "next_experiment": "Search a\u00b3 + b\u00b3 + c\u00b3 or signed cubes; UniMath taxicab-numbers module."
+    },
+    {
+      "theory_id": "pubkey_stego",
+      "name": "Pubkey-x steganography",
+      "hypothesis": "Creator embedded k-hints in low bits of pubkey x-coordinate.",
+      "signal_score": 0.0064,
+      "significant": false,
+      "detail": "mean XOR-popcount/32 = 0.506; random 0.499",
+      "metrics": {
+        "real_mean": 0.5064006024096386,
+        "random_mean": 0.49867218875502006
+      },
+      "next_experiment": "Test k mod 2^32 == f(x mod 2^32); GLV \u03bb channel."
+    },
+    {
+      "theory_id": "poly_tier_index",
+      "name": "Polynomial in puzzle number N",
+      "hypothesis": "Normalized key offset is predictable from tier index via low-degree poly.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "LOO linear MAE 0.2387; random mean 0.2521",
+      "metrics": {
+        "loo_mae": 0.2386514668702845,
+        "random_mae": 0.2521452877435579
+      },
+      "next_experiment": "Try quadratic N\u00b2 and harmonic 1/N schedules."
+    },
+    {
+      "theory_id": "bit_jaccard",
+      "name": "Consecutive bit-Jaccard overlap",
+      "hypothesis": "Keys share bit positions beyond what magnitude growth explains.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "mean Jaccard 0.3071; random 0.3215",
+      "metrics": {
+        "real": 0.3070975584562362,
+        "random": 0.3214556458620437
+      },
+      "next_experiment": "XOR-delta burst analysis; sparse_key_xor_tail.py."
+    },
+    {
+      "theory_id": "mersenne_adjacent",
+      "name": "Mersenne-adjacent keys",
+      "hypothesis": "Creator favored keys near 2^m \u00b1 1 (perfect-number aesthetic).",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "mean relative margin 0.4719; random 0.4847",
+      "metrics": {
+        "real": 0.4718991558209754,
+        "random": 0.4847286760307775
+      },
+      "next_experiment": "Check 2^N - delta with small delta tied to puzzle number."
+    },
+    {
+      "theory_id": "zeckendorf",
+      "name": "Zeckendorf sparsity",
+      "hypothesis": "Private keys are sparse in Fibonacci base (\u03c6-lattice bias).",
+      "signal_score": 0.004,
+      "significant": false,
+      "detail": "weight/bits 0.4021; random 0.4061",
+      "metrics": {
+        "real": 0.40207792207792215,
+        "random": 0.4060761904761905
+      },
+      "next_experiment": "Compare to binary weight; golden-ratio cutting sequence."
+    },
+    {
+      "theory_id": "crt_residue",
+      "name": "Shared CRT residue",
+      "hypothesis": "All keys congruent mod a hidden composite M (nested Chinese remainder).",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "strongest bias mod 3: residue 1 at 42.2%",
+      "metrics": {
+        "mod": 3,
+        "residue": 1,
+        "fraction": 0.42168674698795183,
+        "random_max": 0.46987951807228917
+      },
+      "next_experiment": "Combine moduli via CRT; test k mod product of first n primes."
+    },
+    {
+      "theory_id": "collatz",
+      "name": "Collatz stopping time",
+      "hypothesis": "Keys chosen for short/long 3n+1 trajectories (pure speculation).",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "mean steps 395; random 408",
+      "metrics": {
+        "real": 394.703125,
+        "random": 407.8695833333333
+      },
+      "next_experiment": "Likely noise; included as a null creative control."
+    },
+    {
+      "theory_id": "numerology_dr",
+      "name": "Digital root = puzzle tier",
+      "hypothesis": "Puzzle number encoded in digital root of private key.",
+      "signal_score": 0.1446,
+      "significant": false,
+      "detail": "digital-root hits 12/83 (14.5%)",
+      "metrics": {
+        "hits": 12,
+        "total": 83
+      },
+      "next_experiment": "Try Pythagorean numerology on addresses (NumerologyAnalyzer)."
+    },
+    {
+      "theory_id": "brainwallet",
+      "name": "Brainwallet / BIP39 phrase schedule",
+      "hypothesis": "k_n = SHA256('puzzle'\u2016n) or short BIP39 mnemonic per tier.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "0 tier hits (n>=16); random max 0",
+      "metrics": {
+        "tier_hits": [],
+        "witnesses": []
+      },
+      "next_experiment": "Expand phrase catalog; test Electrum version bytes + full wordlist combos."
+    },
+    {
+      "theory_id": "solve_date",
+      "name": "Solve-date bit encoding",
+      "hypothesis": "Private key remainder encodes solve/funding calendar date.",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "date-pattern hits 0/83; mean ordinal-offset 0.0229",
+      "metrics": {
+        "day_hits": 0,
+        "dated_keys": 83,
+        "ordinal_offset": 0.02294734859205973
+      },
+      "next_experiment": "Pull real block timestamps for coinbase/funding txs; test UTC hour/minute."
+    }
+  ],
+  "ranked": [
+    "numerology_dr",
+    "pubkey_stego",
+    "zeckendorf",
+    "low_discrepancy",
+    "benford_r1",
+    "taxicab",
+    "poly_tier_index",
+    "bit_jaccard",
+    "mersenne_adjacent",
+    "crt_residue",
+    "collatz",
+    "brainwallet",
+    "solve_date"
+  ],
+  "significant": [],
+  "top": {
+    "theory_id": "numerology_dr",
+    "name": "Digital root = puzzle tier",
+    "hypothesis": "Puzzle number encoded in digital root of private key.",
+    "signal_score": 0.1446,
+    "significant": false,
+    "detail": "digital-root hits 12/83 (14.5%)",
+    "metrics": {
+      "hits": 12,
+      "total": 83
+    },
+    "next_experiment": "Try Pythagorean numerology on addresses (NumerologyAnalyzer)."
+  }
+}

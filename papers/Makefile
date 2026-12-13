@@ -1,7 +1,8 @@
-.PHONY: all clean ctheory series series-pdf help generated
+.PHONY: all clean ctheory ctheory-arith series series-pdf help generated
 
 MAIN = main
 CTHEORY = ctheory_main
+CTARITH = ctheory_arithmetic
 LATEX = pdflatex
 BIBTEX = bibtex
 
@@ -18,9 +19,11 @@ generated:
 
 ctheory: $(GENERATED) $(CTHEORY).pdf
 
-# Build all 27 Thorbeck papers (01 + series 02-27)
-series: generated $(CTHEORY).pdf $(SERIES_PDFS)
-	@echo "Built paper01 ($(CTHEORY).pdf) + $(words $(SERIES_PDFS)) series papers."
+ctheory-arith: $(CTARITH).pdf
+
+# Build all 27 Thorbeck papers (01 + series 02-27) plus the arithmetic companion
+series: generated $(CTHEORY).pdf $(CTARITH).pdf $(SERIES_PDFS)
+	@echo "Built paper01 ($(CTHEORY).pdf), $(CTARITH).pdf, and $(words $(SERIES_PDFS)) series papers."
 
 series-pdf: generated $(SERIES_PDFS)
 
@@ -28,6 +31,7 @@ help:
 	@echo "Targets:"
 	@echo "  make              -> papers/main.pdf (shor-sim)"
 	@echo "  make ctheory      -> papers/ctheory_main.pdf (paper 01)"
+	@echo "  make ctheory-arith-> papers/ctheory_arithmetic.pdf (arithmetic companion)"
 	@echo "  make series       -> paper01 + all series/paperNN_*.pdf"
 	@echo "  make series-pdf   -> series papers only (02-27)"
 
@@ -40,19 +44,27 @@ $(MAIN).pdf: $(MAIN).tex references.bib
 
 # --- C-Theory paper 01 ---
 $(CTHEORY).pdf: $(CTHEORY).tex references.bib includes/thorbeck_preamble.tex $(GENERATED)
-	$(LATEX) $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
 	$(BIBTEX) $(CTHEORY)
-	$(LATEX) $(CTHEORY)
-	$(LATEX) $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
+	$(LATEX) -interaction=nonstopmode $(CTHEORY)
+
+# --- C-Theory arithmetic companion (no generated evidence input) ---
+$(CTARITH).pdf: $(CTARITH).tex references.bib includes/thorbeck_preamble.tex
+	$(LATEX) $(CTARITH)
+	$(BIBTEX) $(CTARITH)
+	$(LATEX) $(CTARITH)
+	$(LATEX) $(CTARITH)
 
 # --- Series papers 02-27 ---
 series/%.pdf: series/%.tex references.bib includes/thorbeck_preamble.tex
-	$(LATEX) $*
-	$(BIBTEX) $*
-	$(LATEX) $*
-	$(LATEX) $*
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
+	-$(BIBTEX) series/$(notdir $*)
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
+	$(LATEX) -interaction=nonstopmode -output-directory=series series/$(notdir $*).tex
 
 clean:
 	rm -f $(MAIN).pdf $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out
 	rm -f $(CTHEORY).pdf $(CTHEORY).aux $(CTHEORY).bbl $(CTHEORY).blg $(CTHEORY).log $(CTHEORY).out
+	rm -f $(CTARITH).pdf $(CTARITH).aux $(CTARITH).bbl $(CTARITH).blg $(CTARITH).log $(CTARITH).out
 	rm -f series/*.pdf series/*.aux series/*.bbl series/*.blg series/*.log series/*.out

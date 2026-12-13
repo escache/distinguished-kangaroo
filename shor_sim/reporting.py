@@ -25,6 +25,7 @@ def generation_to_dict(record: GenerationRecord) -> dict[str, Any]:
         "trials_used": record.improvement.old_trials,
         "success_rate": record.analysis.success_rate,
         "p_hat": record.analysis.p_hat,
+        "raw_p_hat": record.analysis.raw_p_hat,
         "optimal_trials": (
             None
             if record.analysis.optimal_trials == float("inf")
@@ -33,6 +34,8 @@ def generation_to_dict(record: GenerationRecord) -> dict[str, Any]:
         "mean_time": record.analysis.mean_time,
         "wall_time_s": record.wall_time_s,
         "order_method": record.order_method,
+        "bit_step": record.bit_step,
+        "converged": record.converged,
         "improvement": asdict(record.improvement),
         "quantum": {
             "logical_qubits": record.quantum.logical_qubits,

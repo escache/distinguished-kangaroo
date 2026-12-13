@@ -1,0 +1,16 @@
+{
+  "target": 140,
+  "target_pubkey": "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640",
+  "input": "output/parsed_points.json",
+  "records_tested": [6, 8, 10, 11],
+  "hypotheses": {
+    "common_base": "P_i = C + d_i G",
+    "pairwise_difference": "P_i - P_j = (d_i - d_j)G"
+  },
+  "y_lift_combinations_tested": 16,
+  "pairwise_checks_tested": 6,
+  "common_base_matches": 0,
+  "pairwise_matches": 0,
+  "verdict": "falsified_for_current_artifact_and_metadata_interpretation",
+  "note": "x-only records were tested under both valid y lifts; no candidate was promoted to a Puzzle 140 search range."
+}

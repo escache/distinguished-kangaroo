@@ -588,6 +588,31 @@ struct Hit {
   uint8_t h160[20];
 };
 
+struct ClosestMatch {
+  uint32_t h160_prefix;
+  uint64_t tag;
+  uint8_t h160[20];
+  uint8_t key[32];
+};
+
+__device__ __forceinline__ void maybe_update_closest(const uint8_t key[32], uint64_t tag, const uint8_t h[20],
+                                                     const uint8_t *target_h160, ClosestMatch *closest) {
+  if (!target_h160 || !closest) return;
+  uint32_t prefix = 0;
+  while (prefix < 20 && h[prefix] == target_h160[prefix]) prefix++;
+  if (prefix == 0) return;
+  for (;;) {
+    uint32_t cur = closest->h160_prefix;
+    if (prefix <= cur) return;
+    if (atomicCAS(&closest->h160_prefix, cur, prefix) == cur) {
+      closest->tag = tag;
+      for (int i = 0; i < 20; i++) closest->h160[i] = h[i];
+      for (int i = 0; i < 32; i++) closest->key[i] = key[i];
+      return;
+    }
+  }
+}
+
 __device__ __forceinline__ bool bloom_probe(const uint32_t *bloom, uint64_t mask, const uint8_t h[20]) {
   uint64_t a = 0, b = 0;
   for (int i = 0; i < 8; i++) a |= (uint64_t)h[i] << (8 * i);
@@ -733,27 +758,24 @@ HD bool pubkey_compressed(const uint8_t key[32], const affine *tbl, uint8_t out[
 
 // Derives the three hash160s a secp256k1 key can be funded under and reports
 // any that are present in the index. Shared by every scanner in this directory.
-__device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, uint32_t variant_mask,
-                                          const affine *__restrict__ tbl, const uint32_t *__restrict__ bloom,
-                                          uint64_t bloom_mask, const uint8_t *__restrict__ records,
-                                          uint64_t record_count, Hit *hits, uint32_t *hit_count,
-                                          uint32_t hit_capacity) {
-  jacobian j;
-  scalar_mul_g(&j, key, tbl);
-  affine p;
-  j_to_affine(&p, &j);
-  if (fe_is_zero(&p.x) && fe_is_zero(&p.y)) return;
+__device__ __forceinline__ void check_pubkey(const uint8_t key[32], uint64_t tag, uint32_t variant_mask,
+                                             const affine *p, const uint32_t *__restrict__ bloom,
+                                             uint64_t bloom_mask, const uint8_t *__restrict__ records,
+                                             uint64_t record_count, Hit *hits, uint32_t *hit_count,
+                                             uint32_t hit_capacity, const uint8_t *target_h160 = nullptr,
+                                             ClosestMatch *closest = nullptr) {
+  if (fe_is_zero(&p->x) && fe_is_zero(&p->y)) return;
 
   uint8_t xb[32], yb[32];
   for (int i = 0; i < 4; i++) {
     for (int b = 0; b < 8; b++) {
-      xb[i * 8 + b] = (uint8_t)(p.x.v[3 - i] >> (56 - 8 * b));
-      yb[i * 8 + b] = (uint8_t)(p.y.v[3 - i] >> (56 - 8 * b));
+      xb[i * 8 + b] = (uint8_t)(p->x.v[3 - i] >> (56 - 8 * b));
+      yb[i * 8 + b] = (uint8_t)(p->y.v[3 - i] >> (56 - 8 * b));
     }
   }
 
   uint8_t comp[33];
-  comp[0] = (p.y.v[0] & 1) ? 0x03 : 0x02;
+  comp[0] = (p->y.v[0] & 1) ? 0x03 : 0x02;
   for (int i = 0; i < 32; i++) comp[1 + i] = xb[i];
 
   uint8_t h[20];
@@ -776,6 +798,7 @@ __device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, u
       for (int i = 0; i < 20; i++) redeem[2 + i] = ch[i];
       hash160(redeem, 22, h);
     }
+    if (variant == 0) maybe_update_closest(key, tag, h, target_h160, closest);
     if (!bloom_probe(bloom, bloom_mask, h)) continue;
     if (!index_contains(records, record_count, h)) continue;
     uint32_t slot = atomicAdd(hit_count, 1u);
@@ -786,6 +809,20 @@ __device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, u
       for (int i = 0; i < 20; i++) hits[slot].h160[i] = h[i];
     }
   }
+}
+
+__device__ __forceinline__ void check_key(const uint8_t key[32], uint64_t tag, uint32_t variant_mask,
+                                          const affine *__restrict__ tbl, const uint32_t *__restrict__ bloom,
+                                          uint64_t bloom_mask, const uint8_t *__restrict__ records,
+                                          uint64_t record_count, Hit *hits, uint32_t *hit_count,
+                                          uint32_t hit_capacity, const uint8_t *target_h160 = nullptr,
+                                          ClosestMatch *closest = nullptr) {
+  jacobian j;
+  scalar_mul_g(&j, key, tbl);
+  affine p;
+  j_to_affine(&p, &j);
+  check_pubkey(key, tag, variant_mask, &p, bloom, bloom_mask, records, record_count, hits, hit_count,
+               hit_capacity, target_h160, closest);
 }
 
 // -------------------------------------------------------------- scan host ----
@@ -860,7 +897,7 @@ struct ScanIndex {
   }
 
   // Copies back any hits found since the last call and writes them as JSONL.
-  uint32_t drain(uint32_t already_reported, FILE *out, const char *tag_name) {
+  uint32_t drain(uint32_t already_reported, FILE *out, const char *tag_name, bool packed_seed_offset) {
     uint32_t total = 0;
     cuda_check(cudaMemcpy(&total, d_hit_count, sizeof(uint32_t), cudaMemcpyDeviceToHost), "copy hit count");
     if (total <= already_reported) return already_reported;
@@ -871,10 +908,12 @@ struct ScanIndex {
       const Hit &h = hits[i];
       const char *label = h.variant == 0 ? "comp" : (h.variant == 1 ? "uncomp" : "p2sh");
       uint8_t version = h.variant == 2 ? 5 : 0;
-      std::string line = std::string("{\"") + tag_name + "\":" + std::to_string(h.seed) +
-                         ",\"privkey_hex\":\"" + hex_of(h.key, 32) + "\",\"variant\":\"" + label +
-                         "\",\"hash160_hex\":\"" + hex_of(h.h160, 20) + "\",\"address\":\"" +
-                         base58check(version, h.h160) + "\"}\n";
+      uint32_t seed = packed_seed_offset ? (uint32_t)(h.seed >> 32) : (uint32_t)h.seed;
+      uint32_t offset = packed_seed_offset ? (uint32_t)(h.seed & 0xffffffffu) : 0u;
+      std::string line = std::string("{\"") + tag_name + "\":" + std::to_string(seed) + ",\"offset\":" +
+                         std::to_string(offset) + ",\"privkey_hex\":\"" + hex_of(h.key, 32) +
+                         "\",\"variant\":\"" + label + "\",\"hash160_hex\":\"" + hex_of(h.h160, 20) +
+                         "\",\"address\":\"" + base58check(version, h.h160) + "\"}\n";
       fputs(line.c_str(), out ? out : stdout);
     }
     if (out) fflush(out);

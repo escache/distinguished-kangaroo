@@ -74,12 +74,35 @@ nvcc -O3 -arch=sm_120 -o profanity_cuda rust/profanity_scan/cuda/profanity_cuda.
 ./profanity_cuda --index loyce.idx --word-order low  --out hits_low.jsonl
 ```
 
-## Not covered
+## Offset grinding (implemented)
 
-- **Grinding offsets.** Profanity searches `base + i` for a vanity match, so the
-  key actually funded may be an offset from the seed key. `2^32` bases × a `2^16`
-  offset window is `2.8e14` keys — out of reach for the CPU scanner, roughly 8
-  GPU-hours here. The kernel currently derives offset 0 only.
+Profanity grinds `base + i` for a vanity match. The CUDA scanner now supports
+`--offset-window N`, checking offsets `0..N` per seed with incremental `+G`
+point addition after the initial scalar multiply (one full EC mul per seed, then
+cheap affine adds for each offset step).
+
+```bash
+# Target a single funded vanity address (fast tiny index)
+python3 scripts/build_target_index.py 1Prestige1zSYorBdz94KA2UbJW3hYLTn4 -o prestige.h160
+
+nvcc -O3 -arch=sm_120 -o profanity_cuda rust/profanity_scan/cuda/profanity_cuda.cu
+./profanity_cuda --index prestige.h160 --offset-window 65535 --word-order high --out hits_high.jsonl
+./profanity_cuda --index prestige.h160 --offset-window 65535 --word-order low  --out hits_low.jsonl
+```
+
+RunPod orchestration:
+
+```bash
+export RUNPOD_API_KEY=rpa_...
+bash runpod/deploy_profanity_offset.sh --add 4   # create 4 pods and shard 2^32 seeds
+bash runpod/deploy_profanity_offset.sh --status
+```
+
+At ~100M keys/s on RTX 5090, a full `2^32 × 65536` offset sweep is ~30 GPU-days
+on one card (incremental `+G` keeps keys/s near the offset-0 rate). Shard across
+pods via the deploy script.
+
+## Not covered
 - **BIP39/BIP32 weak entropy** (Milk Sad, CVE-2023-39910). Same `2^32` shape but
   PBKDF2-HMAC-SHA512 × 2048 per seed dominates the cost, so it needs its own
   kernel rather than a flag on this one.

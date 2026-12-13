@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_CLI_CLUSTERING
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 7 passed in 0.26s (tests/test_cli_clustering.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:50Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Extended CLI clustering: 82-key corpus + early coinbase / consolidation OSINT.
 

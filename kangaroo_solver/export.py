@@ -8,6 +8,17 @@ from .dp_parser import DistinguishedPoint, ParseResult
 from .puzzle_db import PuzzleTarget
 
 
+def export_kangaroo_interval(range_min: int, range_max: int, public_key: str, path: Path | str) -> Path:
+    """JeanLucPons/Kangaroo input: hex min, hex max, compressed pubkey."""
+    if not public_key:
+        raise ValueError("public key required for kangaroo")
+    if range_min > range_max:
+        raise ValueError("empty kangaroo interval")
+    path = Path(path)
+    path.write_text(f"{range_min:x}\n{range_max:x}\n{public_key}\n")
+    return path
+
+
 def export_kangaroo_config(target: PuzzleTarget, path: Path | str) -> Path:
     """
     JeanLucPons/Kangaroo input file format:
@@ -17,15 +28,7 @@ def export_kangaroo_config(target: PuzzleTarget, path: Path | str) -> Path:
     """
     if not target.public_key:
         raise ValueError(f"Puzzle #{target.number} has no public key for kangaroo")
-
-    path = Path(path)
-    content = (
-        f"{target.range_min:x}\n"
-        f"{target.range_max:x}\n"
-        f"{target.public_key}\n"
-    )
-    path.write_text(content)
-    return path
+    return export_kangaroo_interval(target.range_min, target.range_max, target.public_key, path)
 
 
 def export_dp_set(points: list[DistinguishedPoint], path: Path | str) -> Path:

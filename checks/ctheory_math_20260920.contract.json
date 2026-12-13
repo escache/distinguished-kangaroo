@@ -1,0 +1,14 @@
+{
+  "claim_id": "CTHEORY_20260920_BASELINE",
+  "mathematics": {
+    "assertion_tested": "Exact ninth-root interval masses, known-key decomposition identities, and an upper bound on reported batch coverage",
+    "coefficient_domain": "Exact integers and fractions for counts; floating point only for displayed moments and standard deviations",
+    "conventions": "Puzzle N has inclusive scalar range [2^(N-1),2^N-1]; R2=floor(k^(1/9))",
+    "inputs": ["data/puzzle_targets.csv", "checks/ctheory_math_20260920.py"],
+    "bounds": {"target_bits": [71, 140], "corpus": "all recorded solved keys", "reported_slots": 2688, "band_bits": 40},
+    "non_claims": ["No private key recovery", "No proof that the creator sampled uniformly", "No search of scalar intervals", "No independent verification of recorded public keys", "Coverage is an upper bound, not a calibrated prediction of the target key"]
+  },
+  "execution_artifacts": ["checks/ctheory_math_20260920.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

@@ -1,0 +1,46 @@
+BIT-LEARN / cluster extrapolate continue
+train n<= 40 (39)  test (30)  min_conf=0.85
+
+MSB predictor: {'msb_offset': 0, 'best_predictor': 'const1', 'accuracy': 1.0, 'n_samples': 39, 'beats_random': True}
+Confident bit predictors (offset>0, acc>=85%): 5
+  msb-34: const0                acc=1.0
+  msb-35: prev_abs_plus1        acc=1.0
+  msb-37: prev_bit0_xor_same    acc=1.0
+  msb-38: const1                acc=1.0
+  msb-39: const0                acc=1.0
+
+Test mean accuracy on confident bits: 0.480
+
+Top cluster-template transfers (exact on other train pairs):
+  src=#25  exact_other=3  hits=[2, 3, 6]  mean_xor_pop=10.33
+  src=#9  exact_other=2  hits=[2, 3]  mean_xor_pop=9.18
+  src=#33  exact_other=2  hits=[2, 3]  mean_xor_pop=9.36
+  src=#15  exact_other=2  hits=[2, 3]  mean_xor_pop=9.44
+  src=#6  exact_other=2  hits=[2, 3]  mean_xor_pop=9.56
+
+ORIG-like frame^prev gap hits (top):
+  gap=3 count=2 hits=[2, 3]
+  gap=4 count=2 hits=[2, 3]
+  gap=5 count=2 hits=[2, 3]
+  gap=6 count=2 hits=[2, 3]
+  gap=7 count=2 hits=[2, 3]
+
+Unknown gap free-bits after applying confident constraints:
+  # 71  fixed= 6  free= 65  saved=5 bits
+  # 76  fixed= 6  free= 70  saved=5 bits
+  # 81  fixed= 6  free= 75  saved=5 bits
+  # 86  fixed= 6  free= 80  saved=5 bits
+  # 91  fixed= 6  free= 85  saved=5 bits
+  # 96  fixed= 6  free= 90  saved=5 bits
+  #101  fixed= 6  free= 95  saved=5 bits
+  #106  fixed= 6  free=100  saved=5 bits
+  #111  fixed= 6  free=105  saved=5 bits
+  #116  fixed= 6  free=110  saved=5 bits
+  #121  fixed= 6  free=115  saved=5 bits
+  #126  fixed= 6  free=120  saved=5 bits
+  #131  fixed= 6  free=125  saved=5 bits
+
+Fully-determined candidates: 0
+
+VERDICT:
+MSB is reliably 1 (range). Beyond that, 5 relative bit predictors pass 85% on train; mean accuracy on test=0.480. Cluster-template transfer exact hits remain rare. Use confident bits only as soft kangaroo hints, not as full key derivation.

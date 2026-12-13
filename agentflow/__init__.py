@@ -44,6 +44,14 @@ from .runstore import RunStore
 from .runner import RunbookRunner, RunRecord, HarnessRunner
 from .steptypes import STEP_TYPES, build_process
 from .dashboard import render_html, write_html, serve as serve_dashboard
+from .file_semantics import (
+    bootstrap_characterization,
+    SemanticContext,
+    SpecIdentifier,
+    Outcome,
+    format_header_block,
+)
+from .characterization import CharacterizationAgent, run_characterization_cli
 
 __all__ = [
     "Component",
@@ -112,6 +120,13 @@ __all__ = [
     "render_html",
     "write_html",
     "serve_dashboard",
+    "bootstrap_characterization",
+    "SemanticContext",
+    "SpecIdentifier",
+    "Outcome",
+    "format_header_block",
+    "CharacterizationAgent",
+    "run_characterization_cli",
     "Config",
     "load_config",
     "find_project_root",

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DK repo tree (sharded)</title>
+<style>
+  :root {
+    --bg:#0f1419; --panel:#1a2332; --text:#e7ecf3; --muted:#8b9bb4;
+    --dir:#6cb6ff; --file:#d6deeb; --link:#c3a6ff; --accent:#3ddc97; --border:#243247;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; z-index:2; background:#152033f2; padding:1rem 1.25rem; border-bottom:1px solid var(--border); }
+  h1 { margin:0 0 .35rem; font-size:1.1rem; }
+  .sub { color:var(--muted); font-size:.82rem; }
+  .controls { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-top:.85rem; }
+  input[type=search], select {
+    background:var(--panel); color:var(--text); border:1px solid #314560; border-radius:8px;
+    padding:.55rem .75rem; font:inherit;
+  }
+  input[type=search] { flex:1; min-width:220px; }
+  main { display:grid; grid-template-columns: 240px 1fr; gap:0; min-height: calc(100vh - 110px); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  #sidebar { border-right:1px solid var(--border); background:#121a26; overflow:auto; padding:.75rem; }
+  #sidebar button {
+    display:block; width:100%; text-align:left; background:transparent; color:var(--text);
+    border:0; border-radius:6px; padding:.4rem .55rem; font:inherit; cursor:pointer;
+  }
+  #sidebar button:hover, #sidebar button.active { background:#243247; }
+  #sidebar .count { color:var(--muted); font-size:.75rem; }
+  #view { padding:1rem 1.25rem 2rem; overflow:auto; }
+  #tree {
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:1rem; white-space:pre; line-height:1.35; font-size:12.5px;
+  }
+  .dir { color:var(--dir); } .file { color:var(--file); } .link { color:var(--link); } .meta { color:var(--muted); }
+  .hit { background:#3ddc9733; outline:1px solid #3ddc97aa; }
+  .hidden { display:none; }
+  .stat { color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Distinguished Kangaroo — sharded repo tree</h1>
+  <div class="sub" id="subtitle">Loading manifest…</div>
+  <div class="controls">
+    <select id="shardSelect"><option value="">All shards (search)</option></select>
+    <input id="q" type="search" placeholder="Filter paths…" autocomplete="off"/>
+    <span class="stat" id="stats"></span>
+  </div>
+</header>
+<main>
+  <aside id="sidebar"></aside>
+  <section id="view"><div id="tree"></div></section>
+</main>
+<script src="manifest.js"></script>
+<script>
+const manifest = window.DK_REPO_TREE_MANIFEST;
+const subtitle = document.getElementById('subtitle');
+const sidebar = document.getElementById('sidebar');
+const tree = document.getElementById('tree');
+const q = document.getElementById('q');
+const stats = document.getElementById('stats');
+const shardSelect = document.getElementById('shardSelect');
+const cache = new Map();
+let currentShard = null;
+
+subtitle.textContent = `Generated ${manifest.generated_at} · ${manifest.shard_count} shards · ${manifest.totals.files} files`;
+
+function classify(line) {
+  if (!line.startsWith('├') && !line.startsWith('└') && !line.startsWith('│')) return 'meta';
+  if (line.includes(' -> ')) return 'link';
+  if (line.trimEnd().endsWith('/')) return 'dir';
+  return 'file';
+}
+
+function renderText(text) {
+  const lines = text.split(/\r?\n/);
+  tree.innerHTML = lines.map(line => {
+    const cls = classify(line);
+    const esc = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<div class="${cls}">${esc}</div>`;
+  }).join('');
+  applyFilter();
+}
+
+async function loadShard(name) {
+  currentShard = name;
+  [...sidebar.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b.dataset.name === name));
+  shardSelect.value = name || '';
+  if (!name) {
+    tree.innerHTML = '<div class="meta">Select a shard, or type a filter to search across shards.</div>';
+    applyFilter();
+    return;
+  }
+  const meta = manifest.shards.find(s => s.name === name);
+  if (!meta) return;
+  if (!cache.has(name)) {
+    const res = await fetch(meta.file);
+    cache.set(name, await res.text());
+  }
+  renderText(cache.get(name));
+}
+
+async function searchAll(term) {
+  const hits = [];
+  for (const s of manifest.shards) {
+    if (!cache.has(s.name)) {
+      const res = await fetch(s.file);
+      cache.set(s.name, await res.text());
+    }
+    const text = cache.get(s.name);
+    for (const line of text.split(/\r?\n/)) {
+      if (line.toLowerCase().includes(term)) hits.push({shard: s.name, line});
+    }
+  }
+  tree.innerHTML = hits.length
+    ? hits.slice(0, 5000).map(h => {
+        const esc = h.line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        return `<div class="hit"><span class="meta">[${h.shard}]</span> ${esc}</div>`;
+      }).join('') + (hits.length > 5000 ? `<div class="meta">… ${hits.length-5000} more</div>` : '')
+    : '<div class="meta">No matches.</div>';
+  stats.textContent = `${hits.length} match(es) across shards`;
+}
+
+function applyFilter() {
+  const term = q.value.trim().toLowerCase();
+  if (!currentShard) {
+    if (term) searchAll(term);
+    else {
+      tree.innerHTML = '<div class="meta">Select a shard from the sidebar, or search across all shards.</div>';
+      stats.textContent = `${manifest.shard_count} shards`;
+    }
+    return;
+  }
+  const nodes = [...tree.querySelectorAll('div')];
+  let shown = 0;
+  for (const n of nodes) {
+    n.classList.remove('hit');
+    if (!term) { n.classList.remove('hidden'); shown++; continue; }
+    const ok = n.textContent.toLowerCase().includes(term);
+    n.classList.toggle('hidden', !ok);
+    if (ok) { shown++; n.classList.add('hit'); }
+  }
+  stats.textContent = term ? `${shown} match(es)` : `${nodes.length} lines`;
+}
+
+// sidebar + select
+for (const s of manifest.shards) {
+  const btn = document.createElement('button');
+  btn.dataset.name = s.name;
+  btn.innerHTML = `${s.name}<div class="count">${s.files} files · ${s.lines} lines</div>`;
+  btn.onclick = () => loadShard(s.name);
+  sidebar.appendChild(btn);
+  const opt = document.createElement('option');
+  opt.value = s.name; opt.textContent = s.name;
+  shardSelect.appendChild(opt);
+}
+shardSelect.onchange = () => loadShard(shardSelect.value || null);
+q.addEventListener('input', () => {
+  if (!currentShard && q.value.trim()) searchAll(q.value.trim().toLowerCase());
+  else applyFilter();
+});
+loadShard(null);
+</script>
+</body>
+</html>

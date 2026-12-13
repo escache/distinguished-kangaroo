@@ -1,0 +1,15 @@
+{
+  "focus": "sparse_ORIG_peel_grow_tree",
+  "puzzle_hits_in_tree": [
+    1,
+    6
+  ],
+  "exact_btc_consecutive_peels": [
+    2,
+    3
+  ],
+  "artifacts": [
+    "output/sparse_key_peel_tree.json",
+    "output/sparse_key_peel_tree.txt"
+  ]
+}

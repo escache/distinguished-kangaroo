@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "exhaustive_small_keys": 10000,
+  "exact_coverage_domains": [
+    [
+      1,
+      10000
+    ],
+    [
+      17,
+      4321
+    ],
+    [
+      9990,
+      10000
+    ]
+  ],
+  "large_cube_boundary_cases": 60,
+  "solved_address_vectors": 5,
+  "solved_vector_source": "https://keyspace.emrahsayin.com/solved/",
+  "held_out_prediction_test": "not run: no candidate-selection rule specified",
+  "non_claims": [
+    "No independent target component inference",
+    "No keyspace pruning demonstrated"
+  ]
+}

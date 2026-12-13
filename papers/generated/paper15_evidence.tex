@@ -9,8 +9,8 @@
 Research proceeded iteratively:
 
 ```
-Hypothesis → Script implementation → Run against data → Log to output/
-    → Classify (Tier I / II / III) → Update pipeline or deprioritize
+Hypothesis -> Script implementation -> Run against data -> Log to output/
+    -> Classify (Tier I / II / III) -> Update pipeline or deprioritize
 ```
 
 ### 15.2 Binary Hypotheses
@@ -19,7 +19,7 @@ Hypothesis → Script implementation → Run against data → Log to output/
 |------------|------|------|--------|
 | DP distances are puzzle keys | Tier ladder check | III | **Falsified** |
 | TRAILING is \textbackslash{}(k_{135}\textbackslash{}) | Range + hunt | III | **Falsified** (in range, not key) |
-| Tier ladder encodes #29–#31 | Bit-width match | I | **Confirmed** (labeling) |
+| Tier ladder encodes #29--#31 | Bit-width match | I | **Confirmed** (labeling) |
 | TRAILING = (dist32 << 106) \textbackslash{}| rest106 | Bit decomposition | I | **Confirmed** |
 | XOR distances reveals key | XOR = 0x55536fb | III | **Falsified** |
 
@@ -28,12 +28,12 @@ Hypothesis → Script implementation → Run against data → Log to output/
 | Hypothesis | Test | Tier | Result |
 |------------|------|------|--------|
 | Cubic identity exact | 82-key backtest | I | **Confirmed** 82/82 |
-| FUSED R2 ±1% sufficient | LOO | III | **Falsified** (53.5%) |
-| Ratio D1/R1² narrows Phase 3 (blind universal) | Distribution | III | **Falsified** |
-| High-N calibrated D1/R1² band (#105–130) | `analyze_d1_narrowing.py` LOO | II | **54% cut; 4/6 phase-1** |
+| FUSED R2 +/-1% sufficient | LOO | III | **Falsified** (53.5%) |
+| Ratio D1/R1^2 narrows Phase 3 (blind universal) | Distribution | III | **Falsified** |
+| High-N calibrated D1/R1^2 band (#105--130) | `analyze_d1_narrowing.py` LOO | II | **54% cut; 4/6 phase-1** |
 | R₂ two_phase lattice narrow | `analyze_search_narrowing.py` LOO | II | **51% cut; 6/12** |
-| Wrapped CT at N≥130 | Phase-3 backtest | III | **Falsified** |
-| Hunt v1 per-Δ2 Phase 3 | CPU run | III | **Broken** → fixed v2 |
+| Wrapped CT at N>=130 | Phase-3 backtest | III | **Falsified** |
+| Hunt v1 per-Delta2 Phase 3 | CPU run | III | **Broken** -> fixed v2 |
 | D1 self-test on #130 | `--self-test` | I | **Passed** |
 | Hunt v2 3 slots | `ctheory135_hunt.log` | III | **Miss** (expected) |
 
@@ -41,11 +41,11 @@ Hypothesis → Script implementation → Run against data → Log to output/
 
 | Hypothesis | Test | Tier | Result |
 |------------|------|------|--------|
-| LOW71±24b = \textbackslash{}(k_{71}\textbackslash{}) | 16.8M scan | III | **Miss** 273s |
-| LOW71±22b | 4.2M scan | III | **Miss** 93s |
-| Orbit score 9 → #71 | 1,800 batch | III | **0/1,800** |
+| LOW71+/-24b = \textbackslash{}(k_{71}\textbackslash{}) | 16.8M scan | III | **Miss** 273s |
+| LOW71+/-22b | 4.2M scan | III | **Miss** 93s |
+| Orbit score 9 -> #71 | 1,800 batch | III | **0/1,800** |
 | Synthesis walker | 500k candidates | III | **Miss** |
-| Trailing±40b Block1 \textbackslash{}(w\textbackslash{}) | ECDLP reduction | III | **Miss** |
+| Trailing+/-40b Block1 \textbackslash{}(w\textbackslash{}) | ECDLP reduction | III | **Miss** |
 
 ### 15.5 On-Chain Hypotheses
 
@@ -56,7 +56,7 @@ Hypothesis → Script implementation → Run against data → Log to output/
 | Testnet leak | 18 variants | III | **0 spends** |
 | SegWit Aranyn \textbackslash{}(r\textbackslash{}) | 9 variants | III | **0 hits** |
 | Spent-block encoding | 29-block battery | III | **No encoding** |
-| #110 relay → key | trace + hub | II | Narrative only |
+| #110 relay -> key | trace + hub | II | Narrative only |
 | 1BTC.org clues | 150 txs | III | Unrelated |
 | Any puzzle key = w or d | 160 scan | III | **0/160** |
 
@@ -71,25 +71,25 @@ Hypothesis → Script implementation → Run against data → Log to output/
 
 ### 15.8 Detailed Trial Narratives (Selected)
 
-#### 15.8.1 Hunt v1 Freeze → v2 Fix
+#### 15.8.1 Hunt v1 Freeze -> v2 Fix
 
 **Hypothesis:** Run Phase 3 wrapped/D1 kangaroo for every \textbackslash{}(\textbackslash{}Delta_2\textbackslash{}) sample in Phase 2.
 
 **Test:** `hunt_ctheory_puzzle135.py` v1 on CPU.
 
-**Result:** ~97M jobs; process appeared frozen. Root cause: nested loop Phase3(Δ2) instead of Phase3(R1) after Phase2(R2, C2).
+**Result:** ~97M jobs; process appeared frozen. Root cause: nested loop Phase3(Delta2) instead of Phase3(R1) after Phase2(R2, C2).
 
-**Fix:** v2 orchestration — Phase 2 per (R2, C2) → Phase 3 once per R1 candidate. Slot count dropped from ~97M to 3 (focus smoke test).
+**Fix:** v2 orchestration --- Phase 2 per (R2, C2) -> Phase 3 once per R1 candidate. Slot count dropped from ~97M to 3 (focus smoke test).
 
 **v2 stdout:**
 ```
 ========================================================================
-C-THEORY HUNT v2 — PUZZLE #135
+C-THEORY HUNT v2 --- PUZZLE #135
 ========================================================================
 EC backend : coincurve
 Total slots: 3  (was ~97M in v1)
-[3/3] 0.03 slots/s  r2=32003 c2=2 Δ2=0 miss (45.6s)
-Hunt miss — 3 slots in 91.3s
+[3/3] 0.03 slots/s  r2=32003 c2=2 Delta2=0 miss (45.6s)
+Hunt miss --- 3 slots in 91.3s
 ```
 
 **Conclusion (Tier III for 3-slot miss; Tier I for fix):** Pipeline bug fixed; miss expected at 200k-step cap per ~\textbackslash{}(2^{47}\textbackslash{}) slot.
@@ -98,11 +98,11 @@ Hunt miss — 3 slots in 91.3s
 
 **Hypothesis:** Lower 71 bits of TRAILING (`0x51bba21a2db1a8eb95`) center the #71 private key.
 
-**Test:** `hunt_puzzle71.py` with ±24b window = 16,777,216 keys.
+**Test:** `hunt_puzzle71.py` with +/-24b window = 16,777,216 keys.
 
 **Stdout:**
 ```
-[LOW71±24b] keys=16,777,216 (~2^24)  lo=0x51bba21a2db128eb95 hi=0x51bba21a2db228eb94
+[LOW71+/-24b] keys=16,777,216 (~2^24)  lo=0x51bba21a2db128eb95 hi=0x51bba21a2db228eb94
   ... 16,777,200/16,777,216 (100%) 61,423 keys/s
   miss (273.1s, 61,423 keys/s)
 No key in searched window.
@@ -118,7 +118,7 @@ No key in searched window.
 
 **Result:** 0/1,800 address hits; 841/1,800 in 71-bit range; score 9 not predictive.
 
-**Conclusion (Tier III):** Synthesis walker byte-novelty ≠ address correctness.
+**Conclusion (Tier III):** Synthesis walker byte-novelty != address correctness.
 
 #### 15.8.4 Wrapped CT Live Backtest
 
@@ -126,9 +126,9 @@ No key in searched window.
 
 **Test:** `backtest_phase3_space.py --live` on 27 eligible keys.
 
-**Result:** 0/27 passed at span ≤ \textbackslash{}(2^{32}\textbackslash{}).
+**Result:** 0/27 passed at span <= \textbackslash{}(2^{32}\textbackslash{}).
 
-**Conclusion (Tier III for W=7; informed switch to d1_kangaroo at N≥130).**
+**Conclusion (Tier III for W=7; informed switch to d1_kangaroo at N>=130).**
 
 #### 15.8.5 Self-Test Narrow-Band D1
 
@@ -151,7 +151,7 @@ self-test PASSED k=0x33e7665705359f04f28b88cf897c603c9
 
 **Test:** `harvest_early_coinbase_sigs.py` + `counter_nonce_analysis.md` battery.
 
-**Result:** 0 reuse pairs; 0 counter k∈{1..200k}; 0 low-bit r/s; 0 Block1 r matches.
+**Result:** 0 reuse pairs; 0 counter k in {1..200k}; 0 low-bit r/s; 0 Block1 r matches.
 
 **Conclusion (Tier III):** No ECDSA weakness in harvested early-coinbase data.
 
@@ -159,7 +159,7 @@ self-test PASSED k=0x33e7665705359f04f28b88cf897c603c9
 
 **Hypothesis:** Some solved puzzle private key equals Block 1 w or Aranyn signer d.
 
-**Test:** `try_all_puzzle_keys.py` — 160 puzzles.
+**Test:** `try_all_puzzle_keys.py` --- 160 puzzles.
 
 **Result:**
 ```
@@ -172,37 +172,37 @@ Address matches: 0
 
 ### 15.9 Lessons for Future Researchers
 
-1. **Distinguish metadata from keys** — range membership ≠ equality
-2. **Backtest before hunt** — ratio and wrapped CT heuristics wasted effort until falsified
-3. **Match Phase 3 mode to tier** — d1_kangaroo for N≥130, not wrapped CT
-4. **Log negative results** — 35 falsified theories prevent duplicate work
-5. **Use honest GPU costing** — one #135 slot ~$44, not ~$25 wrapped fantasy
-6. **Pubkey requirement** — kangaroo needs Q; address-only needs HASH160 scan
-7. **Single-signature algebra** — reduces unknowns but does not eliminate ECDLP
+1. **Distinguish metadata from keys** --- range membership != equality
+2. **Backtest before hunt** --- ratio and wrapped CT heuristics wasted effort until falsified
+3. **Match Phase 3 mode to tier** --- d1_kangaroo for N>=130, not wrapped CT
+4. **Log negative results** --- 35 falsified theories prevent duplicate work
+5. **Use honest GPU costing** --- one #135 slot is ~3.4h conservative wall time at published RTX 4090 throughput; provider price must be selected separately
+6. **Pubkey requirement** --- kangaroo needs Q; address-only needs HASH160 scan
+7. **Single-signature algebra** --- reduces unknowns but does not eliminate ECDLP
 
 ### 15.7 Evolution Timeline
 
 ```
-Phase 1 — Binary parse & "any relation?"
+Phase 1 --- Binary parse & "any relation?"
   ├─ Confirmed: tier ladder, TRAILING decomposition
   └─ Failed: DP collisions, distance-as-key
 
-Phase 2 — C-Theory hierarchy
+Phase 2 --- C-Theory hierarchy
   ├─ Confirmed: cubic identity, S-anchors
-  ├─ Refined: FUSED ±1% → ±3–5%
+  ├─ Refined: FUSED +/-1% -> +/-3--5%
   └─ Disproved: ratio heuristics, universal wrapped CT
 
-Phase 3 — CPU hunts
-  ├─ Failed: LOW71±24b, trailing windows, hunt v1
+Phase 3 --- CPU hunts
+  ├─ Failed: LOW71+/-24b, trailing windows, hunt v1
   ├─ Fixed: hunt v2 orchestration
   └─ Passed: #130 narrow-band self-test
 
-Phase 4 — On-chain OSINT
+Phase 4 --- On-chain OSINT
   ├─ Confirmed: no sigs; consolidation map
   └─ Failed: encoding, testnet, 1BTC.org
 
-Phase 5 — GPU honest costing
-  └─ Corrected: #135 → d1_kangaroo ~2^47/slot
+Phase 5 --- GPU honest costing
+  └─ Corrected: #135 -> d1_kangaroo ~2^47/slot
 ```
 
 ---
@@ -216,14 +216,14 @@ See Section 15 and the following consolidated table (35 theories):
 |---|--------|--------|
 | 1 | Cubic identity exact | **Confirmed** |
 | 2 | S₃ anchor formula | **Confirmed** 81/82 |
-| 3 | C₁,C₂ ∈ {0,1,2} for N≥67 | **Confirmed** |
-| 4 | FUSED R₂ ±1% | **Partial** 53.5% |
-| 5 | D₁/R₁² ratio heuristic (blind) | **Falsified** |
-| 5b | High-N D₁/R₁² calibrated band | **Heuristic** 54% cut, LOO 4/6 |
+| 3 | C₁,C₂  in  {0,1,2} for N>=67 | **Confirmed** |
+| 4 | FUSED R₂ +/-1% | **Partial** 53.5% |
+| 5 | D₁/R₁^2 ratio heuristic (blind) | **Falsified** |
+| 5b | High-N D₁/R₁^2 calibrated band | **Heuristic** 54% cut, LOO 4/6 |
 | 5c | R₂ two_phase narrow | **Heuristic** 51% cut, LOO 6/12 |
-| 6 | Δ₂/R₂² ratio heuristic | **Falsified** |
-| 7 | Wrapped CT at N≥105 | **Falsified** |
-| 8 | puzzle_bounded_d1 narrows | **Falsified** N≥67 |
+| 6 | Delta₂/R₂^2 ratio heuristic | **Falsified** |
+| 7 | Wrapped CT at N>=105 | **Falsified** |
+| 8 | puzzle_bounded_d1 narrows | **Falsified** N>=67 |
 | 9 | TRAILING = k₁₃₅ | **Falsified** |
 | 10 | LOW71 = k₇₁ | **Falsified** |
 | 11 | DP distances = keys | **Falsified** |
@@ -232,19 +232,19 @@ See Section 15 and the following consolidated table (35 theories):
 | 14 | Closed-form d | **Falsified** |
 | 15 | Schnorr interpretation | **Falsified** |
 | 16 | Nonce reuse early coinbases | **Falsified** |
-| 17 | Counter nonce k∈{1..200k} | **Falsified** |
+| 17 | Counter nonce k in {1..200k} | **Falsified** |
 | 18 | Affine related nonces | **Falsified** |
 | 19 | Block1 r in early sigs | **Falsified** |
 | 20 | Testnet leak | **Falsified** |
 | 21 | SegWit Aranyn r | **Falsified** |
 | 22 | Spent-block encoding | **Falsified** |
-| 23 | Orbit score 9 → #71 | **Falsified** |
-| 24 | JSON r2 ≈ D₁/R₁² | **Falsified** 10.4% |
-| 25 | TRAILING → coinbase pubkeys | **Falsified** 0/35 |
-| 26 | #110 relay → key | **Partial** narrative |
+| 23 | Orbit score 9 -> #71 | **Falsified** |
+| 24 | JSON r2 ~ D₁/R₁^2 | **Falsified** 10.4% |
+| 25 | TRAILING -> coinbase pubkeys | **Falsified** 0/35 |
+| 26 | #110 relay -> key | **Partial** narrative |
 | 27 | 1BTC.org clues | **Falsified** |
 | 28 | z/(s−r) shortcut | **Falsified** |
-| 29 | Hunt v1 per-Δ₂ | **Broken** → fixed |
+| 29 | Hunt v1 per-Delta₂ | **Broken** -> fixed |
 | 30 | Hunt v2 CPU 3 slots | **Miss** |
 | 31 | Live wrapped kangaroo | **Falsified** 0/27 |
 | 32 | OEIS ladder = puzzle | **Unrelated** |
@@ -259,7 +259,7 @@ See Section 15 and the following consolidated table (35 theories):
 \begin{lstlisting}
 ### 13.1 Epistemology: What "Validated on Solved Keys" Implies
 
-C-Theory's cubic identity is an **exact structural law** on 82 solved keys (Tier I). This proves the decomposition is internally consistent — every known puzzle key admits a unique \textbackslash{}((R_1, C_1, D_1, R_2, C_2, \textbackslash{}Delta_2, \textbackslash{}ldots)\textbackslash{}) tuple satisfying the hierarchy.
+C-Theory's cubic identity is an **exact structural law** on 82 solved keys (Tier I). This proves the decomposition is internally consistent --- every known puzzle key admits a unique \textbackslash{}((R_1, C_1, D_1, R_2, C_2, \textbackslash{}Delta_2, \textbackslash{}ldots)\textbackslash{}) tuple satisfying the hierarchy.
 
 It does **not** prove:
 
@@ -270,12 +270,12 @@ It does **not** prove:
 The correct mental model is **structural exactness + probabilistic prediction**:
 
 ```
-P(correct R2 in FUSED ±3% window) ≈ 83% at N≥105 (backtest)
-P(key recovered | correct R2, C2, Δ2, C1) = 1 (if D1 kangaroo completes)
+P(correct R2 in FUSED +/-3% window) ~ 83% at N>=105 (backtest)
+P(key recovered | correct R2, C2, Delta2, C1) = 1 (if D1 kangaroo completes)
 P(key recovered | GPU budget B) = f(B, slot ordering, true R2 position)
 ```
 
-Puzzle #135 remains unsolved despite strong structural evidence — the final step is still exponential search, merely at reduced exponent.
+Puzzle #135 remains unsolved despite strong structural evidence --- the final step is still exponential search, merely at reduced exponent.
 
 ### 13.2 Metadata vs. Keys
 
@@ -290,13 +290,13 @@ A recurring trial-and-error lesson: values that **fall in** a puzzle range are n
 
 ### 13.3 Wrapped CT Correction
 
-Early cost models cited ~\textbackslash{}(2^{28.9}\textbackslash{}) wrapped CT for #135. Honest analysis requires ~\textbackslash{}(2^{47}\textbackslash{}) D1 kangaroo. This correction changed GPU budgeting from "~$25–60 in 15–45 min" (wrapped, 20× GPU) to "~$44 for one minimal slot in 16 hr" (D1, 4× 4090).
+Early cost models cited ~\textbackslash{}(2^{28.9}\textbackslash{}) wrapped CT for #135. Honest analysis requires ~\textbackslash{}(2^{47}\textbackslash{}) D1 kangaroo. This correction changed GPU budgeting from "~$25--60 in 15--45 min" (wrapped, 20x GPU) to a 3.4-hour conservative wall estimate for one D1 slot; provider cost remains unset until an actual RTX 4090 provider is selected.
 
 ### 13.4 Aranyn: One Unknown, No Shortcut
 
-The signature reduces two scalars to one effective unknown but provides no closed-form recovery. Combined with zero on-chain signatures and systematic literature survey, recovery requires ECDLP search — potentially narrowed by unproven TRAILING hypotheses.
+The signature reduces two scalars to one effective unknown but provides no closed-form recovery. Combined with zero on-chain signatures and systematic literature survey, recovery requires ECDLP search --- potentially narrowed by unproven TRAILING hypotheses.
 
-### 13.5 On-Chain Clustering ≠ Key Recovery
+### 13.5 On-Chain Clustering != Key Recovery
 
 Early coinbase consolidation reveals mining-era economics. Block 1 \textbackslash{}(w\textbackslash{}) remains unspent with zero signatures.
 
@@ -306,32 +306,32 @@ After all negative trials:
 
 | Priority | Target | Method | Est. cost |
 |----------|--------|--------|-----------|
-| 1 | #135 TRAILING slot | GPU D1 kangaroo | ~$44 (minimal) |
-| 2 | #135 FUSED ±3% | GPU D1 batch | ~$1k+ (focus) |
-| 3 | Block 1 TRAILING±48b | GPU RCKangaroo | ~$2–8 |
+| 1 | #135 TRAILING slot | GPU D1 kangaroo | ~3.4h conservative wall time; provider price required |
+| 2 | #135 FUSED +/-3% | GPU D1 batch | ~$1k+ (focus) |
+| 3 | Block 1 TRAILING+/-48b | GPU RCKangaroo | ~$2--8 |
 | 4 | Merge 11 DPs | collision check | free if match |
 | 5 | #71 | BitCrack \textbackslash{}(2^{70}\textbackslash{}) | farm-scale |
-| Deprioritize | Ratio heuristics, wrapped CT at N≥130, orbit score 9 | — | disproved |
+| Deprioritize | Ratio heuristics, wrapped CT at N>=130, orbit score 9 | --- | disproved |
 
 ### 13.7 Comparison with Community Puzzle-Solving Efforts
 
 Published puzzle-solver efforts (JeanLucPons/Kangaroo, RCKangaroo, BitCrack, Keyhunt) focus on **brute kangaroo or address scan** over known intervals. This repository adds:
 
-1. **Structural decomposition** — C-Theory hierarchy with 82-key validation
-2. **Metadata interpretation** — binary "any relation?" tier ladder
-3. **Systematic falsification** — 35+ logged hypotheses with negative results
-4. **Honest costing** — correction from wrapped ~\textbackslash{}(2^{29}\textbackslash{}) to D1 ~\textbackslash{}(2^{47}\textbackslash{}) for #135
-5. **Attack-class taxonomy** — Aranyn decision tree for single-signature puzzles
+1. **Structural decomposition** --- C-Theory hierarchy with 82-key validation
+2. **Metadata interpretation** --- binary "any relation?" tier ladder
+3. **Systematic falsification** --- 35+ logged hypotheses with negative results
+4. **Honest costing** --- correction from wrapped ~\textbackslash{}(2^{29}\textbackslash{}) to D1 ~\textbackslash{}(2^{47}\textbackslash{}) for #135
+5. **Attack-class taxonomy** --- Aranyn decision tree for single-signature puzzles
 
 What this repository does **not** claim: a breakthrough reducing #135 below ~\textbackslash{}(2^{47}\textbackslash{}) per slot without guessing correct \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2, C_1)\textbackslash{}) first.
 
 ### 13.8 Limitations
 
 1. C-Theory validated only on \textbackslash{}(N \textbackslash{}leq 130\textbackslash{}) solved keys; #135 extrapolation unverified
-2. TRAILING metadata provenance unknown — may be walk artifact, not key hint
+2. TRAILING metadata provenance unknown --- may be walk artifact, not key hint
 3. GPU costs assume ~\textbackslash{}(3 \textbackslash{}times 10^9\textbackslash{}) ops/s; actual throughput varies
 4. On-chain scans limited to API depth (e.g., 1BTC.org: 150/1298 txs)
-5. Hunt v2 tested only 3 CPU slots with 200k-step cap — not representative of GPU D1
+5. Hunt v2 tested only 3 CPU slots with 200k-step cap --- not representative of GPU D1
 
 ### 13.9 Ethical Considerations and Responsible Disclosure
 
@@ -342,7 +342,7 @@ Puzzle funds are publicly advertised challenges with on-chain bounties. Block 1 
 1. **Verify** the candidate by deriving the pubkey/address and matching the on-chain target
 2. **Claim** via a spend transaction (proof of knowledge without prior announcement)
 3. **Document** the decomposition path (C-Theory slot, metadata used) for reproducibility
-4. **Disclose** responsibly to the research community—puzzle series integrity benefits from open methodology
+4. **Disclose** responsibly to the research community---puzzle series integrity benefits from open methodology
 
 This repository does not advocate withholding solutions. The "Draft" label reflects unsolved primary targets, not an intent to privatize results.
 
@@ -352,11 +352,11 @@ External review of this draft (July 2026) highlighted:
 
 | Observation | Response in this revision |
 |-------------|---------------------------|
-| C-Theory structural exactness is compelling but not forward-proven | §4.15–4.17 quantify LOO limits and expected-work models |
-| ±3–5% FUSED + TRAILING prioritization are reasonable bets | §4.16.3 formalizes ordered-search economics |
-| Section numbering gaps | §2 renumbered 2.1–2.8 in reading order |
+| C-Theory structural exactness is compelling but not forward-proven | §4.15--4.17 quantify LOO limits and expected-work models |
+| +/-3--5% FUSED + TRAILING prioritization are reasonable bets | §4.16.3 formalizes ordered-search economics |
+| Section numbering gaps | §2 renumbered 2.1--2.8 in reading order |
 | GLV analysis-only | §6.5 adds implementation roadmap |
-| Missing sensitivity for N=135–160 | §4.17.1–4.17.2 |
+| Missing sensitivity for N=135--160 | §4.17.1--4.17.2 |
 | Visualization for PDF | §4.17.4, Appendix H |
 | Next steps: GPU run, DP merge | §14.2 expanded |
 
@@ -364,11 +364,11 @@ External review of this draft (July 2026) highlighted:
 
 The following questions remain formally open at time of writing:
 
-1. **Does C-Theory predict #135's true \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2)\textbackslash{})?** FUSED ±3% gives 67.4% historical hit rate; TRAILING metadata provides an alternative anchor at +2.11% vs FUSED. Only GPU D1 kangaroo can resolve this.
+1. **Does C-Theory predict #135's true \textbackslash{}((R_2, C_2, \textbackslash{}Delta_2)\textbackslash{})?** FUSED +/-3% gives 67.4% historical hit rate; TRAILING metadata provides an alternative anchor at +2.11% vs FUSED. Only GPU D1 kangaroo can resolve this.
 
-2. **Is TRAILING metadata causally related to puzzle key generation?** Provenance unknown—it may be a distinguished-point walk artifact, a deliberate hint, or coincidence. The value falls in #135 range but is not the key.
+2. **Is TRAILING metadata causally related to puzzle key generation?** Provenance unknown---it may be a distinguished-point walk artifact, a deliberate hint, or coincidence. The value falls in #135 range but is not the key.
 
-3. **Can Block 1 w be recovered without full 256-bit ECDLP?** TRAILING±40b CPU hunt missed. Trailing-66 window (~2^66) remains the best heuristic narrowing; GPU RCKangaroo export is prepared but not executed at scale.
+3. **Can Block 1 w be recovered without full 256-bit ECDLP?** TRAILING+/-40b CPU hunt missed. Trailing-66 window (~2^66) remains the best heuristic narrowing; GPU RCKangaroo export is prepared but not executed at scale.
 
 4. **Does the relay campaign imply creator involvement?** On-chain evidence links hub `3EEJF` to funding paths but provides no key material. Campaign is Tier II narrative, not Tier I cryptanalysis.
 
@@ -380,11 +380,11 @@ The trial-and-error log (§15) documents 35+ hypotheses across six categories. R
 
 | Outcome | Count | Examples |
 |---------|------:|---------|
-| Confirmed (Tier I) | ~12 | Cubic identity, S3 formula, √-law, algebraic binding |
+| Confirmed (Tier I) | ~12 | Cubic identity, S3 formula, sqrt-law, algebraic binding |
 | Heuristic (Tier II) | ~12 | TRAILING windows, FUSED R₂, relay narrative |
-| Falsified (Tier III) | ~11 | Ratio heuristics, LOW71±24b, orbit candidates, spent-block encoding |
+| Falsified (Tier III) | ~11 | Ratio heuristics, LOW71+/-24b, orbit candidates, spent-block encoding |
 
-The program's value lies not only in positive structural discoveries but in **systematic elimination** of plausible-sounding dead ends—preventing wasted GPU cycles on disproved approaches (wrapped CT at N≥105, blind universal D1/R₁² ratios, orbit score 9)—while documenting **calibrated** narrowing heuristics (R₂ `two_phase`, D₁ `high_n_minmax`) with explicit LOO caveats.
+The program's value lies not only in positive structural discoveries but in **systematic elimination** of plausible-sounding dead ends---preventing wasted GPU cycles on disproved approaches (wrapped CT at N>=105, blind universal D1/R₁^2 ratios, orbit score 9)---while documenting **calibrated** narrowing heuristics (R₂ `two_phase`, D₁ `high_n_minmax`) with explicit LOO caveats.
 
 ---
 \end{lstlisting}
@@ -396,7 +396,7 @@ The program's value lies not only in positive structural discoveries but in **sy
 Constraint graph + hypothesis runner for puzzle / ECDSA research.
 
 Separates:
-  A) ECDSA from one signature (one scalar DOF → ECDLP)
+  A) ECDSA from one signature (one scalar DOF -> ECDLP)
   B) Reverse-engineering puzzle key generation (stats / sequence)
 
 Usage:
@@ -451,7 +451,7 @@ class PuzzleKey:
 
     @property
     def pos_in_range(self) -> float:
-        """Fractional position in [lo, hi], inclusive endpoints → [0, 1]."""
+        """Fractional position in [lo, hi], inclusive endpoints -> [0, 1]."""
         return (self.k - self.lo) / (self.hi - self.lo) if self.hi > self.lo else 0.5
 
     @property
@@ -462,7 +462,7 @@ class PuzzleKey:
 
     @property
     def normalized_offset(self) -> float:
-        """(k - 2^{n-1}) / 2^{n-1} — offset relative to MSB (legacy compare metric)."""
+        """(k - 2^{n-1}) / 2^{n-1} --- offset relative to MSB (legacy compare metric)."""
         return (self.k - self.lo) / self.lo if self.lo else 0.0
 
 
@@ -572,7 +572,7 @@ def run_stats(monte_carlo: int = 200) -> dict:
     norm = [p.frac_pos for p in keys]
     pos = [p.pos_in_range for p in keys]
 
-    # Raw metrics (some misleading across tiers — documented)
+    # Raw metrics (some misleading across tiers --- documented)
     concat = b"".join(p.k.to_bytes(32, "big") for p in keys)
     raw_hamming = statistics.mean(
         (keys[i].k ^ keys[i + 1].k).bit_count() for i in range(len(keys) - 1)
@@ -603,7 +603,7 @@ def run_stats(monte_carlo: int = 200) -> dict:
         "solved_count": len(keys),
         "puzzle_range": f"#{keys[0].n}..#{keys[-1].n}",
         "caveats": {
-            "raw_bit_bias": "invalid across tiers — low puzzles have forced zero high bits",
+            "raw_bit_bias": "invalid across tiers --- low puzzles have forced zero high bits",
             "raw_concat_compression": "low ratio from zero-padding, not RNG structure",
             "raw_consecutive_hamming": "artifact of increasing bit-width per puzzle #",
         },
@@ -627,7 +627,7 @@ def run_stats(monte_carlo: int = 200) -> dict:
             "independent uniform keys in declared ranges. No sequence structure detected."
             if abs(ac1_norm) < 3 * statistics.pstdev(null_ac1) and abs(var_pos - statistics.mean(null_var_pos))
             < 3 * statistics.pstdev(null_var_pos)
-            else "Some metrics deviate from null — investigate further."
+            else "Some metrics deviate from null --- investigate further."
         ),
     }
 
@@ -678,7 +678,7 @@ def runs_test_z(xs: list[float]) -> float:
 
 
 def berlekamp_massey(bits: list[int]) -> int:
-    """Linear complexity over GF(2) — returns LFSR length."""
+    """Linear complexity over GF(2) --- returns LFSR length."""
     n = len(bits)
     c = [0] * n
     b = [0] * n
@@ -758,7 +758,7 @@ def run_stats_extended(monte_carlo: int = 300) -> dict:
     # 16-bit discretization of frac_pos for BM
     qbits: list[int] = []
     for p in keys:
-        v = int(p.frac_pos * 65536) & 0xFFFF  # [0,1) → 16 bits
+        v = int(p.frac_pos * 65536) & 0xFFFF  # [0,1) -> 16 bits
         qbits.extend((v >> b) & 1 for b in range(15, -1, -1))
 
     obs = {
@@ -896,7 +896,7 @@ def run_hypotheses() -> dict:
                 if r["hypothesis"]
                 not in ("k_i bit_length == puzzle tier n",)
             )
-            else "Unexpected cryptographic bridge hypothesis passed — review."
+            else "Unexpected cryptographic bridge hypothesis passed --- review."
         ),
     }
 
@@ -919,7 +919,7 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
         f"- Solved keys: {stats['solved_count']} ({stats['puzzle_range']})",
         f"- Frac position [0,1) mean: **{stats['observed'].get('frac_pos_mean', stats['observed'].get('normalized_offset_mean', 0)):.4f}**",
         f"- Frac position lag-1 autocorr: **{stats['observed'].get('frac_pos_lag1_autocorr', stats['observed'].get('normalized_lag1_autocorr', 0)):.4f}** "
-        f"(null mean {stats['null_monte_carlo'].get('frac_pos_lag1_mean', stats['null_monte_carlo'].get('normalized_lag1_mean', 0)):.4f} ± "
+        f"(null mean {stats['null_monte_carlo'].get('frac_pos_lag1_mean', stats['null_monte_carlo'].get('normalized_lag1_mean', 0)):.4f} +/- "
         f"{stats['null_monte_carlo'].get('frac_pos_lag1_stdev', stats['null_monte_carlo'].get('normalized_lag1_stdev', 0)):.4f})",
         f"- In-range position variance: **{stats['observed']['in_range_position_var']:.4f}** "
         f"(null mean {stats['null_monte_carlo']['in_range_var_mean']:.4f})",
@@ -937,7 +937,7 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
     ]
     for r in hyp["results"]:
         mark = "PASS" if r["passed"] else "fail"
-        lines.append(f"- [{mark}] {r['hypothesis']} — {r['detail']}")
+        lines.append(f"- [{mark}] {r['hypothesis']} --- {r['detail']}")
     if ext := stats.get("extended"):
         lines += [
             "",
@@ -948,7 +948,7 @@ def render_md(graph: dict, stats: dict, hyp: dict) -> str:
             f"(z={ext['zscores_vs_null']['runs_z']:.2f})",
             f"- AR(5) residual: **{ext['observed']['ar_residual_order5_norm']:.6f}** "
             f"(z={ext['zscores_vs_null']['ar5_residual']:.2f})",
-            f"- BM linear complexity (16b×{stats['solved_count']} keys): "
+            f"- BM linear complexity (16bx{stats['solved_count']} keys): "
             f"**{ext['observed']['berlekamp_massey_bits_16_per_key']}** "
             f"(z={ext['zscores_vs_null']['bm_complexity']:.2f})",
             f"- {ext['interpretation']}",

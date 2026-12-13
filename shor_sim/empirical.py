@@ -52,6 +52,7 @@ def run_empirical_subprocess(
     max_workers: int | None = None,
     max_order_steps: int | None = None,
     order_method: str = "auto",
+    chunk_size: int | None = None,
     seed: int | None = None,
 ) -> list[EmpiricalRecord]:
     """Execute ``trials`` Shor attempts against every ``N`` in ``test_suite``.
@@ -71,6 +72,9 @@ def run_empirical_subprocess(
         bit lengths.
     order_method:
         Order-finding algorithm to use (``"bsgs"`` or ``"brent"``).
+    chunk_size:
+        Explicit process-pool chunk size; defaults to a heuristic split of the
+        job list across workers.
     seed:
         Base seed for reproducibility; per-trial seeds are derived from it.
     """
@@ -92,7 +96,11 @@ def run_empirical_subprocess(
         workers = max_workers or os.cpu_count() or 1
         # Chunk jobs so each worker handles a batch per IPC round-trip; mapping
         # one tiny trial per task otherwise dominates runtime with overhead.
-        chunksize = max(1, len(jobs) // (workers * 4))
+        chunksize = (
+            max(1, chunk_size)
+            if chunk_size is not None
+            else max(1, len(jobs) // (workers * 4))
+        )
         with ProcessPoolExecutor(max_workers=workers) as pool:
             return list(pool.map(_trial, jobs, chunksize=chunksize))
     return [_trial(job) for job in jobs]

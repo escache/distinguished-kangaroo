@@ -1,0 +1,36 @@
+DELTA HUNT — key(n) = key(n-1) XOR delta(n)
+train n<= 50 (49 pairs)  test (20)
+candidate models: 88
+train pairs explained by SOME candidate: 3/49
+
+=== TOP delta models by train exact ===
+ 1. addish_g32                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.49
+ 2. frame_g32                     train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.49
+ 3. addish_g16                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.53
+ 4. frame_g16                     train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.53
+ 5. addish_g124                   train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+ 6. addish_g128                   train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+ 7. addish_g64                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+ 8. addish_g96                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+ 9. frame_g124                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+10. frame_g128                    train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+11. frame_g64                     train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+12. frame_g96                     train=2/49 hits=[2, 3]  test=0  mean_xor_pop=12.57
+
+Ground-truth XOR deltas (head):
+  n=  2  pop= 1  clusters=1  Δ=2
+  n=  3  pop= 1  clusters=1  Δ=4
+  n=  4  pop= 4  clusters=1  Δ=f
+  n=  5  pop= 4  clusters=2  Δ=1d
+  n=  6  pop= 2  clusters=2  Δ=24
+  n=  7  pop= 6  clusters=2  Δ=7d
+  n=  8  pop= 4  clusters=3  Δ=ac
+  n=  9  pop= 5  clusters=3  Δ=133
+  n= 10  pop= 6  clusters=3  Δ=3d1
+  n= 11  pop= 4  clusters=3  Δ=681
+
+Top-5 models × unknowns: address_match=0/65
+Fingerprint low6==0x31: [6, 70]
+
+Next levers if still weak: learn delta bitmasks from early n and
+extrapolate bit-cluster positions as n grows (not fixed mid=0x38).

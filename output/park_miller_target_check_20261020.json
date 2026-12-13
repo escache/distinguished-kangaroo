@@ -1,0 +1,199 @@
+{
+  "assertion_tested": "Archived 31-bit Lehmer wordstream multipliers 16807/48271, state fixed by puzzle 65 low 31 bits; direct 8/9-word packing and leading-bit mask checked against #66, #71, #140",
+  "cases": [
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 66,
+      "candidate_hex": "27b3ff6736eb044f7",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 71,
+      "candidate_hex": "64b581845c92d14cb5",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 140,
+      "candidate_hex": "ddce9c3ba3f73659a942f58ad148018d69b",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 66,
+      "candidate_hex": "21c5c6a906eb044f7",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 71,
+      "candidate_hex": "5e78d7759512d14cb5",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 140,
+      "candidate_hex": "de043bc5e6647b319bcbebd54d48018d69b",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 66,
+      "candidate_hex": "3244d1668f67fece6",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 71,
+      "candidate_hex": "42dbc85fbe8b32da29",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 140,
+      "candidate_hex": "e5a6dbe379ddfbcaaf793a90c9632c701f7",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 66,
+      "candidate_hex": "23758227bf67fece6",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 71,
+      "candidate_hex": "4d3c64eb618b32da29",
+      "match": false
+    },
+    {
+      "multiplier": 16807,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 140,
+      "candidate_hex": "a85abdb09c852be7fecf181339cb2c701f7",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 66,
+      "candidate_hex": "24066258da6225132",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 71,
+      "candidate_hex": "54ae6a065eb7723bf0",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": false,
+      "tier": 140,
+      "candidate_hex": "cb298c6de34c0ccee687aefc659bc0d8073",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 66,
+      "candidate_hex": "382b17506a6225132",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 71,
+      "candidate_hex": "7983118edd37723bf0",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 8,
+      "reverse_word_order": true,
+      "tier": 140,
+      "candidate_hex": "85ed6ed5df97f355601f3e903e6bc0d8073",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 66,
+      "candidate_hex": "33ca2e4a080cc4b1b",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 71,
+      "candidate_hex": "42f04f83755de2a213",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": false,
+      "tier": 140,
+      "candidate_hex": "f75a1d32fe2f24f077efe2454dd73380000",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 66,
+      "candidate_hex": "35311289900cc4b1b",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 71,
+      "candidate_hex": "5b7ffb285edde2a213",
+      "match": false
+    },
+    {
+      "multiplier": 48271,
+      "block_words": 9,
+      "reverse_word_order": true,
+      "tier": 140,
+      "candidate_hex": "f5f488608e762d1e09a285b245af3380000",
+      "match": false
+    }
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "script_sha256": "98c9bf05cc55365dff36810353acafa891bcbcbc3d7d41cff3c8ef73dcfdff69"
+}

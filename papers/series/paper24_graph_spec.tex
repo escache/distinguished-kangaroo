@@ -192,13 +192,13 @@ arrow diagrams compile into a **knowledge graph** the runtime executes.
 Human specification (.graph.yaml / .json / .toml)
         │
         ▼
-Graph parser → ExecutionGraph
+Graph parser -> ExecutionGraph
         │
         ▼
-Graph compiler → Spec + ProcessRegistry + relay expansion
+Graph compiler -> Spec + ProcessRegistry + relay expansion
         │
         ▼
-GraphExecutor → Harness + node lifecycle events
+GraphExecutor -> Harness + node lifecycle events
         │
         ▼
 Audit ledger (RunStore hash chain)
@@ -272,7 +272,7 @@ policies:
 Nodes reference policies via `requires_policies`. The compiler turns conditions
 into runtime gates.
 
-## Balance → consensus
+## Balance -> consensus
 
 ```yaml
 consensus:
@@ -378,14 +378,14 @@ Each package will own node type implementations; graph specs reference them by
 | `.af` | Compiled action graphs for harness |
 | TOML spec | IR for persistence |
 
-Roadmap: `graph compile → .af` and `map import → graph` in one pipeline.
+Roadmap: `graph compile -> .af` and `map import -> graph` in one pipeline.
 
 ## See also
 
-- [EXECUTION_ARCHITECTURE.md](EXECUTION_ARCHITECTURE.md) — complete execution model (governance, lifecycle, recovery, audit)
-- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) — system architecture
-- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) — life maps and operational adapters
-- `agentflow/graph_schema.py` — datamodel source of truth
+- [EXECUTION_ARCHITECTURE.md](EXECUTION_ARCHITECTURE.md) --- complete execution model (governance, lifecycle, recovery, audit)
+- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) --- system architecture
+- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) --- life maps and operational adapters
+- `agentflow/graph_schema.py` --- datamodel source of truth
 \end{lstlisting}
 
 \subsection{Source excerpt 2}
@@ -476,7 +476,7 @@ Everything below inherits **governance**.
 
 ## Complete node object
 
-A node is not a label — it is an executable object (`NodeSpec`):
+A node is not a label --- it is an executable object (`NodeSpec`):
 
 | Field group | Fields |
 | --- | --- |
@@ -495,9 +495,9 @@ A node is not a label — it is an executable object (`NodeSpec`):
 
 Every node moves through explicit states (`NodeLifecycleState`):
 
-**Happy path:** `CREATED → REGISTERED → VALIDATED → AUTHORIZED → ALLOCATED → READY → EXECUTING → CHECKPOINT → VERIFYING → CONSENSUS → COMPLETED → SEALED → ARCHIVED`
+**Happy path:** `CREATED -> REGISTERED -> VALIDATED -> AUTHORIZED -> ALLOCATED -> READY -> EXECUTING -> CHECKPOINT -> VERIFYING -> CONSENSUS -> COMPLETED -> SEALED -> ARCHIVED`
 
-**Failure path:** `FAILED → RECOVERY → ROLLBACK → RETRY → REVERIFY → CONTINUE`
+**Failure path:** `FAILED -> RECOVERY -> ROLLBACK -> RETRY -> REVERIFY -> CONTINUE`
 
 The `NodeLifecycleTracker` records transitions; each emits an audit event.
 
@@ -508,9 +508,9 @@ The `NodeLifecycleTracker` records transitions; each emits an audit event.
 Every node automatically receives:
 
 ```
-precondition → dependency → structural → semantic → security
-    → execute → output → execution_verify → runtime
-    → consensus → audit → state_update → seal
+precondition -> dependency -> structural -> semantic -> security
+    -> execute -> output -> execution_verify -> runtime
+    -> consensus -> audit -> state_update -> seal
 ```
 
 Layers expand into harness stages: `{NODE}__relay_{stage}` and `{NODE}__execute`.
@@ -611,7 +611,7 @@ Categories (`POLICY_CATEGORIES`): `security`, `privacy`, `resource`, `cost`,
 `trust`, `compliance`, `geographic`, `network`, `execution`, `memory`,
 `ai_usage`, `human_approval`, `cryptographic`, `audit`.
 
-Policies are **first-class objects** — nodes reference by name, never embed rules.
+Policies are **first-class objects** --- nodes reference by name, never embed rules.
 
 ---
 
@@ -685,15 +685,15 @@ agentflow/
 | Policy categories | ✅ schema |
 | Category packages | ⬜ roadmap |
 | Parallelization planner | ⬜ roadmap |
-| map → system import | ⬜ roadmap |
+| map -> system import | ⬜ roadmap |
 
 ---
 
 ## See also
 
-- [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md) — v1 graph DSL
-- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) — runtime architecture
-- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) — life maps
+- [EXECUTABLE_SPEC.md](EXECUTABLE_SPEC.md) --- v1 graph DSL
+- [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md) --- runtime architecture
+- [LIFE_FRAMEWORK.md](LIFE_FRAMEWORK.md) --- life maps
 \end{lstlisting}
 
 

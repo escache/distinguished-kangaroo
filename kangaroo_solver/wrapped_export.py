@@ -33,7 +33,9 @@ from .research import (
 )
 
 Delta2Mode = Literal["auto", "strategic", "full", "single"]
-ExportTier = Literal["minimal", "narrow", "focus", "lattice", "quick", "normal", "wide"]
+ExportTier = Literal[
+    "minimal", "anchor", "narrow", "focus", "lattice", "quick", "normal", "wide",
+]
 
 PRIMARY_R2_LABELS = frozenset({
     "gap5_predict", "fused", "linreg", "trailing", "trailing_prime",
@@ -44,17 +46,10 @@ def _is_primary_r2(label: str, prio: int) -> bool:
     return label in PRIMARY_R2_LABELS
 
 
-def tier_r2_pct(tier: ExportTier) -> float:
-    return {
-        "minimal": 0.0,
-        "narrow": 0.0,
-        # focus: ±3% FUSED window + strategic Δ2 (diverse cap keeps model R2s)
-        "focus": 0.03,
-        "lattice": 0.0,
-        "quick": 0.01,
-        "normal": 0.03,
-        "wide": 0.05,
-    }[tier]
+def tier_r2_pct(tier: ExportTier, n: int = 135) -> float:
+    from .hunt_plan import default_r2_pct
+
+    return default_r2_pct(n, tier)
 
 
 def cap_slots_diverse(slots: list[dict[str, Any]], max_slots: int) -> list[dict[str, Any]]:
@@ -276,6 +271,66 @@ def build_narrow_slots(
     )
 
 
+def build_csp_slots(
+    n: int,
+    *,
+    narrowing: str = "two_phase",
+    max_slots: int = 96,
+    max_delta2: int = DEFAULT_DELTA2_HINTS_MAX,
+    window: int = 7,
+    extra_constraints: dict | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Build hunt slots via the CSP solver (injectable constraints, prune metrics).
+
+    Returns (slots, stats_dict) for audit / backtest comparison with phase scripts.
+    """
+    from .csp import CSPConfig, CSPSolver
+
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+
+    solver = CSPSolver(
+        CSPConfig(
+            puzzle=n,
+            narrowing=narrowing,
+            max_slots=max_slots,
+            max_delta2=max_delta2,
+        )
+    )
+    if extra_constraints:
+        for name, fn in extra_constraints.items():
+            solver.add_constraint(name, fn)
+
+    assignments, stats = solver.enumerate_slots(max_slots=max_slots)
+    slots: list[dict[str, Any]] = []
+    for i, a in enumerate(assignments):
+        r1 = a.r2**3 + a.c2 * a.r2**2 + a.delta2
+        slots.append(
+            _slot_from_r2_job(
+                n,
+                prio=i,
+                r2=a.r2,
+                c2=a.c2,
+                delta2=a.delta2,
+                c1=a.c1,
+                label=f"csp_g{a.gamma3}",
+                window=window,
+                lo=lo,
+                hi=hi,
+                pub=pub,
+                target=target,
+                delta2_mode="csp",
+            )
+        )
+    for j, slot in enumerate(slots):
+        slot["id"] = j
+    return slots, stats.as_dict()
+
+
 def build_minimal_slots(
     n: int,
     *,
@@ -307,6 +362,56 @@ def build_minimal_slots(
         if slots:
             return slots
     return _build_trailing_minimal_slot(n, window=window, include_trailing=True)
+
+
+def build_anchor_slots(
+    n: int,
+    *,
+    window: int = 7,
+    max_anchors: int = 3,
+) -> list[dict[str, Any]]:
+    """
+    Post-#135 hunt: up to three distinct R₂ model anchors (gap5, FUSED, gap15/linreg).
+
+    Each anchor gets one strategic Δ₂ hint and C₁=2 when N≥130.
+    """
+    from .hunt_plan import anchor_r2_targets
+
+    target = get_puzzle(n)
+    if not target or not target.public_key:
+        raise SystemExit(f"puzzle #{n} missing pubkey")
+    lo, hi = target.range_min, target.range_max
+    pub = target.public_key
+    c1_order = (2,) if n >= 130 else c1_search_order(n)
+    c2 = 0
+
+    slots: list[dict[str, Any]] = []
+    for prio, anchor in enumerate(anchor_r2_targets(n)[:max_anchors]):
+        r2 = anchor.r2
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        delta2 = hints[0] if hints else 0
+        c1 = c1_order[0]
+        slots.append(
+            _slot_from_r2_job(
+                n,
+                prio=prio,
+                r2=r2,
+                c2=c2,
+                delta2=delta2,
+                c1=c1,
+                label=anchor.label,
+                window=window,
+                lo=lo,
+                hi=hi,
+                pub=pub,
+                target=target,
+                delta2_mode="strategic",
+            )
+        )
+    for i, s in enumerate(slots):
+        s["id"] = i
+        s["delta2_mode"] = "anchor"
+    return slots
 
 
 def _build_trailing_minimal_slot(
@@ -393,6 +498,7 @@ def build_focus_slots(
     max_delta2_per_job: int | None = None,
     window: int = 7,
     include_trailing: bool = True,
+    exclude_n: int | None = None,
 ) -> list[dict[str, Any]]:
     """
     Focus-tier GPU export with explicit budget:
@@ -461,7 +567,7 @@ def build_focus_slots(
     anchor_r2s: list[tuple[int, int, str]] = []
     seen_r2: set[int] = set()
     for prio, r2, _c2, label in build_research_jobs(
-        n, tier_r2_pct("focus"), include_trailing=include_trailing,
+        n, tier_r2_pct("focus", n), include_trailing=include_trailing,
     ):
         if label in PRIMARY_R2_LABELS and r2 not in seen_r2:
             seen_r2.add(r2)
@@ -477,7 +583,7 @@ def build_focus_slots(
         for c2 in c2_focus:
             if len(slots) >= max_slots or hints_added >= per_r2_cap:
                 break
-            hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+            hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
             for delta2, r1 in enumerate_feasible_delta2(
                 r2, c2, lo, hi, hints=hints, hints_only=True, max_results=hints_per_r2,
             ):
@@ -500,7 +606,7 @@ def build_focus_slots(
     window_jobs = [
         (prio, r2, c2, label)
         for prio, r2, c2, label in build_research_jobs(
-            n, tier_r2_pct("focus"), include_trailing=include_trailing,
+            n, tier_r2_pct("focus", n), include_trailing=include_trailing,
         )
         if (
             label not in PRIMARY_R2_LABELS
@@ -516,7 +622,7 @@ def build_focus_slots(
     for prio, r2, c2, label in window_jobs:
         if len(slots) >= max_slots:
             break
-        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
         for delta2, r1 in enumerate_feasible_delta2(
             r2, c2, lo, hi, hints=hints, hints_only=True, max_results=1,
         ):
@@ -540,6 +646,7 @@ def build_wrapped_slots(
     delta2_mode: Delta2Mode = "auto",
     phase2_full: bool = True,
     max_delta2_per_job: int | None = None,
+    exclude_n: int | None = None,
 ) -> list[dict[str, Any]]:
     """
     One slot = one Phase-3 job at validated (R2, C2, Δ2, R1, C1).
@@ -568,7 +675,7 @@ def build_wrapped_slots(
     raw: list[tuple[int, dict[str, Any]]] = []
 
     for prio, r2, c2, label in jobs:
-        hints = strategic_delta2_hints(r2, c2, lo, hi, n)
+        hints = strategic_delta2_hints(r2, c2, lo, hi, n, exclude_n=exclude_n)
         primary_job = _is_primary_r2(label, prio)
         if mode == "strategic":
             cap = max_delta2_per_job or DEFAULT_DELTA2_HINTS_MAX
