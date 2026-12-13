@@ -1,0 +1,43 @@
+# Recovered from OpenAI ChatGPT export (2026-09-01) -- unreviewed chat code block
+# Conversation: BIP-39 Mnemonic Creation
+# Conversation ID: 67517597-e644-8004-b954-849acb1c69d0
+# Created: 2024-12-05T09:42:48.196296+00:00  Concepts: BIP39/32/44 derivation
+# Export path: scripts/1749--bip-39-mnemonic-creation--67517597-e644-8004-b954-849acb1c69d0/003.py  SHA256: 2cbb5e0aa99e2791ed4b7081ef57315da02e5e8d7071164e97496987b05c608e
+import requests
+from itertools import combinations
+import string
+
+# Fetch BIP-39 wordlist
+url = "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt"
+response = requests.get(url)
+bip39_words = response.text.splitlines()
+
+# Input letters
+input_letters = "goodmorningatendermomentwheretheworldandsoulreconnect"
+input_letter_count = {letter: input_letters.count(letter) for letter in string.ascii_lowercase}
+
+# Function to check if a word is valid
+def is_valid_word(word, available_letters):
+    letter_count = {letter: word.count(letter) for letter in word}
+    return all(letter_count[letter] <= available_letters.get(letter, 0) for letter in letter_count)
+
+# Filter words
+valid_words = [word for word in bip39_words if is_valid_word(word, input_letter_count)]
+
+# Check if a combination uses all letters
+def uses_all_letters(words, available_letters):
+    combined_count = {letter: 0 for letter in string.ascii_lowercase}
+    for word in words:
+        for letter in word:
+            combined_count[letter] += 1
+    return all(combined_count[letter] == available_letters[letter] for letter in available_letters)
+
+# Generate first valid 12-word combination
+first_valid_combination = None
+for combo in combinations(valid_words, 12):
+    if uses_all_letters(combo, input_letter_count):
+        first_valid_combination = combo
+        break
+
+# Output the first valid combination
+print("First valid combination:", first_valid_combination)

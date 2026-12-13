@@ -1,0 +1,4286 @@
+{
+  "status": "completed",
+  "records_used": 83,
+  "outer_folds": 83,
+  "training_per_outer_fold": 82,
+  "inner_training_size": 81,
+  "rule": "Hamming-nearest donor; per-component median inner-LOO residual correction",
+  "summary": {
+    "raw": {
+      "exact_root_hits": 9,
+      "exact_key_hits": 1,
+      "mean_normalized_root_error": 0.26390302707124014
+    },
+    "corrected": {
+      "exact_root_hits": 9,
+      "exact_key_hits": 1,
+      "mean_normalized_root_error": 0.26445936165229317
+    },
+    "baseline": {
+      "exact_root_hits": 8,
+      "exact_key_hits": 1,
+      "mean_normalized_root_error": 0.21606682076582037
+    }
+  },
+  "interval_coverage": {
+    "50": {
+      "hits": 41,
+      "tested": 83,
+      "mean_retained_root_fraction": 0.4031230521647756
+    },
+    "90": {
+      "hits": 73,
+      "tested": 83,
+      "mean_retained_root_fraction": 0.8672757871090546
+    },
+    "95": {
+      "hits": 77,
+      "tested": 83,
+      "mean_retained_root_fraction": 0.9160422121111133
+    }
+  },
+  "corrected_better": 40,
+  "corrected_worse": 28,
+  "per_record": [
+    {
+      "index": 1,
+      "root_domain_count": 1,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-789635560388113/16156137285147688"
+      },
+      "raw": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": true,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "corrected": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": true,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "baseline": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": true,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "root_domain_count": 1,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "-166941955602561765824497/2539749143869820308928656",
+        "F": "-87694144134/1481219067559"
+      },
+      "raw": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "corrected": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "baseline": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "root_domain_count": 1,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "-49964081040227/3385154391500870",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      "corrected": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      "baseline": {
+        "R1": 1,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "root_domain_count": 1,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 2,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000000e"
+      },
+      "corrected": {
+        "R1": 2,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000000e"
+      },
+      "baseline": {
+        "R1": 2,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000000c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "root_domain_count": 2,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 2,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000018"
+      },
+      "corrected": {
+        "R1": 2,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000018"
+      },
+      "baseline": {
+        "R1": 3,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/2",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000001f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1/2"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 6,
+      "root_domain_count": 1,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 3,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000032"
+      },
+      "corrected": {
+        "R1": 3,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000032"
+      },
+      "baseline": {
+        "R1": 3,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000028"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 7,
+      "root_domain_count": 2,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 4,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000005a"
+      },
+      "corrected": {
+        "R1": 4,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000005a"
+      },
+      "baseline": {
+        "R1": 5,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/2",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000007f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 8,
+      "root_domain_count": 2,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 5,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/2",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000000c3"
+      },
+      "corrected": {
+        "R1": 5,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/2",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000000c3"
+      },
+      "baseline": {
+        "R1": 6,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000000ff"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 1,
+          "retained_fraction": "1/2"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 9,
+      "root_domain_count": 2,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 7,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000001ac"
+      },
+      "corrected": {
+        "R1": 7,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000001ac"
+      },
+      "baseline": {
+        "R1": 7,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000019f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 0,
+          "retained_fraction": "0"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1/2"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1,
+          "retained_fraction": "1/2"
+        }
+      }
+    },
+    {
+      "index": 10,
+      "root_domain_count": 3,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 8,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000246"
+      },
+      "corrected": {
+        "R1": 8,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000246"
+      },
+      "baseline": {
+        "R1": 9,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000351"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 1,
+          "retained_fraction": "1/3"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 11,
+      "root_domain_count": 3,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 11,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000005ce"
+      },
+      "corrected": {
+        "R1": 11,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000005ce"
+      },
+      "baseline": {
+        "R1": 11,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000005e6"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 2,
+          "retained_fraction": "2/3"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 12,
+      "root_domain_count": 4,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 14,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/4",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000b97"
+      },
+      "corrected": {
+        "R1": 15,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/2",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000e2d"
+      },
+      "baseline": {
+        "R1": 14,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/4",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000000bd4"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 1,
+          "retained_fraction": "1/4"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "3/4"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 3,
+          "retained_fraction": "3/4"
+        }
+      }
+    },
+    {
+      "index": 13,
+      "root_domain_count": 5,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "-30700412418905704897997/882226974377337175325420",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 16,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/5",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000001004"
+      },
+      "corrected": {
+        "R1": 16,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/5",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000001004"
+      },
+      "baseline": {
+        "R1": 18,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/5",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000018a2"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 2,
+          "retained_fraction": "2/5"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 4,
+          "retained_fraction": "4/5"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 4,
+          "retained_fraction": "4/5"
+        }
+      }
+    },
+    {
+      "index": 14,
+      "root_domain_count": 6,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 23,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000002fd3"
+      },
+      "corrected": {
+        "R1": 23,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000002fd3"
+      },
+      "baseline": {
+        "R1": 23,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000003286"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 3,
+          "retained_fraction": "1/2"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 6,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 6,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 15,
+      "root_domain_count": 7,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 26,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/7",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000048ca"
+      },
+      "corrected": {
+        "R1": 26,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/7",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000048ca"
+      },
+      "baseline": {
+        "R1": 28,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/7",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000005a29"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 3,
+          "retained_fraction": "3/7"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 7,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 7,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 16,
+      "root_domain_count": 9,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 38,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/9",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000e02a"
+      },
+      "corrected": {
+        "R1": 39,
+        "absolute_root_error": 2,
+        "normalized_root_error": "2/9",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000f218"
+      },
+      "baseline": {
+        "R1": 36,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/9",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000000bd9c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 4,
+          "retained_fraction": "4/9"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 7,
+          "retained_fraction": "7/9"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 8,
+          "retained_fraction": "8/9"
+        }
+      }
+    },
+    {
+      "index": 17,
+      "root_domain_count": 11,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 47,
+        "absolute_root_error": 2,
+        "normalized_root_error": "2/11",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000001ae5f"
+      },
+      "corrected": {
+        "R1": 48,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/11",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000001c9e7"
+      },
+      "baseline": {
+        "R1": 45,
+        "absolute_root_error": 0,
+        "normalized_root_error": "0",
+        "exact_root": true,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000016f9e"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 5,
+          "retained_fraction": "5/11"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 9,
+          "retained_fraction": "9/11"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 10,
+          "retained_fraction": "10/11"
+        }
+      }
+    },
+    {
+      "index": 18,
+      "root_domain_count": 14,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 59,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/14",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000032b8b"
+      },
+      "corrected": {
+        "R1": 60,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/7",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000003556b"
+      },
+      "baseline": {
+        "R1": 57,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/14",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000002e5f8"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 7,
+          "retained_fraction": "1/2"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 12,
+          "retained_fraction": "6/7"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 14,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 19,
+      "root_domain_count": 17,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "17/22570"
+      },
+      "raw": {
+        "R1": 73,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000005fea0"
+      },
+      "corrected": {
+        "R1": 73,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000005fea0"
+      },
+      "baseline": {
+        "R1": 72,
+        "absolute_root_error": 2,
+        "normalized_root_error": "2/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000005cf58"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 7,
+          "retained_fraction": "7/17"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 17,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 17,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 20,
+      "root_domain_count": 22,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "17/22570"
+      },
+      "raw": {
+        "R1": 98,
+        "absolute_root_error": 3,
+        "normalized_root_error": "3/22",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000e8693"
+      },
+      "corrected": {
+        "R1": 99,
+        "absolute_root_error": 4,
+        "normalized_root_error": "2/11",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000ef917"
+      },
+      "baseline": {
+        "R1": 91,
+        "absolute_root_error": 4,
+        "normalized_root_error": "2/11",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000000baead"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 7,
+          "retained_fraction": "7/22"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 16,
+          "retained_fraction": "8/11"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 18,
+          "retained_fraction": "9/11"
+        }
+      }
+    },
+    {
+      "index": 21,
+      "root_domain_count": 27,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 103,
+        "absolute_root_error": 18,
+        "normalized_root_error": "2/3",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000010d10b"
+      },
+      "corrected": {
+        "R1": 104,
+        "absolute_root_error": 17,
+        "normalized_root_error": "17/27",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000114eef"
+      },
+      "baseline": {
+        "R1": 114,
+        "absolute_root_error": 7,
+        "normalized_root_error": "7/27",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000016e55c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 10,
+          "retained_fraction": "10/27"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 21,
+          "retained_fraction": "7/9"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 24,
+          "retained_fraction": "8/9"
+        }
+      }
+    },
+    {
+      "index": 22,
+      "root_domain_count": 34,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 140,
+        "absolute_root_error": 4,
+        "normalized_root_error": "2/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000002ab7b3"
+      },
+      "corrected": {
+        "R1": 142,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000002c8f8b"
+      },
+      "baseline": {
+        "R1": 145,
+        "absolute_root_error": 1,
+        "normalized_root_error": "1/34",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000002efd87"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 15,
+          "retained_fraction": "15/34"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 34,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 34,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 23,
+      "root_domain_count": 43,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 161,
+        "absolute_root_error": 16,
+        "normalized_root_error": "16/43",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000400000"
+      },
+      "corrected": {
+        "R1": 162,
+        "absolute_root_error": 15,
+        "normalized_root_error": "15/43",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000040f67e"
+      },
+      "baseline": {
+        "R1": 183,
+        "absolute_root_error": 6,
+        "normalized_root_error": "6/43",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000005e41cb"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 12,
+          "retained_fraction": "12/43"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 31,
+          "retained_fraction": "31/43"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 35,
+          "retained_fraction": "35/43"
+        }
+      }
+    },
+    {
+      "index": 24,
+      "root_domain_count": 53,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 221,
+        "absolute_root_error": 22,
+        "normalized_root_error": "22/53",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000a6e7cc"
+      },
+      "corrected": {
+        "R1": 223,
+        "absolute_root_error": 20,
+        "normalized_root_error": "20/53",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000ab753b"
+      },
+      "baseline": {
+        "R1": 229,
+        "absolute_root_error": 14,
+        "normalized_root_error": "14/53",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000000b86afe"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 23,
+          "retained_fraction": "23/53"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 53,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 53,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 25,
+      "root_domain_count": 67,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 276,
+        "absolute_root_error": 45,
+        "normalized_root_error": "45/67",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000001430e0a"
+      },
+      "corrected": {
+        "R1": 278,
+        "absolute_root_error": 43,
+        "normalized_root_error": "43/67",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000014a1ce2"
+      },
+      "baseline": {
+        "R1": 289,
+        "absolute_root_error": 32,
+        "normalized_root_error": "32/67",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000001722f8c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 29,
+          "retained_fraction": "29/67"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 65,
+          "retained_fraction": "65/67"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 67,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 26,
+      "root_domain_count": 85,
+      "correction": {
+        "q": "1867825/81598181",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 365,
+        "absolute_root_error": 14,
+        "normalized_root_error": "14/85",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000002e80631"
+      },
+      "corrected": {
+        "R1": 367,
+        "absolute_root_error": 12,
+        "normalized_root_error": "12/85",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000002f44f7f"
+      },
+      "baseline": {
+        "R1": 364,
+        "absolute_root_error": 15,
+        "normalized_root_error": "3/17",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000002e2dad9"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 38,
+          "retained_fraction": "38/85"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 85,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 85,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 27,
+      "root_domain_count": 106,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 454,
+        "absolute_root_error": 27,
+        "normalized_root_error": "27/106",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000059b22e3"
+      },
+      "corrected": {
+        "R1": 458,
+        "absolute_root_error": 23,
+        "normalized_root_error": "23/106",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000005c15673"
+      },
+      "baseline": {
+        "R1": 459,
+        "absolute_root_error": 22,
+        "normalized_root_error": "11/53",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000005c84095"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 48,
+          "retained_fraction": "24/53"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 106,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 106,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 28,
+      "root_domain_count": 134,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-13292309558324305595959/441277009118928723490136"
+      },
+      "raw": {
+        "R1": 579,
+        "absolute_root_error": 31,
+        "normalized_root_error": "31/134",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000b9e3a72"
+      },
+      "corrected": {
+        "R1": 585,
+        "absolute_root_error": 25,
+        "normalized_root_error": "25/134",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000bfb8415"
+      },
+      "baseline": {
+        "R1": 579,
+        "absolute_root_error": 31,
+        "normalized_root_error": "31/134",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000000b99404a"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 63,
+          "retained_fraction": "63/134"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 134,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 134,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 29,
+      "root_domain_count": 168,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "17/22570"
+      },
+      "raw": {
+        "R1": 732,
+        "absolute_root_error": 5,
+        "normalized_root_error": "5/168",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000017630365"
+      },
+      "corrected": {
+        "R1": 739,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/84",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000018106672"
+      },
+      "baseline": {
+        "R1": 729,
+        "absolute_root_error": 8,
+        "normalized_root_error": "1/21",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000017236277"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 75,
+          "retained_fraction": "25/56"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 168,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 168,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 30,
+      "root_domain_count": 212,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 983,
+        "absolute_root_error": 27,
+        "normalized_root_error": "27/212",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000038a92b2d"
+      },
+      "corrected": {
+        "R1": 993,
+        "absolute_root_error": 17,
+        "normalized_root_error": "17/212",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000003a6840cf"
+      },
+      "baseline": {
+        "R1": 919,
+        "absolute_root_error": 91,
+        "normalized_root_error": "91/212",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000002e55ea0c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 81,
+          "retained_fraction": "81/212"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 167,
+          "retained_fraction": "167/212"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 188,
+          "retained_fraction": "47/53"
+        }
+      }
+    },
+    {
+      "index": 31,
+      "root_domain_count": 267,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 1245,
+        "absolute_root_error": 36,
+        "normalized_root_error": "12/89",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000073122a15"
+      },
+      "corrected": {
+        "R1": 1255,
+        "absolute_root_error": 26,
+        "normalized_root_error": "26/267",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000075dd9dc1"
+      },
+      "baseline": {
+        "R1": 1158,
+        "absolute_root_error": 123,
+        "normalized_root_error": "41/89",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000005cac7fcb"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 95,
+          "retained_fraction": "95/267"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 209,
+          "retained_fraction": "209/267"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 236,
+          "retained_fraction": "236/267"
+        }
+      }
+    },
+    {
+      "index": 32,
+      "root_domain_count": 336,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 1290,
+        "absolute_root_error": 167,
+        "normalized_root_error": "167/336",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000008026a8b0"
+      },
+      "corrected": {
+        "R1": 1302,
+        "absolute_root_error": 155,
+        "normalized_root_error": "155/336",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000083c24160"
+      },
+      "baseline": {
+        "R1": 1462,
+        "absolute_root_error": 5,
+        "normalized_root_error": "5/336",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000000ba72d18d"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 86,
+          "retained_fraction": "43/168"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 232,
+          "retained_fraction": "29/42"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 266,
+          "retained_fraction": "19/24"
+        }
+      }
+    },
+    {
+      "index": 33,
+      "root_domain_count": 423,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "17/22570"
+      },
+      "raw": {
+        "R1": 1785,
+        "absolute_root_error": 140,
+        "normalized_root_error": "140/423",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000153889b86"
+      },
+      "corrected": {
+        "R1": 1805,
+        "absolute_root_error": 120,
+        "normalized_root_error": "40/141",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000015f1192f6"
+      },
+      "baseline": {
+        "R1": 1838,
+        "absolute_root_error": 87,
+        "normalized_root_error": "29/141",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000017264e15b"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 184,
+          "retained_fraction": "184/423"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 423,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 423,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 34,
+      "root_domain_count": 533,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 2048,
+        "absolute_root_error": 369,
+        "normalized_root_error": "9/13",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000200c00400"
+      },
+      "corrected": {
+        "R1": 2067,
+        "absolute_root_error": 350,
+        "normalized_root_error": "350/533",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000020f258b0f"
+      },
+      "baseline": {
+        "R1": 2317,
+        "absolute_root_error": 100,
+        "normalized_root_error": "100/533",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000002e5e15bdd"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 135,
+          "retained_fraction": "135/533"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 356,
+          "retained_fraction": "356/533"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 422,
+          "retained_fraction": "422/533"
+        }
+      }
+    },
+    {
+      "index": 35,
+      "root_domain_count": 671,
+      "correction": {
+        "q": "1867825/81598181",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 2580,
+        "absolute_root_error": 139,
+        "normalized_root_error": "139/671",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000400000000"
+      },
+      "corrected": {
+        "R1": 2595,
+        "absolute_root_error": 124,
+        "normalized_root_error": "124/671",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000411e14389"
+      },
+      "baseline": {
+        "R1": 2924,
+        "absolute_root_error": 205,
+        "normalized_root_error": "205/671",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000005d2d4f4aa"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 162,
+          "retained_fraction": "162/671"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 465,
+          "retained_fraction": "465/671"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 513,
+          "retained_fraction": "513/671"
+        }
+      }
+    },
+    {
+      "index": 36,
+      "root_domain_count": 846,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 3488,
+        "absolute_root_error": 2,
+        "normalized_root_error": "1/423",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000009e3256ce3"
+      },
+      "corrected": {
+        "R1": 3528,
+        "absolute_root_error": 42,
+        "normalized_root_error": "7/141",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000a3b355688"
+      },
+      "baseline": {
+        "R1": 3684,
+        "absolute_root_error": 198,
+        "normalized_root_error": "11/47",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000000ba558862b"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 400,
+          "retained_fraction": "200/423"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 823,
+          "retained_fraction": "823/846"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 846,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 37,
+      "root_domain_count": 1065,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 5099,
+        "absolute_root_error": 454,
+        "normalized_root_error": "454/1065",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000001ee0520f3b"
+      },
+      "corrected": {
+        "R1": 5150,
+        "absolute_root_error": 505,
+        "normalized_root_error": "101/213",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000001fcfda454b"
+      },
+      "baseline": {
+        "R1": 4634,
+        "absolute_root_error": 11,
+        "normalized_root_error": "11/1065",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000172d28d710"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 241,
+          "retained_fraction": "241/1065"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 695,
+          "retained_fraction": "139/213"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 802,
+          "retained_fraction": "802/1065"
+        }
+      }
+    },
+    {
+      "index": 38,
+      "root_domain_count": 1342,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 5438,
+        "absolute_root_error": 161,
+        "normalized_root_error": "161/1342",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000002573d80652"
+      },
+      "corrected": {
+        "R1": 5501,
+        "absolute_root_error": 224,
+        "normalized_root_error": "112/671",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000026c4eaa14e"
+      },
+      "baseline": {
+        "R1": 5848,
+        "absolute_root_error": 571,
+        "normalized_root_error": "571/1342",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000002e93aeede5"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 582,
+          "retained_fraction": "291/671"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1204,
+          "retained_fraction": "602/671"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1339,
+          "retained_fraction": "1339/1342"
+        }
+      }
+    },
+    {
+      "index": 39,
+      "root_domain_count": 1691,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 6681,
+        "absolute_root_error": 185,
+        "normalized_root_error": "185/1691",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000456f74245a"
+      },
+      "corrected": {
+        "R1": 6743,
+        "absolute_root_error": 123,
+        "normalized_root_error": "123/1691",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000004762eceba6"
+      },
+      "baseline": {
+        "R1": 7368,
+        "absolute_root_error": 502,
+        "normalized_root_error": "502/1691",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000005d260196fa"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 635,
+          "retained_fraction": "635/1691"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1352,
+          "retained_fraction": "1352/1691"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1520,
+          "retained_fraction": "80/89"
+        }
+      }
+    },
+    {
+      "index": 40,
+      "root_domain_count": 2130,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 9644,
+        "absolute_root_error": 368,
+        "normalized_root_error": "184/1065",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000d0da6b367a"
+      },
+      "corrected": {
+        "R1": 9722,
+        "absolute_root_error": 290,
+        "normalized_root_error": "29/213",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000d5f6353741"
+      },
+      "baseline": {
+        "R1": 9268,
+        "absolute_root_error": 744,
+        "normalized_root_error": "124/355",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000000b961aeebd1"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 963,
+          "retained_fraction": "321/710"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1989,
+          "retained_fraction": "663/710"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2130,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 41,
+      "root_domain_count": 2683,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "17/22570"
+      },
+      "raw": {
+        "R1": 12223,
+        "absolute_root_error": 884,
+        "normalized_root_error": "884/2683",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000001a93823bc61"
+      },
+      "corrected": {
+        "R1": 12322,
+        "absolute_root_error": 983,
+        "normalized_root_error": "983/2683",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000001b3a2932d95"
+      },
+      "baseline": {
+        "R1": 11697,
+        "absolute_root_error": 358,
+        "normalized_root_error": "358/2683",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000174aa0bc465"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 1160,
+          "retained_fraction": "1160/2683"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2432,
+          "retained_fraction": "2432/2683"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2683,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 42,
+      "root_domain_count": 3381,
+      "correction": {
+        "q": "280051314903620099209/7077013975459349361986",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 14196,
+        "absolute_root_error": 56,
+        "normalized_root_error": "8/483",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000029a3c99ffa2"
+      },
+      "corrected": {
+        "R1": 14330,
+        "absolute_root_error": 78,
+        "normalized_root_error": "26/1127",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000002ad47c96977"
+      },
+      "baseline": {
+        "R1": 14737,
+        "absolute_root_error": 485,
+        "normalized_root_error": "485/3381",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000002e943abd297"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1547,
+          "retained_fraction": "221/483"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 3381,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 3381,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 43,
+      "root_domain_count": 4259,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 20194,
+        "absolute_root_error": 699,
+        "normalized_root_error": "699/4259",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000077d9b97d528"
+      },
+      "corrected": {
+        "R1": 20395,
+        "absolute_root_error": 900,
+        "normalized_root_error": "900/4259",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000007b7700d5e3e"
+      },
+      "baseline": {
+        "R1": 18536,
+        "absolute_root_error": 959,
+        "normalized_root_error": "959/4259",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000005caef90f2b2"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1254,
+          "retained_fraction": "1254/4259"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2983,
+          "retained_fraction": "2983/4259"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 3411,
+          "retained_fraction": "3411/4259"
+        }
+      }
+    },
+    {
+      "index": 44,
+      "root_domain_count": 5366,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 20642,
+        "absolute_root_error": 4239,
+        "normalized_root_error": "4239/5366",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000080000000000"
+      },
+      "corrected": {
+        "R1": 20839,
+        "absolute_root_error": 4042,
+        "normalized_root_error": "2021/2683",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000083b07bbef77"
+      },
+      "baseline": {
+        "R1": 23353,
+        "absolute_root_error": 1528,
+        "normalized_root_error": "764/2683",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000000b957b601ce2"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 1358,
+          "retained_fraction": "679/2683"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 3575,
+          "retained_fraction": "3575/5366"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 3971,
+          "retained_fraction": "3971/5366"
+        }
+      }
+    },
+    {
+      "index": 45,
+      "root_domain_count": 6761,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 31009,
+        "absolute_root_error": 3867,
+        "normalized_root_error": "3867/6761",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000001b1ea51c9916"
+      },
+      "corrected": {
+        "R1": 31258,
+        "absolute_root_error": 4116,
+        "normalized_root_error": "4116/6761",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000001bc73c4b74cb"
+      },
+      "baseline": {
+        "R1": 29476,
+        "absolute_root_error": 2334,
+        "normalized_root_error": "2334/6761",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000174b089b450d"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 2800,
+          "retained_fraction": "2800/6761"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 5764,
+          "retained_fraction": "5764/6761"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 6601,
+          "retained_fraction": "6601/6761"
+        }
+      }
+    },
+    {
+      "index": 46,
+      "root_domain_count": 8518,
+      "correction": {
+        "q": "127687497196712584954193935/2107454714059869315055414668",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 37432,
+        "absolute_root_error": 249,
+        "normalized_root_error": "249/8518",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000002fb3bdfe12ba"
+      },
+      "corrected": {
+        "R1": 37948,
+        "absolute_root_error": 765,
+        "normalized_root_error": "765/8518",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000031b3bfbaa486"
+      },
+      "baseline": {
+        "R1": 37072,
+        "absolute_root_error": 111,
+        "normalized_root_error": "111/8518",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000002e57063843b4"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 4027,
+          "retained_fraction": "4027/8518"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 8518,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 8518,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 47,
+      "root_domain_count": 10731,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 47417,
+        "absolute_root_error": 1861,
+        "normalized_root_error": "1861/10731",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000060f7da8d8634"
+      },
+      "corrected": {
+        "R1": 47812,
+        "absolute_root_error": 1466,
+        "normalized_root_error": "1466/10731",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000063696598376d"
+      },
+      "baseline": {
+        "R1": 46707,
+        "absolute_root_error": 2571,
+        "normalized_root_error": "857/3577",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000005caca391fbcd"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 4852,
+          "retained_fraction": "4852/10731"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 10731,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 10731,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 48,
+      "root_domain_count": 13521,
+      "correction": {
+        "q": "280051314903620099209/7077013975459349361986",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 57009,
+        "absolute_root_error": 601,
+        "normalized_root_error": "601/13521",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000a884f40658d7"
+      },
+      "corrected": {
+        "R1": 57544,
+        "absolute_root_error": 66,
+        "normalized_root_error": "22/4507",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000ad4eef6caea8"
+      },
+      "baseline": {
+        "R1": 58952,
+        "absolute_root_error": 1342,
+        "normalized_root_error": "1342/13521",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000000ba5719aead38"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 6187,
+          "retained_fraction": "6187/13521"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 13521,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 13521,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 49,
+      "root_domain_count": 17035,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 76959,
+        "absolute_root_error": 2723,
+        "normalized_root_error": "2723/17035",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000019e8e1dd779c5"
+      },
+      "corrected": {
+        "R1": 77762,
+        "absolute_root_error": 3526,
+        "normalized_root_error": "3526/17035",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000001abaae3afc417"
+      },
+      "baseline": {
+        "R1": 74185,
+        "absolute_root_error": 51,
+        "normalized_root_error": "51/17035",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000017353d59674df"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 8233,
+          "retained_fraction": "8233/17035"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 15751,
+          "retained_fraction": "15751/17035"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 17035,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 50,
+      "root_domain_count": 21462,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 87202,
+        "absolute_root_error": 2340,
+        "normalized_root_error": "390/3577",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000025b17ec6c6249"
+      },
+      "corrected": {
+        "R1": 88213,
+        "absolute_root_error": 3351,
+        "normalized_root_error": "1117/7154",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000270505ab674f1"
+      },
+      "baseline": {
+        "R1": 93582,
+        "absolute_root_error": 8720,
+        "normalized_root_error": "4360/10731",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000002e96404a2b798"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 10145,
+          "retained_fraction": "10145/21462"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 19430,
+          "retained_fraction": "9715/10731"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 21462,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 51,
+      "root_domain_count": 27041,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 108570,
+        "absolute_root_error": 18644,
+        "normalized_root_error": "18644/27041",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000048bf4c2a0d19a"
+      },
+      "corrected": {
+        "R1": 109566,
+        "absolute_root_error": 17648,
+        "normalized_root_error": "17648/27041",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000004ac48cf1611c8"
+      },
+      "baseline": {
+        "R1": 117696,
+        "absolute_root_error": 9518,
+        "normalized_root_error": "9518/27041",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000005cad3ddbbfeed"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 11381,
+          "retained_fraction": "11381/27041"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 22555,
+          "retained_fraction": "22555/27041"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 25902,
+          "retained_fraction": "25902/27041"
+        }
+      }
+    },
+    {
+      "index": 52,
+      "root_domain_count": 34069,
+      "correction": {
+        "q": "127687497196712584954193935/2107454714059869315055414668",
+        "C": "0",
+        "E": "0",
+        "F": "-13292309558324305595959/441277009118928723490136"
+      },
+      "raw": {
+        "R1": 155105,
+        "absolute_root_error": 6448,
+        "normalized_root_error": "208/1099",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000d41cbfb4dd39d"
+      },
+      "corrected": {
+        "R1": 157170,
+        "absolute_root_error": 4383,
+        "normalized_root_error": "4383/34069",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000dcb28beb4e286"
+      },
+      "baseline": {
+        "R1": 148288,
+        "absolute_root_error": 13265,
+        "normalized_root_error": "1895/4867",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000000b95aaf6433879"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 15687,
+          "retained_fraction": "2241/4867"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 29492,
+          "retained_fraction": "29492/34069"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 32820,
+          "retained_fraction": "32820/34069"
+        }
+      }
+    },
+    {
+      "index": 53,
+      "root_domain_count": 42924,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 194030,
+        "absolute_root_error": 4915,
+        "normalized_root_error": "4915/42924",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000019f3be57b29b60"
+      },
+      "corrected": {
+        "R1": 196052,
+        "absolute_root_error": 6937,
+        "normalized_root_error": "991/6132",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000001ac59e8a1baaa6"
+      },
+      "baseline": {
+        "R1": 186831,
+        "absolute_root_error": 2284,
+        "normalized_root_error": "571/10731",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000172b4e9b73eef7"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 20290,
+          "retained_fraction": "10145/21462"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 39583,
+          "retained_fraction": "39583/42924"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 42924,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 54,
+      "root_domain_count": 54081,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 254110,
+        "absolute_root_error": 38851,
+        "normalized_root_error": "38851/54081",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000003a4b629f47b522"
+      },
+      "corrected": {
+        "R1": 256657,
+        "absolute_root_error": 41398,
+        "normalized_root_error": "41398/54081",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000003c10a372f7f4c6"
+      },
+      "baseline": {
+        "R1": 235812,
+        "absolute_root_error": 20553,
+        "normalized_root_error": "6851/18027",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000002e96287a80098c"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 17149,
+          "retained_fraction": "17149/54081"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 38967,
+          "retained_fraction": "12989/18027"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 44063,
+          "retained_fraction": "44063/54081"
+        }
+      }
+    },
+    {
+      "index": 55,
+      "root_domain_count": 68137,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 299457,
+        "absolute_root_error": 11422,
+        "normalized_root_error": "11422/68137",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000005f6750ece0cccd"
+      },
+      "corrected": {
+        "R1": 301967,
+        "absolute_root_error": 8912,
+        "normalized_root_error": "8912/68137",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000061d29d4a112850"
+      },
+      "baseline": {
+        "R1": 296577,
+        "absolute_root_error": 14302,
+        "normalized_root_error": "14302/68137",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000005cad76bc7fbf99"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 30808,
+          "retained_fraction": "30808/68137"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 68137,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 68137,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 56,
+      "root_domain_count": 85848,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 377292,
+        "absolute_root_error": 23674,
+        "normalized_root_error": "1691/6132",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000bece89f025fe53"
+      },
+      "corrected": {
+        "R1": 381336,
+        "absolute_root_error": 27718,
+        "normalized_root_error": "13859/42924",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000c5021dd32e0a28"
+      },
+      "baseline": {
+        "R1": 374328,
+        "absolute_root_error": 20710,
+        "normalized_root_error": "10355/42924",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000000ba5870c155b80b"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 38271,
+          "retained_fraction": "12757/28616"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 85848,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 85848,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 57,
+      "root_domain_count": 108161,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-2/379"
+      },
+      "raw": {
+        "R1": 416127,
+        "absolute_root_error": 100944,
+        "normalized_root_error": "100944/108161",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000100000000000000"
+      },
+      "corrected": {
+        "R1": 420112,
+        "absolute_root_error": 96959,
+        "normalized_root_error": "96959/108161",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000001076c905f6b1000"
+      },
+      "baseline": {
+        "R1": 470786,
+        "absolute_root_error": 46285,
+        "normalized_root_error": "46285/108161",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000172b54b673ed7d1"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 27365,
+          "retained_fraction": "27365/108161"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 72058,
+          "retained_fraction": "72058/108161"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 80029,
+          "retained_fraction": "80029/108161"
+        }
+      }
+    },
+    {
+      "index": 58,
+      "root_domain_count": 136274,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 551542,
+        "absolute_root_error": 33238,
+        "normalized_root_error": "16619/68137",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000025411be89fe26bf"
+      },
+      "corrected": {
+        "R1": 556563,
+        "absolute_root_error": 28217,
+        "normalized_root_error": "28217/136274",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000002647f3cea1ec4d6"
+      },
+      "baseline": {
+        "R1": 594210,
+        "absolute_root_error": 9430,
+        "normalized_root_error": "4715/68137",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000002e962c7f8165b0f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 61617,
+          "retained_fraction": "61617/136274"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 121210,
+          "retained_fraction": "60605/68137"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 134908,
+          "retained_fraction": "67454/68137"
+        }
+      }
+    },
+    {
+      "index": 59,
+      "root_domain_count": 171695,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 683406,
+        "absolute_root_error": 123344,
+        "normalized_root_error": "123344/171695",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000046df61525f9bd1a"
+      },
+      "corrected": {
+        "R1": 691495,
+        "absolute_root_error": 115255,
+        "normalized_root_error": "23051/34339",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000496b495c877beb7"
+      },
+      "baseline": {
+        "R1": 747328,
+        "absolute_root_error": 59422,
+        "normalized_root_error": "59422/171695",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000005cad78176107671"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 67965,
+          "retained_fraction": "591/1493"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 135059,
+          "retained_fraction": "135059/171695"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 141712,
+          "retained_fraction": "141712/171695"
+        }
+      }
+    },
+    {
+      "index": 60,
+      "root_domain_count": 216321,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 955867,
+        "absolute_root_error": 87260,
+        "normalized_root_error": "87260/216321",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000c1ecb890ab088df"
+      },
+      "corrected": {
+        "R1": 963837,
+        "absolute_root_error": 79290,
+        "normalized_root_error": "26430/72107",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000c6d0e9dde74e0d1"
+      },
+      "baseline": {
+        "R1": 941574,
+        "absolute_root_error": 101553,
+        "normalized_root_error": "33851/72107",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000000b95ae079d8a4786"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 93519,
+          "retained_fraction": "31173/72107"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 216321,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 216321,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 61,
+      "root_domain_count": 272547,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 1189072,
+        "absolute_root_error": 63557,
+        "normalized_root_error": "63557/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000001754e6354f40c4d4"
+      },
+      "corrected": {
+        "R1": 1201912,
+        "absolute_root_error": 76397,
+        "normalized_root_error": "76397/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000018187cfbf8068082"
+      },
+      "baseline": {
+        "R1": 1188420,
+        "absolute_root_error": 62905,
+        "normalized_root_error": "62905/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000174b1457a8b1d7e3"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 128831,
+          "retained_fraction": "128831/272547"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 272547,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 272547,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 62,
+      "root_domain_count": 343389,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 1378768,
+        "absolute_root_error": 196418,
+        "normalized_root_error": "196418/343389",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000245fd0a272f4a9a3"
+      },
+      "corrected": {
+        "R1": 1391420,
+        "absolute_root_error": 183766,
+        "normalized_root_error": "183766/343389",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000256284c38f0e70f3"
+      },
+      "baseline": {
+        "R1": 1494655,
+        "absolute_root_error": 80531,
+        "normalized_root_error": "80531/343389",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000002e56b2ef358f9758"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 144525,
+          "retained_fraction": "48175/114463"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 295378,
+          "retained_fraction": "295378/343389"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 328915,
+          "retained_fraction": "328915/343389"
+        }
+      }
+    },
+    {
+      "index": 63,
+      "root_domain_count": 432642,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 1954634,
+        "absolute_root_error": 124928,
+        "normalized_root_error": "62464/216321",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000067a3304b90d955fb"
+      },
+      "corrected": {
+        "R1": 1970574,
+        "absolute_root_error": 108988,
+        "normalized_root_error": "54494/216321",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000006a319482cac75b45"
+      },
+      "baseline": {
+        "R1": 1883148,
+        "absolute_root_error": 196414,
+        "normalized_root_error": "98207/216321",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000005cad6b7e637dfac9"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 187037,
+          "retained_fraction": "187037/432642"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 408923,
+          "retained_fraction": "408923/432642"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 432642,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 64,
+      "root_domain_count": 545094,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 2378144,
+        "absolute_root_error": 232838,
+        "normalized_root_error": "116419/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000baa72a4b50433188"
+      },
+      "corrected": {
+        "R1": 2403824,
+        "absolute_root_error": 207158,
+        "normalized_root_error": "103579/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000c0c3e0579ccea134"
+      },
+      "baseline": {
+        "R1": 2372618,
+        "absolute_root_error": 238364,
+        "normalized_root_error": "119182/272547",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000000b95ad7f3dcec4f91"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 236286,
+          "retained_fraction": "13127/30283"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 545094,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 545094,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 65,
+      "root_domain_count": 686777,
+      "correction": {
+        "q": "125987535972074129/2177429047912107444",
+        "C": "0",
+        "E": "0",
+        "F": "-68570788820605/8313678233152404"
+      },
+      "raw": {
+        "R1": 3256693,
+        "absolute_root_error": 129961,
+        "normalized_root_error": "9997/52829",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000001df591e93e9718ef3"
+      },
+      "corrected": {
+        "R1": 3296430,
+        "absolute_root_error": 169698,
+        "normalized_root_error": "169698/686777",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000001f11c0de287c1072e"
+      },
+      "baseline": {
+        "R1": 2989312,
+        "absolute_root_error": 137420,
+        "normalized_root_error": "137420/686777",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000172b5bc646fb2df39"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 193055,
+          "retained_fraction": "193055/686777"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 466354,
+          "retained_fraction": "66622/98111"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 535389,
+          "retained_fraction": "535389/686777"
+        }
+      }
+    },
+    {
+      "index": 66,
+      "root_domain_count": 865283,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 4168474,
+        "absolute_root_error": 576460,
+        "normalized_root_error": "576460/865283",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000003ed32b46fab0e450f"
+      },
+      "corrected": {
+        "R1": 4194303,
+        "absolute_root_error": 602289,
+        "normalized_root_error": "602289/865283",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000003ffffe0f27165aea7"
+      },
+      "baseline": {
+        "R1": 3773000,
+        "absolute_root_error": 180986,
+        "normalized_root_error": "180986/865283",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000002e962a34f482ec970"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 177935,
+          "retained_fraction": "177935/865283"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 520769,
+          "retained_fraction": "520769/865283"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 627851,
+          "retained_fraction": "627851/865283"
+        }
+      }
+    },
+    {
+      "index": 67,
+      "root_domain_count": 1090188,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 4729707,
+        "absolute_root_error": 370369,
+        "normalized_root_error": "370369/1090188",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000005bc53f87648a41f64"
+      },
+      "corrected": {
+        "R1": 4781067,
+        "absolute_root_error": 319009,
+        "normalized_root_error": "319009/1090188",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000005ecaee23c3e248bba"
+      },
+      "baseline": {
+        "R1": 4745237,
+        "absolute_root_error": 354839,
+        "normalized_root_error": "354839/1090188",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000000005cad6df35334e796d"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 486004,
+          "retained_fraction": "121501/272547"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1090188,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1090188,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 68,
+      "root_domain_count": 1373552,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 5284491,
+        "absolute_root_error": 751389,
+        "normalized_root_error": "751389/1373552",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000080000000000000000"
+      },
+      "corrected": {
+        "R1": 5335098,
+        "absolute_root_error": 700782,
+        "normalized_root_error": "350391/686776",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000083b673002def93470"
+      },
+      "baseline": {
+        "R1": 5978624,
+        "absolute_root_error": 57256,
+        "normalized_root_error": "7157/171694",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000000b95adb42fe6fc3e73"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 347512,
+          "retained_fraction": "43439/171694"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 947000,
+          "retained_fraction": "118375/171694"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1085071,
+          "retained_fraction": "1085071/1373552"
+        }
+      }
+    },
+    {
+      "index": 69,
+      "root_domain_count": 1730566,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-13292309558324305595959/441277009118928723490136"
+      },
+      "raw": {
+        "R1": 6658042,
+        "absolute_root_error": 15953,
+        "normalized_root_error": "15953/1730566",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000001000000a417d55df70"
+      },
+      "corrected": {
+        "R1": 6721803,
+        "absolute_root_error": 47808,
+        "normalized_root_error": "23904/865283",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000001076cea43ab2938d25"
+      },
+      "baseline": {
+        "R1": 7546000,
+        "absolute_root_error": 872005,
+        "normalized_root_error": "872005/1730566",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000174b14cfae60ccda01"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 437837,
+          "retained_fraction": "437837/1730566"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1193145,
+          "retained_fraction": "70185/101798"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 1367102,
+          "retained_fraction": "683551/865283"
+        }
+      }
+    },
+    {
+      "index": 70,
+      "root_domain_count": 2180376,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 9634537,
+        "absolute_root_error": 265932,
+        "normalized_root_error": "7387/60566",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000307b2c581426e40ba9"
+      },
+      "corrected": {
+        "R1": 9737257,
+        "absolute_root_error": 163212,
+        "normalized_root_error": "13601/181698",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000000320c642085a8439cb4"
+      },
+      "baseline": {
+        "R1": 9490475,
+        "absolute_root_error": 409994,
+        "normalized_root_error": "204997/1090188",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000002e56b77802ca05558f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1030643,
+          "retained_fraction": "1030643/2180376"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2180376,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2180376,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 75,
+      "root_domain_count": 6922262,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 30422932,
+        "absolute_root_error": 2175832,
+        "normalized_root_error": "1087916/3461131",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000005f674039b72a212efda"
+      },
+      "corrected": {
+        "R1": 30749048,
+        "absolute_root_error": 2501948,
+        "normalized_root_error": "1250974/3461131",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000062811bdfcb67ce47211"
+      },
+      "baseline": {
+        "R1": 30184004,
+        "absolute_root_error": 1936904,
+        "normalized_root_error": "968452/3461131",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000000005d2c54c7a699bd2cf33"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 3085930,
+          "retained_fraction": "1542965/3461131"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 6922262,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 6922262,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 80,
+      "root_domain_count": 21976812,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 99289261,
+        "absolute_root_error": 4111135,
+        "normalized_root_error": "4111135/21976812",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000cf466d7a48f35c4b24c1"
+      },
+      "corrected": {
+        "R1": 100098978,
+        "absolute_root_error": 3301418,
+        "normalized_root_error": "1650709/10988406",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000d4633c92ff23c438ea09"
+      },
+      "baseline": {
+        "R1": 95657997,
+        "absolute_root_error": 7742399,
+        "normalized_root_error": "7742399/21976812",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000000b95add698d6fb11fa706"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 9936958,
+          "retained_fraction": "4968479/10988406"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 20771969,
+          "retained_fraction": "20771969/21976812"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 21976812,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 85,
+      "root_domain_count": 69772026,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 327842559,
+        "absolute_root_error": 51555193,
+        "normalized_root_error": "51555193/69772026",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000001d25acb39733fd45865a1b"
+      },
+      "corrected": {
+        "R1": 331129605,
+        "absolute_root_error": 54842239,
+        "normalized_root_error": "54842239/69772026",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000000001e085f0b27552ed7742114"
+      },
+      "baseline": {
+        "R1": 304235698,
+        "absolute_root_error": 27948332,
+        "normalized_root_error": "13974166/34886013",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000000174b152825e61ab378ac6f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 22629988,
+          "retained_fraction": "11314994/34886013"
+        },
+        "90": {
+          "contains_true_root": false,
+          "root_count": 50274360,
+          "retained_fraction": "8379060/11628671"
+        },
+        "95": {
+          "contains_true_root": false,
+          "root_count": 56847781,
+          "retained_fraction": "56847781/69772026"
+        }
+      }
+    },
+    {
+      "index": 90,
+      "root_domain_count": 221512374,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 927420394,
+        "absolute_root_error": 26492256,
+        "normalized_root_error": "1471792/12306243",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000000293d3c9406789646da03666"
+      },
+      "corrected": {
+        "R1": 935581831,
+        "absolute_root_error": 18330819,
+        "normalized_root_error": "6110273/73837458",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000002a56698d4895811f5c60188"
+      },
+      "baseline": {
+        "R1": 965888135,
+        "absolute_root_error": 11975485,
+        "normalized_root_error": "11975485/221512374",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000002e962a4fe897af2fdfec029"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 100158252,
+          "retained_fraction": "16693042/36918729"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 221512374,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 221512374,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 95,
+      "root_domain_count": 703257950,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 3028483888,
+        "absolute_root_error": 84107666,
+        "normalized_root_error": "42053833/351628975",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000059c017634bf383b7823087ba"
+      },
+      "corrected": {
+        "R1": 3061615233,
+        "absolute_root_error": 117239011,
+        "normalized_root_error": "117239011/703257950",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000005cba70a9fc0d86d666d28d89"
+      },
+      "baseline": {
+        "R1": 3066503684,
+        "absolute_root_error": 122127462,
+        "normalized_root_error": "61063731/351628975",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000000005d2c549f7c10000965da85f5"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 339875238,
+          "retained_fraction": "169937619/351628975"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 703257950,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 703257950,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 100,
+      "root_domain_count": 2232704818,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 9377948057,
+        "absolute_root_error": 161944152,
+        "normalized_root_error": "80972076/1116352409",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000a68eb0222825f5a423938ddfd"
+      },
+      "corrected": {
+        "R1": 9460210181,
+        "absolute_root_error": 79682028,
+        "normalized_root_error": "39841014/1116352409",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000aafa9f4af8847a545200f9033"
+      },
+      "baseline": {
+        "R1": 9735542350,
+        "absolute_root_error": 195650141,
+        "normalized_root_error": "195650141/2232704818",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000000000ba58a940294601e435b4fe490"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 1009531916,
+          "retained_fraction": "9523886/21063253"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 2232704818,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2232704818,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 105,
+      "root_domain_count": 7088395953,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 33160666622,
+        "absolute_root_error": 2408134557,
+        "normalized_root_error": "802711519/2362798651",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000001cc3f04583f78c027a08ac26551"
+      },
+      "corrected": {
+        "R1": 33494609650,
+        "absolute_root_error": 2742077585,
+        "normalized_root_error": "74110205/191578269",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000000001da4a941898e9e3c6206e3f404a"
+      },
+      "baseline": {
+        "R1": 30908420335,
+        "absolute_root_error": 155888270,
+        "normalized_root_error": "155888270/7088395953",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000000174b1527f3bccacb91acf16048a"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 2401460019,
+          "retained_fraction": "800486673/2362798651"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 5418302868,
+          "retained_fraction": "1806100956/2362798651"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 6130833555,
+          "retained_fraction": "2043611185/2362798651"
+        }
+      }
+    },
+    {
+      "index": 110,
+      "root_domain_count": 22504254385,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 106715318743,
+        "absolute_root_error": 3793327407,
+        "normalized_root_error": "3793327407/22504254385",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000003beb2126d59070b974683bc796f7"
+      },
+      "corrected": {
+        "R1": 107775521770,
+        "absolute_root_error": 4853530434,
+        "normalized_root_error": "4853530434/22504254385",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000003db8dd0785c9a1654c0c2ef1e465"
+      },
+      "baseline": {
+        "R1": 97953789179,
+        "absolute_root_error": 4968202157,
+        "normalized_root_error": "4968202157/22504254385",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000002e56b7546bdcbb5f26810bf8ae9f"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 6628622710,
+          "retained_fraction": "1325724542/4500850877"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 15765274765,
+          "retained_fraction": "3153054953/4500850877"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 18027418687,
+          "retained_fraction": "18027418687/22504254385"
+        }
+      }
+    },
+    {
+      "index": 115,
+      "root_domain_count": 71446554166,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 310601184027,
+        "absolute_root_error": 5096850531,
+        "normalized_root_error": "5096850531/71446554166",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000005c55f26e33d21368bd9551e9005f9"
+      },
+      "corrected": {
+        "R1": 313233571999,
+        "absolute_root_error": 2464462559,
+        "normalized_root_error": "189574043/5495888782",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000005eb40f410b278da80554a76de06ed"
+      },
+      "baseline": {
+        "R1": 310983895976,
+        "absolute_root_error": 4714138582,
+        "normalized_root_error": "2357069291/35723277083",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000005cad6ea8db301edb38c8420ef6788"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 32305021319,
+          "retained_fraction": "32305021319/71446554166"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 71446554166,
+          "retained_fraction": "1"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 71446554166,
+          "retained_fraction": "1"
+        }
+      }
+    },
+    {
+      "index": 120,
+      "root_domain_count": 226828670485,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 902864705276,
+        "absolute_root_error": 69492723956,
+        "normalized_root_error": "69492723956/226828670485",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000008dbec8b000289ba1f8506885d660ea"
+      },
+      "corrected": {
+        "R1": 911222016151,
+        "absolute_root_error": 61135413081,
+        "normalized_root_error": "61135413081/226828670485",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000000091b7cc927b49eca4267c8a4a91b39b"
+      },
+      "baseline": {
+        "R1": 989069450741,
+        "absolute_root_error": 16712021509,
+        "normalized_root_error": "16712021509/226828670485",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000000000ba58a93fabfadfaa17562f40092a28"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 86770066372,
+          "retained_fraction": "86770066372/226828670485"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 186569497705,
+          "retained_fraction": "37313899541/45365734097"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 209370479664,
+          "retained_fraction": "209370479664/226828670485"
+        }
+      }
+    },
+    {
+      "index": 125,
+      "root_domain_count": 720136140288,
+      "correction": {
+        "q": "28402087633184735008330/602873024180634104189929",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 3443175668958,
+        "absolute_root_error": 91537657571,
+        "normalized_root_error": "91537657571/720136140288",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000001eb5ba6e9bf7fae1cbcae6f45f3166ab"
+      },
+      "corrected": {
+        "R1": 3477102165822,
+        "absolute_root_error": 125464154435,
+        "normalized_root_error": "125464154435/720136140288",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "000000000000000000000000000000001fa06a9e66972ea572879fdb46484dce"
+      },
+      "baseline": {
+        "R1": 3134521253756,
+        "absolute_root_error": 217116757631,
+        "normalized_root_error": "217116757631/720136140288",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000000172b5baa3726586754ff7f0e24f250ab"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 187645784708,
+          "retained_fraction": "46911446177/180034035072"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 476203323316,
+          "retained_fraction": "119050830829/180034035072"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 548591928812,
+          "retained_fraction": "137147982203/180034035072"
+        }
+      }
+    },
+    {
+      "index": 130,
+      "root_domain_count": 2286289733306,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "-285391535698821/31368050144787388"
+      },
+      "raw": {
+        "R1": 8995419325335,
+        "absolute_root_error": 1339485926771,
+        "normalized_root_error": "1339485926771/2286289733306",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000002239a06a8f14d754f18d1614a0358d4a4"
+      },
+      "corrected": {
+        "R1": 9079655740470,
+        "absolute_root_error": 1255249511636,
+        "normalized_root_error": "627624755818/1143144866653",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000002332147ee43dd75f08e4081ea60382568"
+      },
+      "baseline": {
+        "R1": 9951484671259,
+        "absolute_root_error": 383420580847,
+        "normalized_root_error": "383420580847/2286289733306",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "00000000000000000000000000000002e56b7546e4d3c45dfc8bccfbd9707e7e"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": false,
+          "root_count": 777761527249,
+          "retained_fraction": "777761527249/2286289733306"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 1775616045659,
+          "retained_fraction": "1775616045659/2286289733306"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 2005435542689,
+          "retained_fraction": "2005435542689/2286289733306"
+        }
+      }
+    },
+    {
+      "index": 135,
+      "root_domain_count": 7258517455506,
+      "correction": {
+        "q": "4782323765/129798706506",
+        "C": "0",
+        "E": "0",
+        "F": "0"
+      },
+      "raw": {
+        "R1": 33046377519889,
+        "absolute_root_error": 361757475767,
+        "normalized_root_error": "361757475767/7258517455506",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000006a0e2444500d2fd67e8916dc66222caa86"
+      },
+      "corrected": {
+        "R1": 33313811467889,
+        "absolute_root_error": 94323527767,
+        "normalized_root_error": "94323527767/7258517455506",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000006ca6a49fecc72e5707841785867b56d274"
+      },
+      "baseline": {
+        "R1": 31593994471605,
+        "absolute_root_error": 1814140524051,
+        "normalized_root_error": "604713508017/2419505818502",
+        "exact_root": false,
+        "exact_key": false,
+        "predicted_key_hex": "0000000000000000000000000000005cad6ea8dc9aec2ab7489294fedc0f0c44"
+      },
+      "calibrated_intervals": {
+        "50": {
+          "contains_true_root": true,
+          "root_count": 3281985588854,
+          "retained_fraction": "1640992794427/3629258727753"
+        },
+        "90": {
+          "contains_true_root": true,
+          "root_count": 6607534663941,
+          "retained_fraction": "2202511554647/2419505818502"
+        },
+        "95": {
+          "contains_true_root": true,
+          "root_count": 7258517455506,
+          "retained_fraction": "1"
+        }
+      }
+    }
+  ],
+  "pruning": false,
+  "limitations": [
+    "Nested retrospective evaluation, not independent prospective evidence",
+    "Nonexchangeable solved records; interval levels are not guaranteed coverage",
+    "Small root domains can inflate exact-root counts",
+    "No universal error-correcting relation proved"
+  ]
+}

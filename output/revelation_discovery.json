@@ -1,0 +1,262 @@
+{
+  "corpus_size": 83,
+  "catalog_size": 15,
+  "probes_run": 9,
+  "catalog": [
+    {
+      "id": "weak_prng_generator",
+      "category": "generator",
+      "name": "Weak PRNG / vanity seed replay",
+      "module": "analyze_creator_generator.py, weak_entropy_families.py",
+      "status": "partial",
+      "description": "Replay broken PRNGs (Profanity, MT19937, masked KDF) against all pubkeys."
+    },
+    {
+      "id": "hash_chain",
+      "category": "generator",
+      "name": "Hash-chain k_n = H(k_{n-1}) mod tier",
+      "module": "revelation_discovery",
+      "status": "untested",
+      "description": "Test whether each key is a digest of the previous solved key."
+    },
+    {
+      "id": "affine_consecutive",
+      "category": "generator",
+      "name": "Affine map on consecutive keys",
+      "module": "revelation_discovery",
+      "status": "untested",
+      "description": "Fit k_j \u2248 a\u00b7k_i + b across adjacent solved tiers."
+    },
+    {
+      "id": "tier_position_bias",
+      "category": "statistical",
+      "name": "Tier fractional position clustering",
+      "module": "puzzle_research.py",
+      "status": "tested",
+      "description": "KS test on (k-lo)/(hi-lo) vs uniform \u2014 position in bit-range."
+    },
+    {
+      "id": "unified_keyspace_transforms",
+      "category": "statistical",
+      "name": "18 deterministic bit transforms",
+      "module": "research/frameworks/unified_keyspace_framework_algorithm.py",
+      "status": "partial",
+      "description": "Entropy/compressibility of key trajectory vs null model."
+    },
+    {
+      "id": "metadata_trailing",
+      "category": "metadata",
+      "name": "TRAILING / DP-gap ladder",
+      "module": "kangaroo_solver/dp_gap_decoder.py, scripts/investigate_trailing.py",
+      "status": "tested",
+      "description": "Hunt-artifact metadata correlates with puzzle tiers (not k itself)."
+    },
+    {
+      "id": "sparse_peel_tree",
+      "category": "auxiliary",
+      "name": "Sparse ORIG co-shift peel",
+      "module": "research/sparse_key_peel_tree.py",
+      "status": "tested",
+      "description": "Algebraic peel hits #1 and #6 only \u2014 not consecutive puzzle schedule."
+    },
+    {
+      "id": "slot_loo_delta2",
+      "category": "ctheory",
+      "name": "LOO \u0394\u2082 ratio narrowing",
+      "module": "backtest_all_keys_slots.py",
+      "status": "tested",
+      "description": "Leave-one-out \u0394\u2082/R\u2082\u00b2 hints vs true remainder (honest hunt metric)."
+    },
+    {
+      "id": "cross_key_masking",
+      "category": "statistical",
+      "name": "Shared prefix/suffix bit masks",
+      "module": "analyze_key_masking_hypothesis.py",
+      "status": "tested",
+      "description": "Common bit patterns across keys \u2014 falsified on corpus."
+    },
+    {
+      "id": "sequence_autocorr",
+      "category": "statistical",
+      "name": "Lag-1 autocorrelation / Ljung-Box",
+      "module": "puzzle_research.py",
+      "status": "tested",
+      "description": "Tier-normalized key sequence vs independent uniform null."
+    },
+    {
+      "id": "modular_residue_bias",
+      "category": "modular",
+      "name": "k mod p / Legendre bias",
+      "module": "kangaroo_solver/unimath_insights.py",
+      "status": "tested",
+      "description": "Small-prime residue and quadratic-residue histograms."
+    },
+    {
+      "id": "glv_anomaly",
+      "category": "ecdlp",
+      "name": "GLV half-width bit lengths",
+      "module": "kangaroo_solver/glv.py",
+      "status": "tested",
+      "description": "Balanced \u03bb-decomposition bit lengths vs random scalars."
+    },
+    {
+      "id": "pubkey_bit_flip",
+      "category": "ecdlp",
+      "name": "Address-only bit-flip recovery",
+      "module": "hunt_bit_flip.py",
+      "status": "partial",
+      "description": "Structured flips on hash160 \u2014 for unsolved address-only puzzles."
+    },
+    {
+      "id": "lattice_hnp",
+      "category": "ecdlp",
+      "name": "HNP / lattice on harvested signatures",
+      "module": "analyze_lattice_candidates.py",
+      "status": "untested",
+      "description": "Requires \u22658 signatures per wallet \u2014 not puzzle-corpus native."
+    },
+    {
+      "id": "fused_r2_predictor",
+      "category": "ctheory",
+      "name": "FUSED R2 LOO prediction",
+      "module": "kangaroo_solver/ctheory.py, backtest_ctheory.py",
+      "status": "tested",
+      "description": "Cross-tier R2 extrapolation \u2014 ~54% within \u00b11% (weak)."
+    }
+  ],
+  "results": [
+    {
+      "method_id": "weak_prng_generator",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "sample 20,000 seeds on N\u226540 (44 tiers): 0 verified hits, 0 seeds hit \u22652 tiers",
+      "metrics": {
+        "verified_hits": 0,
+        "multi_hit_seeds": 0,
+        "sample": 20000,
+        "tiers": 44
+      },
+      "recommendation": "GPU exhaustive Profanity/Randstorm sweep if any multi-tier seed hits."
+    },
+    {
+      "method_id": "hash_chain",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "0/128 adjacent hash-chain hits (expected ~0 by chance)",
+      "metrics": {
+        "hits": 0,
+        "trials": 128,
+        "witnesses": []
+      },
+      "recommendation": "Investigate witnesses; else deprioritize hash-chain model."
+    },
+    {
+      "method_id": "affine_consecutive",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "mean integer-ratio residual 0.2476; random mean 0.2474",
+      "metrics": {
+        "mean_residual": 0.2475911673810237,
+        "random_mean": 0.2474386888656833
+      },
+      "recommendation": "Low signal expected; integer ratios not near integers."
+    },
+    {
+      "method_id": "tier_position_bias",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "KS=0.0747 p=0.727; random p min=0.006",
+      "metrics": {
+        "ks": 0.07468498564643555,
+        "p": 0.7273553818227835,
+        "random_p_min": 0.00591549991191407
+      },
+      "recommendation": "Clustered tier positions would narrow kangaroo center."
+    },
+    {
+      "method_id": "unified_keyspace_transforms",
+      "signal_score": 0.0,
+      "significant": false,
+      "detail": "zlib ratio real=7.2371 random mean=7.2108",
+      "metrics": {
+        "real_ratio": 7.237057220708447,
+        "random_mean": 7.2107994951156655
+      },
+      "recommendation": "Low compressibility \u2192 no simple transform chain across tiers."
+    },
+    {
+      "method_id": "metadata_trailing",
+      "signal_score": 0.5,
+      "significant": true,
+      "detail": "TRAILING in #135 range: True; TRAILING is k135: False; TRAILING R2 err vs FUSED: 2.1%",
+      "metrics": {
+        "trailing_bits": 135,
+        "in_range": true,
+        "trailing_is_k135": false,
+        "trailing_r2_err": 0.020670475817695443
+      },
+      "recommendation": "Metadata reveals hunt structure; use for prioritization not key recovery."
+    },
+    {
+      "method_id": "slot_loo_delta2",
+      "signal_score": 0.2857,
+      "significant": false,
+      "detail": "\u0394\u2082/R\u2082\u00b2 in LOO middle tercile: 2/7",
+      "metrics": {
+        "hits": 2,
+        "total": 7
+      },
+      "recommendation": "Honest hunt prior \u2014 weak if rate \u2248 0.33."
+    },
+    {
+      "method_id": "glv_anomaly",
+      "signal_score": 0.0006,
+      "significant": false,
+      "detail": "mean GLV bits 61.0 vs random 61.0",
+      "metrics": {
+        "real_mean": 61.015625,
+        "random_mean": 61.01
+      },
+      "recommendation": "No GLV shortcut unless components anomalously small."
+    },
+    {
+      "method_id": "fused_r2_predictor",
+      "signal_score": 0.2941,
+      "significant": false,
+      "detail": "\u00b11%: 5/17, \u00b13%: 12/17, mean err 2.10%",
+      "metrics": {
+        "within_1pct": 5,
+        "within_3pct": 12,
+        "n": 17
+      },
+      "recommendation": "Weak Tier-II prior only; k135 falsified TRAILING/FUSED priors."
+    }
+  ],
+  "ranked": [
+    "metadata_trailing",
+    "fused_r2_predictor",
+    "slot_loo_delta2",
+    "glv_anomaly",
+    "weak_prng_generator",
+    "hash_chain",
+    "affine_consecutive",
+    "tier_position_bias",
+    "unified_keyspace_transforms"
+  ],
+  "top_signal": {
+    "method_id": "metadata_trailing",
+    "signal_score": 0.5,
+    "significant": true,
+    "detail": "TRAILING in #135 range: True; TRAILING is k135: False; TRAILING R2 err vs FUSED: 2.1%",
+    "metrics": {
+      "trailing_bits": 135,
+      "in_range": true,
+      "trailing_is_k135": false,
+      "trailing_r2_err": 0.020670475817695443
+    },
+    "recommendation": "Metadata reveals hunt structure; use for prioritization not key recovery."
+  },
+  "significant": [
+    "metadata_trailing"
+  ]
+}

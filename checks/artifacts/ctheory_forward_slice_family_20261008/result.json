@@ -1,0 +1,240 @@
+{
+  "claim_id": "CTHEORY_FORWARD_SLICE_FAMILY_20261008",
+  "seed": 20261009,
+  "replicates": 2000,
+  "target_indices": [
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135
+  ],
+  "minimum_contiguous_slice_length": 5,
+  "predictor_rules": [
+    "forward-refitted FUSED \u00b11% and \u00b12%",
+    "gap-five \u00b11% and \u00b12%",
+    "interval-midpoint \u00b11% and \u00b12%",
+    "forward FUSED top-96 roots",
+    "interval-midpoint top-96 roots"
+  ],
+  "configurations": 440,
+  "best_observed": {
+    "rule": "midpoint_pm2",
+    "first_n": 90,
+    "last_n": 135,
+    "count": 10,
+    "hits": 10,
+    "uniform_expected_hits": 5.405828060764399,
+    "excess_hits": 4.594171939235601
+  },
+  "top_observed": [
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 90,
+      "last_n": 135,
+      "count": 10,
+      "hits": 10,
+      "uniform_expected_hits": 5.405828060764399,
+      "excess_hits": 4.594171939235601
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 90,
+      "last_n": 130,
+      "count": 9,
+      "hits": 9,
+      "uniform_expected_hits": 4.863971337659756,
+      "excess_hits": 4.136028662340244
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 95,
+      "last_n": 135,
+      "count": 9,
+      "hits": 9,
+      "uniform_expected_hits": 4.874276760021582,
+      "excess_hits": 4.125723239978418
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 85,
+      "last_n": 135,
+      "count": 11,
+      "hits": 10,
+      "uniform_expected_hits": 5.946039759350055,
+      "excess_hits": 4.053960240649945
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 90,
+      "last_n": 125,
+      "count": 8,
+      "hits": 8,
+      "uniform_expected_hits": 4.322488446648873,
+      "excess_hits": 3.6775115533511267
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 100,
+      "last_n": 135,
+      "count": 8,
+      "hits": 8,
+      "uniform_expected_hits": 4.326249929839145,
+      "excess_hits": 3.673750070160855
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 95,
+      "last_n": 130,
+      "count": 8,
+      "hits": 8,
+      "uniform_expected_hits": 4.33242003691694,
+      "excess_hits": 3.6675799630830603
+    },
+    {
+      "rule": "fused_2pct_pm1",
+      "first_n": 95,
+      "last_n": 135,
+      "count": 9,
+      "hits": 6,
+      "uniform_expected_hits": 2.369181194394721,
+      "excess_hits": 3.630818805605279
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 85,
+      "last_n": 130,
+      "count": 10,
+      "hits": 9,
+      "uniform_expected_hits": 5.404183036245412,
+      "excess_hits": 3.5958169637545883
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 80,
+      "last_n": 135,
+      "count": 12,
+      "hits": 10,
+      "uniform_expected_hits": 6.5105097189555305,
+      "excess_hits": 3.4894902810444695
+    },
+    {
+      "rule": "fused_2pct_pm1",
+      "first_n": 90,
+      "last_n": 135,
+      "count": 10,
+      "hits": 6,
+      "uniform_expected_hits": 2.583230282484067,
+      "excess_hits": 3.416769717515933
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 70,
+      "last_n": 135,
+      "count": 14,
+      "hits": 11,
+      "uniform_expected_hits": 7.64905093408119,
+      "excess_hits": 3.35094906591881
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 90,
+      "last_n": 120,
+      "count": 7,
+      "hits": 7,
+      "uniform_expected_hits": 3.7810585792864253,
+      "excess_hits": 3.2189414207135747
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 100,
+      "last_n": 130,
+      "count": 7,
+      "hits": 7,
+      "uniform_expected_hits": 3.784393206734502,
+      "excess_hits": 3.215606793265498
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 105,
+      "last_n": 135,
+      "count": 7,
+      "hits": 7,
+      "uniform_expected_hits": 3.7884118929722197,
+      "excess_hits": 3.2115881070277803
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 95,
+      "last_n": 125,
+      "count": 7,
+      "hits": 7,
+      "uniform_expected_hits": 3.7909371459060566,
+      "excess_hits": 3.2090628540939434
+    },
+    {
+      "rule": "midpoint_pm2",
+      "first_n": 85,
+      "last_n": 125,
+      "count": 9,
+      "hits": 8,
+      "uniform_expected_hits": 4.862700145234529,
+      "excess_hits": 3.1372998547654714
+    },
+    {
+      "rule": "fused_2pct_pm1",
+      "first_n": 85,
+      "last_n": 135,
+      "count": 11,
+      "hits": 6,
+      "uniform_expected_hits": 2.8682369517754758,
+      "excess_hits": 3.1317630482245242
+    },
+    {
+      "rule": "fused_2pct_pm1",
+      "first_n": 80,
+      "last_n": 135,
+      "count": 12,
+      "hits": 6,
+      "uniform_expected_hits": 2.93343599256966,
+      "excess_hits": 3.06656400743034
+    },
+    {
+      "rule": "fused_2pct_pm1",
+      "first_n": 70,
+      "last_n": 135,
+      "count": 14,
+      "hits": 6,
+      "uniform_expected_hits": 2.9445986341418444,
+      "excess_hits": 3.0554013658581556
+    }
+  ],
+  "uniform_null_max_score_quantiles": {
+    "0.5": 2.567769073679608,
+    "0.9": 3.972099940608145,
+    "0.95": 4.35094906591881,
+    "0.99": 5.076433287331253
+  },
+  "familywise_tail_count": 52,
+  "familywise_tail_fraction_plus_one": 0.026486756621689155,
+  "familywise_tail_wilson_95": [
+    0.019882087677964753,
+    0.033935273144663027
+  ],
+  "interpretation": "Retrospective comparison against independent uniform scalar corpora, maximized over all contiguous slices of at least five 5-tier targets from #70 through #135 and a fixed family of predictor/window rules. It does not adjust for all analyses or hypotheses explored elsewhere in the repository.",
+  "non_claims": [
+    "No prospective validation or guarantee for puzzle #140",
+    "No proof of uniform or independent puzzle-key generation",
+    "No exhaustive correction for every repository analysis",
+    "No private-key enumeration or recovery"
+  ]
+}

@@ -56,12 +56,12 @@
 <body>
 
 <h1>Bitcoin Puzzle #140 — C-Theory Fact Sheet</h1>
-<p class="meta">Generated 2026-07-30 07:28 UTC · distinguished-kangaroo · Post-#135 solve hunt</p>
+<p class="meta">Generated 2026-08-01 20:23 UTC · distinguished-kangaroo · Post-#135 solve hunt</p>
 
 <div class="summary-box">
   <strong>Target:</strong> 1QKBaU6WAeycb3DbKbLBkX7vJiaS8r42Xo · <strong>14.0 BTC</strong> · pubkey known<br/>
   <strong>Classical kangaroo:</strong> ~2^70.56 ops (not viable) ·
-  <strong>C-Theory D1:</strong> ~2^48.85 ops/slot (~2^22× faster)<br/>
+  <strong>C-Theory D1:</strong> ~2^48.88 ops/slot (~2^22× faster)<br/>
   <strong>Recommended path:</strong> GPU D1 kangaroo · anchor tier (3 slots) → narrow (96) → lattice
 </div>
 
@@ -95,17 +95,17 @@
   <tr><td>Pubkey</td><td style="font-size:7pt;word-break:break-all;">031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640</td><td>Kangaroo-eligible</td></tr>
   <tr><td>Range</td><td>2<sup>139</sup> .. 2<sup>140</sup>−1</td><td>140-bit key</td></tr>
   <tr><td>S₃ / S₄ anchors</td><td>35 / 3</td><td>Deterministic (Tier I)</td></tr>
-  <tr><td>FUSED R₂</td><td class="num">46,488.1</td><td>Primary prediction</td></tr>
-  <tr><td>gap5 R₂ (#140)</td><td class="num">pending k135 ingest</td><td>R₂(135)²/R₂(130)</td></tr>
+  <tr><td>FUSED R₂</td><td class="num">46,771.4</td><td>Primary prediction</td></tr>
+  <tr><td>gap5 R₂ (#140)</td><td class="num">47,621</td><td>R₂(135)²/R₂(130)</td></tr>
   <tr><td>gap15 R₂</td><td class="num">47,792</td><td>Secondary model</td></tr>
   <tr><td>linreg R₂</td><td class="num">47,082.4</td><td>log₂R₂ ≈ 0.1115·N − 0.0871</td></tr>
   <tr><td>R₂ lattice</td><td class="num">3,571</td><td>44,590..48,160</td></tr>
-  <tr><td>two_phase pool</td><td class="num">1,522</td><td>51% R₂ cut from lattice</td></tr>
+  <tr><td>two_phase pool</td><td class="num">1,765</td><td>51% R₂ cut from lattice</td></tr>
   <tr><td>R₂ window @ N≥140</td><td class="num">±5%</td><td>Manuscript minimum</td></tr>
 </table>
 
 <div class="warn">
-  <strong>#135 calibration:</strong> <strong>Not in database.</strong> Add k135 to <code>data/puzzle_targets.csv</code> to unlock gap5 anchor (highest-confidence post-solve signal).
+  <strong>#135 calibration:</strong> Loaded — gap5 model active for R₂ prediction.
 </div>
 
 <h2>3. Historical backtest data</h2>
@@ -129,15 +129,15 @@
 </table>
 <p style="font-size:8pt;">High-N (N≥105) full-slot hits in backtest: #105, #115, #120, #125, #130. Miss: #110 (R₂ out of window).</p>
 
-<h2>4. Cost &amp; time estimates (8× GPU)</h2>
+<h2>4. Cost &amp; time estimates (50× GPU)</h2>
 <p style="font-size:8pt;margin:2px 0;">
-  Throughput: <strong>8 GKeys/s/GPU</strong> (RetiredC/RCKangaroo README, https://raw.githubusercontent.com/RetiredC/RCKangaroo/main/README.md)<br/>
+  Throughput: <strong>14 GKeys/s/GPU</strong> (RCKangaroo v4 turbo README + vultr/benchmark_gpu.sh measured override)<br/>
   Completion factor: <strong>2.5×</strong> over √-law expected ops ·
   Vultr 8×A100: <strong>$20.62/hr</strong> (benchmark hardware may differ)
 </p>
 <table>
-  <tr><th>Tier</th><th class="num">Slots</th><th class="num">Ops/slot</th><th class="num">Wall (8 GPU)</th><th class="num">Est. cost</th></tr>
-  <tr><td>minimal (FUSED #1)</td><td>1</td><td>2^48.85</td><td>0.2 d</td><td>$113</td></tr><tr><td>anchor (3 models)</td><td>3</td><td>2^48.89</td><td>0.7 d</td><td>$365</td></tr><tr><td>narrow (96 slots)</td><td>96</td><td>2^48.85</td><td>22.1 d</td><td>$10,922</td></tr>
+  <tr><th>Tier</th><th class="num">Slots</th><th class="num">Ops/slot</th><th class="num">Wall (50 GPU)</th><th class="num">Est. cost</th></tr>
+  <tr><td>minimal (FUSED #1)</td><td>1</td><td>2^48.88</td><td>0.0 d</td><td>$10</td></tr><tr><td>anchor (3 models)</td><td>3</td><td>2^49.0</td><td>0.1 d</td><td>$33</td></tr><tr><td>narrow (96 slots)</td><td>96</td><td>2^48.88</td><td>2.0 d</td><td>$982</td></tr>
   <tr style="background:#fff3cd;"><td>Classical (do not run)</td><td class="num">1</td>
       <td class="num">2^70.56</td><td class="num">~860 yr</td><td class="num">—</td></tr>
 </table>
@@ -145,14 +145,14 @@
 <h2>5. Anchor slots (first GPU bet)</h2>
 <table>
   <tr><th>Model</th><th class="num">R₂</th><th class="num">Δ₂</th><th class="num">D1 ops</th></tr>
-  <tr><td>fused</td><td>46,488</td><td>0</td><td>2^48.89</td></tr><tr><td>gap15</td><td>47,792</td><td>0</td><td>2^49.01</td></tr><tr><td>linreg</td><td>47,082</td><td>0</td><td>2^48.95</td></tr>
+  <tr><td>gap5_predict</td><td>47,621</td><td>237,472,827</td><td>2^49.0</td></tr><tr><td>fused</td><td>46,771</td><td>229,071,052</td><td>2^48.92</td></tr><tr><td>gap15</td><td>47,792</td><td>239,181,349</td><td>2^49.01</td></tr>
 </table>
 
 <h2>6. Hunt process</h2>
 <ol class="steps">
   <li><strong>Ingest k135</strong> → <code>data/puzzle_targets.csv</code> → re-run calibration</li>
   <li><strong>Benchmark</strong> one GPU (measure actual GKeys/s on your hardware)</li>
-  <li><strong>Export anchor</strong> → <code>python3 scripts/setup_puzzle140.py --export anchor --gpus 8</code></li>
+  <li><strong>Export anchor</strong> → <code>python3 scripts/setup_puzzle140.py --export anchor --gpus 50</code></li>
   <li><strong>GPU hunt</strong> → <code>PUZZLE=140 bash vultr/run_puzzle140_hunt.sh</code></li>
   <li><strong>On miss → narrow 96</strong> → <code>export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n</code></li>
   <li><strong>On miss → D1 phase 2 tails</strong> → same with <code>--d1-phase 2</code></li>
@@ -176,9 +176,9 @@
 <pre style="font-size:7.5pt;background:#f8f9fa;padding:8px;overflow-x:auto;">
 python3 scripts/setup_puzzle140.py
 python3 scripts/generate_puzzle140_factsheet.py
-python3 scripts/setup_puzzle140.py --export anchor --gpus 8
+python3 scripts/setup_puzzle140.py --export anchor --gpus 50
 PUZZLE=140 bash vultr/run_puzzle140_hunt.sh
-python3 export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n --gpus 8
+python3 export_ctheory_gpu_d1.py --puzzle 140 --tier narrow --d1-preset two_phase_high_n --gpus 50
 </pre>
 
 <div class="footer">

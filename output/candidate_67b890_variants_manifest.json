@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "claim_id": "puzzle71-anchor-67b89068f23fd3b9b8-variants-v1",
+  "repository": {"commit": "unavailable (workspace copy has no Git metadata)", "dirty": true},
+  "command": "python3 candidate_variant_test.py --radius 32768",
+  "environment": {"software": ["Python 3.13.5", "pytest 9.1.1"], "hardware": "x86_64"},
+  "mathematics": {
+    "assertion_tested": "Determine whether the exact Puzzle #71 key occurs among enumerated representation, bit, byte, nibble, rotation, arithmetic, hash variants of anchor 0x67b89068f23fd3b9b8 or within distance 32768 of it.",
+    "coefficient_domain": "Exact integer candidates in [2^70, 2^71); exact secp256k1 multiplication and HASH160 equality",
+    "conventions": "Compressed public keys and the published Puzzle #71 HASH160; transform outputs normalized by forcing bit 70 and retaining the lower 70 bits.",
+    "inputs": ["anchor 0x67b89068f23fd3b9b8", "data/puzzle_targets.csv Puzzle #71 HASH160"],
+    "bounds": {"structured_unique_candidates": 4395, "local_radius": 32768, "local_candidates": 65537, "total_verifications": 69932},
+    "non_claims": ["No hit rejects only the explicitly enumerated transformations and local interval.", "The former score 21.8 is not used as evidence because it was self-referential."]
+  },
+  "randomness": {"used": false, "generator": "", "seed": null},
+  "run": {"started_at": "2026-09-04", "runtime_seconds": 8.807113885879517, "exit_status": 1},
+  "outputs": [{"path": "output/candidate_67b890_variants.json", "sha256": "bf7c5558aa957147281a1a522340cf7c18e93c4002cc479b6ff20a4c20815ad0"}],
+  "checks": ["5 focused tests passed", "Puzzle #70 private-key benchmark reproduces its published HASH160", "all structured variants remain inside the Puzzle #71 interval", "bit reversal and Gray inversion round trips pass", "structured candidates are deduplicated"],
+  "result": "No exact Puzzle #71 HASH160 match among 4,395 structured variants and 65,537 local candidates; 69,932 total verifications.",
+  "residual_risks": ["Transformation catalog is finite and non-exhaustive.", "The local interval is negligible relative to the 2^70-wide puzzle range.", "The original synthesis pipeline's orbit/combo provenance for the anchor was unavailable."]
+}

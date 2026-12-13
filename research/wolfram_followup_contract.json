@@ -1,0 +1,14 @@
+{
+  "claim_id": "WOLFRAM_RULE185_FOLLOWUP_V1",
+  "mathematics": {
+    "assertion_tested": "Recompute Rule185 add-key step4 outcomes; compare observed Hamming distances with 1000 fresh control corpora under two matching conventions",
+    "coefficient_domain": "Exact binary integers; addition modulo 2^256; floating point means",
+    "conventions": "256-cell periodic MSB-first CA; state starts at key; inject key by addition each step; within-key-width includes leading bit; padding is remaining high bits",
+    "inputs": ["data/puzzle_targets.csv", "output/wolfram-mix-001/outcomes.jsonl.gz"],
+    "bounds": {"rule": 185, "steps": 4, "control_corpora_per_mode": 1000, "control_modes": 2},
+    "non_claims": ["No key recovery", "No selection-adjusted significance", "New controls are not new held-out observed keys", "Saved records outside the selected configuration are parsed and counted but not independently recomputed"]
+  },
+  "execution_artifacts": ["shor_sim/wolfram_followup.py", "shor_sim/wolfram_mix.py", "shor_sim/wolfram.py", "shor_sim/__init__.py", "data/puzzle_targets.csv", "output/wolfram-mix-001/outcomes.jsonl.gz"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": true, "generator": "Python random.Random", "seed": 20260910}
+}

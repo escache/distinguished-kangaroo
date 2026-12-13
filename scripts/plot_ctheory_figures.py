@@ -125,22 +125,77 @@ def fig_loo_histogram() -> None:
 
 
 def fig_expected_work() -> None:
+    """Honest expected-work comparison for puzzle #135 (post-retraction)."""
     bars = {
-        "Classical\nkangaroo": 2**68.56,
-        "Minimal\n(1 slot, p=0.21)": 2**49.5,
-        "Focus tier\n(99 slots, p=0.67)": 2**54.5,
-        "Normal ±3%\n(~891 slots)": 2**57.6,
+        "Classical\nkangaroo\n(~2^68)": 2**68.56,
+        "Honest C-Theory\nslot fanout\n(~2^91)": 2**91.0,
+        "Single slot\nD1 only\n(~2^47)": 2**47.28,
     }
     labels = list(bars.keys())
     vals = [math.log10(v) for v in bars.values()]
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(labels, vals, color=["C3", "C2", "C1", "C0"])
-    ax.set_ylabel("log₁₀ expected group operations")
-    ax.set_title("Puzzle #135: expected work comparison")
+    ax.bar(labels, vals, color=["C3", "C1", "C0"])
+    ax.set_ylabel("log₁₀ group operations")
+    ax.set_title(
+        "Puzzle #135: honest work comparison\n"
+        "(per-slot D1 ops ≠ total expected work; see PUZZLE_STATUS_NOTE.md)"
+    )
     ax.grid(True, axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(OUT / "fig4_expected_work.png", dpi=150)
+    plt.close(fig)
+
+
+def fig_decomposition_tower() -> None:
+    """Schematic: decomposed R-chain vs undecomposed remainder bit widths (#135)."""
+    from kangaroo_solver.ctheory import decompose_extended
+
+    k = 0x6D9392A16883F90903D5F78DA57AF07EB2
+    ext = decompose_extended(k, max_level=8)
+    labels = ["R₁", "R₂", "S₃", "S₄", "S₅", "S₆", "S₇", "S₈"]
+    r_fields = ["r1", "r2", "s3", "s4", "s5", "s6", "s7", "s8"]
+    rem_labels = ["D₁", "Δ₂", "δ₃", "δ₄", "δ₅", "δ₆", "δ₇", "δ₈"]
+    rem_fields = ["d1", "delta2", "delta3", "delta4", "delta5", "delta6", "delta7", "delta8"]
+
+    r_bits = [ext[f].bit_length() for f in r_fields]
+    rem_bits = [ext[f].bit_length() for f in rem_fields]
+
+    x = list(range(len(labels)))
+    width = 0.35
+    fig, ax = plt.subplots(figsize=(11, 5))
+    ax.bar([i - width / 2 for i in x], r_bits, width, label="Decomposed R/S", color="C0")
+    ax.bar([i + width / 2 for i in x], rem_bits, width, label="Undecomposed remainder", color="C3")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylabel("Bit width")
+    ax.set_title("C-Theory tower #135 — decomposed chain vs remainder digits")
+    ax.legend(loc="upper right")
+    ax.grid(True, axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_ctheory_tower_p135.png", dpi=150)
+    plt.close(fig)
+
+
+def fig_undecomposed_fill_corpus() -> None:
+    """Mean fill ratio (remainder / parent R²) across solved keys N≥67."""
+    import analyze_undecomposed_levels as undecomp
+
+    summary = undecomp.corpus_summary(min_n=1, max_level=5)
+    order = ["d1", "delta2", "delta3", "delta4", "delta5"]
+    labels = [summary[f]["symbol"] for f in order if f in summary]
+    fills = [summary[f]["fill_ratio_mean"] for f in order if f in summary]
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(labels, fills, color="steelblue", edgecolor="white")
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("Mean fill ratio (value / parent R²)")
+    ax.set_title("Undecomposed remainders — corpus mean fill (solved keys)")
+    ax.axhline(0.5, color="gray", linestyle="--", alpha=0.5, label="50%")
+    ax.legend()
+    ax.grid(True, axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_undecomposed_fill.png", dpi=150)
     plt.close(fig)
 
 
@@ -174,6 +229,8 @@ def main() -> int:
     fig_r2_growth()
     fig_loo_histogram()
     fig_expected_work()
+    fig_decomposition_tower()
+    fig_undecomposed_fill_corpus()
     fig_gpu_cost_curve()
     print(f"Wrote figures to {OUT}/")
     for p in sorted(OUT.glob("fig*.png")):
