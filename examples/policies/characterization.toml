@@ -1,0 +1,47 @@
+# Characterization policy — governs evidence gathering and file header writes.
+# Loaded alongside default policy via agentflow.file_semantics.bootstrap_characterization.
+
+[policy]
+environment = "characterization"
+require_gates = false
+deny_actions = []
+
+[policy.shell]
+deny = ["rm -rf *", "*|*sh", "*curl* | *bash*", "*sudo*"]
+allow = [
+  "echo *",
+  "true",
+  "pytest *",
+  "python -m pytest *",
+  "python3 -m pytest *",
+  "python3 * --help",
+  "python * --help",
+]
+
+[characterization]
+# Path globs where header injection is permitted (relative to project root).
+allow_write_patterns = [
+  "analyze_*.py",
+  "backtest_*.py",
+  "export_*.py",
+  "hunt_*.py",
+  "agentflow/*.py",
+  "research/**",
+  "tests/test_*.py",
+  "examples/**",
+  "weak_entropy*.py",
+  "kangaroo_solver/*.py",
+]
+deny_write_patterns = [
+  "data/**",
+  ".git/**",
+  "output/**",
+  "papers/**",
+  "wiki/**",
+]
+# When true, classify and report without touching files.
+dry_run_default = false
+# Seconds cap per pytest subprocess probe.
+pytest_timeout = 120
+# Run --help probe on CLI scripts before full characterization.
+probe_cli_help = true

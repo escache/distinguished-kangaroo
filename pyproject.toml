@@ -41,3 +41,6 @@ packages = ["agentflow", "shor_sim", "ctheory_sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

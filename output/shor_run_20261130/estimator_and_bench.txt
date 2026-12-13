@@ -1,0 +1,75 @@
+=== quantum 256 ===
+
+Quantum resource model — 256-bit (32-byte)
+======================================================================
+PARAMETRIC MODEL — integer factoring (textbook; this repo)
+  Logical qubits (2b+log2 b, register only) :          520
+  Toffoli gates (b³ mod-exp + b² QFT)      :   16,842,752
+  Circuit depth (Toffoli layers)           :      524,288
+  Code distance (d)                        :           25
+  Physical qubits (data patches only,
+    2d²/logical; factories/routing excl.)  :      650,000
+
+  Platform                cycle     cycle-limited    single-factory
+  --------------------  --------  ----------------  ----------------
+  superconducting           1µs            0.52 s         38.60 min
+  neutral_atom             10µs            5.24 s           6.43 hr
+  trapped_ion            1000µs          8.74 min         26.80 day
+
+  cycle-limited  = many parallel T-factories; critical path is
+                   one code cycle per Toffoli layer + one-time
+                   5.5d distillation pipeline fill.
+  single-factory = one 15-to-1 factory; each Toffoli takes 5.5d
+                   code cycles (stated assumption).
+  Parametric caveats: logical = register only (no reversible-
+  arithmetic workspace); physical = data patches only (no
+  magic-state factories, routing, or buffers); d from the
+  per-gate p_L convention unless --distance-mode total-failure.
+
+PROFILE COMPARISON — 256-bit (ECDLP unless noted)
+======================================================================
+profile            kind        logical                     toffoli                         physical          time (stated basis)                                              complete
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+rsa_textbook       parametric  520 (register only)         16.8M (parametric, unwindowed)  650,000 (data)    0.52 s cycle-limited parallel / 38.60 min single-factory, @ 1µs  no      
+ecdlp_textbook     parametric  1,792 (register+workspace)  —                               2,240,000 (data)  no gate model (register accounting only)                         no      
+babbush_2026_lowq  published   <1,200                      <90M                            <500,000 (arch)   minutes (paper abstract)                                         yes     
+babbush_2026_lowg  published   <1,450                      <70M                            <500,000 (arch)   minutes (paper abstract)                                         yes     
+chevignard_2026    published   1,098                       —                               —                 not stated                                                       yes     
+luo_2026           published   835                         ~2.21B (leading term)           —                 not stated                                                       yes     
+
+  rsa_textbook: parametric model
+  ecdlp_textbook: gate count not derived; use published profiles for gates
+  babbush_2026_lowq: values are strict upper bounds ('<'); 256-bit anchor only
+  babbush_2026_lowg: values are strict upper bounds ('<'); 256-bit anchor only
+  chevignard_2026: gate count not quoted here; 256-bit anchor only
+  luo_2026: O(1)=19 qubit constant and O(n^2) gate term calibrated/excluded at n=256; formula extrapolation elsewhere is approximate
+
+  References: Gidney & Ekerå (2021) ~8 hr / 20M qubits for 2048-bit
+  RSA (windowed arithmetic, d=27, 1µs cycles — gate constants ~
+  log(b)x below this textbook b³ model); Babbush et al. 2026
+  arXiv:2603.28846; Luo et al. 2026 arXiv:2607.13816; Chevignard
+  et al. EUROCRYPT 2026. 'complete' = full reversible circuit.
+
+=== standalone run_quantum.py ===
+logical_qubits=520
+total_gates=16842752
+depth=524288
+code_distance=25
+physical_qubits_data_only=650000
+cycle_limited_seconds=0.5244255
+single_factory_seconds=2315.8784
+
+=== factor 3233 fast ===
+OK  n=3233  factor=53  time=0.000051s  reason=trial division
+
+=== factor 3233 shor ===
+OK  n=3233  factor=53  time=0.000032s  reason=pollard rho
+
+=== bench 24-bit 5 samples seed 0 ===
+benchmark: N=12815203 (24 bits), 5 bases
+
+method | total time (s) |                         orders
+--------------------------------------------------------
+  bsgs |         0.0022 | 1280800, 1280800, 400250, 1601000, ...
+kangaroo |         0.0482 | 1280800, 1280800, 400250, 1601000, ...
+ brent |         1.0984 | 1280800, 1280800, 400250, 1601000, ...

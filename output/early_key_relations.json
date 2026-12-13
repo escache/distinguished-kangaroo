@@ -1,0 +1,25 @@
+{
+  "model": {
+    "claim_tested": "the early-2009 keys (and the nonces of their spends) came out of a counter or linear generator, which leaves \u03b1\u00b7k_i + \u03b2\u00b7k_j + \u03b3 \u2261 0 (mod n) with small coefficients",
+    "why_it_needs_no_ecdlp": "the relation is checkable as \u03b1\u00b7P_i + \u03b2\u00b7P_j + \u03b3\u00b7G == \u221e on public points",
+    "implication_if_found": "a relation among coinbase keys reduces the whole set to one ECDLP; a relation among nonce points hands over the signer key directly"
+  },
+  "point_set": {
+    "total": 311,
+    "coinbase_pubkeys": 205,
+    "nonce_points": 102
+  },
+  "search": {
+    "grid": 4,
+    "gamma_bits": 20,
+    "deep_gamma_bits": 34,
+    "gamma_table_size": 1049058,
+    "pairs_tested": 48154,
+    "negation_pairs_skipped": 51,
+    "coefficient_pairs_tested": 3081856,
+    "elapsed_s": 214.4
+  },
+  "tiny_scalars": [],
+  "relations": [],
+  "conclusion": "No pair in the early-2009 point set satisfies a small-coefficient linear relation, and no point is a small multiple of G. The keys and the nonces of their spends behave as independent draws over the searched coefficient and offset bounds."
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "claim_id": "bitcoin-puzzle-legacy-armory-bounded-root-prefix-test",
+  "repository": {
+    "commit": "unversioned workspace; upstream Armory oracle commit 2a6fc5355bb0c6fe26e387ccba30a5baafe8cd98",
+    "dirty": true
+  },
+  "command": "python3 research/puzzles/armory_mask_test.py --lore",
+  "environment": {
+    "software": ["Python 3.12.3"],
+    "hardware": "CPU; exact integer arithmetic"
+  },
+  "mathematics": {
+    "assertion_tested": "A root in the bounded local lore catalog, under one of five explicit scalar encodings and either root/child-0 alignment, generates the solved puzzle-key prefix via legacy Armory chaining and the creator's leading-bit mask.",
+    "coefficient_domain": "private scalars modulo secp256k1 group order; bit masks over nonnegative integers",
+    "conventions": "big-endian scalars; uncompressed SEC public keys; double SHA256; historical Armory 32-byte-pad HMAC; first mismatch stops a candidate",
+    "inputs": ["data/puzzle_targets.csv", "analyze_creator_generator.lore_seeds()"],
+    "bounds": {
+      "unique_roots": 431,
+      "alignments_per_root": 2,
+      "known_key_prefix_available": 70
+    },
+    "non_claims": [
+      "This does not reject an unknown uniformly random 256-bit Armory root.",
+      "A four-key prefix is not a prediction or an unknown-key solution.",
+      "No unknown puzzle key was derived or verified."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-09-04T12:48:00-07:00",
+    "runtime_seconds": 9.343,
+    "exit_status": 0
+  },
+  "outputs": [
+    {
+      "path": "output/armory_mask_report.json",
+      "sha256": "f1d3c9d78aff9eea096ce1e5284ac8fb8fd3fa9b8103b8d41d7f98bcf736bc4e"
+    }
+  ],
+  "checks": [
+    "Five implementation tests passed.",
+    "Two chained private keys match BitcoinArmory's upstream known-answer vectors.",
+    "The uncompressed public key for scalar 1 matches the secp256k1 generator encoding.",
+    "Historical Armory HMAC is explicitly checked to differ from RFC HMAC-SHA256."
+  ],
+  "result": "All 862 root/alignment candidates failed by puzzle 5; best prefix length 4. The bounded candidate set is rejected.",
+  "residual_risks": [
+    "The root-input catalog and encodings are hypotheses, not an exhaustive search.",
+    "The original generator may be another wallet family or a random independent construction."
+  ]
+}

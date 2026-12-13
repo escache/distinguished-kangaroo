@@ -1,0 +1,15 @@
+{
+  "hypothesis": "One consecutive Mother 32-bit output per puzzle key, with its lower 16 bits preserved in the masked private key",
+  "equations": 46,
+  "consecutive_carry_matches_by_unsigned_long_bits": {
+    "32": 0,
+    "64": 0
+  },
+  "consecutive_carry_pairs": 45,
+  "first_mismatch": {
+    "tier": 26,
+    "observed_inferred_carry": 56352
+  },
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "limit": "Rejects only this direct one-output-per-tier layout; unknown draw counts, packed words, skipped outputs, and hashing are not tested."
+}

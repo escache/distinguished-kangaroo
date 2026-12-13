@@ -1,27 +1,27 @@
 # Per-key slot backtest — all known keys
 
-Keys: **83** (N≥1). High-N focus: **7** keys (N≥105).
+Keys: **7** (N≥105). High-N focus: **7** keys (N≥105).
 
 ## Full-population statistics (every known key)
 
-With **83** known keys there is far more power to detect structure than the 7 high-N keys alone. Each normalized slot coordinate is tested for uniformity (KS / chi-square), drift with N, and serial correlation (does one key predict the next).
+With **7** known keys there is far more power to detect structure than the 7 high-N keys alone. Each normalized slot coordinate is tested for uniformity (KS / chi-square), drift with N, and serial correlation (does one key predict the next).
 
 ### Continuous coordinates — KS vs Uniform(0,1)
 
 | Coordinate | n | KS stat | 5% crit | corr(N) | serial | verdict |
 |------------|---|---------|---------|---------|--------|---------|
-| key position u | 83 | 0.0747 | 0.1493 | +0.116 | +0.024 | uniform |
-| Δ2/R2² | 83 | 0.2345 | 0.1493 | +0.339 | +0.147 | **flags non-uniform** |
-| Δ2 pos-in-feasible | 82 | 0.2039 | 0.1502 | +0.328 | +0.138 | **flags non-uniform** |
-| D1/R1² | 83 | 0.0834 | 0.1493 | +0.151 | +0.194 | uniform |
+| key position u | 7 | 0.3833 | 0.5140 | +0.512 | -0.279 | uniform |
+| Δ2/R2² | 7 | 0.3570 | 0.5140 | -0.182 | -0.029 | uniform |
+| Δ2 pos-in-feasible | 7 | 0.3571 | 0.5140 | -0.182 | -0.029 | uniform |
+| D1/R1² | 7 | 0.3167 | 0.5140 | +0.828 | +0.614 | uniform |
 
 ### Discrete coordinates — chi-square vs uniform {0,1,2} (2 df, crit 5.99)
 
 | Coordinate | n | chi² | verdict |
 |------------|---|------|---------|
-| C1 | 81 | 0.52 | uniform |
-| C2 | 76 | 3.97 | uniform |
-| γ3 | 63 | 0.38 | uniform |
+| C1 | 7 | 2.00 | uniform |
+| C2 | 7 | 2.00 | uniform |
+| γ3 | 6 | 3.00 | uniform |
 
 ### The flags, explained (both are artifacts, not signal)
 
@@ -30,9 +30,9 @@ Two Δ2 coordinates flag non-uniform when pooled across all N. Neither is exploi
 1. **`Δ2/R2²` (KS above critical, corr(N) ≈ +0.34)** — a deterministic consequence of the cube-root decomposition applied across wildly different scales, not a property of any single key.
 2. **`Δ2 position in feasible interval`** — flags only because low-N keys have tiny feasible intervals (a few integer Δ2 values), so 'position' is heavily quantized and clusters. That is a small-sample discretization artifact, not structure in the key.
 
-The honest test is the variance in Δ2 position that knowing N can actually remove, measured on keys with a **large** feasible interval (≥10 bits, 38 keys) where quantization is negligible:
+The honest test is the variance in Δ2 position that knowing N can actually remove, measured on keys with a **large** feasible interval (≥10 bits, 7 keys) where quantization is negligible:
 
-- N-regression removes **2.7%** of Δ2-position variance (vs 10.8% when the quantized low-N keys are included). The conditional spread stays essentially uniform.
+- N-regression removes **3.3%** of Δ2-position variance (vs 3.3% when the quantized low-N keys are included). The conditional spread stays essentially uniform.
 - At #140 a ±2σ window built from this drift is *wider* than the feasible Δ2 interval itself — it points a kangaroo at ~2^31 candidates, i.e. nothing is narrowed.
 
 C1, C2, and γ3 are all uniform over {0,1,2} even with the full 83-key sample.
