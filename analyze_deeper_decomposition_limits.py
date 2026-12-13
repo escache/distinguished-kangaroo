@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_DEEPER_DECOMPOSITION_LIMITS
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     REJECTED
+# TIER:        —
+# SUMMARY:     Related pytest module failed or missing.
+# EVIDENCE:
+#   - [FAIL] pytest: no related test module found
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:51Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Can decomposing R1 / R2 / Δ / D1 *further* narrow the search? — definitive test.
 

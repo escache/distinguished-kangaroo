@@ -1,0 +1,42 @@
+{
+  "claim_id": "CTHEORY_FORWARD_FAMILYWISE_20261008",
+  "mathematics": {
+    "assertion_tested": "Compare the best excess-hit score among a fixed 75-rule family of strictly forward FUSED, gap-five, and interval-midpoint R2 windows and top-K intervals to the same maximum across 5000 independent uniform synthetic scalar corpora.",
+    "coefficient_domain": "Exact integer scalar endpoints and ninth roots; floating-point regression, coverage fractions, and reported Monte Carlo summaries.",
+    "conventions": "Puzzle N has scalar range [2^(N-1),2^N-1]; R2=floor(k^(1/9)); score is hits minus exact interval mass divided by puzzle interval width.",
+    "inputs": [
+      "checks/ctheory_forward_familywise_20261008.py",
+      "checks/ctheory_forward_null_20260920.py",
+      "data/puzzle_targets.csv"
+    ],
+    "bounds": {
+      "replicates": 5000,
+      "target_indices": [95,100,105,110,115,120,125,130,135],
+      "evaluation_cutoffs": [95,105,115],
+      "percentage_windows": [0.5,1,2,3,5],
+      "top_k_windows": [24,48,96,192,384],
+      "window_predictors": ["forward FUSED", "gap-five", "interval midpoint"],
+      "top_k_centers": ["forward FUSED", "interval midpoint"],
+      "configuration_count": 75
+    },
+    "non_claims": [
+      "Not prospective validation or a guarantee for puzzle #140",
+      "Does not prove uniform or independent puzzle generation",
+      "Does not account for every predictor or selection made during repository research",
+      "No scalar private-key search or recovery"
+    ]
+  },
+  "execution_artifacts": [
+    "checks/ctheory_forward_familywise_20261008.py",
+    "checks/ctheory_forward_null_20260920.py",
+    "data/puzzle_targets.csv"
+  ],
+  "software": [
+    {"name": "Python", "version": "3.13.5"}
+  ],
+  "randomness": {
+    "used": true,
+    "generator": "Python random.Random MT19937 with getrandbits",
+    "seed": 20261008
+  }
+}

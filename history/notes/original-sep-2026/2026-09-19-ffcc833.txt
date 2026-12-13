@@ -1,0 +1,5 @@
+Tried: Parameterize batch-2: top-96 R2 and ratio D2 candidates.
+
+Happened: Slot list built; this is ranking, not a discarded remainder.
+
+Thought: FUSED ranking only changes visit order. Exhausting the list still costs Σ√w_i.

@@ -1,0 +1,47 @@
+[
+  {
+    "n": 5,
+    "k_hex": "15",
+    "instant_oracle_slot": {
+      "r1": 2,
+      "c1": 3,
+      "d1": 1,
+      "r2": 1,
+      "c2": 1,
+      "gamma3": 0,
+      "delta2": 0
+    },
+    "s3_formula": 1,
+    "min_search_ops_bits_if_slot_known": 20.93
+  },
+  {
+    "n": 70,
+    "k_hex": "349b84b6431a6c4ef1",
+    "instant_oracle_slot": {
+      "r1": 9900469,
+      "c1": 0,
+      "d1": 67402078828772,
+      "r2": 214,
+      "c2": 2,
+      "gamma3": 3,
+      "delta2": 8533
+    },
+    "s3_formula": 5,
+    "min_search_ops_bits_if_slot_known": 25.62
+  },
+  {
+    "n": 135,
+    "k_hex": "6d9392a16883f90903d5f78da57af07eb2",
+    "instant_oracle_slot": {
+      "r1": 33408134995656,
+      "c1": 0,
+      "d1": 1095669992983440262514076850,
+      "r2": 32207,
+      "c2": 0,
+      "gamma3": 2,
+      "delta2": 108621913
+    },
+    "s3_formula": 31,
+    "min_search_ops_bits_if_slot_known": 47.3
+  }
+]

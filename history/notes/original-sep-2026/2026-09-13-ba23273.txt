@@ -1,0 +1,5 @@
+Tried: Audit adjacent binary windows against puzzle 140.
+
+Happened: Windows did not yield a pubkey match.
+
+Thought: Binary-adjacent windows around metadata are a finite check. Negative result stands.

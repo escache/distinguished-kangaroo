@@ -20,12 +20,13 @@ the unsolved target."*
 
 ## Claim 1 — the C-Theory speedup was retracted
 
-**On `main`:** `papers/bitcoin_research_manuscript.md` still advertises the
-minimal tier as **"~380,000× faster"** with a per-slot speedup of ~2.5×10⁶.
+**On `main`:** `papers/bitcoin_research_manuscript.md` §4.16 and
+`output/ctheory_puzzle135.md` carry **Superseded** banners pointing to
+`output/PUZZLE_STATUS_NOTE.md`. The README and this page state the retraction
+explicitly. Historical tables in §4.16 remain for audit trail only — do not quote
+the **~380,000× faster** or **2.5×10⁶ per-slot** figures as current guidance.
 
-**Retracted on** [`Evidence-and-Claims`](Evidence-and-Claims.md)
-(PR [#62](https://github.com/escache/distinguished-kangaroo/pull/62), open since
-2026-07-26), in `output/PUZZLE_STATUS_NOTE.md`. The argument:
+**Retraction summary** (`output/PUZZLE_STATUS_NOTE.md`, 2026-07-26):
 
 1. `k = R1³ + C1·R1² + D1` is a **tautology** — a greedy mixed-radix rewrite that
    holds for essentially any integer, verified on 1000/1000 random 134-bit values.
@@ -40,9 +41,8 @@ minimal tier as **"~380,000× faster"** with a per-slot speedup of ~2.5×10⁶.
    honest expected work ≈**2^91** — worse than a plain interval kangaroo at ≈2^68.
 
 The branch adds "Superseded" pointers to `papers/bitcoin_research_manuscript.md`
-§4.16 and `output/ctheory_puzzle135.md`. **Because the branch is unmerged, `main`
-carries the superseded text without the pointer.** Treat the speedup claim as
-withdrawn.
+§4.16 and `output/ctheory_puzzle135.md`. **These pointers are on `main`.** Treat
+the speedup claim as withdrawn everywhere except the archived tables.
 
 **What survives the retraction**, per the same note: PWSK
 (`kangaroo_solver/pwsk.py`, correct and degrading to uniform kangaroo on a flat
@@ -76,8 +76,8 @@ Two caveats that matter more than the arithmetic:
   the minimal tier bets on) and against the TRAILING chain's **32,003**. The
   branch confirms `TRAILING_138` is not `k135`.
 
-`main` still lists #135 as unsolved, and the wider repo status (`README.md`) has
-not been updated. Anything derived downstream — such as the
+`main` lists #135 as unsolved; the README status line matches. Anything derived
+downstream — such as the
 [#140 calibration branch](Branch-cursor-ctheory-puzzle140-math-7f0b.md), which
 treats k135 as known — inherits this dependency.
 

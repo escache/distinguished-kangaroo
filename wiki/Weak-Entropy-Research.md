@@ -122,6 +122,73 @@ abandoning it:
   models each puzzle key as a fresh 256-bit `mt19937_64` draw and searches for a
   seed whose output chain matches the known puzzle keys nibble by nibble.
 
+## The 2009 keygen question (Block 1)
+
+"Can Block 1's key be reproduced by starting a chain the way mainnet was started?"
+No: the coinbase key came from the wallet's CSPRNG, so a replay reproduces the
+block and not the key. The version of the question that is testable is whether
+the 2009 *generator* was enumerable, and
+`research/scans/scan_block1_keygen_seeds.py` tests exactly that — it walks a
+wall-clock window, runs every clock value through each verified family plus six
+naive "timestamp is the key" shapes, and matches the derived pubkeys against all
+~209 early coinbase pubkeys in `output/chain_relationship_map.json` at once.
+
+```bash
+python3 scan_block1_keygen_seeds.py --window-seconds 600        # around block 1
+python3 scan_block1_keygen_seeds.py --center 1231238085 --window-seconds 231580
+python3 scan_block1_keygen_seeds.py --center 1224509400 --window-seconds 6960600 --workers 8
+python3 scan_block1_keygen_seeds.py --self-test                 # plant and recover
+```
+
+What it cannot cover is the real path: v0.1's `CInit` seeds OpenSSL with
+`RAND_screen()` plus a SHA-256 of a 250 KB `HKEY_PERFORMANCE_DATA` blob before
+`EC_KEY_generate_key` draws the key, and machine state of that size has no seed
+space to enumerate. Reports: `output/block1_keygen_seed_sweep*.{json,md}`; all
+three committed runs are null, the widest being 2008-08-01 → 2009-01-09 at 1s
+stride (250,581,618 candidate keys).
+
+## Linear structure without a seed
+
+Seed sweeps only reach generators whose seed space is enumerable.
+`research/analysis/search_early_key_relations.py` attacks the same question with no
+seed at all: a counter or LCG-style generator leaves `α·k_i + β·k_j + γ ≡ 0 (mod n)`
+with small coefficients, which is visible on the public points as
+`α·P_i + β·P_j + γ·G = ∞`. It sweeps that over the early-2009 point set — 205
+coinbase pubkeys, the two puzzle targets, and 102 nonce points recovered from early
+coinbase spends — plus a tiny-scalar test (`P == γ·G`) per point.
+
+```bash
+python3 search_early_key_relations.py --grid 4 --gamma-bits 20 --deep-gamma-bits 34
+```
+
+A hit among coinbase keys would collapse the whole set to one ECDLP; a hit among
+nonce points yields the signer key outright. The committed run
+(`output/early_key_relations.{json,md}`) is null over 48,154 point pairs and
+3,081,856 coefficient combinations, with `|γ| ≤ 2^20` (2^34 for the tiny-scalar
+test). Pairs sharing an x-coordinate are skipped: a nonce point is recovered from
+`r` alone, so both parities are in the set and `P`/`−P` would report trivially.
+
+### Focused wide-grid pass
+
+The all-pairs sweep is quadratic, so its coefficient grid has to stay narrow. `--focus`
+spends the same budget on the two pair sets with the highest prior instead, which
+affords `|α|,|β| ≤ 64`:
+
+* every nonce point against **the pubkey that signed with it**. This is exactly the
+  Aranyn/#160 construction — a nonce derived from the wallet key (`k = α·d + γ`) — and
+  a hit hands over that wallet key with no ECDLP at all.
+* Block 1's coinbase key against every other point in the set.
+
+```bash
+python3 search_early_key_relations.py --focus --grid 64 --gamma-bits 20
+```
+
+The run also reports whether any `r` repeats across the harvest, since a reused nonce
+gives up the key by hand. `output/early_key_relations_focus.{json,md}` is null: 446
+pairs, 7,307,264 coefficient combinations, and all 51 early coinbase signatures use a
+distinct `r`. So the 2009 wallets did not derive their nonces from their keys the way
+the puzzle signatures do.
+
 ## Documentation
 
 `docs/WEAK_ENTROPY_METHODS.md` is the reference write-up; the sweep reports live

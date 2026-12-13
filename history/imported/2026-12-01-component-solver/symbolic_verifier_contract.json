@@ -1,0 +1,54 @@
+{
+  "claim_id": "EXACT_SYMBOLIC_BITCOIN_TINY_INTERVAL_BENCHMARK",
+  "mathematics": {
+    "assertion_tested": "Full cryptographic encoding checked against 83 known records and three fixed symbolic hash vectors; bounded Z3 recovery compared to native enumeration on 91 tiny intervals",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 pinned solved keys",
+      "Fixed interval sizes 1,2,4,16"
+    ],
+    "bounds": {
+      "records": 83,
+      "solver_cases": 91,
+      "per_case_timeout_ms_max": 250,
+      "maximum_candidates": 16
+    },
+    "non_claims": [
+      "No full-range puzzle recovery",
+      "No inferred pruning",
+      "Timeout is not UNSAT",
+      "Finite validation only"
+    ]
+  },
+  "execution_artifacts": [
+    "benchmark_symbolic_verifier.py",
+    "symbolic_bitcoin_verifier.py",
+    "known_solved_keys.json",
+    "root_domain_check.py",
+    "component_decomposition.py",
+    "check_puzzle71_candidates.py",
+    "run_component_search_native.py",
+    "component_scan_native.c",
+    "component_scan_native.so"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    },
+    {
+      "name": "Z3",
+      "version": "5.4.1"
+    },
+    {
+      "name": "coincurve",
+      "version": "21.0.0"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

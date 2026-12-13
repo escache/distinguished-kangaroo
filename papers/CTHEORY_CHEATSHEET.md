@@ -1,5 +1,10 @@
 # C-Theory cheat sheet
 
+> **Retraction:** The ~380,000× C-Theory speedup claim is **withdrawn**. Honest
+> expected work for #135 slot fanout is ≈**2^91** ops — worse than plain kangaroo
+> (≈2^68). See [`output/PUZZLE_STATUS_NOTE.md`](../output/PUZZLE_STATUS_NOTE.md).
+> §4.16 of the manuscript retains superseded tables for audit history only.
+
 Quick reference for `papers/bitcoin_research_manuscript.md`. Full detail in Appendices A–H.
 
 ## Core identity (Tier I)

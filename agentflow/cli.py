@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-from .agent import DagPlanner, FlowPlanner, HarnessAgent
+from .agent import DagPlanner, FlowPlanner, HarnessAgent, LLMPlanner
 from .agents import EchoAgent, Verifier
 from .analysis import CycleError, lint
 from .config import Config, bootstrap, load_config
@@ -23,6 +23,7 @@ from .context import RunContext
 from .dashboard import render_html, serve, write_html
 from .exporters import to_agents_md, to_markdown, to_mermaid
 from .harness import Harness, HarnessReport
+from .llm import ChatClient, LLMConfig, LLMError, chat_completer
 from .nsv import NSVDefinitions
 from .orchestrator import Orchestrator
 from .parser import parse_file
@@ -141,6 +142,9 @@ def _cmd_env(args: argparse.Namespace) -> int:
     keys = args.keys or [
         "SLACK_WEBHOOK_URL",
         "HEALTH_CHECK_URL",
+        "AGENTFLOW_LLM_BASE_URL",
+        "AGENTFLOW_LLM_MODEL",
+        "AGENTFLOW_LLM_API_KEY",
         "AGENTFLOW_STORE",
         "AGENTFLOW_DASHBOARD_HOST",
         "AGENTFLOW_DASHBOARD_PORT",
@@ -161,7 +165,8 @@ def _cmd_env(args: argparse.Namespace) -> int:
             source = "agentflow.toml [env]"
         elif not value:
             source = "unset"
-        masked = _mask_secret(value) if key.endswith("_URL") or "WEBHOOK" in key else (value or "(not set)")
+        secretish = key.endswith("_URL") or "WEBHOOK" in key or "API_KEY" in key or "TOKEN" in key
+        masked = _mask_secret(value) if secretish else (value or "(not set)")
         extra = ""
         if key == "HEALTH_CHECK_URL" and not os.environ.get(key) and not default:
             extra = f"  (suggested: {suggested_health} when dashboard is running)"
@@ -362,6 +367,22 @@ def _cmd_scaffold(args: argparse.Namespace) -> int:
     print(f"Files written: {len(summary['files'])}")
     return 0
 
+
+def _cmd_characterize(args: argparse.Namespace) -> int:
+    from .characterization import run_characterization_cli
+
+    if args.dry_run and args.write:
+        print("Use only one of --dry-run or --write", file=sys.stderr)
+        return 1
+    write = bool(args.write)
+    return run_characterization_cli(
+        args.paths,
+        write=write,
+        json_output=args.json,
+        policy_path=args.policy,
+        registry_path=args.registry,
+        transcript_path=args.transcript,
+    )
 
 
 def _load_policy(cfg: Config | None):
@@ -672,6 +693,50 @@ def _cmd_anchor(args: argparse.Namespace) -> int:
     return 0 if record.get("ok") else 1
 
 
+def _cmd_llm(args: argparse.Namespace) -> int:
+    """Talk to the configured OpenAI-compatible model endpoint."""
+    cfg = LLMConfig.from_env(
+        base_url=args.base_url,
+        model=args.model,
+        timeout=args.timeout,
+        temperature=args.temperature,
+        max_tokens=args.max_tokens,
+    )
+    client = ChatClient(cfg)
+    if args.list_models:
+        try:
+            for name in client.models():
+                print(name)
+        except LLMError as exc:
+            print(f"LLM request failed: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.check:
+        print(f"endpoint  {cfg.api_base}")
+        print(f"model     {cfg.model}")
+        print(f"token     {'set' if cfg.api_key else 'not set'}")
+    prompt = args.prompt
+    if prompt == "-" or (prompt is None and not sys.stdin.isatty()):
+        prompt = sys.stdin.read().strip()
+    if args.check and not prompt:
+        prompt = "Reply with the single word: ok"
+    if not prompt:
+        print("Provide a prompt (positional, '-' for stdin) or use --check.", file=sys.stderr)
+        return 1
+
+    try:
+        reply = client.complete(prompt, system=args.system)
+    except LLMError as exc:
+        print(f"LLM request failed: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps({"model": cfg.model, "prompt": prompt, "response": reply}, indent=2))
+    else:
+        print(reply)
+    return 0
+
+
 def _cmd_agent(args: argparse.Namespace) -> int:
     spec = _load_spec(args.input)
     verbosity = effective_verbosity(args, base=1)
@@ -680,7 +745,15 @@ def _cmd_agent(args: argparse.Namespace) -> int:
         max_attempts=args.max_attempts,
         stop_on_failure=not args.keep_going,
     )
-    planner = DagPlanner() if args.planner == "dag" else FlowPlanner()
+    if args.planner == "dag":
+        planner = DagPlanner()
+    elif args.planner == "llm":
+        cfg = LLMConfig.from_env(base_url=args.llm_base_url, model=args.llm_model)
+        if verbosity >= 1:
+            print(f"LLM planner: {cfg.describe()}")
+        planner = LLMPlanner(chat_completer(cfg))
+    else:
+        planner = FlowPlanner()
     agent = HarnessAgent(harness, planner=planner, max_replans=args.max_replans)
 
     try:
@@ -1357,6 +1430,44 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_scaffold.add_argument("--package", default="processes", help="Package name (default: processes).")
     p_scaffold.set_defaults(func=_cmd_scaffold)
 
+    p_characterize = sub.add_parser(
+        "characterize",
+        help="Assign SPEC-IDs, gather evidence, inject file semantics headers.",
+    )
+    p_characterize.add_argument(
+        "paths",
+        nargs="+",
+        help="File paths or globs relative to project root (e.g. analyze_*.py).",
+    )
+    p_characterize.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Classify without writing headers (default unless --write).",
+    )
+    p_characterize.add_argument(
+        "--write",
+        action="store_true",
+        help="Write governed header blocks to allowed paths.",
+    )
+    p_characterize.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit full characterization report as JSON.",
+    )
+    p_characterize.add_argument(
+        "--policy",
+        help="Path to characterization policy TOML (default: examples/policies/characterization.toml).",
+    )
+    p_characterize.add_argument(
+        "--registry",
+        help="Path to file semantics registry TOML (default: specs/file_semantics_registry.toml).",
+    )
+    p_characterize.add_argument(
+        "--transcript",
+        help="Optional conversation transcript path for supplemental evidence.",
+    )
+    p_characterize.set_defaults(func=_cmd_characterize)
+
     p_harness = sub.add_parser(
         "harness", parents=[vflags], help="Execute process functions over a flow or the dependency DAG."
     )
@@ -1384,6 +1495,22 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     )
     p_harness.set_defaults(func=_cmd_harness, config=cfg)
 
+    p_llm = sub.add_parser(
+        "llm",
+        help="Send a prompt to the configured OpenAI-compatible model endpoint.",
+    )
+    p_llm.add_argument("prompt", nargs="?", help="Prompt text, or '-' to read stdin.")
+    p_llm.add_argument("--system", help="Optional system message.")
+    p_llm.add_argument("--base-url", help="Endpoint root (default: AGENTFLOW_LLM_BASE_URL).")
+    p_llm.add_argument("--model", help="Model name (default: AGENTFLOW_LLM_MODEL).")
+    p_llm.add_argument("--timeout", type=float, help="Request timeout in seconds.")
+    p_llm.add_argument("--temperature", type=float, help="Sampling temperature.")
+    p_llm.add_argument("--max-tokens", type=int, help="Maximum tokens to generate.")
+    p_llm.add_argument("--check", action="store_true", help="Print the resolved config and ping the endpoint.")
+    p_llm.add_argument("--list-models", action="store_true", help="List model ids the endpoint serves.")
+    p_llm.add_argument("--json", action="store_true", help="Emit JSON instead of raw text.")
+    p_llm.set_defaults(func=_cmd_llm)
+
     p_agent = sub.add_parser(
         "agent", parents=[vflags], help="Plan a goal into actions and drive the harness to achieve it."
     )
@@ -1391,10 +1518,12 @@ def build_parser(cfg: Config | None = None) -> argparse.ArgumentParser:
     p_agent.add_argument("--goal", required=True, help="Natural-language goal to achieve.")
     p_agent.add_argument(
         "--planner",
-        choices=["flow", "dag"],
+        choices=["flow", "dag", "llm"],
         default="flow",
-        help="Planning strategy (default: flow).",
+        help="Planning strategy (default: flow). 'llm' calls the configured model endpoint.",
     )
+    p_agent.add_argument("--llm-base-url", help="Override AGENTFLOW_LLM_BASE_URL for --planner llm.")
+    p_agent.add_argument("--llm-model", help="Override AGENTFLOW_LLM_MODEL for --planner llm.")
     p_agent.add_argument("--max-attempts", type=int, default=3, help="Retries per action.")
     p_agent.add_argument("--max-replans", type=int, default=1, help="Re-plans allowed on failure.")
     p_agent.add_argument(
