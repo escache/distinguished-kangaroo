@@ -63,13 +63,20 @@ if [[ -z "$CUDA_ARCH" ]] && command -v nvidia-smi &>/dev/null; then
     | head -1 | tr -d '. ')
 fi
 
-rm -rf build
-cmake -S . -B build \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCUDAToolkit_ROOT="$CUDA_ROOT" \
-  -DCMAKE_CUDA_COMPILER="$NVCC" \
-  ${CUDA_ARCH:+-DCMAKE_CUDA_ARCHITECTURES="$CUDA_ARCH"}
-cmake --build build -j"$(nproc)"
+# Upstream v4 dropped the Makefile for CMake; keep the old path for pinned checkouts.
+if [[ -f CMakeLists.txt ]]; then
+  command -v cmake > /dev/null 2>&1 || { echo "ERROR: cmake required (apt-get install -y cmake)"; exit 1; }
+  rm -rf build
+  cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCUDAToolkit_ROOT="$CUDA_ROOT" \
+    -DCMAKE_CUDA_COMPILER="$NVCC" \
+    ${CUDA_ARCH:+-DCMAKE_CUDA_ARCHITECTURES="$CUDA_ARCH"}
+  cmake --build build -j"$(nproc)"
+else
+  make clean 2>/dev/null || true
+  make -j"$(nproc)" CUDA_PATH="${CUDA_PATH:-/usr/local/cuda}"
+fi
 
 BIN=""
 for candidate in build/bin/rckangaroo ./build/bin/rckangaroo ./rckangaroo ./RCKangaroo ./bin/rckangaroo; do

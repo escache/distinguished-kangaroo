@@ -108,6 +108,17 @@ def _profile_gops(gpu_name: str) -> float:
     return profile[2]
 
 
+def has_turbo_kernel(gpu_name: str) -> bool:
+    """Whether RCKangaroo v4 ships an asm kernel for this card."""
+    return any(name == gpu_name and cap in TURBO_CAPS for name, _, _, cap in GPU_PROFILES)
+
+
+def measured_gops(path: Path = BENCHMARK_REPORT) -> float | None:
+    """Aggregate ops/s from `vultr/benchmark_gpu.sh`, if it has been run."""
+    gops = load_measured_gops(path)
+    return gops * 1e9 if gops else None
+
+
 def ops_per_slot(r1: int) -> int:
     return d1_kangaroo_required_ops(r1)
 
