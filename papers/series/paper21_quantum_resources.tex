@@ -831,11 +831,11 @@ The `shor_sim` package implements an autonomous three-subprocess loop:
                     +1 bit per generation
 ```
 
-**Subprocess 1 — Empirical:** Run Shor factorisation trials at current bit length; record success/failure, runtime, order-finding cost.
+**Subprocess 1 --- Empirical:** Run Shor factorisation trials at current bit length; record success/failure, runtime, order-finding cost.
 
-**Subprocess 2 — Mathematical:** Compute reliability constraints from live statistics; derive minimum trials for target confidence.
+**Subprocess 2 --- Mathematical:** Compute reliability constraints from live statistics; derive minimum trials for target confidence.
 
-**Subprocess 3 — Improvement:** Adjust parameters (trial count, order-finder choice, parallel workers); increment bit length by exactly 1.
+**Subprocess 3 --- Improvement:** Adjust parameters (trial count, order-finder choice, parallel workers); increment bit length by exactly 1.
 
 ### 10.2 BSGS vs Brent Order Finding
 
@@ -846,18 +846,18 @@ Shor's classical simulation bottleneck is order finding: given \textbackslash{}(
 | Brent cycle detection | \textbackslash{}(\textbackslash{}Theta(r)\textbackslash{}) | ~26 bits |
 | BSGS (optimized) | \textbackslash{}(O(\textbackslash{}sqrt{r})\textbackslash{}) | 36+ bits |
 
-Benchmarked speedups (BSGS vs Brent): ~28× at 16 bits, ~100× at 20 bits, ~1,300× at 26 bits. Rust acceleration in `rust/shor_fast/`.
+Benchmarked speedups (BSGS vs Brent): ~28x at 16 bits, ~100x at 20 bits, ~1,300x at 26 bits. Rust acceleration in `rust/shor_fast/`.
 
 ### 10.3 Key Empirical Finding
 
-Aggregate factorisation success maintained at **≥0.92** while per-trial runtime grows **exponentially** with bit length. This demonstrates that classical efficiency engineering extends reachable problem sizes but cannot remove the fundamental exponential barrier — establishing the **necessity** of quantum approaches for cryptographic-scale factorisation.
+Aggregate factorisation success maintained at **>=0.92** while per-trial runtime grows **exponentially** with bit length. This demonstrates that classical efficiency engineering extends reachable problem sizes but cannot remove the fundamental exponential barrier --- establishing the **necessity** of quantum approaches for cryptographic-scale factorisation.
 
 ### 10.4 Quantum Resource Estimates
 
 | Target | Classical | Quantum (surface-code) |
 |--------|-----------|------------------------|
 | 256-bit semiprime | ~\textbackslash{}(10^{22}\textbackslash{}) years | ~1.2 min (superconducting) |
-| ECDLP-256 (Bitcoin) | intractable | ~9–23 min, <500k qubits (Google, March 2026) |
+| ECDLP-256 (Bitcoin) | intractable | ~9--23 min, <500k qubits (Google, March 2026) |
 | RSA-2048 | intractable | ~8 hr, ~20M qubits (Gidney & Ekerå 2021); <1M (Gidney 2025) |
 
 ### 10.5 Complementarity with This Research
@@ -866,12 +866,12 @@ Aggregate factorisation success maintained at **≥0.92** while per-trial runtim
 |----------|-------------------------|------------------------|
 | Can Bitcoin ECDLP be broken eventually? | Yes, given sufficient qubits | Confirms long-horizon threat |
 | Can puzzle #135 be solved classically today? | Not quantum's job | Yes, at ~\textbackslash{}(2^{47}\textbackslash{})/slot with C-Theory |
-| Does classical tuning eliminate exponential cost? | No | Measured: ≥0.92 success, exponential time |
-| Is wrapped CT ~\textbackslash{}(2^{29}\textbackslash{}) valid for #135? | N/A | **No** — backtest falsified |
+| Does classical tuning eliminate exponential cost? | No | Measured: >=0.92 success, exponential time |
+| Is wrapped CT ~\textbackslash{}(2^{29}\textbackslash{}) valid for #135? | N/A | **No** --- backtest falsified |
 
 ### 10.6 Relevance to Live Bitcoin Security
 
-Puzzle hunts operate at 67–134 bit equivalent work. Live Bitcoin signatures use full 256-bit scalars. Quantum ECDLP-256 estimates (~9–23 min, <500k qubits) imply that secp256k1 may become vulnerable to nation-state quantum adversaries within a timeframe that security planners must consider — but this does not accelerate today's puzzle GPU hunts.
+Puzzle hunts operate at 67--134 bit equivalent work. Live Bitcoin signatures use full 256-bit scalars. Quantum ECDLP-256 estimates (~9--23 min, <500k qubits) imply that secp256k1 may become vulnerable to nation-state quantum adversaries within a timeframe that security planners must consider --- but this does not accelerate today's puzzle GPU hunts.
 
 ### 10.7 Reproducibility
 

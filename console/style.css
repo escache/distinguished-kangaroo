@@ -1,0 +1,15 @@
+:root { color-scheme: dark; --bg: #10151d; --panel: #18212d; --border: #2b3a4c; --text: #e5edf5; --muted: #9eacbb; --accent: #61d4bb; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px system-ui, sans-serif; }
+header { border-bottom: 1px solid var(--border); padding: 18px 26px; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+h1, h2, h3, p { margin-top: 0; } h1 { margin-bottom: 4px; } h2 { color: var(--accent); } h3 { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 7px; }
+.subhead, small { color: var(--muted); } .banner { border: 1px solid #785d2a; color: #f2c66d; padding: 9px 12px; border-radius: 5px; }
+.layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 83px); } aside { border-right: 1px solid var(--border); padding: 20px 14px; } aside h2 { font-size: 16px; }
+main { padding: 24px; max-width: 1100px; width: 100%; } .tool-button, .artifact-button { display: block; width: 100%; text-align: left; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 8px 10px; cursor: pointer; }
+.tool-button:hover, .tool-button.selected, .artifact-button:hover { background: var(--panel); border-color: var(--border); } .tabs { display: flex; gap: 5px; margin-bottom: 22px; }
+.tab, button.run { border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); padding: 9px 15px; cursor: pointer; } .tab.active, button.run { background: var(--accent); color: #0c201c; }
+.tab-panel { display: none; } .tab-panel.active { display: block; } form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
+label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); } input, select { border: 1px solid var(--border); border-radius: 4px; background: #0e141c; color: var(--text); padding: 8px; } label input[type=checkbox] { width: 20px; } button.run { align-self: end; font-weight: bold; }
+.output { margin-top: 18px; padding: 16px; background: #0b1017; border: 1px solid var(--border); border-radius: 6px; min-height: 180px; overflow: auto; } .empty { color: var(--muted); } pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.run-meta { color: var(--accent); margin-bottom: 12px; } details { margin-bottom: 16px; } code { color: #d5b3ff; } .artifact-layout { display: grid; grid-template-columns: minmax(220px, 1fr) 3fr; gap: 18px; } #artifact-list { max-height: 70vh; overflow: auto; } #artifact-content { min-height: 70vh; margin: 0; padding: 16px; background: #0b1017; border: 1px solid var(--border); }
+@media (max-width: 700px) { header { display: block; } .banner { margin-top: 14px; } .layout { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--border); } .artifact-layout { grid-template-columns: 1fr; } }

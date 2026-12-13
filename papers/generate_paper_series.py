@@ -566,7 +566,8 @@ def _register_all():
         "and Phase~2 ($\\gamma_3{=}2 \\cap$ FUSED$\\pm 3\\% \\setminus$ Phase~1, 569 values) "
         "for 1,195 total ($50.8\\%$ reduction from 2,429). LOO on $N{\\geq}75$ (12 puzzles): "
         "6/12 for \\texttt{two\\_phase} vs 4/12 for FUSED$\\pm 1\\%$ alone. "
-        "Default GPU narrow export: 96 slots, ${\\sim}\\$957$, ${\\sim}347$h on 4$\\times$ RTX~4090 model.",
+        "Default GPU narrow export: 96 slots, ${\\sim}347$h at published external "
+        "RTX~4090 throughput; provider price required.",
         ["Composable two-phase filter with complement design.",
          "LOO validation quantifies exclusion risk.",
          "Production \\texttt{narrow} tier preset for GPU fleet.",
@@ -605,7 +606,7 @@ def _register_all():
               ["Union", "---", "1,195"]]),
             ("GPU narrow tier costing.", "tab:gpu-cost",
              ["Parameter", "Value"],
-             [["Slots", "96"], ["Cost", "\\$957"], ["Wall time", "${\\sim}347$h"],
+             [["Slots", "96"], ["Cost", "provider price required"], ["Wall time", "${\\sim}347$h"],
               ["Puzzle \\#135", "UNSOLVED"]]),
         ],
         ["50\\% LOO on aggressive preset is acceptable only with explicit risk acceptance.",

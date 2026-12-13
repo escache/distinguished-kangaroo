@@ -1,0 +1,5 @@
+# Generated repo-tree shards: prefer ours on conflict, then regenerate with make repo-tree
+docs/repo-tree/shards/** merge=ours
+docs/repo-tree/manifest.json merge=ours
+docs/repo-tree/manifest.js merge=ours
+docs/repo-tree/INDEX.md merge=ours

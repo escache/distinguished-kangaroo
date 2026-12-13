@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""Convert a Loyce address/hash160 dump to sorted packed hash160 records."""
+"""Convert a Loyce address/hash160 dump to sorted packed hash160 records.
+
+Accepts plain or gzipped input, one address per line or a TSV whose first
+column is the address (the ``address<TAB>balance`` dumps on
+http://addresses.loyce.club/ run to ~60M rows, so decoding is streamed and
+parallelised).
+"""
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import IO, Iterator
 
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
@@ -88,19 +98,55 @@ def decode_line(line: str) -> bytes:
     return body[1:]
 
 
-def build(input_path: Path, output_path: Path) -> int:
-    hashes: set[bytes] = set()
-    errors = 0
-    for line in input_path.read_text().splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
+def _open(path: Path) -> IO[str]:
+    if path.suffix == ".gz":
+        return gzip.open(path, "rt")
+    return path.open("rt")
+
+
+def _batches(handle: IO[str], size: int) -> Iterator[list[str]]:
+    batch: list[str] = []
+    for line in handle:
+        value = line.split("\t", 1)[0].strip()
+        if not value or value.startswith("#") or value == "address":
             continue
+        batch.append(value)
+        if len(batch) >= size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
+def _decode_batch(batch: list[str]) -> tuple[list[bytes], int]:
+    decoded: list[bytes] = []
+    errors = 0
+    for value in batch:
         try:
-            hashes.add(decode_line(line))
+            decoded.append(decode_line(value))
         except (ValueError, IndexError):
             errors += 1
+    return decoded, errors
+
+
+def build(input_path: Path, output_path: Path, workers: int = 1) -> int:
+    hashes: set[bytes] = set()
+    errors = 0
+    with _open(input_path) as handle:
+        batches = _batches(handle, 20_000)
+        if workers > 1:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                for decoded, failed in pool.map(_decode_batch, batches, chunksize=1):
+                    hashes.update(decoded)
+                    errors += failed
+        else:
+            for batch in batches:
+                decoded, failed = _decode_batch(batch)
+                hashes.update(decoded)
+                errors += failed
     output_path.write_bytes(b"".join(sorted(hashes)))
     if errors:
-        print(f"skipped {errors} invalid lines")
+        print(f"skipped {errors} unsupported lines")
     return len(hashes)
 
 
@@ -108,8 +154,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("-j", "--workers", type=int, default=os.cpu_count() or 1)
     args = parser.parse_args()
-    print(f"wrote {build(args.input, args.output)} unique hash160 records")
+    count = build(args.input, args.output, workers=args.workers)
+    print(f"wrote {count} unique hash160 records")
 
 
 if __name__ == "__main__":

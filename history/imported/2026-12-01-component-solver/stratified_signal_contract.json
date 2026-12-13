@@ -1,0 +1,39 @@
+{
+  "claim_id": "ALL_RECORD_BIT_STRATIFIED_SIGNAL_CONTROL",
+  "mathematics": {
+    "assertion_tested": "All 83 records, leave-one-out predictions, compare accuracy gain against majority baseline under 999 global within-16-bit-stratum label permutations",
+    "coefficient_domain": "Z, exact positive integers",
+    "conventions": "floor cube roots; base R remainder digits E,F; compressed mainnet P2PKH",
+    "inputs": [
+      "All 83 pinned solved keys"
+    ],
+    "bounds": {
+      "records": 83,
+      "rules": 18,
+      "permutations": 999
+    },
+    "non_claims": [
+      "No safe candidate pruning",
+      "No blinded validation",
+      "No exhaustive search of all prediction rules"
+    ]
+  },
+  "execution_artifacts": [
+    "test_stratified_component_signal.py",
+    "known_solved_keys.json",
+    "component_decomposition.py",
+    "root_domain_check.py",
+    "check_puzzle71_candidates.py"
+  ],
+  "software": [
+    {
+      "name": "Python",
+      "version": "3.13.5"
+    }
+  ],
+  "randomness": {
+    "used": true,
+    "generator": "Python random.Random MT19937",
+    "seed": 20261203
+  }
+}

@@ -28,7 +28,7 @@ FUSED R₂: **31,341.48**
 - Preset: `two_phase`
 - R₂ in preset: **1,195**
 - Exported slots: **96**
-- Raw cost (96 cap): **$957** / ~347h
+- Raw cost (96 cap): **provider price required** / ~347h at published external RTX 4090 throughput
 
 **two_phase** = γ3=1∩FUSED±1% (626) then γ3=2∩FUSED±3%\phase1 (569).
 Covers FUSED center and TRAILING band without TRAILING-first ordering.

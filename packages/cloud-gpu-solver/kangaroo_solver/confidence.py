@@ -47,7 +47,7 @@ def recommend_tier(*, goal: Goal = "gpu_hunt") -> ExportTier:
 
     - gpu_hunt: focus (TRAILING + S3 anchors) — intentional #135 bet, not blind LOO
     - blind_backtest: normal ±3% — 67% hit on solved keys, 83% for N≥105
-    - budget_smoke: minimal — single TRAILING slot (~$44 GPU)
+    - budget_smoke: minimal — single TRAILING slot (see gpu_cost.py)
     """
     if goal == "budget_smoke":
         return "minimal"

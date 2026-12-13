@@ -2,7 +2,7 @@
 
 from weak_entropy_cluster import cluster_candidates
 from weak_entropy_prng import libbitcoin_v36_entropy, mt19937_bytes_pure, verify_milksad_test_vector
-from weak_entropy_wallet import milksad_addresses
+from weak_entropy_wallet import b58check, b58encode, milksad_addresses, raw_entropy_p2pkh
 
 from derive_milksad_addresses import derive_seed_rows
 
@@ -22,6 +22,22 @@ def test_milksad_seed0_mnemonic_and_bip44():
 def test_milksad_ffffffff_known_funded_address():
     addrs = milksad_addresses(0xFFFFFFFF)
     assert addrs["bip44_p2pkh"] == "1HQR3nKaDahAFrPHMoDVdWiMNFGFb7cHA5"
+
+
+def test_b58encode_pads_only_leading_zeros():
+    # Interior zero bytes must not become '1' characters.
+    assert b58encode(b"\x00\x01\x00\x02") == "1" + b58encode(b"\x01\x00\x02")
+    h160 = bytes.fromhex("20d6ce872fa96f9c6758145009b7812200591f95")
+    addr = b58check(0x00, h160)
+    assert addr == "13zdxB3mT2wkAW5BvoZpAvqv3aUNgD6LHb"
+    assert not addr.startswith("11")
+
+
+def test_milksad_raw_addresses_are_well_formed():
+    for seed in range(64):
+        addr = raw_entropy_p2pkh(libbitcoin_v36_entropy(seed))
+        assert 26 <= len(addr) <= 34
+        assert addr.startswith("1")
 
 
 def test_pure_mt_matches_libbitcoin_entropy():

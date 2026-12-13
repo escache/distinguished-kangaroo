@@ -1,0 +1,827 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "entropy_semantics": "exact bit width of one fixed exhaustively enumerated seed",
+    "arithmetic": "exact Python integers; masking modulo 2^(n-1)",
+    "candidate": "k_n = 2^(n-1) + (model_output & (2^(n-1)-1))",
+    "survival": "consecutive exact matches from start; stop score at first mismatch",
+    "non_claims": [
+      "does not test all constants, encodings, generators, or fresh-entropy schedules",
+      "bounded failure does not prove the puzzle keys are independent random draws",
+      "a short low-index match is expected because early ranges are tiny"
+    ]
+  },
+  "input": {
+    "data": "/home/arialmohan/distinguished-kangaroo-main/data/puzzle_targets.csv",
+    "start": 1,
+    "stop": 70,
+    "known_keys": 70,
+    "max_entropy_bits": 12,
+    "seeds_tested_per_model": 4096,
+    "models": [
+      "sha256-counter",
+      "lcg256-pcg-constants",
+      "lcg256-nr-constants",
+      "xorshift256-13-7-17",
+      "pcg-style256-xorshift",
+      "rotate5-xor256"
+    ]
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.6.135-09383-g1140e4f27e24-x86_64-with-glibc2.41"
+  },
+  "runtime_seconds": 0.062445640563964844,
+  "best_overall": {
+    "model": "pcg-style256-xorshift",
+    "entropy_bits": 12,
+    "seed": 2585,
+    "matches": 5,
+    "last_match": 5,
+    "first_failure": 6,
+    "expected": "31",
+    "predicted": "26"
+  },
+  "best_by_entropy": [
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "4"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "b"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 2,
+      "seed": 2,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 3,
+      "seed": 4,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "d"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 4,
+      "seed": 8,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "c"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 5,
+      "seed": 17,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "4"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 6,
+      "seed": 32,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "e"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 7,
+      "seed": 116,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "10"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 8,
+      "seed": 167,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "16"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 9,
+      "seed": 256,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "11"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 10,
+      "seed": 670,
+      "matches": 5,
+      "last_match": 5,
+      "first_failure": 6,
+      "expected": "31",
+      "predicted": "3e"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 11,
+      "seed": 1074,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "12"
+    },
+    {
+      "model": "sha256-counter",
+      "entropy_bits": 12,
+      "seed": 2941,
+      "matches": 5,
+      "last_match": 5,
+      "first_failure": 6,
+      "expected": "31",
+      "predicted": "3a"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 1,
+      "last_match": 1,
+      "first_failure": 2,
+      "expected": "3",
+      "predicted": "2"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 2,
+      "seed": 3,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "4"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 3,
+      "seed": 5,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 4,
+      "seed": 9,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 5,
+      "seed": 17,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 6,
+      "seed": 33,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 7,
+      "seed": 65,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 8,
+      "seed": 129,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 9,
+      "seed": 257,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 10,
+      "seed": 513,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 11,
+      "seed": 1025,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-pcg-constants",
+      "entropy_bits": 12,
+      "seed": 2049,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 1,
+      "last_match": 1,
+      "first_failure": 2,
+      "expected": "3",
+      "predicted": "2"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 2,
+      "seed": 3,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "4"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 3,
+      "seed": 5,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 4,
+      "seed": 9,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 5,
+      "seed": 17,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 6,
+      "seed": 33,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 7,
+      "seed": 65,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 8,
+      "seed": 129,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 9,
+      "seed": 257,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 10,
+      "seed": 513,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 11,
+      "seed": 1025,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "lcg256-nr-constants",
+      "entropy_bits": 12,
+      "seed": 2049,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 1,
+      "last_match": 1,
+      "first_failure": 2,
+      "expected": "3",
+      "predicted": "2"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 2,
+      "seed": 2,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 3,
+      "seed": 5,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 4,
+      "seed": 9,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 5,
+      "seed": 17,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 6,
+      "seed": 33,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 7,
+      "seed": 65,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 8,
+      "seed": 162,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "19"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 9,
+      "seed": 277,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "17"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 10,
+      "seed": 674,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "1c"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 11,
+      "seed": 1186,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "13"
+    },
+    {
+      "model": "xorshift256-13-7-17",
+      "entropy_bits": 12,
+      "seed": 2226,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "19"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "f"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 2,
+      "seed": 3,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "5"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 3,
+      "seed": 6,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "d"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 4,
+      "seed": 12,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "b"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 5,
+      "seed": 25,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "9"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 6,
+      "seed": 49,
+      "matches": 3,
+      "last_match": 3,
+      "first_failure": 4,
+      "expected": "8",
+      "predicted": "f"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 7,
+      "seed": 87,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "1a"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 8,
+      "seed": 131,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "16"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 9,
+      "seed": 269,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "12"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 10,
+      "seed": 512,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "18"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 11,
+      "seed": 1076,
+      "matches": 4,
+      "last_match": 4,
+      "first_failure": 5,
+      "expected": "15",
+      "predicted": "16"
+    },
+    {
+      "model": "pcg-style256-xorshift",
+      "entropy_bits": 12,
+      "seed": 2585,
+      "matches": 5,
+      "last_match": 5,
+      "first_failure": 6,
+      "expected": "31",
+      "predicted": "26"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 0,
+      "seed": 0,
+      "matches": 1,
+      "last_match": 1,
+      "first_failure": 2,
+      "expected": "3",
+      "predicted": "2"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 1,
+      "seed": 1,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 2,
+      "seed": 3,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "4"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 3,
+      "seed": 5,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 4,
+      "seed": 9,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 5,
+      "seed": 17,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 6,
+      "seed": 33,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 7,
+      "seed": 65,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 8,
+      "seed": 129,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 9,
+      "seed": 257,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 10,
+      "seed": 513,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 11,
+      "seed": 1025,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    },
+    {
+      "model": "rotate5-xor256",
+      "entropy_bits": 12,
+      "seed": 2049,
+      "matches": 2,
+      "last_match": 2,
+      "first_failure": 3,
+      "expected": "7",
+      "predicted": "6"
+    }
+  ]
+}

@@ -261,7 +261,7 @@ LOO RESULTS (N≥75, 12 puzzles):
 - full lattice: 12/12 (100%)
 
 GPU COSTING:
-- narrow tier: 96 slots, ~$957, ~347h on 4× RTX 4090 model
+- narrow tier: 96 slots, ~347h wall time at published external RTX 4090 throughput; provider price required
 - Default export preset for production hunts
 
 IMPLEMENTATION:

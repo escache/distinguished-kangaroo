@@ -30,13 +30,19 @@ docs = [
   "pyyaml>=6",
 ]
 graph = ["pyyaml>=6"]
+# Optional: agentflow.llm falls back to stdlib urllib when the SDK is absent.
+llm = ["openai>=1.40"]
 
 [project.scripts]
 agentflow = "agentflow.cli:main"
 shor-sim = "shor_sim.cli:main"
+ctheory-sim = "ctheory_sim.cli:main"
 
 [tool.setuptools]
-packages = ["agentflow", "shor_sim"]
+packages = ["agentflow", "shor_sim", "ctheory_sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

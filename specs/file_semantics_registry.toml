@@ -1,0 +1,142 @@
+# File semantics registry — maps path patterns to SPEC-ID system/subsystem codes.
+# Agents use this for low-latency assignment without reading full file bodies.
+#
+# SPEC-ID format: SYSTEM/SUBSYSTEM/ARTIFACT
+#   SYSTEM    — top-level workstream (KANGAROO, AGENTFLOW, WEAK_ENTROPY, …)
+#   SUBSYSTEM — module or topic within the system
+#   ARTIFACT  — derived from filename stem unless overridden
+
+version = 1
+
+[[systems]]
+id = "KANGAROO"
+name = "Distinguished Kangaroo solve pipeline"
+description = "Pollard kangaroo, distinguished points, puzzle exports"
+
+  [[systems.subsystems]]
+  id = "CTHEORY"
+  name = "C-Theory hierarchy, decomposition, and hunt"
+  patterns = [
+    "analyze_ctheory*.py",
+    "backtest_ctheory*.py",
+    "export_ctheory*.py",
+    "hunt_ctheory*.py",
+    "diagnose_ctheory*.py",
+    "validate_ctheory*.py",
+    "kangaroo_solver/ctheory*.py",
+    "kangaroo_solver/phase2.py",
+    "kangaroo_solver/research.py",
+    "kangaroo_solver/wrapped_export.py",
+    "research/ctheory/**",
+    "tests/test_*ctheory*",
+    "tests/test_*phase2*",
+    "tests/test_*phase3*",
+  ]
+
+  [[systems.subsystems]]
+  id = "SET_BITS"
+  name = "Set-bit / Hamming / CLI fingerprint audits"
+  patterns = [
+    "analyze_set_bits.py",
+    "kangaroo_solver/set_bits.py",
+    "tests/test_set_bits*",
+  ]
+
+  [[systems.subsystems]]
+  id = "SOLVE"
+  name = "Core solve CLI and kangaroo export"
+  patterns = [
+    "solve.py",
+    "kangaroo_solver/**",
+    "tests/test_solve*",
+    "tests/test_kangaroo*",
+  ]
+
+  [[systems.subsystems]]
+  id = "PUZZLE"
+  name = "Per-puzzle hunt and analysis scripts"
+  patterns = [
+    "analyze_puzzle*.py",
+    "fanout_puzzle*.py",
+    "research/puzzles/**",
+    "tests/test_puzzle*",
+  ]
+
+[[systems]]
+id = "AGENTFLOW"
+name = "AgentFlow governance harness"
+description = "Specs, harness, runbooks, policy, and audit ledger"
+
+  [[systems.subsystems]]
+  id = "CORE"
+  name = "Runtime, harness, orchestrator, policy"
+  patterns = [
+    "agentflow/**",
+    "tests/test_orchestrator*",
+    "tests/test_policy*",
+    "tests/test_harness*",
+    "tests/test_runbook*",
+    "tests/test_gates*",
+    "tests/test_spec*",
+  ]
+
+  [[systems.subsystems]]
+  id = "EXAMPLES"
+  name = "Example programs and runbooks"
+  patterns = [
+    "examples/**",
+    "specs/**",
+  ]
+
+[[systems]]
+id = "WEAK_ENTROPY"
+name = "Weak-entropy wallet and PRNG research"
+description = "Runtime-verified weak entropy families and scanners"
+
+  [[systems.subsystems]]
+  id = "FAMILIES"
+  name = "PRNG families and cluster analysis"
+  patterns = [
+    "weak_entropy*.py",
+    "tests/test_weak_entropy*",
+  ]
+
+[[systems]]
+id = "GPU"
+name = "GPU deployment and Vultr automation"
+description = "RCKangaroo deployment, GPU benchmarks, userdata"
+
+  [[systems.subsystems]]
+  id = "VULTR"
+  name = "Cloud GPU scripts and playbooks"
+  patterns = [
+    "vultr/**",
+    "tests/test_*gpu*",
+  ]
+
+[[systems]]
+id = "RESEARCH"
+name = "Cross-cutting research analysis"
+description = "Chain tracing, harvest, scans, frameworks"
+
+  [[systems.subsystems]]
+  id = "CHAIN"
+  name = "On-chain tracing and fanout"
+  patterns = [
+    "trace_*.py",
+    "follow_*.py",
+    "harvest_*.py",
+    "research/chain/**",
+    "research/harvest/**",
+  ]
+
+  [[systems.subsystems]]
+  id = "ANALYSIS"
+  name = "General analysis and reduction scripts"
+  patterns = [
+    "analyze_*.py",
+    "backtest_*.py",
+    "research/analysis/**",
+    "research/frameworks/**",
+    "benchmarks/**",
+  ]

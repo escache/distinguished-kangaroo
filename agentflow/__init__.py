@@ -17,6 +17,7 @@ from .analysis import (
     dependency_graph,
 )
 from .exporters import to_agents_md, to_markdown, to_mermaid
+from .llm import ChatClient, LLMConfig, LLMError, chat_completer
 from .context import RunContext, ProcessResult
 from .registry import ProcessRegistry, ProcessFn
 from .scaffold import build_catalog, generate_registry, write_package, CatalogEntry
@@ -44,6 +45,14 @@ from .runstore import RunStore
 from .runner import RunbookRunner, RunRecord, HarnessRunner
 from .steptypes import STEP_TYPES, build_process
 from .dashboard import render_html, write_html, serve as serve_dashboard
+from .file_semantics import (
+    bootstrap_characterization,
+    SemanticContext,
+    SpecIdentifier,
+    Outcome,
+    format_header_block,
+)
+from .characterization import CharacterizationAgent, run_characterization_cli
 
 __all__ = [
     "Component",
@@ -54,6 +63,10 @@ __all__ = [
     "Agent",
     "EchoAgent",
     "LLMAgent",
+    "ChatClient",
+    "LLMConfig",
+    "LLMError",
+    "chat_completer",
     "AgentResult",
     "NodeTask",
     "Verifier",
@@ -112,6 +125,13 @@ __all__ = [
     "render_html",
     "write_html",
     "serve_dashboard",
+    "bootstrap_characterization",
+    "SemanticContext",
+    "SpecIdentifier",
+    "Outcome",
+    "format_header_block",
+    "CharacterizationAgent",
+    "run_characterization_cli",
     "Config",
     "load_config",
     "find_project_root",

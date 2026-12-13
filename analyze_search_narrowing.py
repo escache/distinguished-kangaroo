@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_SEARCH_NARROWING
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 6 passed in 6.67s (tests/test_search_narrowing.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:31:04Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Report Tier I search-space narrowing ladder for puzzle #135.
 
@@ -60,12 +73,17 @@ def render_md(rows: list[dict], slot_info: dict) -> str:
         f"- Preset: `{slot_info['preset']}`",
         f"- R₂ in preset: **{slot_info['r2_count']:,}**",
         f"- Exported slots: **{slot_info['exported_slots']}**",
-        f"- Raw cost (96 cap): **${slot_info['cost_usd']:.0f}** / ~{slot_info['wall_hours']:.0f}h",
+        f"- Raw cost (96 cap): **{_cost_text(slot_info)}** / ~{slot_info['wall_hours']:.0f}h",
         "",
         "**two_phase** = γ3=1∩FUSED±1% (626) then γ3=2∩FUSED±3%\\phase1 (569).",
         "Covers FUSED center and TRAILING band without TRAILING-first ordering.",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _cost_text(estimate: dict) -> str:
+    cost = estimate.get("cost_usd")
+    return f"${cost:.0f}" if cost is not None else "n/a (no provider price)"
 
 
 def main() -> int:

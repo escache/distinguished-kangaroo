@@ -1,5 +1,5 @@
 """
-Data-driven tier guidance from C-Theory confidence backtest (82 solved keys).
+Data-driven tier guidance from C-Theory confidence backtest (83 solved keys).
 
 Source: validate_ctheory_confidence.py / output/ctheory_confidence_report.md
 """
@@ -47,7 +47,7 @@ def recommend_tier(*, goal: Goal = "gpu_hunt") -> ExportTier:
 
     - gpu_hunt: focus (TRAILING + S3 anchors) — intentional #135 bet, not blind LOO
     - blind_backtest: normal ±3% — 67% hit on solved keys, 83% for N≥105
-    - budget_smoke: minimal — single TRAILING slot (~$44 GPU)
+    - budget_smoke: minimal — single TRAILING slot (see gpu_cost.py)
     """
     if goal == "budget_smoke":
         return "minimal"
@@ -59,7 +59,7 @@ def recommend_tier(*, goal: Goal = "gpu_hunt") -> ExportTier:
 def tier_guidance_lines(*, n: int = 135) -> list[str]:
     """Human-readable tier notes for logs and playbooks."""
     return [
-        "Confidence-backed tier guidance (82-key backtest):",
+        "Confidence-backed tier guidance (83-key backtest):",
         f"  focus anchors: {TIER_R2_HIT_RATES['focus']:.0%} blind R2 hit "
         "(#135-targeted: TRAILING R2=32003, S3 lattice)",
         f"  normal ±3%:    {TIER_R2_HIT_RATES['normal']:.0%} blind R2 hit "

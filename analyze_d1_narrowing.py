@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════
+# --- agentflow:file-semantics ---
+# SPEC-ID:     RESEARCH/ANALYSIS/ANALYZE_D1_NARROWING
+# SYSTEM:      RESEARCH — registry subsystem ANALYSIS
+# OUTCOME:     VERIFIED_METHOD
+# TIER:        I
+# SUMMARY:     Pytest passed and CLI --help probe succeeded.
+# EVIDENCE:
+#   - [PASS] pytest: 6 passed in 0.05s (tests/test_d1_narrowing.py)
+#   - [PASS] probe: --help exit 0
+# UPDATED:     2026-08-02T12:30:50Z by agentflow.characterize
+# --- end:file-semantics ---
+# ═══════════════════════════════════════════════════════════════
 """
 Audit D1 search-window narrowing for puzzle #135 (Tier I).
 
@@ -127,8 +140,8 @@ def render_md(
         "",
         "### Cost sketch (96 narrow slots, 4× RTX 4090)",
         "",
-        f"- Full D1: **${slot_cost_full['cost_usd']:.0f}** (~2^{slot_cost_full['ops_bits_per_slot']} ops/slot)",
-        f"- Narrow phase 1: **${slot_cost_narrow['cost_usd']:.0f}** "
+        f"- Full D1: **{_cost_text(slot_cost_full)}** (~2^{slot_cost_full['ops_bits_per_slot']} ops/slot)",
+        f"- Narrow phase 1: **{_cost_text(slot_cost_narrow)}** "
         f"(~2^{slot_cost_narrow['ops_bits_per_slot']} ops/slot, "
         f"{interval_reduction_pct(r1, p1.d1_lo, p1.d1_hi):.0f}% width cut)",
         "",
@@ -137,6 +150,11 @@ def render_md(
         "calibration tier at ~1.41× single-pass ops if both phases run.",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _cost_text(estimate: dict) -> str:
+    cost = estimate.get("cost_usd")
+    return f"${cost:.0f}" if cost is not None else "n/a (no provider price)"
 
 
 def main() -> int:

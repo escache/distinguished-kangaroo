@@ -1,0 +1,883 @@
+{
+  "min_n": 75,
+  "narrowing": "two_phase",
+  "max_delta2": 16,
+  "graph": {
+    "puzzle": 135,
+    "variables": [
+      {
+        "name": "gamma3",
+        "kind": "discrete",
+        "domain_size_hint": "|G3| \u2264 7",
+        "depends_on": [],
+        "description": "\u03b3\u2083 band index in R\u2082 = S\u2083\u00b3 + \u03b3\u2083\u00b7S\u2083\u00b2 + \u03b4\u2083"
+      },
+      {
+        "name": "r2",
+        "kind": "lattice",
+        "domain_size_hint": "~2,429 feasible at N=135 (Tier I)",
+        "depends_on": [
+          "gamma3"
+        ],
+        "description": "Level-3 remainder R\u2082 after anchor tower collapse"
+      },
+      {
+        "name": "c2",
+        "kind": "discrete",
+        "domain_size_hint": "|C2| = 3",
+        "depends_on": [
+          "r2"
+        ],
+        "description": "Carry at level 2: R\u2081 = R\u2082\u00b3 + C\u2082\u00b7R\u2082\u00b2 + \u0394\u2082"
+      },
+      {
+        "name": "delta2",
+        "kind": "interval",
+        "domain_size_hint": "\u2208 [0, R\u2082\u00b2); Phase-2 feasibility vs puzzle range",
+        "depends_on": [
+          "r2",
+          "c2"
+        ],
+        "description": "Remainder \u0394\u2082; full interval or strategic hint cap"
+      },
+      {
+        "name": "c1",
+        "kind": "discrete",
+        "domain_size_hint": "|C1| = 3",
+        "depends_on": [
+          "r2",
+          "c2",
+          "delta2"
+        ],
+        "description": "Carry at level 1: k = R\u2081\u00b3 + C\u2081\u00b7R\u2081\u00b2 + D\u2081"
+      },
+      {
+        "name": "d1_phase",
+        "kind": "discrete",
+        "domain_size_hint": "1 or 2 (two_phase_high_n)",
+        "depends_on": [
+          "r2",
+          "c2",
+          "delta2",
+          "c1"
+        ],
+        "description": "D\u2081 band phase when preset uses complement intervals"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "anchor_tower",
+        "scope": [
+          "r2"
+        ],
+        "tier": "I",
+        "description": "S\u2083\u2026S\u2085 anchors fixed by puzzle tier N (deterministic)",
+        "injectable": false
+      },
+      {
+        "id": "r2_feasible_lattice",
+        "scope": [
+          "r2"
+        ],
+        "tier": "I",
+        "description": "R\u2082 \u2208 feasible lattice for puzzle range",
+        "injectable": false
+      },
+      {
+        "id": "gamma3_filter",
+        "scope": [
+          "gamma3",
+          "r2"
+        ],
+        "tier": "I",
+        "description": "\u03b3\u2083 allow-list / exclude-list (SearchNarrowing)",
+        "injectable": true
+      },
+      {
+        "id": "fused_window",
+        "scope": [
+          "r2"
+        ],
+        "tier": "II",
+        "description": "R\u2082 within FUSED \u00b1 pct (LOO-backed heuristic)",
+        "injectable": true
+      },
+      {
+        "id": "delta2_feasible",
+        "scope": [
+          "r2",
+          "c2",
+          "delta2"
+        ],
+        "tier": "I",
+        "description": "\u0394\u2082 interval non-empty for puzzle [k_lo, k_hi]",
+        "injectable": false
+      },
+      {
+        "id": "delta2_hint_cap",
+        "scope": [
+          "delta2"
+        ],
+        "tier": "II",
+        "description": "Cap \u0394\u2082 candidates to strategic hint list (DEFAULT_DELTA2_HINTS_MAX)",
+        "injectable": true
+      },
+      {
+        "id": "c1_order",
+        "scope": [
+          "c1"
+        ],
+        "tier": "II",
+        "description": "C\u2081 search order from solved-neighbor statistics",
+        "injectable": true
+      },
+      {
+        "id": "d1_band",
+        "scope": [
+          "r2",
+          "c2",
+          "delta2",
+          "c1",
+          "d1_phase"
+        ],
+        "tier": "I",
+        "description": "D\u2081 \u2208 narrowed interval (preset=two_phase_high_n)",
+        "injectable": true
+      },
+      {
+        "id": "pubkey_verify",
+        "scope": [
+          "r2",
+          "c2",
+          "delta2",
+          "c1"
+        ],
+        "tier": "I",
+        "description": "k = R\u2081\u00b3 + C\u2081\u00b7R\u2081\u00b2 + D\u2081 maps to target pubkey (Phase 3 oracle)",
+        "injectable": false
+      }
+    ],
+    "default_order": [
+      "gamma3",
+      "r2",
+      "c2",
+      "delta2",
+      "c1",
+      "d1_phase"
+    ],
+    "architecture": {
+      "layers": [
+        "\u03a3 (TierSurface) \u2014 anchor tower + narrowing presets",
+        "CSP solver \u2014 variable assignment + prune accounting",
+        "HuntSlot \u2014 (R\u2082,C\u2082,\u0394\u2082,C\u2081) + D\u2081 band \u2192 GPU manifest",
+        "BEC \u2014 bounded ECDLP certificate envelope"
+      ],
+      "migration_note": "Inject constraints via CSPSolver.add_constraint() instead of editing phase-0/1/2/3 scripts.",
+      "d1_preset": "two_phase_high_n"
+    }
+  },
+  "ordering_summary": {
+    "phase_default": {
+      "description": "\u03b3\u2083 band \u2192 R\u2082 \u2192 C\u2082 \u2192 \u0394\u2082 hints \u2192 C\u2081 (mirrors Tier I ladder)",
+      "order": [
+        "gamma3",
+        "r2",
+        "c2",
+        "delta2",
+        "c1"
+      ],
+      "found": 3,
+      "hint_capped": 7,
+      "total": 13,
+      "prune_rate_135": 0.0,
+      "assignments_emitted_135": 96,
+      "prune_by_constraint_135": {},
+      "domain_sizes_135": {
+        "gamma3": 7,
+        "r2": 1195,
+        "c2": 3,
+        "delta2": 0,
+        "c1": 3
+      }
+    },
+    "r2_first": {
+      "description": "R\u2082 lattice first; \u03b3\u2083 checked late (legacy job-builder shape)",
+      "order": [
+        "r2",
+        "c2",
+        "delta2",
+        "c1",
+        "gamma3"
+      ],
+      "found": 3,
+      "hint_capped": 7,
+      "total": 13,
+      "prune_rate_135": 0.0,
+      "assignments_emitted_135": 96,
+      "prune_by_constraint_135": {},
+      "domain_sizes_135": {
+        "r2": 1195,
+        "c2": 3,
+        "delta2": 0,
+        "c1": 3,
+        "gamma3": 7
+      }
+    },
+    "c2_first": {
+      "description": "C\u2082 carry before lattice (tests C\u2082-led pruning)",
+      "order": [
+        "c2",
+        "gamma3",
+        "r2",
+        "delta2",
+        "c1"
+      ],
+      "found": 3,
+      "hint_capped": 7,
+      "total": 13,
+      "prune_rate_135": 0.0,
+      "assignments_emitted_135": 96,
+      "prune_by_constraint_135": {},
+      "domain_sizes_135": {
+        "c2": 3,
+        "gamma3": 7,
+        "r2": 1195,
+        "delta2": 0,
+        "c1": 3
+      }
+    },
+    "delta2_first": {
+      "description": "\u0394\u2082 hints first \u2014 stress-test infeasible early branches",
+      "order": [
+        "delta2",
+        "r2",
+        "c2",
+        "c1",
+        "gamma3"
+      ],
+      "found": 0,
+      "hint_capped": 7,
+      "total": 13,
+      "prune_rate_135": 0.0,
+      "assignments_emitted_135": 0,
+      "prune_by_constraint_135": {},
+      "domain_sizes_135": {
+        "delta2": 0,
+        "r2": 1195,
+        "c2": 3,
+        "c1": 3,
+        "gamma3": 7
+      }
+    },
+    "c1_first": {
+      "description": "C\u2081 order before decomposition (expected high prune)",
+      "order": [
+        "c1",
+        "r2",
+        "c2",
+        "delta2",
+        "gamma3"
+      ],
+      "found": 3,
+      "hint_capped": 7,
+      "total": 13,
+      "prune_rate_135": 0.0,
+      "assignments_emitted_135": 96,
+      "prune_by_constraint_135": {},
+      "domain_sizes_135": {
+        "c1": 3,
+        "r2": 1195,
+        "c2": 3,
+        "delta2": 0,
+        "gamma3": 7
+      }
+    }
+  },
+  "per_key": [
+    {
+      "n": 75,
+      "target": {
+        "gamma3": 2,
+        "r2": 304,
+        "c2": 1,
+        "delta2": 60220,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0006,
+          "nodes_visited": 1591
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0004,
+          "nodes_visited": 2724
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0006,
+          "nodes_visited": 1592
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0012,
+          "nodes_visited": 2473
+        }
+      }
+    },
+    {
+      "n": 80,
+      "target": {
+        "gamma3": 2,
+        "r2": 469,
+        "c2": 1,
+        "delta2": 18726,
+        "c1": 2,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2040
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 3497
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2037
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 3172
+        }
+      }
+    },
+    {
+      "n": 85,
+      "target": {
+        "gamma3": 2,
+        "r2": 651,
+        "c2": 0,
+        "delta2": 392915,
+        "c1": 2,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 3340
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 5733
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 3324
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 5200
+        }
+      }
+    },
+    {
+      "n": 90,
+      "target": {
+        "gamma3": 3,
+        "r2": 984,
+        "c2": 1,
+        "delta2": 180490,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2404
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 4122
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2397
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 3742
+        }
+      }
+    },
+    {
+      "n": 95,
+      "target": {
+        "gamma3": 0,
+        "r2": 1433,
+        "c2": 0,
+        "delta2": 1726485,
+        "c1": 2,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2940
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 5045
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 2928
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 4576
+        }
+      }
+    },
+    {
+      "n": 100,
+      "target": {
+        "gamma3": 2,
+        "r2": 2120,
+        "c2": 2,
+        "delta2": 2775409,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": null,
+      "delta2_hint_hit": false,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 7808
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 13417
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 7747
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 12172
+        }
+      }
+    },
+    {
+      "n": 105,
+      "target": {
+        "gamma3": 1,
+        "r2": 3132,
+        "c2": 2,
+        "delta2": 9797249,
+        "c1": 1,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 5,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 23136
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 40121
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 23035
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 35404
+        }
+      }
+    },
+    {
+      "n": 110,
+      "target": {
+        "gamma3": 2,
+        "r2": 4686,
+        "c2": 1,
+        "delta2": 2051884,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 5,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 26272
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 45561
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 26155
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 40204
+        }
+      }
+    },
+    {
+      "n": 115,
+      "target": {
+        "gamma3": 3,
+        "r2": 6809,
+        "c2": 0,
+        "delta2": 15901429,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 6,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 42736
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 74121
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 42535
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 65404
+        }
+      }
+    },
+    {
+      "n": 120,
+      "target": {
+        "gamma3": 1,
+        "r2": 9906,
+        "c2": 2,
+        "delta2": 96922144,
+        "c1": 1,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 7,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": true,
+          "rank": 20231,
+          "prune_rate": 0.0,
+          "nodes_visited": 27541
+        },
+        "r2_first": {
+          "found": true,
+          "rank": 20231,
+          "prune_rate": 0.0,
+          "nodes_visited": 47770
+        },
+        "c2_first": {
+          "found": true,
+          "rank": 17015,
+          "prune_rate": 0.0,
+          "nodes_visited": 23054
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": true,
+          "rank": 17016,
+          "prune_rate": 0.0,
+          "nodes_visited": 35454
+        }
+      }
+    },
+    {
+      "n": 125,
+      "target": {
+        "gamma3": 1,
+        "r2": 14965,
+        "c2": 0,
+        "delta2": 207929262,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 8,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 77036
+        },
+        "r2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 133621
+        },
+        "c2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 76660
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 117904
+        }
+      }
+    },
+    {
+      "n": 130,
+      "target": {
+        "gamma3": 2,
+        "r2": 21782,
+        "c2": 0,
+        "delta2": 315028338,
+        "c1": 2,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 9,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": true,
+          "rank": 40926,
+          "prune_rate": 0.0,
+          "nodes_visited": 55710
+        },
+        "r2_first": {
+          "found": true,
+          "rank": 40926,
+          "prune_rate": 0.0,
+          "nodes_visited": 96633
+        },
+        "c2_first": {
+          "found": true,
+          "rank": 13662,
+          "prune_rate": 0.0,
+          "nodes_visited": 18506
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": true,
+          "rank": 83626,
+          "prune_rate": 0.0,
+          "nodes_visited": 174226
+        }
+      }
+    },
+    {
+      "n": 135,
+      "target": {
+        "gamma3": 2,
+        "r2": 32207,
+        "c2": 0,
+        "delta2": 108621913,
+        "c1": 0,
+        "d1_phase": 1
+      },
+      "delta2_hint_rank": 10,
+      "delta2_hint_hit": true,
+      "orderings": {
+        "phase_default": {
+          "found": true,
+          "rank": 161311,
+          "prune_rate": 0.0,
+          "nodes_visited": 219568
+        },
+        "r2_first": {
+          "found": true,
+          "rank": 161311,
+          "prune_rate": 0.0,
+          "nodes_visited": 380876
+        },
+        "c2_first": {
+          "found": true,
+          "rank": 53791,
+          "prune_rate": 0.0,
+          "nodes_visited": 72848
+        },
+        "delta2_first": {
+          "found": false,
+          "rank": null,
+          "prune_rate": 0.0,
+          "nodes_visited": 1
+        },
+        "c1_first": {
+          "found": true,
+          "rank": 53771,
+          "prune_rate": 0.0,
+          "nodes_visited": 112026
+        }
+      }
+    }
+  ]
+}

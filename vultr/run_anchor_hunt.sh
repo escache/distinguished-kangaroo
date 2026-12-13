@@ -19,7 +19,7 @@ log "=== D1-anchor GPU hunt (±${ANCHOR_BITS}b) solver=$SOLVER ==="
 log "repo=$REPO  gpu=$GPU"
 
 if ! command -v nvidia-smi &>/dev/null; then
-  echo "ERROR: nvidia-smi not found — use a CUDA GPU instance (Vultr 4090, RunPod, Lambda, etc.)" >&2
+  echo "ERROR: nvidia-smi not found — use a CUDA GPU instance (RunPod, Vast, Lambda, etc.)" >&2
   exit 1
 fi
 nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader

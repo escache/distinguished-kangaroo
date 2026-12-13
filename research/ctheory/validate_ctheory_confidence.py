@@ -37,7 +37,7 @@ from kangaroo_solver.ctheory import (
     r2_search_window,
     s3_deterministic,
 )
-from kangaroo_solver.gpu_cost import GPU_PROFILES
+from kangaroo_solver.gpu_cost import GPU_PROFILES, GPU_PROFILE_SOURCE, GPU_THROUGHPUT_PROFILES
 from kangaroo_solver.puzzle_db import get_puzzle, load_puzzles
 from kangaroo_solver.research import (
     build_research_jobs,
@@ -199,12 +199,13 @@ def check_gpu_cost() -> list[str]:
     for name, rate, gops, _cap in GPU_PROFILES:
         hr_slot = ops_per_slot / gops / 3600
         wall = hr_slot * math.ceil(len(d1_slots) / 4)
-        cost = wall * 4 * rate
+        est_cost = wall * 4 * rate
         lines.append(
-            f"| {name} | ${rate:.2f} | {gops/1e9:.1f} | {hr_slot:.1f} | {wall:.1f} | ${cost:.0f} |"
+            f"| {name} | ${rate:.2f} | {gops/1e9:.1f} | {hr_slot:.1f} | {wall:.1f} | ${est_cost:.0f} |"
         )
     lines.append("")
     lines.append(
+        f"Published throughput source: {GPU_PROFILE_SOURCE}. "
         "Assumes ~√-law completion at 2.5× expected ops. "
         "Parallel 4-GPU batch: each GPU runs 12 slots sequentially. "
         "Rates are `gpu_cost.GPU_PROFILES`; run `vultr/benchmark_gpu.sh` to measure."

@@ -51,6 +51,23 @@ A100 (8.0) / H100 (9.0) RCKangaroo v4 prints `use 3.x version ... for better
 performance` and falls back to the generic CUDA kernel, so datacenter cards are
 not 3× a 4090 here — they are slower per card despite costing more.
 
+### Verified Vultr catalog plans
+
+Hourly rates below are monthly price divided by 730. Empty locations mean the
+plan is listed but currently unavailable.
+
+| Plan | Hardware | Hourly | Locations | Deployable |
+|------|----------|-------:|-----------|------------|
+| `vcg-a16-2c-8g-2vram` | A16, 2 GB | $0.059 | ewr, ord, atl, lhr, fra, sjc, nrt, sgp, blr | yes |
+| `vcg-a40-1c-5g-2vram` | A40, 2 GB | $0.075 | ewr, lax, lhr, fra, nrt, blr | yes |
+| `vcg-a40-4c-20g-8vram` | A40, 8 GB | $0.288 | fra, sgp | yes |
+| `vcg-a16-6c-64g-16vram` | A16, 16 GB | $0.471 | ewr, ord, atl, lhr, fra, sjc, nrt, sgp, blr | yes |
+| `vcg-a16-24c-256g-64vram` | A16, 64 GB | $1.884 | ewr, ord, atl, sgp, blr | yes |
+| `vbm-112c-2048gb-8-a100-gpu` | 8× A100 SXM 80 GB | $20.62 ($2.58/GPU-hr) | ewr, fra | yes |
+| `vbm-112c-2048gb-8-h100-gpu` | 8× H100 | $22.02 ($2.75/GPU-hr) | none | no |
+| `vbm-48c-1024gb-4-a100-gpu` | 4× A100 | $9.59 ($2.40/GPU-hr) | none | no |
+| `vbm-72c-480gb-gh200-gpu` | GH200 | $2.75 | none | no |
+
 One D1 slot is ~2^47 ops. Sequential slots across parallel GPUs:
 
 | Tier | Slots | 1× 4090 | 8× A100 | Notes |

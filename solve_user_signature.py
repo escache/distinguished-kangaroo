@@ -15,7 +15,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
@@ -23,25 +22,20 @@ from kangaroo_solver.export import export_kangaroo_config
 from kangaroo_solver.kangaroo import pollard_kangaroo, recommended_steps
 from kangaroo_solver.puzzle_db import get_puzzle
 from kangaroo_solver.secp256k1 import N, compress_pubkey, verify_private_key
+from kangaroo_solver.user_signature import (
+    A,
+    B,
+    MESSAGE as MSG,
+    R,
+    S,
+    Z,
+    NONCE_PUBLIC_KEY as NONCE_PUB,
+    SIGNER_PUBLIC_KEY as SIGNER_PUB,
+    recover_nonce_from_signer as recover_k_from_d,
+    recover_signer_private_key as recover_d_from_k,
+)
 
-MSG = b"What is the nonce value of this message representing?"
-Z = int.from_bytes(hashlib.sha256(MSG).digest(), "big")
-R = 0xE0A8B039282FAF6FE0FD769CFBC4B6B4CF8758BA68220EAC420E32B91DDFA673
-S = 0x14B9D3E76C5B1629ECF97FFF95D7A4BBDAC87CC26099ADA28066C6FF1EB91913
-SIGNER_PUB = "035bc34b30e08926f04d1c766401a5b6842574e306c7b7224ff0ac6f82e550f493"
-NONCE_PUB = "02e0a8b039282faf6fe0fd769cfbc4b6b4cf8758ba68220eac420e32b91ddfa673"
-
-A = (Z * pow(S, -1, N)) % N
-B = (R * pow(S, -1, N)) % N
 BINV = pow(B, -1, N)
-
-
-def recover_d_from_k(k: int) -> int:
-    return ((k - A) * BINV) % N
-
-
-def recover_k_from_d(d: int) -> int:
-    return (A + B * d) % N
 
 
 def verify_solution(k: int, d: int) -> dict:

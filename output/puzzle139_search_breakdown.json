@@ -1,0 +1,135 @@
+{
+  "puzzle": 139,
+  "lattice_r2_count": 3306,
+  "fused_r2": 43561.054919926544,
+  "decomp_groups": {
+    "S34_g1": 331,
+    "S34_g2": 1156,
+    "S34_g3": 103,
+    "S35_g0": 1225,
+    "S35_g1": 491
+  },
+  "waves": [
+    {
+      "name": "W1 \u2014 FUSED exact (1 R2)",
+      "r2_count": 1,
+      "slots_c1_0": 85,
+      "gpu_hours": 196.84305046353154
+    },
+    {
+      "name": "W2 \u2014 FUSED\u00b10.5%",
+      "r2_count": 435,
+      "slots_c1_0": 36975,
+      "gpu_hours": 85342.02732315948
+    },
+    {
+      "name": "W3 \u2014 FUSED\u00b11%",
+      "r2_count": 871,
+      "slots_c1_0": 74035,
+      "gpu_hours": 170892.46584803742
+    },
+    {
+      "name": "W4 \u2014 decomp S3=36 \u03b33=0 (FUSED neighborhood)",
+      "r2_count": 0,
+      "slots_c1_0": 0,
+      "gpu_hours": 0.0
+    },
+    {
+      "name": "W5 \u2014 decomp \u03b33=2 (sequence prior)",
+      "r2_count": 1156,
+      "slots_c1_0": 98260,
+      "gpu_hours": 206126.42213174584
+    },
+    {
+      "name": "W6 \u2014 narrow two_phase preset",
+      "r2_count": 1388,
+      "slots_c1_0": 117980,
+      "gpu_hours": 265173.86847797805
+    },
+    {
+      "name": "W7 \u2014 full feasible lattice",
+      "r2_count": 3306,
+      "slots_c1_0": 280991,
+      "gpu_hours": 622010.204848792
+    }
+  ],
+  "narrowing_ladder": [
+    {
+      "preset": "full",
+      "label": "full lattice",
+      "r2_count": 3306,
+      "reduction_pct": 0.0,
+      "loo_hits": 13,
+      "loo_total": 13,
+      "loo_pct": 100.0,
+      "includes_trailing_32003": null,
+      "filters": "none"
+    },
+    {
+      "preset": "drop_g3_3",
+      "label": "exclude \u03b33=3 band",
+      "r2_count": 3203,
+      "reduction_pct": 3.1,
+      "loo_hits": 11,
+      "loo_total": 13,
+      "loo_pct": 84.6,
+      "includes_trailing_32003": null,
+      "filters": "exclude \u03b33\u2208(3,)"
+    },
+    {
+      "preset": "gamma3_seq",
+      "label": "\u03b33\u2208{1,2} sequence bands",
+      "r2_count": 1978,
+      "reduction_pct": 40.2,
+      "loo_hits": 10,
+      "loo_total": 13,
+      "loo_pct": 76.9,
+      "includes_trailing_32003": null,
+      "filters": "\u03b33\u2208(1, 2)"
+    },
+    {
+      "preset": "fused_3pct",
+      "label": "FUSED\u00b13%",
+      "r2_count": 2233,
+      "reduction_pct": 32.5,
+      "loo_hits": 9,
+      "loo_total": 13,
+      "loo_pct": 69.2,
+      "includes_trailing_32003": null,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b13%"
+    },
+    {
+      "preset": "fused_1pct",
+      "label": "FUSED\u00b11% LOO quick window",
+      "r2_count": 871,
+      "reduction_pct": 73.7,
+      "loo_hits": 4,
+      "loo_total": 13,
+      "loo_pct": 30.8,
+      "includes_trailing_32003": null,
+      "filters": "exclude \u03b33\u2208(3,), FUSED\u00b11%"
+    },
+    {
+      "preset": "gamma3_1",
+      "label": "\u03b33=1 band only",
+      "r2_count": 822,
+      "reduction_pct": 75.1,
+      "loo_hits": 3,
+      "loo_total": 13,
+      "loo_pct": 23.1,
+      "includes_trailing_32003": null,
+      "filters": "\u03b33\u2208(1,)"
+    },
+    {
+      "preset": "two_phase",
+      "label": "\u03b33=1 FUSED\u00b11% then \u03b33=2 FUSED\u00b13%",
+      "r2_count": 1388,
+      "reduction_pct": 58.0,
+      "loo_hits": 7,
+      "loo_total": 13,
+      "loo_pct": 53.8,
+      "includes_trailing_32003": null,
+      "filters": "two-phase"
+    }
+  ]
+}

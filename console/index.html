@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Console</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Research Console</h1>
+      <p class="subhead">Bitcoin puzzle and ECDLP research workspace</p>
+    </div>
+    <div class="banner">LOCAL TOOL · executes whitelisted commands only · use on a trusted machine</div>
+  </header>
+  <div class="layout">
+    <aside>
+      <h2>Tools</h2>
+      <nav id="tool-list"></nav>
+    </aside>
+    <main>
+      <div class="tabs"><button class="tab active" data-tab="runner">Runner</button><button class="tab" data-tab="artifacts">Artifacts</button></div>
+      <section id="runner" class="tab-panel active">
+        <div id="tool-detail"><p>Select a tool to begin.</p></div>
+        <div id="output" class="output empty">Run output will appear here.</div>
+      </section>
+      <section id="artifacts" class="tab-panel">
+        <div class="artifact-layout"><div id="artifact-list"></div><pre id="artifact-content">Select an artifact to preview it.</pre></div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
