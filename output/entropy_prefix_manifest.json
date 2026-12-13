@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "claim_id": "bitcoin-puzzle-variable-width-seed-prefix-v1",
+  "repository": {
+    "commit": "unavailable (workspace copy has no Git metadata)",
+    "dirty": true
+  },
+  "command": "python3 entropy_prefix_test.py --max-entropy-bits 12 --json output/entropy_prefix_report.json",
+  "environment": {
+    "software": [
+      "Python 3.13.5",
+      "pytest 9.1.1"
+    ],
+    "hardware": "x86_64"
+  },
+  "mathematics": {
+    "assertion_tested": "For each built-in generator and each exact seed width e=0..12, identify the exhaustively tested seed with the longest exact prefix against the contiguous solved Bitcoin Puzzle keys 1..70.",
+    "coefficient_domain": "Exact integers with per-index reduction modulo 2^(n-1)",
+    "conventions": "Puzzle n spans [2^(n-1), 2^n); entropy_bits is the exact width of one fixed seed; predicted state is carried forward; scoring stops at the first mismatch.",
+    "inputs": [
+      "data/puzzle_targets.csv solved contiguous prefix 1..70"
+    ],
+    "bounds": {
+      "entropy_bits_min": 0,
+      "entropy_bits_max": 12,
+      "seeds_per_model": 4096,
+      "models": 6,
+      "seed_model_combinations": 24576
+    },
+    "non_claims": [
+      "The run does not exhaust all generators, constants, seed encodings, or fresh-entropy schedules.",
+      "Failure in the bounded catalog does not prove that puzzle keys were sampled independently.",
+      "Low-index prefix matches are not treated as statistically significant evidence."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-09-04",
+    "runtime_seconds": 0.05698418617248535,
+    "exit_status": 0
+  },
+  "outputs": [
+    {
+      "path": "output/entropy_prefix_report.json",
+      "sha256": "085cac24d5f886fbc5c4381e8fcbc55d1ffd53980968167445255a2e208591db"
+    }
+  ],
+  "checks": [
+    "5 focused pytest checks passed",
+    "seed-width shells are disjoint and cover [0, 2^12)",
+    "all built-in models satisfy every tested puzzle interval",
+    "synthetic sequence recovers its known seed and full prefix",
+    "first mismatch terminates prefix scoring",
+    "CSV loading stops at the first unsolved key"
+  ],
+  "result": "Implementation and finite assertion verified in the stated range. Best observed candidate was SHA-256 counter with seed 0x29e (10 bits): five exact prefix matches, then failure at puzzle 6.",
+  "residual_risks": [
+    "Generator parameterizations are a small named catalog rather than an exhaustive class.",
+    "The SHA-256 seed serialization convention is one of many possible conventions.",
+    "No independent second implementation of the full sweep was run."
+  ]
+}

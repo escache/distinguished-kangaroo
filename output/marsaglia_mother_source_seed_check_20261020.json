@@ -1,0 +1,35 @@
+{
+  "seed_range": [
+    0,
+    65535
+  ],
+  "seed_count": 65536,
+  "source_layout": "five 32-bit Mother draws in source BIGINT order, top word masked to 20 bits",
+  "puzzle_mask": "2^(tier-1) OR lower (tier-1) bits of source key",
+  "max_exact_prefix_through_tier_70": 5,
+  "best_seed_count": 53,
+  "best_seed_examples": [
+    1684,
+    1698,
+    2103,
+    2420,
+    2646,
+    3058,
+    4524,
+    5680,
+    7738,
+    8086,
+    10126,
+    14232,
+    16373,
+    16994,
+    17486,
+    17751,
+    18402,
+    19431,
+    20721,
+    23511
+  ],
+  "input_sha256": "d8f84ac0c35bc4f10b163ed9ee6b21538a393d943e734fdca8726d846b23b7c4",
+  "limit": "Only 2^16 of 2^32 possible source seeds, one index origin, 32-bit unsigned-long semantics and one mask are tested."
+}

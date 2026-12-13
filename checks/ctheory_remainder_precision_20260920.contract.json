@@ -1,0 +1,14 @@
+{
+  "claim_id": "CTHEORY_REMAINDER_PRECISION_20260920",
+  "mathematics": {
+    "assertion_tested": "Check exact Delta2 predictions and width-2^40 D1 band containment using only earlier normalized remainders, granting true target roots",
+    "coefficient_domain": "Exact integer arithmetic; floats only for displayed normalized errors",
+    "conventions": "Target indices 105 through 135 by 5; earlier ratios from indices >=67; floor-scaled predictions; D1 bands [center-2^39,center+2^39)",
+    "inputs": ["checks/ctheory_remainder_precision_20260920.py", "data/puzzle_targets.csv"],
+    "bounds": {"targets": [105,110,115,120,125,130,135], "d2_tolerance": 10000, "d1_band_width_bits": 40},
+    "non_claims": ["No private key recovery", "No proof of impossibility", "Grants true roots unavailable for #140", "Does not exhaust all possible predictors"]
+  },
+  "execution_artifacts": ["checks/ctheory_remainder_precision_20260920.py", "data/puzzle_targets.csv"],
+  "software": [{"name": "Python", "version": "3.13.5"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

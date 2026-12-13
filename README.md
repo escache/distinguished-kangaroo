@@ -6,6 +6,7 @@
 |----------|------|
 | **Knowledge base (start here)** | [`wiki/Home.md`](wiki/Home.md) — every workstream, plus the 14 unmerged branches |
 | **C-Theory architecture** | [`docs/ctheory-diagram.md`](docs/ctheory-diagram.md) — tower, hunt pipeline, remainder analysis |
+| **C-Theory complete map** | [`docs/ctheory-complete-architecture.md`](docs/ctheory-complete-architecture.md) — full step-by-step workflow (L0–L8, gates, runbook) |
 | **Full technical report** | [`papers/bitcoin_research_manuscript.md`](papers/bitcoin_research_manuscript.md) |
 | **Cheat sheet** | [`papers/CTHEORY_CHEATSHEET.md`](papers/CTHEORY_CHEATSHEET.md) |
 | **GPU deployment** | [`vultr/GPU_PLAYBOOK.md`](vultr/GPU_PLAYBOOK.md) |
